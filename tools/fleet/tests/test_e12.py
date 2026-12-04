@@ -418,7 +418,8 @@ def test_an_interrupted_dwell_where_the_robot_stayed_is_one_full_stop(tmp_path):
     c.point_step(b, stp, "done", t0 + 8.0)
     assert rec == [("P15", 4.0, False)]
     import run_exports as RE
-    assert RE.STOP_COLS[-1] == "interrupted"
+    # (e24b) "cut" and "asked_s" were appended after it; no column before it moved
+    assert RE.STOP_COLS.index("interrupted") == 18 and RE.STOP_COLS[19:] == ["cut", "asked_s"]
 
 
 def test_simulator_lock_latches_on_a_fixed_spot():
