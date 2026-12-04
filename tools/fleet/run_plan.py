@@ -68,6 +68,7 @@ EDGE_SLOW_END = SG.flag("MIRLT_EDGE_SLOW_END")                 # the last part o
 VEER_AT_POINT_STAND = SG.value("MIRLT_VEER_AT_POINT") != "recover"   # (e23) no early turn-back for a robot standing in its dwell
 VEER_REACH = SG.value("MIRLT_VEER_RULE") != "ahead"            # (e24, Nick D1) a driving robot turns back only when its doubt could reach the edge; slow till then
 BLIND_STANDING_STAY = SG.value("MIRLT_BLIND_STANDING") != "act"   # (e24, Nick D2) a standing robot stays put on a picture stall, anywhere
+STOP_CUT_REDO = SG.value("MIRLT_STOP_CUT") != "credit"             # (e24b, N11) a stop cut short by a hold is made again, never credited
 REJOIN_STALL_STEP = SG.value("MIRLT_REJOIN_STALL") != "fixed"      # (e24b, N9) "stuck after a rejoin" judged from the step in progress
 POINT_LISTED_UNDONE = SG.value("MIRLT_POINT_LISTED") != "order"   # (e24b, audit 2) a point is "listed" only while its steps are not done
 POINT_RETRY = SG.value("MIRLT_POINT_RETRY") != "off"           # (e24, Nick D3) a missed point is tried once more at the end of the list
@@ -1600,6 +1601,12 @@ class Coordinator:
                 st = b.stat[i]
                 dur = steps[i]["t_end"] - steps[i]["t_start"] if steps[i]["phase"] in ("dwell", "pause") else 0.0
                 dwell_left = max(0.0, dur - (t - st.get("t_started", t)))
+                cut = getattr(b, "dwell_cut", None)
+                lab_ = str(steps[i].get("label") or "")
+                if STOP_CUT_REDO and cut and lab_ == "at " + cut["point"]:
+                    full = self.asked_stop_s(cut["point"])
+                    if full:
+                        dwell_left = float(full)         # (e24b, N11) the cut stop is made again in full
             pose = b.pose or tuple(FM.pose_out(FM.pose_in(self.plan["robots"][n]["start"])))
             ended = None
             if prog and i < len(b.stat) and b.stat[i]["status"] == "failed" and \
@@ -2166,6 +2173,14 @@ class Coordinator:
             self.say("%s is out: %s. It is now a fixed obstacle where it stopped; the others re-plan and carry on"
                      % (b.name, why))
         self.log("robot_out", robot=b.name, why=why, obstacle=ob, pose=list(b.pose) if b.pose else None, kind=kind)
+        d_ = getattr(b, "dwell", None)
+        if STOP_CUT_REDO and d_ and self.t_run_started():
+            # (e24b, N11; 30 Nov run 5) held in the middle of its stop at a point: that stop is cut. It is made again
+            # in full when it rejoins (states), and what is left of it is never credited as a stop (record_point)
+            b.dwell_cut = dict(point=d_["point"], t=now(), had_s=round(now() - d_["t0"], 2))
+            b.dwell = None
+            self.log("dwell_cut", robot=b.name, point=d_["point"], had_s=b.dwell_cut["had_s"],
+                     asked_s=self.asked_stop_s(d_["point"]), why=str(why)[:120])
         if halt:
             self.control(b, "halt")          # if it can still hear: stop at once
         self.names = [n for n in self.names if n != b.name]
@@ -3007,6 +3022,9 @@ class Coordinator:
         if state == "started":
             d = getattr(b, "dwell", None)
             tag = getattr(b, "last_tag", None)
+            cut = getattr(b, "dwell_cut", None)
+            if cut and cut["point"] != lab[3:]:
+                b.dwell_cut = cut = None       # it is at another point now
             if DWELL_KEEP and d and d["point"] == lab[3:] and t - d["t0"] < self.DWELL_KEEP_S and self.dwell_still(b, d):
                 # (e12 item 9, 9 Nov P15) the same stop again after a halt, and the robot did not move: one stop, its
                 # dwell from the first start (not a short second one), marked interrupted
@@ -3024,6 +3042,8 @@ class Coordinator:
             # step planned there made that the target (simulator, 19 Nov, late pictures)
             b.point_target = self.point_xy(lab[3:]) or (list(stp["to"][:2]) if stp.get("to") else None)
             ok = self.record_point(b, lab[3:], t0, t, interrupted=bool(d and d.get("interrupted")))
+            if ok is not False:
+                b.dwell_cut = None
             if ok is not False:
                 self.__dict__.setdefault("done_labels", set()).add(lab)      # (e23) only a stop AT the point is done
 
@@ -3131,6 +3151,60 @@ class Coordinator:
             out.append(round(min(max(base, own), self.REACH_TOL_CAP * base), 1))
         return out[0], out[1]
 
+    STOP_SHORT_S = 0.3        # [chosen] a stop counts as whole when it lasted its asked time less this. From the data:
+                              # 435 whole stops of 23 and 30 Nov were at most 0.01 s short, the 8 cut ones lasted 0.10
+                              # to 0.12 s of 3 to 30 s. DOE: no (nothing lies between)
+
+    def asked_stop_s(self, point):
+        """The stop time asked for at a point ("point P05"): its "at point" item's wait_s in the lists (None: unknown)."""
+        reg = self.__dict__.setdefault("_asked_stop", {})
+        if point not in reg:
+            want = "at " + str(point)
+            lists = []
+            for e in ((getattr(self, "plan", None) or {}).get("robots") or {}).values():
+                lists.append(list(e.get("visit_order") or []) + list((e.get("pending") or {}).get("visits") or []) +
+                             list(e.get("later") or []))
+            for ent in (self.__dict__.get("ledger") or {}).values():
+                lists.append(ent.get("items") or [])
+            for t_ in ((getattr(self, "m", None) or {}).get("tasks") or {}).values():
+                lists.append((t_ or {}).get("visit") or [])
+            for b_ in getattr(self, "bots", {}).values():
+                lists.append(list((getattr(b_, "out_entry", None) or {}).get("visit_order") or []))
+            for lst in lists:
+                for v in lst:
+                    if isinstance(v, dict) and str(v.get("label", "")) == want and v.get("wait_s") is not None:
+                        reg[point] = float(v["wait_s"])
+                        break
+                if point in reg:
+                    break
+        return reg.get(point)
+
+    def stop_cut_check(self, b, point, t0, t1):
+        """(e24b, N11; 30 Nov run 5: P05 to P10 credited on 0.1 s stop records after holds, the robot having crept up
+        to 6 cm while held) A stop that lasted less than its asked time is not a stop: it is written as CUT
+        (coordinator.jsonl point_stop_cut, stops.csv cut = 1, the ledger's line) and made again at the end of the
+        list (the ledger's one retry). Returns the record, or None when the stop was whole (or nothing was asked).
+        MIRLT_STOP_CUT=credit: as e24 (credited)."""
+        if not STOP_CUT_REDO:
+            return None
+        asked = self.asked_stop_s(point)
+        if asked is None or (t1 - t0) >= asked - self.STOP_SHORT_S:
+            return None
+        cut = getattr(b, "dwell_cut", None)
+        rec = dict(robot=b.name, point=point, t_run=round(t1 - self.t_run, 2), dwell_s=round(t1 - t0, 2),
+                   asked_s=asked, t_abs=round(t1, 3), cut=1,
+                   held_after_s=cut["had_s"] if cut and cut["point"] == point else None)
+        if b.pose is not None:
+            rec.update(own_x=round(b.pose[0], 2), own_y=round(b.pose[1], 2))
+        b.point_target = None
+        self.__dict__.setdefault("cut_stops", []).append(rec)
+        self.log("point_stop_cut", **rec)
+        self.say("POINT %s (%s): STOP CUT: it stood %.1f s of the %.0f s asked (%s): not counted as a visit; the stop "
+                 "is made again" % (point, b.name, rec["dwell_s"], asked,
+                                    "held %.0f s into the stop" % rec["held_after_s"] if rec["held_after_s"] is not None
+                                    else "a new plan cut in"))
+        return rec
+
     def record_point(self, b, point, t0, t1, interrupted=False, target=None):
         """One stop at a production point. (e23) Returns False when the robot's best position was NOT at the point
         (beyond reach_tol_cm of where the stop should be: `target`, else b.point_target): the stop is kept apart as
@@ -3222,7 +3296,11 @@ class Coordinator:
                 self.log("point_not_reached", **rec)
                 self.say("POINT " + rec["words"] + ": not counted as a visit")
                 return False
+        if self.stop_cut_check(b, point, t0, t1) is not None:
+            return False                       # (e24b, N11) at the point, but the stop was cut short: not a visit
         rec["words"] = words
+        if self.asked_stop_s(point) is not None:
+            rec["asked_s"] = self.asked_stop_s(point)
         self.__dict__.setdefault("points", []).append(rec)
         self.log("point_confidence", **rec)
         self.say("POINT " + words)
@@ -5805,6 +5883,10 @@ class Coordinator:
             if r.get("point") == lab:
                 best = (r.get("t_run") or 0.0, "%s stopped %.1f cm from it (a stop counts within %.1f cm)" % (
                     r.get("robot"), r.get("miss_cm") or 0.0, r.get("reach_tol_cm") or 0.0), "not_reached")
+        for r in self.__dict__.get("cut_stops", []):
+            if r.get("point") == lab and (best is None or (r.get("t_run") or 0.0) >= best[0]):
+                best = (r.get("t_run") or 0.0, "%s's stop there was cut short (%.1f s of the %.0f s asked)" % (
+                    r.get("robot"), r.get("dwell_s") or 0.0, r.get("asked_s") or 0.0), "cut")
         for q in list(self.__dict__.get("skipped", [])) + list(self.__dict__.get("skipped_retried", [])):
             if q.get("point") == lab and (best is None or (q.get("t_run") or 0.0) >= best[0]):
                 why = str(q.get("why") or "")
@@ -5956,6 +6038,8 @@ class Coordinator:
                    "table clear, the sticker is too close to an edge or a plate for a robot to turn on.",
         "unreachable": "No path keeps the edge and plate room to this sticker: move it further in, or take it off the list.",
         "skipped": "Run it again; if it is skipped again, look at the reason above.",
+        "cut": "Run this point again: its stop was cut short (a hold or a new plan in the middle of it), so it has no "
+               "whole stop in stops.csv.",
         "absent": "Wake or switch on that robot (or give its points to a robot that is there) and run again.",
         "held": "Its robot was still held when the run ended: free it (see NEEDS A HAND above) and run these points again.",
         "stopped": "The run was stopped before the robot got there: Run again finishes the list.",
@@ -6307,6 +6391,7 @@ class Coordinator:
                 "lost_robot_points": getattr(self.args, "lost_robot_points", "reassign"),
                 "kept_going": self.__dict__.get("kept_going", []),
                 "points": self.__dict__.get("points", []),
+                "stops_cut": self.__dict__.get("cut_stops", []),            # (e24b, N11) stops cut short, not credited
                 "points_not_reached": self.__dict__.get("not_reached", []),      # (e23) stops the robot was not at
                 "plan_ahead": {"on": PLAN_AHEAD_NEAR, "points_each": getattr(self, "_ahead_said", None),
                                "replans_points_s": [[p_, round(t_, 3)] for p_, t_ in self.__dict__.get("plan_costs", [])],

@@ -476,6 +476,12 @@ SWITCHES = [
      "progress at all, after 18.7 s (99 of 100 real steps had started by then). The watch ends once the rejoined "
      "robot finishes a step. fixed: no step finished by anyone for 20 s, as before e24b (30 Nov: it held a robot "
      "20 times, 12 while driving a long leg and 7 in a 30 s stop)", "e24b"),
+    ("MIRLT_STOP_CUT", "redo", "credit", "M",
+     "A stop at a point that was cut short (the robot was held in the middle of it, or a new plan cut in and it "
+     "had moved) is not a visit: when the robot rejoins, the stop is made again in full, and a stop that lasted "
+     "less than its asked time is written as cut (stops.csv cut = 1, a line in the end card) and made again at the "
+     "end of the list. credit: what was left of the stop is credited, as before e24b (30 Nov run 5: six 30 s stops "
+     "credited on 0.1 s records after the robot had crept up to 6 cm while held)", "e24b"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

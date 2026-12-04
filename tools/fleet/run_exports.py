@@ -36,7 +36,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-VERSION = "2026-11-10b"   # 11-10b (e12 item 9): stops.csv gains "interrupted" (appended). 11-10a (e12): `latest` also finds runs started from the command line (logs/*-mission). 11-09b: stops.csv robot_wifi + tag_id, binding.json + frames_where.txt in the bundle. e11: run/stops.csv (Jay-Sun: each stop findable), visit_order.json in the bundle
+VERSION = "2026-12-04e24b"   # e24b (N11): stops.csv gains "cut" and "asked_s" (appended): a stop cut short by a hold or a new plan is a row with cut = 1 and no n, never a visit. Before: "2026-11-10b"   # 11-10b (e12 item 9): stops.csv gains "interrupted" (appended). 11-10a (e12): `latest` also finds runs started from the command line (logs/*-mission). 11-09b: stops.csv robot_wifi + tag_id, binding.json + frames_where.txt in the bundle. e11: run/stops.csv (Jay-Sun: each stop findable), visit_order.json in the bundle
 PAIR_S = 0.07          # as tag_bridge.PAIR_S: two cameras' reads this close in time are one moment
 
 CAM_COLS = ["t", "t_iso", "robot", "x_cm", "y_cm", "heading_deg", "sigma_cm", "sigma_deg", "pm95_cm", "cams", "n_reads",
@@ -275,7 +275,9 @@ def export_all(mission, say=print):
 STOP_COLS = ["robot", "n", "point", "arrive_unix", "arrive_iso", "dwell_start_unix", "dwell_end_unix", "dwell_end_iso",
              "dwell_s", "cam_x_cm", "cam_y_cm", "plus_minus_cm", "n_fixes", "source", "own_x_cm", "own_y_cm",
              "robot_wifi", "tag_id",   # (11-09b, Jay-Sun: the run's slot name, e.g. Alpha, is not the robot: its WiFi name too)
-             "interrupted"]            # (e12 item 9) 1: the dwell was broken by a halt and the robot did not move (kept as one)
+             "interrupted",            # (e12 item 9) 1: the dwell was broken by a halt and the robot did not move (kept as one)
+             "cut", "asked_s"]         # (e24b, N11) cut = 1: the stop was cut short (a hold or a new plan in the middle
+                                       # of it) and is NOT a visit: no n, no camera position; asked_s = the stop asked for
 
 
 def robot_ids(mission):
@@ -312,11 +314,26 @@ def stops(mission):
     ids = robot_ids(os.path.abspath(mission))
     with open(src, errors="replace") as f:
         for ln in f:
-            if '"point_confidence"' not in ln:
+            if '"point_confidence"' not in ln and '"point_stop_cut"' not in ln:
                 continue
             try:
                 e = json.loads(ln)
             except ValueError:
+                continue
+            if e.get("event") == "point_stop_cut":
+                # (e24b, N11) a stop cut short: written so it can be found and left out, never counted as a visit
+                t1 = e.get("t_abs")
+                if t1 is None:
+                    continue
+                t0 = float(t1) - float(e.get("dwell_s") or 0.0)
+                r = str(e.get("robot") or "")
+                iso = lambda t: dt.datetime.fromtimestamp(t).astimezone().isoformat(timespec="milliseconds")  # noqa: E731
+                rows.append({"robot": r, "n": "", "point": str(e.get("point") or "").replace("point ", ""),
+                             "arrive_unix": "%.3f" % t0, "arrive_iso": iso(t0), "dwell_start_unix": "%.3f" % t0,
+                             "dwell_end_unix": "%.3f" % float(t1), "dwell_end_iso": iso(float(t1)),
+                             "dwell_s": e.get("dwell_s"), "own_x_cm": e.get("own_x"), "own_y_cm": e.get("own_y"),
+                             "robot_wifi": (ids.get(r) or ("", ""))[0], "tag_id": (ids.get(r) or ("", ""))[1],
+                             "interrupted": 1, "cut": 1, "asked_s": e.get("asked_s")})
                 continue
             t1 = e.get("t_abs")
             if t1 is None:
@@ -332,7 +349,8 @@ def stops(mission):
                          "plus_minus_cm": e.get("plus_minus_cm"), "n_fixes": e.get("n_fixes"),
                          "source": e.get("source"), "own_x_cm": e.get("own_x"), "own_y_cm": e.get("own_y"),
                          "robot_wifi": (ids.get(r) or ("", ""))[0], "tag_id": (ids.get(r) or ("", ""))[1],
-                         "interrupted": int(e.get("interrupted") or 0)})
+                         "interrupted": int(e.get("interrupted") or 0), "cut": 0,
+                         "asked_s": e.get("asked_s", "")})
     if not rows:
         return None, 0
     out = os.path.join(run, "stops.csv")

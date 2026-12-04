@@ -172,3 +172,80 @@ def test_the_watch_ends_once_the_rejoined_robot_has_finished_a_step_and_the_twen
     c, t = _stall_coord(_LEG, started_ago=24.0, moving_cm_s=9.0)
     RP.Coordinator.rejoin_stall(c, t)
     assert c.retired and "nothing moved on for 40 s" in c.retired[0][1]
+
+
+# ============================================================ N11 (30 Nov run 5): a stop cut short by a hold
+def _in_its_stop(since_s=2.0):
+    from test_keep_going import coord, production_plan
+    from test_e23_school_fixes import _dwelling
+    mm, plan = production_plan()
+    c = coord(mm, plan)
+    c.args.visit_lists, c.args.visit_missing, c.args.dedupe_points, c.args.no_rejoin = "per_robot", "", "on", False
+    i, stp = _dwelling(c, "Alpha")
+    b = c.bots["Alpha"]
+    for st in b.stat:
+        st.setdefault("t_sent", 0.0)
+    t = RP.now()
+    px, py = RP.Coordinator.point_xy(c, stp["label"][3:])
+    b.pose, b.pose_t = (px + 1.0, py, 0.0), t
+    b.stat[i].update(status="started", t_started=t - since_s)
+    b.dwell = dict(point=stp["label"][3:], t0=t - since_s, pose=list(b.pose), tag=None)
+    return c, b, i, stp, t
+
+
+def test_a_robot_held_in_the_middle_of_its_stop_makes_the_whole_stop_again_when_it_rejoins():
+    """30 Nov run 5: held 20 s into a 30 s stop; on rejoining the new plan began with 0.1 s of stop, which was
+    credited (P05 to P10)."""
+    assert RP.STOP_CUT_REDO and SG.DEFAULT["MIRLT_STOP_CUT"] == "redo" and SG.OLD["MIRLT_STOP_CUT"] == "credit"
+    c, b, i, stp, t = _in_its_stop()
+    asked = RP.Coordinator.asked_stop_s(c, stp["label"][3:])
+    assert asked and asked > 1.0
+    assert c.states()["Alpha"]["dwell_left_s"] < asked - 1.5            # not held: the rest of its stop, as before
+    stat0 = [dict(x) for x in b.stat]
+    c.retire(b, "the camera lost it near an edge", kind="restarted")
+    assert b.dwell is None and b.dwell_cut["point"] == stp["label"][3:] and b.dwell_cut["had_s"] >= 1.9
+    assert [k["had_s"] for ev, k in c.logged if ev == "dwell_cut"] == [b.dwell_cut["had_s"]]
+    # it rejoins (its steps back, the one in progress halted): the stop is asked again in full
+    c.plan["robots"]["Alpha"] = b.out_entry
+    b.stat = stat0
+    b.stat[i].update(status="failed", info="halted: rejoined")
+    b.out = b.out_kind = None
+    c.names = list(c.bots)
+    assert c.states()["Alpha"]["dwell_left_s"] == asked
+
+
+def test_a_stop_that_lasted_a_tenth_of_a_second_is_written_as_cut_and_not_counted(tmp_path, monkeypatch):
+    c, b, i, stp, t = _in_its_stop(since_s=0.1)
+    point = stp["label"][3:]
+    asked = RP.Coordinator.asked_stop_s(c, point)
+    RP.Coordinator.ledger_init(c)
+    b.stat[i]["status"] = "done"
+    RP.Coordinator.point_step(c, b, stp, "done", t)
+    assert ("at " + point) not in c.__dict__.get("done_labels", set()) and not c.__dict__.get("points")
+    cut = [k for ev, k in c.logged if ev == "point_stop_cut"]
+    assert len(cut) == 1 and cut[0]["cut"] == 1 and cut[0]["asked_s"] == asked and cut[0]["dwell_s"] <= 0.2
+    assert any("STOP CUT" in w and "not counted" in w for w in c.said)
+    why, kind = RP.Coordinator.ledger_reason(c, point)
+    assert kind == "cut" and "cut short" in why and "cut" in RP.Coordinator.NEXT_WORDS
+    assert point not in RP.Coordinator.listed_labels(c, "Alpha")        # so the ledger gives it its line and retry
+    # stops.csv: the cut stop is a row with cut = 1 and no stop number; a whole stop has cut = 0
+    import run_exports as RX
+    run = tmp_path / "m" / "run"
+    run.mkdir(parents=True)
+    whole = dict(event="point_confidence", robot="Alpha", point="point 9", t_abs=t, dwell_s=asked, x=1.0, y=2.0,
+                 plus_minus_cm=1.6, n_fixes=20, source="one camera", interrupted=0)
+    (run / "coordinator.jsonl").write_text(json_line(dict(cut[0], event="point_stop_cut")) + json_line(whole))
+    out, n = RX.stops(str(tmp_path / "m"))
+    import csv
+    rows = list(csv.DictReader(open(out)))
+    assert RX.STOP_COLS[-2:] == ["cut", "asked_s"] and n == 2
+    assert rows[0]["cut"] == "1" and rows[0]["n"] == "" and rows[0]["point"] == point.replace("point ", "")
+    assert rows[1]["cut"] == "0" and rows[1]["n"] == "1"
+    # the old way stays behind its switch
+    monkeypatch.setattr(RP, "STOP_CUT_REDO", False)
+    assert RP.Coordinator.stop_cut_check(c, b, point, t - 0.1, t) is None
+
+
+def json_line(d):
+    import json
+    return json.dumps(d) + "\n"

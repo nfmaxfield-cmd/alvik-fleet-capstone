@@ -632,6 +632,8 @@ def test_a_dwell_finished_away_from_the_point_is_judged_against_the_point_not_th
     # the same dwell finished at the point is a visit
     b.pose = (px + 0.4, py, 0.0)
     b.fix_log = [dict(t=t1 - 0.05, x=px + 0.4, y=py, unc=1.3, cams=["overhead"])]
+    stp = dict(stp, t_end=float(RP.Coordinator.asked_stop_s(c, "point 1") or 0.1))   # (e24b, N11) a WHOLE stop: a 0.1 s
+    #                                                                                 one is "cut" now, never a visit
     RP.Coordinator.point_step(c, b, stp, "done", t1)
     assert c.points[0]["reached"] is True and "at point 1" in c.done_labels
 
