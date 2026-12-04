@@ -649,9 +649,13 @@ def test_each_robots_tilt_from_its_own_standing_pitch_is_recorded_and_nothing_ac
     # the limit itself is untouched by this build
     import subprocess
     if subprocess.run(["git", "cat-file", "-e", "453e81c^{commit}"], cwd=REPO, capture_output=True).returncode == 0:
-        r = subprocess.run(["git", "diff", "--quiet", "453e81c", "--", "firmware", "tools/fleet/observe.py",
+        r = subprocess.run(["git", "diff", "--quiet", "453e81c", "--", "tools/fleet/observe.py",
                             "tools/fleet/safety_rules.py"], cwd=REPO, capture_output=True)
-        assert r.returncode == 0, "the firmware, observe.py or safety_rules.py changed: the tilt limit must not"
+        assert r.returncode == 0, "observe.py or safety_rules.py changed: the tilt limit must not"
+    # (e25, Nick 4 Dec, D3) the firmware changed since (the low-end drive while tilted, behind tilt_recover); the stop
+    # limit and its time are as they were
+    par = open(os.path.join(REPO, "firmware", "home_lab", "params.h")).read()
+    assert '{"tilt_stop_deg",    5,' in par and '{"tilt_ms",        300,' in par and '{"tilt_recover",     1,' in par
 
 
 def test_a_stop_carried_over_from_the_plan_before_is_still_listed_and_a_long_halt_in_a_stop_makes_it_whole_again():

@@ -114,6 +114,7 @@ def test_clock_ratchet_stale_camera_grows_the_circle(monkeypatch):
     if c.standing(r):
         assert c.unc(r) < 2.0                       # (e16, 9b) standing: no growth
     monkeypatch.setattr(FC, "STAND_UNC", False)
+    monkeypatch.setattr(FC, "DOUBT_BOUND", False)       # (e25, fix 5) and e24b's growth by age: by its wheels now
     assert c.unc(r) > 13.0
     assert not c.invariant_ok(r, c.make(r, 0.0, 6.0, 10.0))         # further towards x = 0: refused
     assert c.invariant_ok(r, c.make(r, 180.0, 20.0, 10.0))          # turn and go inwards: shrinks the overlap

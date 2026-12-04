@@ -346,7 +346,7 @@ def test_firmware_pose_filter_host_test_passes():
 
 def test_firmware_version_and_old_behaviour_behind_params():
     ino = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read()
-    assert '#define FW_VERSION "2026-11-13e22"' in ino      # (e22) fix_escape_n 0 by default: the Pi's escape only
+    assert '#define FW_VERSION "2026-12-04e25"' in ino and "2026-11-13e22" in ino      # (e22) fix_escape_n 0 by default: the Pi's escape only
     par = open(os.path.join(REPO, "firmware", "home_lab", "params.h")).read()
     for k in ("pose_sd_per_cm", "pose_hist_ms", "fix_escape_n", "fix_max_age_ms"):
         assert '"%s"' % k in par

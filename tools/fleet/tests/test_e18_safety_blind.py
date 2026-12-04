@@ -106,11 +106,19 @@ def _two_unaccounted(truth, offs=OFFS, secs=30.0, **kw):
     # (e21) e18's mechanism on e18's own numbers: the circle bubble (MIRLT_ERROR_SHAPE=circle). Under the e21 shape the
     # reflex stops this identity drive 0.1 cm inside its need (the shape's 2.45 cm disc against the record's 2.0 cm):
     # reported in docs/build-reports/e21-nov12-error-shape.md
+    # (e25) and the doubt rule of that build (growth by age, MIRLT_DOUBT_BOUND=age): with the circle bubble AND e25's
+    # bounded doubt a lost neighbour's bubble no longer covers its body when its pose is 30 cm wrong, and the
+    # consistency escape set one robot on the other's body in 4 of 6 seeds (with growth by age: 2 of 6 other seeds).
+    # The production shape (cone) had none in 6 seeds either way: test_e25's
+    # test_two_unaccounted_too_close_no_pose_is_set_on_the_other_body. In docs/build-reports/e25-dec04-home-run-fixes.md
     FC.SHAPE = False
+    old_b = FC.DOUBT_BOUND
+    FC.DOUBT_BOUND = False
     try:
         return _two_unaccounted0(truth, offs, secs, **kw)
     finally:
         FC.SHAPE = FC.SG.value("MIRLT_ERROR_SHAPE") == "cone"
+        FC.DOUBT_BOUND = old_b
 
 
 def _two_unaccounted0(truth, offs=OFFS, secs=30.0, **kw):

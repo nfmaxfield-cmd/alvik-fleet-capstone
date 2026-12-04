@@ -61,12 +61,13 @@ def test_9b_a_standing_robots_doubt_does_not_grow_with_its_fixs_age():
     assert c.standing(r) and c.unc(r) < 2.0                # was 1 + 10 cm/s x 3 s = 31 cm
     j = FC.SR.edge_judgement(FC.edge_dist(c.rect, 61.0, 100.0) - c.turn_need(r), c.fresh(r), 0.0)
     assert j["state"] == "clear"                           # 22 cm from the y = 122 edge is clear
-    old = FC.STAND_UNC
+    old, old_b = FC.STAND_UNC, FC.DOUBT_BOUND
     try:
         FC.STAND_UNC = False
+        FC.DOUBT_BOUND = False                                # (e25, fix 5) the old growth by age
         assert c.unc(r) > 20.0                             # the switch: as before
     finally:
-        FC.STAND_UNC = old
+        FC.STAND_UNC, FC.DOUBT_BOUND = old, old_b
 
 
 def test_background_refits_run_one_at_a_time_at_the_lowest_priority(tmp_path, monkeypatch):
