@@ -2640,14 +2640,15 @@ class Controller:
                 ux, uy = sg * math.cos(math.radians(h)), sg * math.sin(math.radians(h))
                 room = 1e9
                 # the other robot, by its OWN front sensor: something right ahead (within the pair's distance) is the
-                # robot it touches, so backward is away from it; nothing ahead: forward is free as far as it reads
+                # robot it touches, so backward is away from it. Forward: only where every sighting's body is out of
+                # the drive's cone, and no further than its front sensor reads free
                 ahead = fr is not None and fr < dmin
                 for s_ in S:
                     room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
                     if rev and ahead:
                         continue
-                    if not rev and fr is not None:
-                        continue
+                    # (forward is never allowed on the front sensor alone: it reads a narrow cone, and a robot beside
+                    # its nose is not in it: pair_touch seed 3 drove into the other's flank that way)
                     for o_ in S:
                         if o_ is s_:
                             continue
