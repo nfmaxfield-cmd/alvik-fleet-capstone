@@ -1,0 +1,11 @@
+1fa268e Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration
+0bb4fa0 Merge remote-tracking branch 'origin/main'
+1a5a58c Jay-Sun: Visit points card can show the side camera (camera 2); log camera 2 port move
+294d937 e23c check: turn-backs over 20 simulated runs per version; the fix pass does not cause more (chance)
+ccb37ca e23c: the audit's fixes, acceptance over seeds, report corrected
+c53617f e23c 7a: report: the audit section, chosen numbers, Pi update steps (mc-stop first, site file check); charts and the seed table script
+e3829aa e23c 6b: version notes for the audit's fixes
+be2e47a e23c 1-6: the audit's code fixes (stop with no answer, old pictures carried by motion only, stop tolerance from reached stops and bounded, a missing robot does not freeze Start, a lock for a second Stop, chosen marks)
+ M tools/fleet/sites/school-conference.json
+?? tools/fleet/mission_control.html.bak-1118b
+?? tools/fleet/sites/school-conference.json.bak-1123

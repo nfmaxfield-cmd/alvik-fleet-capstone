@@ -1,0 +1,27 @@
+diff --git a/docs/jay-sun-changes.md b/docs/jay-sun-changes.md
+index a680153..32eaffc 100644
+--- a/docs/jay-sun-changes.md
++++ b/docs/jay-sun-changes.md
+@@ -8,3 +8,8 @@
+ ## 2026-11-18 (2)
+ - tools/fleet/mission_control.html: Visit points card has a "Show camera: overhead | side (camera 2)" switch; picture, sticker marks and unreadable rings load from the chosen camera (was fixed to overhead). Falls back to overhead if side fails.
+ - ~/.config/mirlt/sites/school-conference/cameras.json (not in git): side camera moved to the blue USB port, port 1.2.2 -> 1.4.2 (backup cameras.json.bak-1118b).
++
++## 2026-11-23
++- tools/fleet/sites/school-conference.json: capture fps 15 -> 10 (two cameras decoding on core 0 at 100%, picture lag ~4 s, robots standing still waiting on 20+ s re-plans). Backup school-conference.json.bak-1123.
++- Stopped leftover background site_fit refits by PID.
++- Recalibrated Alvik 4 (AL-EB54): wheel_scale 0.9743, gyro_scale 1.0790, gyro_drift_dps 0.0037 (calibration was done at 15 fps, then set back to 10).
+diff --git a/tools/fleet/sites/school-conference.json b/tools/fleet/sites/school-conference.json
+index e677a0b..252596b 100644
+--- a/tools/fleet/sites/school-conference.json
++++ b/tools/fleet/sites/school-conference.json
+@@ -41,7 +41,7 @@
+  "capture": {
+   "width": 1280,
+   "height": 960,
+-  "fps": 15
++  "fps": 10
+  },
+  "tracking": "tags",
+  "tags": {
+

@@ -1,0 +1,25 @@
+diff --git a/docs/jay-sun-changes.md b/docs/jay-sun-changes.md
+new file mode 100644
+index 0000000..cc73619
+--- /dev/null
++++ b/docs/jay-sun-changes.md
+@@ -0,0 +1,6 @@
++
++## 2026-11-18 (Jay-Sun): camera 2 turned on at the school site
++- File: tools/fleet/sites/school-conference.json, cameras.side.use false -> true (one line).
++- Why: second EMEET C950 added at the door end so roof-tag runs track zones 3-4 (Experiment C).
++- Camera names set in ~/.config/mirlt/sites/school-conference/cameras.json by USB port (overhead EMEET 1.1, side EMEET 1.2.2; backup cameras.json.bak-1118). Side camera measured in Cameras & table (tagcal/side.json, 14:21).
++- Tested: a short tour into zones 3-4 after restarting Mission Control (see below).
+diff --git a/tools/fleet/sites/school-conference.json b/tools/fleet/sites/school-conference.json
+index 58d1c2f..233a282 100644
+--- a/tools/fleet/sites/school-conference.json
++++ b/tools/fleet/sites/school-conference.json
+@@ -28,7 +28,7 @@
+   },
+   "side": {
+    "label": "Camera 2 (over the corner 2 half)",
+-   "use": false,
++   "use": true,
+    "note": "switched off 5 Nov 2026 (Nick: one camera for now); kept, not deleted: set use true and camera_names.side to turn it back on"
+   }
+  },
