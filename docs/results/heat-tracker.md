@@ -49,8 +49,18 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261130-150448-visit-robots | none known (case cover on) | 82.8 / 84.7 | 16 | 6 / 94 / 0 % | 2.0 / 2.5 / - | - | -0.12 |
 | 20261130-152427-visit-robots | none known (case cover on) | 82.8 / 84.7 | 30 | 25 / 75 / 0 % | 3.5 / 3.5 / - | - | -0.10 |
 | 20261130-161312-visit-robots | none known (case cover on) | 82.8 / 84.7 | 16 | 9 / 91 / 0 % | 6.0 / 5.5 / - | - | -0.16 |
+| 20261204-060211-freeroam | none (no cover) | 79.9 / 82.3 | 103 | 100 / 0 / 0 % | 25.0 / - / - | 0.09 | 0.28 |
 
 ## Readings (newest first)
+- **20261204-060211-freeroam (home free roam, 06:07-10:07, 4 h, three robots, home Pi with no cover, Pi code 670e2ef,
+  robots on firmware 2026-11-05d):** 79.9 C median, 82.3 C max, 103 minutes at 80 C or more; the soft temperature limit
+  was active in 3 of 6,987 readings and the clock was never throttled, and the camera pictures handled stayed at 25 a
+  second. Almost the same heat as the 13 Nov run on this Pi (79.4 / 81.8 C), with more time at 80 C+ (103 against 30
+  minutes). Heat did not decide this run: the planner's pass took 1.3 s (median of its 2-second readings) against a
+  0.05 s aim at every temperature. Report: `home-2026-12-04/report.md`, section 7.
+  ![Pi temperature and camera speed, 4 Dec](heat/20261204-060211-freeroam.png)
+  The Pi's temperature and the pictures the camera handled each second over the session; data: the session's cpu.csv
+  and perf.csv.
 - **20261130 school Visit points, 5 sessions 14:24-16:30 (school Pi, cooling none known, case cover on; the same code
   as 23 Nov, e23c; one robot in every run):** 82.3-82.8 C median in every session (max 84.7), under the soft temperature
   limit 60-94 % of the time and never throttling: the same as 23 Nov from its second run on. With one robot the tag
