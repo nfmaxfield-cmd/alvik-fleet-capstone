@@ -53,12 +53,12 @@ def _case(case, seed=1, fw="2026-11-05d", env=None, hours=None):
     e.update(env or {})
     out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "e25t-%d" % os.getpid())
     cmd = [sys.executable, os.path.join(FLEET, "e25_cases.py"), "run", case, "--seed", str(seed), "--fw", fw, "--out",
-           out, "--tag", "-" + "".join(sorted((env or {}).values())) + fw[-3:]]
+           out, "--tag", "_" + "".join(sorted((env or {}).values())) + fw[-3:]]
     if hours:
         cmd += ["--hours", str(hours)]
     p = subprocess.run(cmd, capture_output=True, text=True, env=e, timeout=600)
     assert p.returncode == 0, p.stderr[-800:]
-    f = os.path.join(out, "%s-%s%s-%d.json" % (case, "".join(sorted((env or {}).values())), fw[-3:], seed))
+    f = os.path.join(out, "%s_%s%s-%d.json" % (case, "".join(sorted((env or {}).values())), fw[-3:], seed))
     return json.load(open(f))
 
 

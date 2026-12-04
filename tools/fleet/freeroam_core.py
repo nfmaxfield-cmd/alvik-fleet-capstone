@@ -1379,6 +1379,9 @@ class Controller:
                 r.shape.drive(x, y, th, d_, abs(wrap180(th - prev[3])), spot_)
         else:
             r.shape.anchor(t, x, y, th, r.shape.base, "first pose")
+        if DOUBT_BOUND:
+            r.shape.cap_on = True                      # (e25, fix 5) its shape capped by what its wheels covered ...
+            r.shape.max_reach = self.board_reach(r)    # ... and by the board's far corner
         if self.blind_allow:
             tru = self.trust.get(name)
             if r.__dict__.get("fpose_t") != r.__dict__.get("trust_fpose"):
@@ -2131,6 +2134,19 @@ class Controller:
                 self.ask_place(r)
         if self.t < r.__dict__.get("wiggle_due", 0.0):
             return
+        if JOINT_ID and self.unresolved(r) and self.pair_job is None and self.t >= r.__dict__.get("id_hold_until", -1e9) \
+                and self.t - r.__dict__.get("joint_try", -1e9) >= self.rescue_dwell(r):
+            # (e25, D1 / D2) before another turn on the spot: who it is can be SHOWN (its light, the joint assignment,
+            # a check drive the camera sees). The slid robot of the hand-move case only turned for 100 s before this
+            r.joint_try = self.t
+            rung = self.joint_step(r)
+            if rung is not None:
+                self.counts["rescue_" + rung[0]] = self.counts.get("rescue_" + rung[0], 0) + 1
+                self.log("rescue", dict(t=round(self.t, 2), robot=r.name, why="searched for", rung=rung, n="",
+                                        x=round(p[0], 1), y=round(p[1], 1), lost=int(r.lost is not None),
+                                        shape_cm=round(r.shape.extent(), 1) if SHAPE else "", room_cm=""))
+                r.wiggle_due = self.t + 1.0
+                return
         # a turn on the spot never moves its shape: its corners sweep half its body round wherever it really is, so it
         # may turn while its shape keeps half a body from every edge (no stop: it does not drive)
         if self.shape_room(r, p, None) >= 0.0 or self.can_turn_here(r):
@@ -2523,8 +2539,10 @@ class Controller:
             if o in U or o.mode in ("out", "gone") or o.cam is None or not self.fresh(o):
                 continue
             S = [q for q in S if math.hypot(q[0] - o.cam[1], q[1] - o.cam[2]) > HALF + noise]
-        if len(U) < 2 and not (len(U) == 1 and len(S) == 1 and r.__dict__.get("joint_left")):
-            return None, "it is the only unresolved robot"
+        if len(U) == 1:
+            # the only unresolved robot: any steady sighting nobody else stands on may be it (its check drive shows
+            # which: Nick 4 Dec, D1's fallback where there is no identity light)
+            return ((U, S), "") if S else (None, "no steady sighting that nobody else stands on")
         if len(S) != len(U):
             return None, "%d unresolved robots, %d steady sightings nobody else stands on" % (len(U), len(S))
         return (U, S), ""
@@ -2545,6 +2563,11 @@ class Controller:
                     self.rescue_skip(r, "no joint assignment: " + why)
             return None
         U, S = g
+        if len(U) == 1 and not (r.__dict__.get("joint_left") and len(S) == 1):
+            if self.light_can(r) and self.t - r.__dict__.get("light_last", -1e9) > 2.0 * self.rescue_dwell(r) + 3.0 \
+                    and self.light_ask(r, "which of %d steady sightings it is" % len(S)):
+                return "j: its identity light asked (which of %d steady sightings it is)" % len(S)
+            return self.pair_part(r, U, S) if PAIR_PART else None
         if len(U) == 1:
             r.joint_left = None
             self.counts["joint_last"] = self.counts.get("joint_last", 0) + 1
@@ -2556,7 +2579,23 @@ class Controller:
         for perm in _it.permutations(range(len(S))):
             costs.append((sum(math.hypot(S[k][0] - u.own[1], S[k][1] - u.own[2]) for u, k in zip(U, perm)), perm))
         costs.sort()
-        if costs[1][0] - costs[0][0] >= BODY:
+        # the shortest assignment is evidence only while the robots' own poses are: none of them under an identity
+        # check (a hand move, a refused pose set), their own poses a body apart (two 9.5 cm bodies cannot be 1 cm
+        # apart: 4 Dec), and each sighting within its robot's own error shape (a robot carried 50 cm is not where its
+        # wheels left it: the hand-move case named both robots WRONG on distance alone, before this rule)
+        noise_ = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0)
+        sound = all(u.__dict__.get("id_unproven") is None for u in U) and all(
+            math.hypot(a_.own[1] - b_.own[1], a_.own[2] - b_.own[2]) >= BODY - noise_
+            for i_, a_ in enumerate(U) for b_ in U[i_ + 1:])
+        if sound:
+            for u, k in zip(U, costs[0][1]):
+                dx, dy = S[k][0] - u.own[1], S[k][1] - u.own[2]
+                dd = math.hypot(dx, dy)
+                reach = (u.shape.support(dx / dd, dy / dd) if dd > 1e-6 else u.shape.extent()) if SHAPE else self.unc(u)
+                if dd > reach + noise_:
+                    sound = False
+                    break
+        if sound and costs[1][0] - costs[0][0] >= BODY:
             self.counts["joint_assigned"] = self.counts.get("joint_assigned", 0) + 1
             for u, k in zip(U, costs[0][1]):
                 self.id_proven(u, self.t - self.fix_delay(u), S[k][0], S[k][1], "joint assignment")
@@ -2585,8 +2624,8 @@ class Controller:
         if self.pair_job is not None:
             return None
         noise = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0)
-        dmin = min(math.dist(a, b) for i, a in enumerate(S) for b in S[i + 1:])
-        want = max(ID_MOVE_CM + 1.0, _TL.PART_CM + 2.0 - dmin)
+        dmin = min([math.dist(a, b) for i, a in enumerate(S) for b in S[i + 1:]] or [12.0])
+        want = max(ID_MOVE_CM + 1.0, (_TL.PART_CM + 2.0 - dmin) if len(U) > 1 else self.rescue_ob_cm(r))
         best = None
         tried = self.__dict__.setdefault("pair_tried", {})
         for u in U:
@@ -2656,10 +2695,15 @@ class Controller:
             o.rescue_still = None
         self.id_watch_until = max(self.__dict__.get("id_watch_until", -1e9), self.t + dur)
         self.counts["pair_parts"] = self.counts.get("pair_parts", 0) + 1
-        self.event(u, "pair parted", "%s cannot be told apart by the camera: %s drives straight %s %.1f cm at 3 cm/s "
-                   "(room %.0f cm from every sighting), the other%s stand%s; the sighting that moves is %s" % (
-                       " and ".join(o.name for o in U), u.name, "backward" if rev else "forward", L, room,
-                       "s" if len(U) > 2 else "", "" if len(U) > 2 else "s", u.name))
+        if len(U) == 1:
+            self.event(u, "identity drive", "which of %d steady camera sightings it is: it drives straight %s %.1f cm "
+                       "at 3 cm/s (room %.0f cm from every one of them); the sighting that moves is %s" % (
+                           len(S), "backward" if rev else "forward", L, room, u.name))
+        else:
+            self.event(u, "pair parted", "%s cannot be told apart by the camera: %s drives straight %s %.1f cm at 3 "
+                       "cm/s (room %.0f cm from every sighting), the other%s stand%s; the sighting that moves is %s" % (
+                           " and ".join(o.name for o in U), u.name, "backward" if rev else "forward", L, room,
+                           "s" if len(U) > 2 else "", "" if len(U) > 2 else "s", u.name))
         return "p: %s drives straight %s %.1f cm so the camera sees which sighting it is" % (
             u.name, "backward" if rev else "forward", L)
 
@@ -3063,10 +3107,11 @@ class Controller:
         want = SR.clearance_cm(2.45 * (self.trust[r.name].cam_sd or 1.0), None, self.tracking, False, None) - e0 + 1.0
         L = max(RESCUE_NUDGE_CM, min(max(self.GAIN_L_CM), want))
         for rev in (False, True):
-            if r.lost is None and cam is not None:
-                ok = self.inward_ok(own, cam, h, rev, r)
-            else:
-                ok = own is not None and SR.inward_agreed(self.rect, own, own, h, reverse=rev)
+            if r.lost is not None or cam is None:
+                # a robot the camera does not have: no net travel on a guess. It stays by where it was last seen (its
+                # best guess of being found, and every cm driven blind widens its doubt): the out-and-back below
+                break
+            ok = self.inward_ok(own, cam, h, rev, r)
             if not ok:
                 continue
             sg = -1.0 if rev else 1.0

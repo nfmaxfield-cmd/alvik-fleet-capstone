@@ -244,6 +244,9 @@ class Shape:
         self.x = self.y = None         # its own pose now
         self.why = "start"
         self.gx = self.gy = 0.0        # the seen error's vector (own pose -> the camera's last spot), set at a loss
+        self.far = 0.0                 # (e25) the furthest its own pose got from the anchor since the anchor (cm)
+        self.cap_on = False            # (e25, fix 5) set by the controller (MIRLT_DOUBT_BOUND): axes capped (axes_at)
+        self.max_reach = None          # (e25, fix 5) set by the controller: the board's far corner from its pose (cm)
         self.hd_deg = None             # its heading doubt (95 %, deg) set by the controller: unknown (180) after a
                                        # correction until the camera confirms it
 
@@ -259,6 +262,7 @@ class Shape:
         self.ev = 0.0
         self.events = []
         self.s = self.ts = self.tc = self.ms = self.mc = 0.0
+        self.far = 0.0
         self.why = why
 
     def seen(self, gx, gy):
@@ -275,6 +279,8 @@ class Shape:
         if self.ax is None:
             self.anchor(0.0, x, y, h, self.base, "first pose")
         self.x, self.y, self.h = x, y, h
+        if self.ax is not None:
+            self.far = max(self.far, math.hypot(x - self.ax, y - self.ay))
         self.s += abs(ds)
         a = abs(dth)
         if spot:
@@ -346,6 +352,16 @@ class Shape:
             across = max(across, s * math.sin(min(hd, math.pi / 2)))
             back = max(back, s * (1.0 - math.cos(hd)))
             fwd = max(fwd, s * (1.0 - math.cos(hd)))      # which way is "back" is in doubt too: both ways
+        if self.cap_on:
+            # (e25, fix 5: "clipped to ... what the robot's wheels could have covered"; 4 Dec: Left's shape 149 cm and
+            # Center's 250 cm on a 122 cm board from wiggles and short steps) however many short steps and turns it
+            # made, it is no further from its anchor than the furthest its own pose got from it (far, plus what this
+            # path adds beyond the track so far), plus its wheels' measured error over the whole path (a_fwd per cm)
+            # and the measured back reach; and never past the board's far corner
+            cap = self.far + max(0.0, s - self.s) + k * (f["a_fwd"] * s + f["b_back"])
+            if self.max_reach is not None:
+                cap = min(cap, self.max_reach)
+            fwd, back, across = min(fwd, cap), min(back, cap), min(across, cap)
         return fwd, back, across
 
     def _ell(self, iso, fwd, back, across, ang):
@@ -373,7 +389,8 @@ class Shape:
     def extent(self):
         """Its largest reach in any direction from its own pose (cm): the circle that holds the whole shape."""
         i, a, b, _, off, gx, gy = self.ellipse()
-        return i + max(a + abs(off), b) + math.hypot(gx, gy)
+        v = i + max(a + abs(off), b) + math.hypot(gx, gy)
+        return min(v, self.max_reach) if (self.cap_on and self.max_reach is not None) else v
 
     def support(self, nx, ny, ell=None):
         i, a, b, ang, off, gx, gy = ell or self.ellipse()

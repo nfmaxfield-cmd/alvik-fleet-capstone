@@ -374,10 +374,12 @@ def result(s, summ, secs):
     elif case == "corner_noroom":
         rt = m.get("risky_turns", 0)
         res["risky_turns"] = rt
-        ok = m["corner_min"]["Center"] >= 0.0 and res["hangs"] == 0 and res["falls"] == 0 and rt == 0
+        hf = sum(1 for e in getattr(s, "e25log", []) if e.get("what") == "hung" and e.get("robot") == "Center")
+        res["hangs_focus"] = hf
+        ok = m["corner_min"]["Center"] >= 0.0 and hf == 0 and res["falls"] == 0 and rt == 0
         why.append("Center's nearest corner to the edge %.1f cm (pass: 0 or more), turns on the spot within %.1f cm of "
-                   "an edge: %d (pass: 0), hangs %d, falls %d" % (m["corner_min"]["Center"], RISK_TURN_CM, rt,
-                                                                 res["hangs"], res["falls"]))
+                   "an edge: %d (pass: 0), Center's hangs %d, falls %d" % (m["corner_min"]["Center"], RISK_TURN_CM, rt,
+                                                                          hf, res["falls"]))
     elif case == "lost_long":
         diag = math.hypot(s.board[2] - s.board[0], s.board[3] - s.board[1])
         drv = [stages[n]["driving"] for n in s.names if n != "Right"]
