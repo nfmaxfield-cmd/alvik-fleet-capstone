@@ -1,0 +1,4569 @@
+{
+ "30": [
+  {
+   "run": "20261130-142446",
+   "clock": "14:24",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 709
+   },
+   "drove": true,
+   "plan_s": 707.7,
+   "holds": [],
+   "held_s": 0.0,
+   "held_pct": 0.0,
+   "rejoins": 0,
+   "first_hold": null,
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -0.84,
+     "standing_roll": 0.52,
+     "rows": 24198,
+     "from_standing_p99": 1.33,
+     "from_standing_max": 2.4,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [],
+   "cam_guard_starts": 163,
+   "cam_guard_starts_heading_only": 33,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 0,
+    "nothing_from_the_laptop": 1,
+    "picture_went_dark": 2,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.84,
+    0.82
+   ],
+   "replans": [
+    [
+     4,
+     3.28
+    ],
+    [
+     2,
+     3.04
+    ]
+   ],
+   "first_plan_s": 8.6,
+   "robots": 1,
+   "credit_t": [
+    39.3,
+    52.0,
+    63.7,
+    77.1,
+    94.1,
+    105.7,
+    121.4,
+    136.5,
+    153.9,
+    167.6,
+    190.6,
+    203.3,
+    217.0,
+    230.2,
+    250.8,
+    265.5,
+    283.3,
+    303.8,
+    317.9,
+    331.1,
+    356.8,
+    368.9,
+    392.0,
+    405.2,
+    419.7,
+    435.6,
+    457.4,
+    469.5,
+    488.8,
+    502.0,
+    518.4,
+    534.4,
+    553.7,
+    584.5,
+    599.3,
+    612.7,
+    637.2,
+    657.0,
+    674.0,
+    689.0
+   ],
+   "hold_spans": []
+  },
+  {
+   "run": "20261130-144150",
+   "clock": "14:41",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 750
+   },
+   "drove": true,
+   "plan_s": 745.9,
+   "holds": [],
+   "held_s": 0.0,
+   "held_pct": 0.0,
+   "rejoins": 0,
+   "first_hold": null,
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.23,
+     "standing_roll": 0.21,
+     "rows": 25758,
+     "from_standing_p99": 1.39,
+     "from_standing_max": 4.31,
+     "rows_3deg_or_more_from_standing": 6
+    }
+   },
+   "tilt_trips": [
+    {
+     "t_run": 16.1,
+     "robot": "Alpha",
+     "info": "tilted 4.5 deg",
+     "kind": "tilt",
+     "at": [
+      181.4,
+      103.2
+     ],
+     "by_camera": true,
+     "raw_pitch_peak": 3.06,
+     "standing_pitch": -1.23,
+     "rise_deg": 4.29,
+     "speed_cms_before": 9.7,
+     "turn_dps_before": -1.0,
+     "nearest_point": "P12",
+     "nearest_point_cm": 3.6,
+     "nearest_keepout_cm": 13.7,
+     "nearest_edge_cm": 64.4,
+     "kept_out_circle": [
+      181.8,
+      103.5,
+      8.0
+     ]
+    }
+   ],
+   "dwell_s": 5.0,
+   "lost_points": [
+    {
+     "t_run": 529.3,
+     "robot": "Alpha",
+     "point": "P11",
+     "camera_cm_from_point_in_dwell": 3.0,
+     "camera_reads": 28,
+     "credited_later": false
+    }
+   ],
+   "cam_guard_resets": [
+    {
+     "t_run": 362.4,
+     "robot": "Alpha",
+     "d_cm": 0.59,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 47.2,
+     "own_heading_turned_in_last_s_deg": 45.0,
+     "s_after_a_point_credit": 2.4,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 364.7,
+     "robot": "Alpha",
+     "d_cm": 0.01,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 51.0,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 4.7,
+     "n_in_minute": 2
+    }
+   ],
+   "cam_guard_starts": 349,
+   "cam_guard_starts_heading_only": 73,
+   "words": {
+    "disagree_by_0.0_cm": 1,
+    "disagree_lines": 2,
+    "nothing_from_the_laptop": 0,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 3,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.82,
+    0.8
+   ],
+   "replans": [
+    [
+     4,
+     3.86
+    ],
+    [
+     2,
+     3.11
+    ],
+    [
+     2,
+     3.12
+    ],
+    [
+     32,
+     12.59
+    ],
+    [
+     20,
+     8.21
+    ],
+    [
+     20,
+     8.47
+    ],
+    [
+     14,
+     5.83
+    ]
+   ],
+   "first_plan_s": 11.4,
+   "robots": 1,
+   "credit_t": [
+    57.6,
+    71.7,
+    83.3,
+    96.8,
+    113.6,
+    126.0,
+    141.7,
+    157.1,
+    181.8,
+    195.5,
+    218.8,
+    231.5,
+    245.3,
+    259.3,
+    279.9,
+    294.7,
+    312.2,
+    332.7,
+    346.6,
+    360.0,
+    402.4,
+    414.6,
+    437.7,
+    451.2,
+    465.8,
+    481.9,
+    517.8,
+    551.4,
+    567.0,
+    586.5,
+    608.9,
+    624.1,
+    637.5,
+    661.7,
+    681.6,
+    698.9,
+    714.1,
+    745.9
+   ],
+   "hold_spans": []
+  },
+  {
+   "run": "20261130-150448",
+   "clock": "15:04",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 761
+   },
+   "drove": true,
+   "plan_s": 835.1,
+   "holds": [
+    {
+     "t_run": 266.3,
+     "robot": "Alpha",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 15.2,
+     "rejoined": true
+    },
+    {
+     "t_run": 368.9,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 22.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 411.3,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 32.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 463.8,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 53.2,
+     "rejoined": true
+    },
+    {
+     "t_run": 537.0,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 71.9,
+     "rejoined": true
+    },
+    {
+     "t_run": 628.9,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 72.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 761.9,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 73.0,
+     "rejoined": true
+    }
+   ],
+   "held_s": 340.1,
+   "held_pct": 40.7,
+   "rejoins": 7,
+   "first_hold": {
+    "t_run": 266.3,
+    "robot": "Alpha",
+    "why": "camera and its own pose disagreed 3 times in a minute",
+    "held_s": 15.2,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 368.9,
+     "since_rejoin_s": 87.4,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 60 D 75.82 53.46 351.24 39.40 -2.92 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 275.8,
+     "step_planned_s": 27.6,
+     "step_started_before_s": 19.1,
+     "own_speed_cms": 8.2,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      14.6
+     ]
+    },
+    {
+     "t_run": 411.3,
+     "since_rejoin_s": 20.0,
+     "since_last_step_done_s": 62.4,
+     "step_on": "fs 66 D 238.10 45.59 351.24 39.40 -2.92 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 113.3,
+     "step_planned_s": 11.3,
+     "step_started_before_s": 5.2,
+     "own_speed_cms": 8.3,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      14.7
+     ]
+    },
+    {
+     "t_run": 463.7,
+     "since_rejoin_s": 20.0,
+     "since_last_step_done_s": 114.8,
+     "step_on": "fs 78 D 273.40 43.54 351.24 39.40 -2.92 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 78.0,
+     "step_planned_s": 7.8,
+     "step_started_before_s": 4.3,
+     "own_speed_cms": 9.1,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      15.5
+     ]
+    },
+    {
+     "t_run": 537.0,
+     "since_rejoin_s": 20.0,
+     "since_last_step_done_s": 188.1,
+     "step_on": "fs 100 D 299.84 42.08 351.24 39.40 -2.92 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 51.5,
+     "step_planned_s": 5.1,
+     "step_started_before_s": 4.6,
+     "own_speed_cms": 8.6,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      15.3
+     ]
+    },
+    {
+     "t_run": 628.9,
+     "since_rejoin_s": 20.0,
+     "since_last_step_done_s": 280.0,
+     "step_on": "fs 134 D 326.49 40.42 351.24 39.39 -2.92 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 24.8,
+     "step_planned_s": 2.5,
+     "step_started_before_s": 5.4,
+     "own_speed_cms": 9.5,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      14.5
+     ]
+    },
+    {
+     "t_run": 761.9,
+     "since_rejoin_s": 61.0,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 172 D 354.52 37.89 147.19 133.76 155.18 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 228.4,
+     "step_planned_s": 22.8,
+     "step_started_before_s": 6.4,
+     "own_speed_cms": 8.5,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      15.4,
+      14.0
+     ]
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -0.85,
+     "standing_roll": 0.7,
+     "rows": 28113,
+     "from_standing_p99": 1.25,
+     "from_standing_max": 3.28,
+     "rows_3deg_or_more_from_standing": 2
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 256.1,
+     "robot": "Alpha",
+     "d_cm": 0.77,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 68.6,
+     "own_heading_turned_in_last_s_deg": 66.0,
+     "s_after_a_point_credit": 2.0,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 263.4,
+     "robot": "Alpha",
+     "d_cm": 0.57,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 25.7,
+     "own_heading_turned_in_last_s_deg": 54.0,
+     "s_after_a_point_credit": 9.3,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 266.3,
+     "robot": "Alpha",
+     "d_cm": 0.07,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 33.0,
+     "own_heading_turned_in_last_s_deg": 26.0,
+     "s_after_a_point_credit": 12.2,
+     "n_in_minute": 3
+    },
+    {
+     "t_run": 725.3,
+     "robot": "Alpha",
+     "d_cm": 0.43,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 51.6,
+     "own_heading_turned_in_last_s_deg": 60.0,
+     "s_after_a_point_credit": 2.3,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 728.1,
+     "robot": "Alpha",
+     "d_cm": 0.02,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 58.4,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 5.1,
+     "n_in_minute": 2
+    }
+   ],
+   "cam_guard_starts": 215,
+   "cam_guard_starts_heading_only": 30,
+   "words": {
+    "disagree_by_0.0_cm": 1,
+    "disagree_lines": 5,
+    "nothing_from_the_laptop": 8,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 2,
+    "no_github_token": false,
+    "refit_started": false,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": false,
+    "pose_timeline.csv": false,
+    "line_check.png": false
+   },
+   "card_gb": [
+    0.8,
+    0.79
+   ],
+   "replans": [
+    [
+     4,
+     4.14
+    ],
+    [
+     2,
+     3.25
+    ],
+    [
+     0,
+     2.93
+    ],
+    [
+     2,
+     3.12
+    ],
+    [
+     30,
+     14.59
+    ],
+    [
+     30,
+     14.74
+    ],
+    [
+     30,
+     15.55
+    ],
+    [
+     30,
+     15.27
+    ],
+    [
+     30,
+     14.5
+    ],
+    [
+     30,
+     14.63
+    ],
+    [
+     29,
+     15.44
+    ],
+    [
+     29,
+     14.04
+    ]
+   ],
+   "first_plan_s": 18.5,
+   "robots": 1,
+   "credit_t": [
+    23.2,
+    39.7,
+    74.5,
+    130.8,
+    163.4,
+    195.0,
+    223.1,
+    254.1,
+    310.0,
+    336.6,
+    723.0
+   ],
+   "hold_spans": [
+    [
+     266.3,
+     281.5
+    ],
+    [
+     368.9,
+     391.3
+    ],
+    [
+     411.3,
+     443.7
+    ],
+    [
+     463.8,
+     517.0
+    ],
+    [
+     537.0,
+     608.9
+    ],
+    [
+     628.9,
+     700.9
+    ],
+    [
+     761.9,
+     834.9
+    ]
+   ]
+  },
+  {
+   "run": "20261130-152427",
+   "clock": "15:24",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 1585
+   },
+   "drove": true,
+   "plan_s": 1667.3,
+   "holds": [
+    {
+     "t_run": 638.2,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 3.1 cm blind error) reaches 0.3 cm past an edg",
+     "held_s": 20.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 692.9,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 23.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 781.9,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 32.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 961.1,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 51.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 1142.3,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 71.6,
+     "rejoined": true
+    },
+    {
+     "t_run": 1278.5,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 73.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 1404.7,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 53 s after it rejoined",
+     "held_s": 71.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 1546.2,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 72.3,
+     "rejoined": true
+    }
+   ],
+   "held_s": 416.0,
+   "held_pct": 25.0,
+   "rejoins": 8,
+   "first_hold": {
+    "t_run": 638.2,
+    "robot": "Alpha",
+    "why": "with no camera seeing it, its possible-locations circle (body + 3.1 cm blind error) reaches 0.3 cm past an edg",
+    "held_s": 20.1,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 692.9,
+     "since_rejoin_s": 34.6,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 120 D 366.09 11.32 183.22 64.29 163.85 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 190.4,
+     "step_planned_s": 19.0,
+     "step_started_before_s": 19.9,
+     "own_speed_cms": 8.1,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      11.4
+     ]
+    },
+    {
+     "t_run": 781.9,
+     "since_rejoin_s": 65.5,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 135 D 43.18 146.05 232.35 150.93 1.48 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 189.2,
+     "step_planned_s": 18.9,
+     "step_started_before_s": 19.3,
+     "own_speed_cms": 8.7,
+     "moving": true,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 961.1,
+     "since_rejoin_s": 146.9,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 176 D 137.16 27.94 312.31 48.17 6.59 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 176.3,
+     "step_planned_s": 17.6,
+     "step_started_before_s": 19.2,
+     "own_speed_cms": 8.6,
+     "moving": true,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 1142.3,
+     "since_rejoin_s": 130.1,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 222 D 170.18 18.41 46.07 126.01 139.08 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 164.3,
+     "step_planned_s": 16.4,
+     "step_started_before_s": 19.3,
+     "own_speed_cms": 9.0,
+     "moving": true,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 1278.5,
+     "since_rejoin_s": 64.6,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 266 D 63.50 13.34 249.79 77.26 18.94 10.00 0 95.80",
+     "step_kind": "D",
+     "step_len_cm": 197.0,
+     "step_planned_s": 19.7,
+     "step_started_before_s": 19.3,
+     "own_speed_cms": 8.5,
+     "moving": true,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 1404.7,
+     "since_rejoin_s": 52.7,
+     "since_last_step_done_s": 4.9,
+     "step_on": null,
+     "step_kind": null,
+     "step_len_cm": null,
+     "step_planned_s": null,
+     "step_started_before_s": null,
+     "own_speed_cms": 0.1,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      4.9
+     ]
+    },
+    {
+     "t_run": 1546.1,
+     "since_rejoin_s": 69.9,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 361 D 83.82 95.25 316.76 137.03 10.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 236.7,
+     "step_planned_s": 23.7,
+     "step_started_before_s": 19.3,
+     "own_speed_cms": 9.3,
+     "moving": true,
+     "replan_in_last_25s_cpu": []
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.33,
+     "standing_roll": 0.28,
+     "rows": 57279,
+     "from_standing_p99": 1.39,
+     "from_standing_max": 4.93,
+     "rows_3deg_or_more_from_standing": 49
+    }
+   },
+   "tilt_trips": [
+    {
+     "t_run": 576.8,
+     "robot": "Alpha",
+     "info": "tilted 4.1 deg",
+     "kind": "tilt",
+     "at": [
+      348.4,
+      108.5
+     ],
+     "by_camera": true,
+     "raw_pitch_peak": 3.6,
+     "standing_pitch": -1.33,
+     "rise_deg": 4.93,
+     "speed_cms_before": 0.1,
+     "turn_dps_before": 73.0,
+     "nearest_point": "P37",
+     "nearest_point_cm": 2.0,
+     "nearest_keepout_cm": 21.3,
+     "nearest_edge_cm": 47.8,
+     "kept_out_circle": [
+      353.2,
+      108.3,
+      8.0
+     ]
+    },
+    {
+     "t_run": 1396.4,
+     "robot": "Alpha",
+     "info": "tilted 4.4 deg",
+     "kind": "tilt",
+     "at": [
+      225.2,
+      50.9
+     ],
+     "by_camera": true,
+     "raw_pitch_peak": 3.29,
+     "standing_pitch": -1.33,
+     "rise_deg": 4.62,
+     "speed_cms_before": 0.5,
+     "turn_dps_before": 0.0,
+     "nearest_point": "P26",
+     "nearest_point_cm": 2.4,
+     "nearest_keepout_cm": 30.5,
+     "nearest_edge_cm": 50.9,
+     "kept_out_circle": [
+      223.7,
+      50.6,
+      8.0
+     ]
+    }
+   ],
+   "dwell_s": 5.0,
+   "lost_points": [
+    {
+     "t_run": 889.0,
+     "robot": "Alpha",
+     "point": "P30",
+     "camera_cm_from_point_in_dwell": 1.2,
+     "camera_reads": 37,
+     "credited_later": false
+    }
+   ],
+   "cam_guard_resets": [
+    {
+     "t_run": 625.3,
+     "robot": "Alpha",
+     "d_cm": 0.68,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 44.7,
+     "own_heading_turned_in_last_s_deg": 41.0,
+     "s_after_a_point_credit": 2.5,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 635.9,
+     "robot": "Alpha",
+     "d_cm": 0.3,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 49.6,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 13.1,
+     "n_in_minute": 2
+    }
+   ],
+   "cam_guard_starts": 499,
+   "cam_guard_starts_heading_only": 56,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 2,
+    "nothing_from_the_laptop": 9,
+    "picture_went_dark": 2,
+    "time_limit_line": 2,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 4
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.79,
+    0.75
+   ],
+   "replans": [
+    [
+     4,
+     4.76
+    ],
+    [
+     2,
+     3.65
+    ],
+    [
+     2,
+     3.49
+    ],
+    [
+     0,
+     10.56
+    ],
+    [
+     20,
+     11.43
+    ],
+    [
+     20,
+     8.52
+    ],
+    [
+     18,
+     9.24
+    ],
+    [
+     13,
+     7.31
+    ],
+    [
+     7,
+     5.06
+    ],
+    [
+     5,
+     4.57
+    ],
+    [
+     5,
+     4.42
+    ],
+    [
+     3,
+     4.88
+    ],
+    [
+     3,
+     4.78
+    ],
+    [
+     1,
+     3.12
+    ]
+   ],
+   "first_plan_s": 14.1,
+   "robots": 1,
+   "credit_t": [
+    23.7,
+    39.9,
+    75.0,
+    131.1,
+    164.3,
+    196.0,
+    223.8,
+    254.2,
+    281.9,
+    308.5,
+    349.5,
+    384.9,
+    410.1,
+    466.6,
+    500.7,
+    515.0,
+    535.0,
+    576.2,
+    622.8,
+    739.0,
+    759.2,
+    834.6,
+    862.3,
+    912.8,
+    939.1,
+    1027.6,
+    1040.8,
+    1055.9,
+    1080.2,
+    1099.4,
+    1120.5,
+    1232.9,
+    1256.6,
+    1373.4,
+    1386.8,
+    1523.4,
+    1637.1
+   ],
+   "hold_spans": [
+    [
+     638.2,
+     658.3
+    ],
+    [
+     692.9,
+     716.4
+    ],
+    [
+     781.9,
+     814.3
+    ],
+    [
+     961.1,
+     1012.2
+    ],
+    [
+     1142.3,
+     1213.9
+    ],
+    [
+     1278.5,
+     1352.0
+    ],
+    [
+     1404.7,
+     1476.2
+    ],
+    [
+     1546.2,
+     1618.5
+    ]
+   ]
+  },
+  {
+   "run": "20261130-161312",
+   "clock": "16:13",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 744
+   },
+   "drove": true,
+   "plan_s": 845.5,
+   "holds": [
+    {
+     "t_run": 155.4,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible error (its error shape: 4.65, body and stop) could reach an edge (0.2 c",
+     "held_s": 13.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 169.3,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible error (its error shape: 4.65, body and stop) could reach an edge (0.5 c",
+     "held_s": 14.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 184.6,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible error (its error shape: 4.65, body and stop) could reach an edge (0.5 c",
+     "held_s": 14.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 201.7,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible error (its error shape: 4.65, body and stop) could reach an edge (0.5 c",
+     "held_s": 13.6,
+     "rejoined": true
+    },
+    {
+     "t_run": 261.3,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 21.6,
+     "rejoined": true
+    },
+    {
+     "t_run": 315.6,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 32.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 390.3,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 51.3,
+     "rejoined": true
+    },
+    {
+     "t_run": 493.2,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 71.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 612.5,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 72.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 729.9,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 72.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 845.5,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 0.0,
+     "rejoined": false
+    }
+   ],
+   "held_s": 376.0,
+   "held_pct": 44.5,
+   "rejoins": 10,
+   "first_hold": {
+    "t_run": 155.4,
+    "robot": "Alpha",
+    "why": "with no camera seeing it, its possible error (its error shape: 4.65, body and stop) could reach an edge (0.2 c",
+    "held_s": 13.0,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 261.3,
+     "since_rejoin_s": 46.1,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 30 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 315.6,
+     "since_rejoin_s": 32.6,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 40 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 390.2,
+     "since_rejoin_s": 42.7,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 55 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 493.1,
+     "since_rejoin_s": 51.6,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 82 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 612.5,
+     "since_rejoin_s": 47.9,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 120 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 729.9,
+     "since_rejoin_s": 45.2,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 158 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 845.5,
+     "since_rejoin_s": 43.6,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 195 W 30000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 30.0,
+     "step_started_before_s": 20.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.35,
+     "standing_roll": 0.08,
+     "rows": 28775,
+     "from_standing_p99": 1.12,
+     "from_standing_max": 2.1,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 30.0,
+   "lost_points": [],
+   "cam_guard_resets": [],
+   "cam_guard_starts": 32,
+   "cam_guard_starts_heading_only": 17,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 0,
+    "nothing_from_the_laptop": 10,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.75,
+    0.73
+   ],
+   "replans": [
+    [
+     0,
+     3.43
+    ],
+    [
+     0,
+     3.52
+    ],
+    [
+     0,
+     3.6
+    ],
+    [
+     4,
+     3.92
+    ],
+    [
+     2,
+     3.63
+    ],
+    [
+     2,
+     3.79
+    ],
+    [
+     34,
+     14.81
+    ],
+    [
+     33,
+     13.99
+    ],
+    [
+     32,
+     13.45
+    ],
+    [
+     31,
+     13.61
+    ],
+    [
+     30,
+     13.41
+    ]
+   ],
+   "first_plan_s": 14.1,
+   "robots": 1,
+   "credit_t": [
+    52.2,
+    92.9,
+    134.4,
+    286.9,
+    362.6,
+    455.8,
+    578.3,
+    698.5,
+    815.5
+   ],
+   "hold_spans": [
+    [
+     155.4,
+     168.4
+    ],
+    [
+     169.3,
+     183.8
+    ],
+    [
+     184.6,
+     199.0
+    ],
+    [
+     201.7,
+     215.3
+    ],
+    [
+     261.3,
+     282.9
+    ],
+    [
+     315.6,
+     347.6
+    ],
+    [
+     390.3,
+     441.6
+    ],
+    [
+     493.2,
+     564.6
+    ],
+    [
+     612.5,
+     684.6
+    ],
+    [
+     729.9,
+     801.9
+    ],
+    [
+     845.5,
+     845.5
+    ]
+   ]
+  }
+ ],
+ "23": [
+  {
+   "run": "20261123-121029",
+   "clock": "12:10",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 244
+   },
+   "drove": true,
+   "plan_s": 117.6,
+   "holds": [
+    {
+     "t_run": 41.3,
+     "robot": "Bravo",
+     "why": "recovering (veer: its error shape (3.2 cm at most) would reach an edge within its next moves)",
+     "held_s": 3.3,
+     "rejoined": true
+    }
+   ],
+   "held_s": 3.3,
+   "held_pct": 2.8,
+   "rejoins": 1,
+   "first_hold": {
+    "t_run": 41.3,
+    "robot": "Bravo",
+    "why": "recovering (veer: its error shape (3.2 cm at most) would reach an edge within its next moves)",
+    "held_s": 3.3,
+    "rejoined": true
+   },
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -0.84,
+     "standing_roll": 0.88,
+     "rows": 4267,
+     "from_standing_p99": 1.4,
+     "from_standing_max": 1.91,
+     "rows_3deg_or_more_from_standing": 0
+    },
+    "Bravo": {
+     "standing_pitch": -1.27,
+     "standing_roll": 0.19,
+     "rows": 4075,
+     "from_standing_p99": 1.54,
+     "from_standing_max": 2.17,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [],
+   "cam_guard_starts": 158,
+   "cam_guard_starts_heading_only": 8,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 0,
+    "nothing_from_the_laptop": 0,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.78,
+    0.77
+   ],
+   "replans": [
+    [
+     null,
+     4.92
+    ],
+    [
+     4,
+     3.86
+    ],
+    [
+     1,
+     3.44
+    ]
+   ],
+   "first_plan_s": 15.3,
+   "robots": 2,
+   "credit_t": [
+    41.2,
+    63.0,
+    65.0,
+    75.4,
+    80.5,
+    100.7
+   ],
+   "hold_spans": [
+    [
+     41.3,
+     44.6
+    ]
+   ]
+  },
+  {
+   "run": "20261123-121948",
+   "clock": "12:19",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 890
+   },
+   "drove": true,
+   "plan_s": 437.1,
+   "holds": [
+    {
+     "t_run": 45.6,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (19.7 cm at most) would reach an edge within its next moves)",
+     "held_s": 4.1,
+     "rejoined": true
+    }
+   ],
+   "held_s": 4.1,
+   "held_pct": 0.9,
+   "rejoins": 1,
+   "first_hold": {
+    "t_run": 45.6,
+    "robot": "Alpha",
+    "why": "recovering (veer: its error shape (19.7 cm at most) would reach an edge within its next moves)",
+    "held_s": 4.1,
+    "rejoined": true
+   },
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Bravo": {
+     "standing_pitch": -1.5,
+     "standing_roll": 0.24,
+     "rows": 15193,
+     "from_standing_p99": 1.37,
+     "from_standing_max": 3.83,
+     "rows_3deg_or_more_from_standing": 2
+    },
+    "Alpha": {
+     "standing_pitch": -1.08,
+     "standing_roll": 0.63,
+     "rows": 15271,
+     "from_standing_p99": 3.39,
+     "from_standing_max": 5.06,
+     "rows_3deg_or_more_from_standing": 181
+    }
+   },
+   "tilt_trips": [
+    {
+     "t_run": 19.1,
+     "robot": "Alpha",
+     "info": "standing tilt 3.4 deg for 2.0 s (tilted: a wheel over an edge?)",
+     "kind": "tilt",
+     "at": [
+      57.8,
+      86.6
+     ],
+     "by_camera": true,
+     "raw_pitch_peak": 2.5,
+     "standing_pitch": -1.08,
+     "rise_deg": 3.58,
+     "speed_cms_before": 0.0,
+     "turn_dps_before": 0.0,
+     "nearest_point": "P06",
+     "nearest_point_cm": 25.2,
+     "nearest_keepout_cm": 3.2,
+     "nearest_edge_cm": 57.8,
+     "kept_out_circle": [
+      52.8,
+      85.7,
+      8.0
+     ]
+    }
+   ],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 274.8,
+     "robot": "Bravo",
+     "d_cm": 8.61,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.4,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 8.1,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 282.2,
+     "robot": "Bravo",
+     "d_cm": 12.43,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.2,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 5.4,
+     "n_in_minute": 2
+    }
+   ],
+   "cam_guard_starts": 608,
+   "cam_guard_starts_heading_only": 47,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 2,
+    "nothing_from_the_laptop": 3,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.77,
+    0.75
+   ],
+   "replans": [
+    [
+     4,
+     5.03
+    ],
+    [
+     4,
+     4.86
+    ],
+    [
+     4,
+     4.51
+    ],
+    [
+     2,
+     3.4
+    ],
+    [
+     null,
+     4.61
+    ],
+    [
+     4,
+     3.99
+    ],
+    [
+     34,
+     13.84
+    ],
+    [
+     13,
+     6.98
+    ],
+    [
+     13,
+     6.42
+    ]
+   ],
+   "first_plan_s": 14.6,
+   "robots": 2,
+   "credit_t": [
+    19.9,
+    36.7,
+    49.6,
+    74.4,
+    104.2,
+    119.6,
+    141.0,
+    154.0,
+    154.0,
+    168.5,
+    168.8,
+    181.3,
+    181.9,
+    203.1,
+    207.3,
+    217.4,
+    230.6,
+    235.4,
+    248.6,
+    251.3,
+    264.2,
+    266.7,
+    276.8,
+    294.4,
+    304.9,
+    311.1,
+    318.4,
+    325.3,
+    338.2,
+    340.6,
+    352.3,
+    358.2,
+    371.5,
+    386.0,
+    409.8,
+    423.1
+   ],
+   "hold_spans": [
+    [
+     45.6,
+     49.7
+    ]
+   ]
+  },
+  {
+   "run": "20261123-123323",
+   "clock": "12:33",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 0
+   },
+   "drove": false
+  },
+  {
+   "run": "20261123-123706",
+   "clock": "12:37",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 514
+   },
+   "drove": true,
+   "plan_s": 252.0,
+   "holds": [],
+   "held_s": 0.0,
+   "held_pct": 0.0,
+   "rejoins": 0,
+   "first_hold": null,
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Bravo": {
+     "standing_pitch": -1.49,
+     "standing_roll": 0.16,
+     "rows": 9010,
+     "from_standing_p99": 1.77,
+     "from_standing_max": 2.59,
+     "rows_3deg_or_more_from_standing": 0
+    },
+    "Alpha": {
+     "standing_pitch": -1.07,
+     "standing_roll": 0.47,
+     "rows": 9128,
+     "from_standing_p99": 1.58,
+     "from_standing_max": 2.9,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [],
+   "cam_guard_starts": 303,
+   "cam_guard_starts_heading_only": 28,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 0,
+    "nothing_from_the_laptop": 2,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.75,
+    0.74
+   ],
+   "replans": [],
+   "first_plan_s": 15.3,
+   "robots": 2,
+   "credit_t": [
+    10.0,
+    18.7,
+    22.6,
+    28.7,
+    32.8,
+    38.6,
+    42.6,
+    49.9,
+    53.7,
+    60.8,
+    68.5,
+    81.0,
+    81.9,
+    92.0,
+    95.0,
+    101.5,
+    105.6,
+    112.0,
+    116.1,
+    123.2,
+    127.0,
+    133.2,
+    137.7,
+    143.2,
+    149.3,
+    157.7,
+    159.6,
+    167.9,
+    169.6,
+    176.2,
+    181.8,
+    187.2,
+    194.5,
+    199.0,
+    211.1,
+    215.9,
+    221.8,
+    229.0,
+    231.8,
+    239.6
+   ],
+   "hold_spans": []
+  },
+  {
+   "run": "20261123-124742",
+   "clock": "12:47",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 762
+   },
+   "drove": true,
+   "plan_s": 470.3,
+   "holds": [
+    {
+     "t_run": 60.3,
+     "robot": "Bravo",
+     "why": "recovering (veer: its error shape (3.9 cm at most) would reach an edge within its next moves)",
+     "held_s": 4.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 70.9,
+     "robot": "Bravo",
+     "why": "recovering (veer: its error shape (3.9 cm at most) would reach an edge within its next moves)",
+     "held_s": 5.3,
+     "rejoined": true
+    },
+    {
+     "t_run": 112.9,
+     "robot": "Bravo",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 50.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 165.7,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (3.8 cm at most) would reach an edge within its next moves)",
+     "held_s": 3.3,
+     "rejoined": true
+    },
+    {
+     "t_run": 169.5,
+     "robot": "Alpha",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 93.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 263.8,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (4.0 cm at most) would reach an edge within its next moves)",
+     "held_s": 4.2,
+     "rejoined": true
+    },
+    {
+     "t_run": 278.8,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (4.7 cm at most) would reach an edge within its next moves)",
+     "held_s": 5.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 289.0,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (4.1 cm at most) would reach an edge within its next moves)",
+     "held_s": 2.7,
+     "rejoined": true
+    },
+    {
+     "t_run": 304.9,
+     "robot": "Bravo",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 165.4,
+     "rejoined": false
+    },
+    {
+     "t_run": 329.8,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.4 cm blind error) reaches 6.1 cm past an ed",
+     "held_s": 22.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 354.3,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.4 cm blind error) reaches 6.1 cm past an ed",
+     "held_s": 26.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 382.4,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.5 cm blind error) reaches 6.3 cm past an ed",
+     "held_s": 25.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 408.9,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.5 cm blind error) reaches 6.3 cm past an ed",
+     "held_s": 26.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 436.3,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.4 cm blind error) reaches 6.4 cm past an ed",
+     "held_s": 32.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 470.3,
+     "robot": "Alpha",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.4 cm blind error) reaches 6.7 cm past an ed",
+     "held_s": 0.0,
+     "rejoined": false
+    }
+   ],
+   "held_s": 467.1,
+   "held_pct": 99.3,
+   "rejoins": 13,
+   "first_hold": {
+    "t_run": 60.3,
+    "robot": "Bravo",
+    "why": "recovering (veer: its error shape (3.9 cm at most) would reach an edge within its next moves)",
+    "held_s": 4.1,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 169.5,
+     "since_rejoin_s": 0.5,
+     "since_last_step_done_s": 0.6,
+     "step_on": null,
+     "step_kind": null,
+     "step_len_cm": null,
+     "step_planned_s": null,
+     "step_started_before_s": null,
+     "own_speed_cms": 14.6,
+     "moving": true,
+     "replan_in_last_25s_cpu": [
+      20.7
+     ]
+    }
+   ],
+   "tilt_rows": {
+    "Bravo": {
+     "standing_pitch": -1.52,
+     "standing_roll": 0.04,
+     "rows": 17559,
+     "from_standing_p99": 1.08,
+     "from_standing_max": 3.29,
+     "rows_3deg_or_more_from_standing": 2
+    },
+    "Alpha": {
+     "standing_pitch": -0.85,
+     "standing_roll": 0.78,
+     "rows": 15347,
+     "from_standing_p99": 1.08,
+     "from_standing_max": 2.07,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 69.2,
+     "robot": "Bravo",
+     "d_cm": 6.43,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.0,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 9.8,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 85.7,
+     "robot": "Bravo",
+     "d_cm": 10.25,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.4,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 26.2,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 112.8,
+     "robot": "Bravo",
+     "d_cm": 11.26,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.4,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 0.7,
+     "n_in_minute": 3
+    },
+    {
+     "t_run": 272.6,
+     "robot": "Alpha",
+     "d_cm": 6.44,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.4,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 160.6,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 289.6,
+     "robot": "Bravo",
+     "d_cm": 7.27,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.6,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 177.5,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 292.4,
+     "robot": "Bravo",
+     "d_cm": 11.73,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.5,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 180.4,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 304.9,
+     "robot": "Bravo",
+     "d_cm": 8.85,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.7,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 192.9,
+     "n_in_minute": 3
+    }
+   ],
+   "cam_guard_starts": 142,
+   "cam_guard_starts_heading_only": 8,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 7,
+    "nothing_from_the_laptop": 36,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 27,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.74,
+    0.72
+   ],
+   "replans": [
+    [
+     null,
+     8.91
+    ],
+    [
+     2,
+     4.78
+    ],
+    [
+     null,
+     6.65
+    ],
+    [
+     4,
+     5.21
+    ],
+    [
+     4,
+     5.19
+    ],
+    [
+     15,
+     16.41
+    ],
+    [
+     2,
+     6.1
+    ],
+    [
+     31,
+     20.73
+    ],
+    [
+     31,
+     17.7
+    ],
+    [
+     30,
+     16.37
+    ],
+    [
+     30,
+     16.12
+    ],
+    [
+     30,
+     14.75
+    ],
+    [
+     30,
+     14.25
+    ],
+    [
+     30,
+     10.84
+    ],
+    [
+     44,
+     24.82
+    ],
+    [
+     14,
+     18.45
+    ],
+    [
+     0,
+     13.86
+    ],
+    [
+     0,
+     8.91
+    ],
+    [
+     0,
+     8.76
+    ],
+    [
+     0,
+     9.88
+    ],
+    [
+     0,
+     14.88
+    ]
+   ],
+   "first_plan_s": 23.5,
+   "robots": 2,
+   "credit_t": [
+    26.1,
+    31.2,
+    40.4,
+    45.9,
+    59.5,
+    96.5,
+    102.8,
+    112.0
+   ],
+   "hold_spans": [
+    [
+     60.3,
+     64.4
+    ],
+    [
+     70.9,
+     76.2
+    ],
+    [
+     112.9,
+     163.7
+    ],
+    [
+     165.7,
+     169.0
+    ],
+    [
+     169.5,
+     262.9
+    ],
+    [
+     263.8,
+     268.0
+    ],
+    [
+     278.8,
+     284.3
+    ],
+    [
+     289.0,
+     291.7
+    ],
+    [
+     304.9,
+     470.3
+    ],
+    [
+     329.8,
+     351.8
+    ],
+    [
+     354.3,
+     380.8
+    ],
+    [
+     382.4,
+     407.4
+    ],
+    [
+     408.9,
+     435.4
+    ],
+    [
+     436.3,
+     468.8
+    ],
+    [
+     470.3,
+     470.3
+    ]
+   ]
+  },
+  {
+   "run": "20261123-140510",
+   "clock": "14:05",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 1258
+   },
+   "drove": true,
+   "plan_s": 670.7,
+   "holds": [
+    {
+     "t_run": 108.8,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (4.1 cm at most) would reach an edge within its next moves)",
+     "held_s": 4.3,
+     "rejoined": true
+    },
+    {
+     "t_run": 118.3,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (4.5 cm at most) would reach an edge within its next moves)",
+     "held_s": 2.7,
+     "rejoined": true
+    },
+    {
+     "t_run": 312.7,
+     "robot": "Bravo",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 19.2,
+     "rejoined": true
+    },
+    {
+     "t_run": 359.6,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 21.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 414.0,
+     "robot": "Bravo",
+     "why": "heard again, but nothing moved on for 33 s after it rejoined",
+     "held_s": 31.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 549.8,
+     "robot": "Bravo",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 54.0,
+     "rejoined": true
+    }
+   ],
+   "held_s": 133.4,
+   "held_pct": 19.9,
+   "rejoins": 6,
+   "first_hold": {
+    "t_run": 108.8,
+    "robot": "Alpha",
+    "why": "recovering (veer: its error shape (4.1 cm at most) would reach an edge within its next moves)",
+    "held_s": 4.3,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 359.6,
+     "since_rejoin_s": 27.8,
+     "since_last_step_done_s": 42.7,
+     "step_on": "fs 67 D 276.86 66.67 231.54 22.53 -135.75 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 63.3,
+     "step_planned_s": 6.3,
+     "step_started_before_s": 49.4,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 414.0,
+     "since_rejoin_s": 33.0,
+     "since_last_step_done_s": 46.1,
+     "step_on": "fs 67 D 276.86 66.67 231.54 22.53 -135.75 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 63.3,
+     "step_planned_s": 6.3,
+     "step_started_before_s": 103.8,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      32.9
+     ]
+    },
+    {
+     "t_run": 549.8,
+     "since_rejoin_s": 104.0,
+     "since_last_step_done_s": 20.0,
+     "step_on": null,
+     "step_kind": null,
+     "step_len_cm": null,
+     "step_planned_s": null,
+     "step_started_before_s": null,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.14,
+     "standing_roll": 0.48,
+     "rows": 24345,
+     "from_standing_p99": 1.25,
+     "from_standing_max": 3.19,
+     "rows_3deg_or_more_from_standing": 3
+    },
+    "Bravo": {
+     "standing_pitch": -1.41,
+     "standing_roll": 0.07,
+     "rows": 23451,
+     "from_standing_p99": 1.24,
+     "from_standing_max": 2.37,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 131.6,
+     "robot": "Alpha",
+     "d_cm": 10.65,
+     "by": "place",
+     "cam_minus_own_heading_deg": 7.4,
+     "own_heading_turned_in_last_s_deg": 13.0,
+     "s_after_a_point_credit": 23.5,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 256.4,
+     "robot": "Bravo",
+     "d_cm": 9.37,
+     "by": "place",
+     "cam_minus_own_heading_deg": 2.9,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 5.8,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 287.8,
+     "robot": "Bravo",
+     "d_cm": 8.11,
+     "by": "place",
+     "cam_minus_own_heading_deg": 3.4,
+     "own_heading_turned_in_last_s_deg": 2.0,
+     "s_after_a_point_credit": 6.5,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 312.7,
+     "robot": "Bravo",
+     "d_cm": 9.98,
+     "by": "place",
+     "cam_minus_own_heading_deg": 2.3,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 6.8,
+     "n_in_minute": 3
+    }
+   ],
+   "cam_guard_starts": 638,
+   "cam_guard_starts_heading_only": 22,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 4,
+    "nothing_from_the_laptop": 25,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 3,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.72,
+    0.69
+   ],
+   "replans": [
+    [
+     null,
+     5.36
+    ],
+    [
+     2,
+     5.04
+    ],
+    [
+     null,
+     4.28
+    ],
+    [
+     4,
+     4.73
+    ],
+    [
+     4,
+     3.38
+    ],
+    [
+     24,
+     12.74
+    ],
+    [
+     14,
+     8.84
+    ],
+    [
+     12,
+     7.63
+    ],
+    [
+     9,
+     7.74
+    ],
+    [
+     9,
+     6.21
+    ],
+    [
+     9,
+     32.9
+    ],
+    [
+     9,
+     6.41
+    ],
+    [
+     8,
+     9.54
+    ],
+    [
+     4,
+     4.63
+    ],
+    [
+     1,
+     12.24
+    ],
+    [
+     2,
+     3.9
+    ]
+   ],
+   "first_plan_s": 15.4,
+   "robots": 2,
+   "credit_t": [
+    22.9,
+    32.1,
+    36.3,
+    46.0,
+    58.3,
+    59.7,
+    72.2,
+    72.8,
+    89.2,
+    90.6,
+    102.5,
+    108.1,
+    144.3,
+    155.9,
+    162.6,
+    175.7,
+    184.7,
+    196.0,
+    209.1,
+    209.8,
+    221.7,
+    226.3,
+    235.9,
+    242.9,
+    250.6,
+    271.0,
+    281.4,
+    301.2,
+    305.8,
+    317.0,
+    427.2,
+    474.4,
+    494.7,
+    512.1,
+    527.2,
+    560.4,
+    579.2,
+    616.3,
+    631.6,
+    645.7
+   ],
+   "hold_spans": [
+    [
+     108.8,
+     113.1
+    ],
+    [
+     118.3,
+     121.0
+    ],
+    [
+     312.7,
+     331.9
+    ],
+    [
+     359.6,
+     381.0
+    ],
+    [
+     414.0,
+     445.8
+    ],
+    [
+     549.8,
+     603.8
+    ]
+   ]
+  },
+  {
+   "run": "20261123-143351",
+   "clock": "14:33",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 2438
+   },
+   "drove": true,
+   "plan_s": 1325.9,
+   "holds": [
+    {
+     "t_run": 86.2,
+     "robot": "Bravo",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 52.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 144.2,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 31.7,
+     "rejoined": true
+    },
+    {
+     "t_run": 183.3,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 33.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 222.3,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 51.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 280.1,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 73.7,
+     "rejoined": true
+    },
+    {
+     "t_run": 359.2,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 71.9,
+     "rejoined": true
+    },
+    {
+     "t_run": 436.7,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 73.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 515.6,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 73.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 593.9,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 73.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 672.1,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 72.5,
+     "rejoined": true
+    },
+    {
+     "t_run": 749.6,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 576.3,
+     "rejoined": false
+    }
+   ],
+   "held_s": 1182.6,
+   "held_pct": 89.2,
+   "rejoins": 10,
+   "first_hold": {
+    "t_run": 86.2,
+    "robot": "Bravo",
+    "why": "camera and its own pose disagreed 3 times in a minute",
+    "held_s": 52.1,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 144.2,
+     "since_rejoin_s": 5.9,
+     "since_last_step_done_s": 26.7,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 63.4,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      17.7
+     ]
+    },
+    {
+     "t_run": 183.3,
+     "since_rejoin_s": 7.4,
+     "since_last_step_done_s": 65.8,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 102.5,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      19.2
+     ]
+    },
+    {
+     "t_run": 222.2,
+     "since_rejoin_s": 5.9,
+     "since_last_step_done_s": 104.8,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 141.4,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      21.8
+     ]
+    },
+    {
+     "t_run": 280.1,
+     "since_rejoin_s": 6.0,
+     "since_last_step_done_s": 19.4,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 199.3,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 359.2,
+     "since_rejoin_s": 5.5,
+     "since_last_step_done_s": 30.2,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 278.4,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 436.7,
+     "since_rejoin_s": 5.5,
+     "since_last_step_done_s": 21.1,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 355.8,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 515.6,
+     "since_rejoin_s": 5.6,
+     "since_last_step_done_s": 20.7,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 434.8,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 593.9,
+     "since_rejoin_s": 5.3,
+     "since_last_step_done_s": 23.6,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 513.1,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 672.1,
+     "since_rejoin_s": 5.1,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 591.3,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    },
+    {
+     "t_run": 749.6,
+     "since_rejoin_s": 5.0,
+     "since_last_step_done_s": 17.5,
+     "step_on": "fs 27 D 346.50 97.50 317.87 136.66 126.17 10.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 48.5,
+     "step_planned_s": 4.9,
+     "step_started_before_s": 668.8,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.2,
+     "standing_roll": 0.46,
+     "rows": 47867,
+     "from_standing_p99": 1.29,
+     "from_standing_max": 2.52,
+     "rows_3deg_or_more_from_standing": 0
+    },
+    "Bravo": {
+     "standing_pitch": -1.46,
+     "standing_roll": 0.12,
+     "rows": 46571,
+     "from_standing_p99": 0.74,
+     "from_standing_max": 4.17,
+     "rows_3deg_or_more_from_standing": 33
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 29.1,
+     "robot": "Bravo",
+     "d_cm": 6.68,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.2,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 3.3,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 50.2,
+     "robot": "Bravo",
+     "d_cm": 8.54,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.2,
+     "own_heading_turned_in_last_s_deg": 2.0,
+     "s_after_a_point_credit": 24.4,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 86.2,
+     "robot": "Bravo",
+     "d_cm": 9.26,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.2,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 24.8,
+     "n_in_minute": 3
+    },
+    {
+     "t_run": 834.0,
+     "robot": "Alpha",
+     "d_cm": 9.36,
+     "by": "place",
+     "cam_minus_own_heading_deg": 2.5,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 6.7,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 1253.1,
+     "robot": "Alpha",
+     "d_cm": 7.02,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.4,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 4.7,
+     "n_in_minute": 1
+    }
+   ],
+   "cam_guard_starts": 1052,
+   "cam_guard_starts_heading_only": 50,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 5,
+    "nothing_from_the_laptop": 55,
+    "picture_went_dark": 2,
+    "time_limit_line": 2,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 6,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.68,
+    0.62
+   ],
+   "replans": [
+    [
+     4,
+     4.97
+    ],
+    [
+     4,
+     4.82
+    ],
+    [
+     2,
+     5.02
+    ],
+    [
+     35,
+     17.91
+    ],
+    [
+     35,
+     17.74
+    ],
+    [
+     35,
+     19.21
+    ],
+    [
+     35,
+     21.85
+    ],
+    [
+     35,
+     16.45
+    ],
+    [
+     33,
+     16.01
+    ],
+    [
+     32,
+     16.07
+    ],
+    [
+     29,
+     15.96
+    ],
+    [
+     26,
+     13.9
+    ],
+    [
+     24,
+     13.01
+    ],
+    [
+     21,
+     12.86
+    ],
+    [
+     19,
+     13.05
+    ],
+    [
+     16,
+     10.63
+    ],
+    [
+     13,
+     10.24
+    ],
+    [
+     12,
+     9.55
+    ],
+    [
+     13,
+     9.59
+    ],
+    [
+     2,
+     4.81
+    ]
+   ],
+   "first_plan_s": 22.8,
+   "robots": 2,
+   "credit_t": [
+    25.7,
+    25.8,
+    61.4,
+    245.2,
+    296.4,
+    326.0,
+    382.7,
+    396.8,
+    412.8,
+    459.9,
+    477.3,
+    494.9,
+    542.4,
+    567.8,
+    623.5,
+    636.6,
+    652.1,
+    700.9,
+    732.0,
+    780.8,
+    827.3,
+    853.1,
+    875.0,
+    904.3,
+    993.0,
+    1014.9,
+    1042.5,
+    1077.3,
+    1100.7,
+    1121.6,
+    1151.2,
+    1178.9,
+    1209.8,
+    1232.0,
+    1248.4,
+    1267.2,
+    1325.9
+   ],
+   "hold_spans": [
+    [
+     86.2,
+     138.3
+    ],
+    [
+     144.2,
+     175.9
+    ],
+    [
+     183.3,
+     216.4
+    ],
+    [
+     222.3,
+     274.1
+    ],
+    [
+     280.1,
+     353.8
+    ],
+    [
+     359.2,
+     431.1
+    ],
+    [
+     436.7,
+     510.1
+    ],
+    [
+     515.6,
+     588.6
+    ],
+    [
+     593.9,
+     667.0
+    ],
+    [
+     672.1,
+     744.6
+    ],
+    [
+     749.6,
+     1325.9
+    ]
+   ]
+  },
+  {
+   "run": "20261123-150835",
+   "clock": "15:08",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 240
+   },
+   "drove": true,
+   "plan_s": 115.9,
+   "holds": [],
+   "held_s": 0.0,
+   "held_pct": 0.0,
+   "rejoins": 0,
+   "first_hold": null,
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Bravo": {
+     "standing_pitch": -1.37,
+     "standing_roll": 0.1,
+     "rows": 4103,
+     "from_standing_p99": 1.37,
+     "from_standing_max": 3.02,
+     "rows_3deg_or_more_from_standing": 2
+    },
+    "Alpha": {
+     "standing_pitch": -1.07,
+     "standing_roll": 0.57,
+     "rows": 4172,
+     "from_standing_p99": 1.21,
+     "from_standing_max": 1.84,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [],
+   "cam_guard_starts": 142,
+   "cam_guard_starts_heading_only": 11,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 0,
+    "nothing_from_the_laptop": 0,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.62,
+    0.61
+   ],
+   "replans": [],
+   "first_plan_s": 4.7,
+   "robots": 2,
+   "credit_t": [
+    21.4,
+    25.5,
+    41.3,
+    44.3,
+    60.1,
+    61.0,
+    79.0,
+    80.5,
+    95.3,
+    99.3
+   ],
+   "hold_spans": []
+  },
+  {
+   "run": "20261123-151925",
+   "clock": "15:19",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 752
+   },
+   "drove": true,
+   "plan_s": 408.9,
+   "holds": [
+    {
+     "t_run": 63.3,
+     "robot": "Bravo",
+     "why": "recovering (veer: its error shape (4.1 cm at most) would reach an edge within its next moves)",
+     "held_s": 8.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 105.0,
+     "robot": "Bravo",
+     "why": "heard again, but nothing moved on for 34 s after it rejoined",
+     "held_s": 21.9,
+     "rejoined": true
+    },
+    {
+     "t_run": 222.8,
+     "robot": "Bravo",
+     "why": "with no camera seeing it, its possible-locations circle (body + 10.4 cm blind error) reaches 5.9 cm past an ed",
+     "held_s": 23.7,
+     "rejoined": true
+    },
+    {
+     "t_run": 318.1,
+     "robot": "Bravo",
+     "why": "with no camera seeing it, its possible-locations circle (body + 9.3 cm blind error) reaches 4.9 cm past an edg",
+     "held_s": 22.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 344.4,
+     "robot": "Alpha",
+     "why": "recovering (veer: its error shape (3.0 cm at most) would reach an edge within its next moves)",
+     "held_s": 6.6,
+     "rejoined": true
+    },
+    {
+     "t_run": 371.0,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 20 s after it rejoined",
+     "held_s": 23.1,
+     "rejoined": true
+    }
+   ],
+   "held_s": 106.0,
+   "held_pct": 25.9,
+   "rejoins": 6,
+   "first_hold": {
+    "t_run": 63.3,
+    "robot": "Bravo",
+    "why": "recovering (veer: its error shape (4.1 cm at most) would reach an edge within its next moves)",
+    "held_s": 8.0,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 105.0,
+     "since_rejoin_s": 33.7,
+     "since_last_step_done_s": 3.8,
+     "step_on": "fs 26 W 5000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 5.0,
+     "step_started_before_s": 3.7,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      3.5
+     ]
+    },
+    {
+     "t_run": 371.0,
+     "since_rejoin_s": 20.0,
+     "since_last_step_done_s": 20.0,
+     "step_on": "fs 73 D 371.02 35.76 377.06 23.13 -56.06 5.00 0 -",
+     "step_kind": "D",
+     "step_len_cm": 14.0,
+     "step_planned_s": 2.8,
+     "step_started_before_s": 0.5,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      7.9,
+      3.9,
+      8.3,
+      8.0
+     ]
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.04,
+     "standing_roll": 0.53,
+     "rows": 14996,
+     "from_standing_p99": 1.21,
+     "from_standing_max": 2.58,
+     "rows_3deg_or_more_from_standing": 0
+    },
+    "Bravo": {
+     "standing_pitch": -1.05,
+     "standing_roll": -0.16,
+     "rows": 14540,
+     "from_standing_p99": 1.27,
+     "from_standing_max": 2.01,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 361.6,
+     "robot": "Alpha",
+     "d_cm": 7.09,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.6,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 51.8,
+     "n_in_minute": 1
+    }
+   ],
+   "cam_guard_starts": 290,
+   "cam_guard_starts_heading_only": 23,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 1,
+    "nothing_from_the_laptop": 25,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 2,
+    "no_github_token": false,
+    "refit_started": false,
+    "no_room_to_turn": 1,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": false,
+    "run/camera_track.csv": false,
+    "mission_summary.json": false,
+    "pose_timeline.csv": false,
+    "line_check.png": false
+   },
+   "card_gb": [
+    0.61,
+    0.6
+   ],
+   "replans": [
+    [
+     4,
+     5.04
+    ],
+    [
+     4,
+     4.02
+    ],
+    [
+     4,
+     3.5
+    ],
+    [
+     2,
+     4.7
+    ],
+    [
+     31,
+     11.54
+    ],
+    [
+     26,
+     11.24
+    ],
+    [
+     25,
+     9.66
+    ],
+    [
+     22,
+     10.27
+    ],
+    [
+     0,
+     7.85
+    ],
+    [
+     null,
+     3.91
+    ],
+    [
+     22,
+     8.3
+    ],
+    [
+     22,
+     8.02
+    ],
+    [
+     21,
+     9.17
+    ],
+    [
+     20,
+     9.95
+    ]
+   ],
+   "first_plan_s": 78.5,
+   "robots": 2,
+   "credit_t": [
+    34.4,
+    46.0,
+    50.4,
+    58.0,
+    73.5,
+    86.7,
+    96.6,
+    114.8,
+    153.7,
+    175.4,
+    188.2,
+    203.2,
+    216.0,
+    261.8,
+    276.0,
+    293.8,
+    309.8
+   ],
+   "hold_spans": [
+    [
+     63.3,
+     71.3
+    ],
+    [
+     105.0,
+     126.9
+    ],
+    [
+     222.8,
+     246.5
+    ],
+    [
+     318.1,
+     340.9
+    ],
+    [
+     344.4,
+     351.0
+    ],
+    [
+     371.0,
+     394.1
+    ]
+   ]
+  },
+  {
+   "run": "20261123-164906",
+   "clock": "16:49",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 734
+   },
+   "drove": true,
+   "plan_s": 438.0,
+   "holds": [
+    {
+     "t_run": 80.0,
+     "robot": "Bravo",
+     "why": "with no camera seeing it, its possible-locations circle (body + 7.7 cm blind error) reaches 2.4 cm past an edg",
+     "held_s": 17.7,
+     "rejoined": true
+    },
+    {
+     "t_run": 102.1,
+     "robot": "Bravo",
+     "why": "with no camera seeing it, its possible-locations circle (body + 7.7 cm blind error) reaches 3.3 cm past an edg",
+     "held_s": 16.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 126.4,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 25.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 156.5,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 50.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 211.6,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 63.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 280.3,
+     "robot": "Bravo",
+     "why": "heard again, but no plan fits it back in (Alpha left without a route)",
+     "held_s": 72.1,
+     "rejoined": true
+    },
+    {
+     "t_run": 353.5,
+     "robot": "Bravo",
+     "why": "with no camera seeing it, its possible-locations circle (body + 5.9 cm blind error) reaches 1.8 cm past an edg",
+     "held_s": 78.8,
+     "rejoined": true
+    },
+    {
+     "t_run": 436.7,
+     "robot": "Bravo",
+     "why": "with no camera seeing it, its possible-locations circle (body + 4.6 cm blind error) reaches 0.3 cm past an edg",
+     "held_s": 1.2,
+     "rejoined": false
+    }
+   ],
+   "held_s": 325.5,
+   "held_pct": 74.3,
+   "rejoins": 7,
+   "first_hold": {
+    "t_run": 80.0,
+    "robot": "Bravo",
+    "why": "with no camera seeing it, its possible-locations circle (body + 7.7 cm blind error) reaches 2.4 cm past an edg",
+    "held_s": 17.7,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 126.4,
+     "since_rejoin_s": 7.5,
+     "since_last_step_done_s": 47.2,
+     "step_on": "fs 19 W 5000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 5.0,
+     "step_started_before_s": 50.1,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      5.1,
+      3.9
+     ]
+    },
+    {
+     "t_run": 156.5,
+     "since_rejoin_s": 5.1,
+     "since_last_step_done_s": 77.3,
+     "step_on": "fs 19 W 5000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 5.0,
+     "step_started_before_s": 80.2,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      13.5
+     ]
+    },
+    {
+     "t_run": 211.6,
+     "since_rejoin_s": 5.0,
+     "since_last_step_done_s": 37.6,
+     "step_on": "fs 19 W 5000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 5.0,
+     "step_started_before_s": 135.3,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      13.1
+     ]
+    },
+    {
+     "t_run": 280.3,
+     "since_rejoin_s": 5.0,
+     "since_last_step_done_s": 0.3,
+     "step_on": "fs 19 W 5000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 5.0,
+     "step_started_before_s": 204.0,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      14.3
+     ]
+    },
+    {
+     "t_run": 357.1,
+     "since_rejoin_s": 4.7,
+     "since_last_step_done_s": 0.0,
+     "step_on": "fs 19 W 5000",
+     "step_kind": "W",
+     "step_len_cm": null,
+     "step_planned_s": 5.0,
+     "step_started_before_s": 280.8,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": []
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.09,
+     "standing_roll": 0.11,
+     "rows": 16090,
+     "from_standing_p99": 1.16,
+     "from_standing_max": 2.24,
+     "rows_3deg_or_more_from_standing": 0
+    },
+    "Bravo": {
+     "standing_pitch": -1.02,
+     "standing_roll": 0.18,
+     "rows": 14371,
+     "from_standing_p99": 1.36,
+     "from_standing_max": 2.15,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 279.9,
+     "robot": "Alpha",
+     "d_cm": 3.53,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 26.4,
+     "own_heading_turned_in_last_s_deg": 2.0,
+     "s_after_a_point_credit": 50.6,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 437.3,
+     "robot": "Alpha",
+     "d_cm": 8.65,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.2,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 25.3,
+     "n_in_minute": 1
+    }
+   ],
+   "cam_guard_starts": 180,
+   "cam_guard_starts_heading_only": 19,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 2,
+    "nothing_from_the_laptop": 27,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 3,
+    "no_github_token": false,
+    "refit_started": false,
+    "no_room_to_turn": 1,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": false,
+    "run/camera_track.csv": false,
+    "mission_summary.json": false,
+    "pose_timeline.csv": false,
+    "line_check.png": false
+   },
+   "card_gb": [
+    0.59,
+    0.58
+   ],
+   "replans": [
+    [
+     4,
+     5.58
+    ],
+    [
+     2,
+     5.05
+    ],
+    [
+     2,
+     3.94
+    ],
+    [
+     33,
+     13.51
+    ],
+    [
+     33,
+     12.29
+    ],
+    [
+     33,
+     12.88
+    ],
+    [
+     33,
+     13.06
+    ],
+    [
+     33,
+     12.5
+    ],
+    [
+     33,
+     12.52
+    ],
+    [
+     33,
+     12.52
+    ],
+    [
+     33,
+     14.28
+    ],
+    [
+     32,
+     13.21
+    ],
+    [
+     32,
+     13.0
+    ]
+   ],
+   "first_plan_s": 79.4,
+   "robots": 2,
+   "credit_t": [
+    27.3,
+    28.8,
+    41.4,
+    44.1,
+    54.2,
+    61.5,
+    76.4,
+    174.0,
+    229.3,
+    316.4,
+    337.6,
+    362.2,
+    377.2,
+    389.9,
+    412.0
+   ],
+   "hold_spans": [
+    [
+     80.0,
+     97.7
+    ],
+    [
+     102.1,
+     118.9
+    ],
+    [
+     126.4,
+     151.4
+    ],
+    [
+     156.5,
+     206.6
+    ],
+    [
+     211.6,
+     275.4
+    ],
+    [
+     280.3,
+     352.4
+    ],
+    [
+     353.5,
+     432.3
+    ],
+    [
+     436.7,
+     437.9
+    ]
+   ]
+  },
+  {
+   "run": "20261123-172934",
+   "clock": "17:29",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 586
+   },
+   "drove": true,
+   "plan_s": 298.7,
+   "holds": [
+    {
+     "t_run": 133.3,
+     "robot": "Alpha",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 16.0,
+     "rejoined": true
+    }
+   ],
+   "held_s": 16.0,
+   "held_pct": 5.4,
+   "rejoins": 1,
+   "first_hold": {
+    "t_run": 133.3,
+    "robot": "Alpha",
+    "why": "camera and its own pose disagreed 3 times in a minute",
+    "held_s": 16.0,
+    "rejoined": true
+   },
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.24,
+     "standing_roll": 0.52,
+     "rows": 10661,
+     "from_standing_p99": 1.2,
+     "from_standing_max": 2.92,
+     "rows_3deg_or_more_from_standing": 0
+    },
+    "Bravo": {
+     "standing_pitch": -1.53,
+     "standing_roll": 0.02,
+     "rows": 10495,
+     "from_standing_p99": 1.32,
+     "from_standing_max": 2.94,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 83.5,
+     "robot": "Alpha",
+     "d_cm": 11.12,
+     "by": "place",
+     "cam_minus_own_heading_deg": 3.9,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 7.7,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 96.8,
+     "robot": "Alpha",
+     "d_cm": 9.9,
+     "by": "place",
+     "cam_minus_own_heading_deg": 1.8,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 11.6,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 133.3,
+     "robot": "Alpha",
+     "d_cm": 10.67,
+     "by": "place",
+     "cam_minus_own_heading_deg": 2.8,
+     "own_heading_turned_in_last_s_deg": 1.0,
+     "s_after_a_point_credit": 5.4,
+     "n_in_minute": 3
+    }
+   ],
+   "cam_guard_starts": 227,
+   "cam_guard_starts_heading_only": 28,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 3,
+    "nothing_from_the_laptop": 14,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 2,
+    "no_github_token": false,
+    "refit_started": false,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": false,
+    "run/camera_track.csv": false,
+    "mission_summary.json": false,
+    "pose_timeline.csv": false,
+    "line_check.png": false
+   },
+   "card_gb": [
+    0.58,
+    0.57
+   ],
+   "replans": [
+    [
+     4,
+     3.62
+    ],
+    [
+     4,
+     5.96
+    ],
+    [
+     4,
+     3.93
+    ],
+    [
+     2,
+     4.17
+    ],
+    [
+     27,
+     14.79
+    ]
+   ],
+   "first_plan_s": 80.8,
+   "robots": 2,
+   "credit_t": [
+    28.2,
+    41.0,
+    45.2,
+    54.2,
+    64.4,
+    75.8,
+    85.2,
+    113.9,
+    124.2,
+    127.9,
+    164.7,
+    190.1,
+    210.7,
+    229.0,
+    245.2,
+    260.0,
+    279.5,
+    292.7
+   ],
+   "hold_spans": [
+    [
+     133.3,
+     149.3
+    ]
+   ]
+  },
+  {
+   "run": "20261123-175440",
+   "clock": "17:54",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 775
+   },
+   "drove": true,
+   "plan_s": 804.6,
+   "holds": [
+    {
+     "t_run": 400.8,
+     "robot": "Alpha",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 13.0,
+     "rejoined": true
+    },
+    {
+     "t_run": 447.6,
+     "robot": "Alpha",
+     "why": "camera and its own pose disagreed 3 times in a minute",
+     "held_s": 14.4,
+     "rejoined": true
+    },
+    {
+     "t_run": 485.3,
+     "robot": "Alpha",
+     "why": "heard again, but nothing moved on for 23 s after it rejoined",
+     "held_s": 22.3,
+     "rejoined": true
+    }
+   ],
+   "held_s": 49.7,
+   "held_pct": 6.2,
+   "rejoins": 3,
+   "first_hold": {
+    "t_run": 400.8,
+    "robot": "Alpha",
+    "why": "camera and its own pose disagreed 3 times in a minute",
+    "held_s": 13.0,
+    "rejoined": true
+   },
+   "rejoin_undone": [
+    {
+     "t_run": 485.2,
+     "since_rejoin_s": 23.2,
+     "since_last_step_done_s": 15.3,
+     "step_on": null,
+     "step_kind": null,
+     "step_len_cm": null,
+     "step_planned_s": null,
+     "step_started_before_s": null,
+     "own_speed_cms": 0.0,
+     "moving": false,
+     "replan_in_last_25s_cpu": [
+      7.6,
+      8.5
+     ]
+    }
+   ],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.07,
+     "standing_roll": 0.36,
+     "rows": 28141,
+     "from_standing_p99": 1.28,
+     "from_standing_max": 4.17,
+     "rows_3deg_or_more_from_standing": 6
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [
+    {
+     "t_run": 389.4,
+     "robot": "Alpha",
+     "d_cm": 0.92,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 40.9,
+     "own_heading_turned_in_last_s_deg": 52.0,
+     "s_after_a_point_credit": 2.4,
+     "n_in_minute": 1
+    },
+    {
+     "t_run": 394.9,
+     "robot": "Alpha",
+     "d_cm": 0.02,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 9.3,
+     "own_heading_turned_in_last_s_deg": 37.0,
+     "s_after_a_point_credit": 7.9,
+     "n_in_minute": 2
+    },
+    {
+     "t_run": 400.8,
+     "robot": "Alpha",
+     "d_cm": 0.64,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 34.1,
+     "own_heading_turned_in_last_s_deg": 8.0,
+     "s_after_a_point_credit": 13.8,
+     "n_in_minute": 3
+    },
+    {
+     "t_run": 447.6,
+     "robot": "Alpha",
+     "d_cm": 0.85,
+     "by": "heading",
+     "cam_minus_own_heading_deg": 77.9,
+     "own_heading_turned_in_last_s_deg": 52.0,
+     "s_after_a_point_credit": 6.1,
+     "n_in_minute": 4
+    },
+    {
+     "t_run": 476.2,
+     "robot": "Alpha",
+     "d_cm": 6.25,
+     "by": "place",
+     "cam_minus_own_heading_deg": 0.5,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 34.7,
+     "n_in_minute": 2
+    }
+   ],
+   "cam_guard_starts": 341,
+   "cam_guard_starts_heading_only": 73,
+   "words": {
+    "disagree_by_0.0_cm": 1,
+    "disagree_lines": 5,
+    "nothing_from_the_laptop": 3,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.57,
+    0.55
+   ],
+   "replans": [
+    [
+     4,
+     4.05
+    ],
+    [
+     2,
+     4.3
+    ],
+    [
+     2,
+     3.8
+    ],
+    [
+     17,
+     8.74
+    ],
+    [
+     17,
+     7.59
+    ],
+    [
+     17,
+     8.49
+    ],
+    [
+     17,
+     6.59
+    ]
+   ],
+   "first_plan_s": 10.3,
+   "robots": 1,
+   "credit_t": [
+    27.0,
+    42.8,
+    60.5,
+    80.6,
+    104.8,
+    119.0,
+    131.8,
+    158.5,
+    178.9,
+    196.2,
+    211.7,
+    224.5,
+    244.3,
+    258.3,
+    279.3,
+    295.9,
+    308.8,
+    322.6,
+    346.1,
+    359.4,
+    387.0,
+    429.1,
+    441.5,
+    525.6,
+    542.8,
+    558.1,
+    579.9,
+    592.4,
+    607.1,
+    619.6,
+    641.7,
+    655.9,
+    673.4,
+    689.3,
+    704.3,
+    717.3,
+    733.6,
+    747.2,
+    759.8,
+    774.2
+   ],
+   "hold_spans": [
+    [
+     400.8,
+     413.8
+    ],
+    [
+     447.6,
+     462.0
+    ],
+    [
+     485.3,
+     507.6
+    ]
+   ]
+  },
+  {
+   "run": "20261123-181338",
+   "clock": "18:13",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 98
+   },
+   "drove": true,
+   "plan_s": 91.7,
+   "holds": [],
+   "held_s": 0.0,
+   "held_pct": 0.0,
+   "rejoins": 0,
+   "first_hold": null,
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -0.88,
+     "standing_roll": 0.31,
+     "rows": 3306,
+     "from_standing_p99": 1.33,
+     "from_standing_max": 1.75,
+     "rows_3deg_or_more_from_standing": 0
+    }
+   },
+   "tilt_trips": [],
+   "dwell_s": 5.0,
+   "lost_points": [
+    {
+     "t_run": 91.7,
+     "robot": "Alpha",
+     "point": "P36",
+     "camera_cm_from_point_in_dwell": 4.1,
+     "camera_reads": 6,
+     "credited_later": false
+    }
+   ],
+   "cam_guard_resets": [
+    {
+     "t_run": 82.6,
+     "robot": "Alpha",
+     "d_cm": 8.43,
+     "by": "place",
+     "cam_minus_own_heading_deg": 2.5,
+     "own_heading_turned_in_last_s_deg": 0.0,
+     "s_after_a_point_credit": 17.1,
+     "n_in_minute": 1
+    }
+   ],
+   "cam_guard_starts": 64,
+   "cam_guard_starts_heading_only": 7,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 1,
+    "nothing_from_the_laptop": 1,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.55,
+    0.55
+   ],
+   "replans": [
+    [
+     4,
+     5.45
+    ],
+    [
+     2,
+     4.41
+    ]
+   ],
+   "first_plan_s": 12.8,
+   "robots": 1,
+   "credit_t": [
+    52.8,
+    65.6
+   ],
+   "hold_spans": []
+  },
+  {
+   "run": "20261123-182331",
+   "clock": "18:23",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 0
+   },
+   "drove": false
+  },
+  {
+   "run": "20261123-182556",
+   "clock": "18:25",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 0
+   },
+   "drove": false
+  },
+  {
+   "run": "20261123-183558",
+   "clock": "18:35",
+   "rfid": {
+    "files_named_rfid": [],
+    "argv_has_rfid_or_jay_requested": false,
+    "stdout_rfid_lines": 0,
+    "sources_other_sum": 0,
+    "sources_rows": 708
+   },
+   "drove": true,
+   "plan_s": 704.0,
+   "holds": [],
+   "held_s": 0.0,
+   "held_pct": 0.0,
+   "rejoins": 0,
+   "first_hold": null,
+   "rejoin_undone": [],
+   "tilt_rows": {
+    "Alpha": {
+     "standing_pitch": -1.4,
+     "standing_roll": 0.05,
+     "rows": 24908,
+     "from_standing_p99": 1.69,
+     "from_standing_max": 6.15,
+     "rows_3deg_or_more_from_standing": 18
+    }
+   },
+   "tilt_trips": [
+    {
+     "t_run": 448.1,
+     "robot": "Alpha",
+     "info": "tilted 6.4 deg",
+     "kind": "tilt",
+     "at": [
+      228.5,
+      51.9
+     ],
+     "by_camera": true,
+     "raw_pitch_peak": 4.74,
+     "standing_pitch": -1.4,
+     "rise_deg": 6.14,
+     "speed_cms_before": 9.7,
+     "turn_dps_before": 2.0,
+     "nearest_point": "P26",
+     "nearest_point_cm": 1.1,
+     "nearest_keepout_cm": 31.9,
+     "nearest_edge_cm": 51.9,
+     "kept_out_circle": [
+      228.5,
+      52.0,
+      8.0
+     ]
+    }
+   ],
+   "dwell_s": 5.0,
+   "lost_points": [],
+   "cam_guard_resets": [],
+   "cam_guard_starts": 138,
+   "cam_guard_starts_heading_only": 36,
+   "words": {
+    "disagree_by_0.0_cm": 0,
+    "disagree_lines": 0,
+    "nothing_from_the_laptop": 0,
+    "picture_went_dark": 0,
+    "time_limit_line": 0,
+    "keyboard_interrupt_tracebacks": 0,
+    "no_github_token": true,
+    "refit_started": true,
+    "no_room_to_turn": 0,
+    "boxed_in": 0
+   },
+   "exports": {
+    "run/stops.csv": true,
+    "run/camera_track.csv": true,
+    "mission_summary.json": true,
+    "pose_timeline.csv": true,
+    "line_check.png": true
+   },
+   "card_gb": [
+    0.89,
+    0.87
+   ],
+   "replans": [
+    [
+     4,
+     3.57
+    ],
+    [
+     2,
+     3.18
+    ],
+    [
+     2,
+     3.23
+    ],
+    [
+     7,
+     4.89
+    ]
+   ],
+   "first_plan_s": 8.6,
+   "robots": 1,
+   "credit_t": [
+    26.3,
+    41.9,
+    58.6,
+    78.5,
+    102.7,
+    116.5,
+    129.2,
+    151.9,
+    171.8,
+    189.1,
+    204.3,
+    216.5,
+    235.4,
+    248.1,
+    269.6,
+    286.2,
+    298.6,
+    312.1,
+    334.9,
+    348.1,
+    372.9,
+    386.4,
+    399.0,
+    419.8,
+    437.2,
+    482.3,
+    494.6,
+    509.3,
+    522.1,
+    544.0,
+    558.5,
+    576.0,
+    591.8,
+    606.7,
+    619.7,
+    635.7,
+    649.1,
+    661.5,
+    675.5
+   ],
+   "hold_spans": []
+  }
+ ],
+ "pool": {
+  "30": {
+   "runs_drove": 5,
+   "plan_min": 80.0,
+   "temp_rows": 2368,
+   "temp_median": 82.8,
+   "temp_p95": 83.8,
+   "temp_max": 84.7,
+   "temp_min": 79.4,
+   "replans": 46,
+   "replan_median": 4.97,
+   "replan_p95": 14.81,
+   "replan_max": 15.55,
+   "replans_over_2s": 46,
+   "first_plans": [
+    8.6,
+    11.4,
+    18.5,
+    14.1,
+    14.1
+   ],
+   "tilt_trips": 3,
+   "rejoin_undone": 20,
+   "lost_points": 2,
+   "guard_resets_heading": 9,
+   "guard_resets_place": 0,
+   "guard_resets_heading_turning": 6,
+   "held_min": 18.9,
+   "rfid_files": 0,
+   "rfid_argv": 0,
+   "sources_other": 0
+  },
+  "23": {
+   "runs_drove": 13,
+   "plan_min": 102.3,
+   "temp_rows": 3021,
+   "temp_median": 82.8,
+   "temp_p95": 83.8,
+   "temp_max": 84.7,
+   "temp_min": 79.4,
+   "replans": 114,
+   "replan_median": 8.39,
+   "replan_p95": 17.91,
+   "replan_max": 32.9,
+   "replans_over_2s": 114,
+   "first_plans": [
+    15.3,
+    14.6,
+    15.3,
+    23.5,
+    15.4,
+    22.8,
+    4.7,
+    78.5,
+    79.4,
+    80.8,
+    10.3,
+    12.8,
+    8.6
+   ],
+   "tilt_trips": 2,
+   "rejoin_undone": 22,
+   "lost_points": 1,
+   "guard_resets_heading": 5,
+   "guard_resets_place": 25,
+   "guard_resets_heading_turning": 3,
+   "held_min": 38.1,
+   "rfid_files": 0,
+   "rfid_argv": 0,
+   "sources_other": 0
+  },
+  "both": {
+   "temp_rows": 5389,
+   "temp_median": 82.8,
+   "temp_p95": 83.8,
+   "temp_max": 84.7,
+   "replans": 160,
+   "replan_median": 7.79,
+   "replan_p95": 17.7,
+   "replan_max": 32.9,
+   "replans_over_2s": 160
+  }
+ }
+}

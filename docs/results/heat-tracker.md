@@ -44,8 +44,19 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261123-175440-visit-robots | none known (school Pi) | 82.8 / 84.7 | 15 | 15 / 85 / 0 % | 3.5 / 3.5 / - | - | -0.32 |
 | 20261123-181338-visit-robots | none known (school Pi) | 83.3 / 84.7 | 3 | 0 / 100 / 0 % | - / 2.0 / - | - | -0.33 |
 | 20261123-183558-visit-robots | none known (school Pi) | 82.3 / 84.2 | 13 | 37 / 63 / 0 % | 6.5 / 5.5 / - | - | -0.47 |
+| 20261130-142446-visit-robots | none known (case cover on) | 82.3 / 83.8 | 12 | 40 / 60 / 0 % | 3.5 / 6.0 / - | - | 0.22 |
+| 20261130-144150-visit-robots | none known (case cover on) | 82.8 / 84.7 | 14 | 7 / 93 / 0 % | 2.5 / 4.0 / - | - | 0.04 |
+| 20261130-150448-visit-robots | none known (case cover on) | 82.8 / 84.7 | 16 | 6 / 94 / 0 % | 2.0 / 2.5 / - | - | -0.12 |
+| 20261130-152427-visit-robots | none known (case cover on) | 82.8 / 84.7 | 30 | 25 / 75 / 0 % | 3.5 / 3.5 / - | - | -0.10 |
+| 20261130-161312-visit-robots | none known (case cover on) | 82.8 / 84.7 | 16 | 9 / 91 / 0 % | 6.0 / 5.5 / - | - | -0.16 |
 
 ## Readings (newest first)
+- **20261130 school Visit points, 5 sessions 14:24-16:30 (school Pi, cooling none known, case cover on; the same code
+  as 23 Nov, e23c; one robot in every run):** 82.3-82.8 C median in every session (max 84.7), under the soft temperature
+  limit 60-94 % of the time and never throttling: the same as 23 Nov from its second run on. With one robot the tag
+  bridge read camera 1 2.9-5.3 times a second and camera 2 6.8-8.7 (23 Nov with one robot: 3.4-4.9 and 6.7-8.6; with
+  two: 1.2-1.7 and 2.6-4.5), at the same temperature, so the picture rate again followed the number of robots and not
+  the heat. Report: `school-2026-11-30/report.md`, section 2.5.
 - **20261123 school Visit points, 13 sessions 12:10-18:51 (school Pi, cooling none known; e23c):** 80.8-83.3 C median
   in every session (max 84.7), under the soft temperature limit 17-100 % of the time and never throttling. The first run
   of the day was the coolest (80.8 C, 17 % soft limit); from the second run on it sat at 82-83 C. Heat did not decide

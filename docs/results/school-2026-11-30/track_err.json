@@ -1,0 +1,89 @@
+[
+ {
+  "run": "1424",
+  "slot": "Alpha",
+  "robot": "AL-E7DC",
+  "wheel_scale": "0.9790",
+  "gyro_scale": "1.0750",
+  "gyro_drift_dps": "0.0000",
+  "steps": 25,
+  "cam_over_wheel_median": 1.0383,
+  "cam_over_wheel_iqr": [
+   1.019,
+   1.068
+  ],
+  "blind_n": 0,
+  "blind_err_median_cm": null,
+  "blind_err_per_10cm": null,
+  "stop_lead": "Alpha 5:0.3,10:0.554"
+ },
+ {
+  "run": "1441",
+  "slot": "Alpha",
+  "robot": "AL-EB54",
+  "wheel_scale": "0.9790",
+  "gyro_scale": "1.0750",
+  "gyro_drift_dps": "0.0000",
+  "steps": 26,
+  "cam_over_wheel_median": 1.0366,
+  "cam_over_wheel_iqr": [
+   1.003,
+   1.067
+  ],
+  "blind_n": 7,
+  "blind_err_median_cm": 0.25,
+  "blind_err_per_10cm": 0.86,
+  "stop_lead": "Alpha 5:0.369,10:0.754"
+ },
+ {
+  "run": "1504",
+  "slot": "Alpha",
+  "robot": "AL-E7DC",
+  "wheel_scale": "0.9790",
+  "gyro_scale": "1.0750",
+  "gyro_drift_dps": "0.0000",
+  "steps": 3,
+  "cam_over_wheel_median": 0.9648,
+  "cam_over_wheel_iqr": null,
+  "blind_n": 5,
+  "blind_err_median_cm": 0.64,
+  "blind_err_per_10cm": 0.98,
+  "stop_lead": "Alpha 5:0.3,10:0.554"
+ },
+ {
+  "run": "1524",
+  "slot": "Alpha",
+  "robot": "AL-EB54",
+  "wheel_scale": "0.9790",
+  "gyro_scale": "1.0750",
+  "gyro_drift_dps": "0.0000",
+  "steps": 25,
+  "cam_over_wheel_median": 1.0302,
+  "cam_over_wheel_iqr": [
+   0.994,
+   1.072
+  ],
+  "blind_n": 3,
+  "blind_err_median_cm": 0.33,
+  "blind_err_per_10cm": 0.98,
+  "stop_lead": "Alpha 5:0.369,10:0.754"
+ },
+ {
+  "run": "1613",
+  "slot": "Alpha",
+  "robot": "AL-EB54",
+  "wheel_scale": "0.9790",
+  "gyro_scale": "1.0750",
+  "gyro_drift_dps": "0.0000",
+  "steps": 7,
+  "cam_over_wheel_median": 1.0272,
+  "cam_over_wheel_iqr": [
+   1.012,
+   1.09
+  ],
+  "blind_n": 3,
+  "blind_err_median_cm": 1.81,
+  "blind_err_per_10cm": 2.18,
+  "stop_lead": "Alpha 5:0.369,10:0.754"
+ }
+]

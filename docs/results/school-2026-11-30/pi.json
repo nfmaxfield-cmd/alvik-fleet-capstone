@@ -1,0 +1,823 @@
+[
+ {
+  "run": "20261130-142446",
+  "clock": "14:24",
+  "plan_s": 708,
+  "camrec_pid": "110440",
+  "robots": 1,
+  "core0": 100.0,
+  "core1": 36.3,
+  "core1_p95": 42.3,
+  "core2": 87.4,
+  "core3": 87.9,
+  "temp_c": 82.3,
+  "temp_c_p95": 83.3,
+  "arm_mhz": 1775.0,
+  "recorder_cpu": 97.2,
+  "tag_bridge_cpu": 160.7,
+  "run_plan_cpu": 27.2,
+  "run_plan_cpu_p95": 30.3,
+  "load1": 6.8,
+  "mem_avail_mb": 2262.0,
+  "rows": 310,
+  "throttled_now_rows": 171,
+  "throttle_words": [
+   [
+    "soft temperature limit",
+    171
+   ]
+  ],
+  "card_gb_end": 0.83,
+  "lag_overhead": {
+   "median": 0.15,
+   "p95": 0.2,
+   "max": 0.24,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "lag_side": {
+   "median": 0.16,
+   "p95": 0.2,
+   "max": 0.28,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "cams": {
+   "side": {
+    "pictures": 6123,
+    "per_s": 8.65,
+    "age_median": 0.25,
+    "age_p95": 0.36,
+    "age_max": 0.81,
+    "age_over1_pct": 0.0,
+    "detect_ms_median": 81.0,
+    "detect_ms_p95": 141.0,
+    "stalls": 4,
+    "stalls_per_min": 0.34,
+    "stall_len_median": 1.07,
+    "stall_len_p90": 1.08,
+    "stall_len_max": 1.09,
+    "stall_time_pct": 0.0,
+    "between_stalls_median_s": 50.9,
+    "read_gap_p95": 0.24,
+    "read_gap_max": 0.82
+   },
+   "overhead": {
+    "pictures": 3434,
+    "per_s": 4.85,
+    "age_median": 0.24,
+    "age_p95": 0.4,
+    "age_max": 1.12,
+    "age_over1_pct": 0.0,
+    "detect_ms_median": 59.0,
+    "detect_ms_p95": 124.0,
+    "stalls": 21,
+    "stalls_per_min": 1.78,
+    "stall_len_median": 1.06,
+    "stall_len_p90": 1.53,
+    "stall_len_max": 1.8,
+    "stall_time_pct": 0.5,
+    "between_stalls_median_s": 18.1,
+    "read_gap_p95": 0.42,
+    "read_gap_max": 1.46
+   }
+  },
+  "both_stalls": 0,
+  "both_stall_len_median": null,
+  "both_stalls_per_min": 0.0,
+  "fixes": {
+   "Alpha": {
+    "n": 3741,
+    "gap_median": 0.18,
+    "gap_p90": 0.31,
+    "gap_max": 3.0,
+    "over1_time_pct": 0.8,
+    "by_cam": {
+     "overhead": 1660,
+     "side": 2017,
+     "side+overhead": 36,
+     "overhead+side": 28
+    }
+   }
+  },
+  "fix_used_refused": {
+   "Alpha": [
+    3730,
+    3
+   ]
+  },
+  "replan": {
+   "n": 2,
+   "median": 3.16,
+   "p90": 3.04,
+   "max": 3.28,
+   "busy_pct": 1.0,
+   "over_budget": 2,
+   "by_points": [
+    [
+     2,
+     3.0
+    ],
+    [
+     4,
+     3.3
+    ]
+   ]
+  },
+  "first_plan_s": 8.6,
+  "tracker_lost": {
+   "n": 2,
+   "median": 2.22,
+   "max": 3.06
+  },
+  "old_fix": {
+   "n": 1,
+   "age_max": 0.96
+  }
+ },
+ {
+  "run": "20261130-144150",
+  "clock": "14:41",
+  "plan_s": 746,
+  "camrec_pid": "110440",
+  "robots": 1,
+  "core0": 100.0,
+  "core1": 95.0,
+  "core1_p95": 100.0,
+  "core2": 93.1,
+  "core3": 89.9,
+  "temp_c": 82.8,
+  "temp_c_p95": 83.8,
+  "arm_mhz": 1677.0,
+  "recorder_cpu": 93.5,
+  "tag_bridge_cpu": 137.8,
+  "run_plan_cpu": 23.3,
+  "run_plan_cpu_p95": 66.9,
+  "load1": 8.1,
+  "mem_avail_mb": 2230.0,
+  "rows": 317,
+  "throttled_now_rows": 304,
+  "throttle_words": [
+   [
+    "soft temperature limit",
+    304
+   ]
+  ],
+  "card_gb_end": 0.81,
+  "lag_overhead": {
+   "median": 0.18,
+   "p95": 0.22,
+   "max": 0.28,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "lag_side": {
+   "median": 0.18,
+   "p95": 0.23,
+   "max": 0.28,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "cams": {
+   "side": {
+    "pictures": 5431,
+    "per_s": 7.28,
+    "age_median": 0.28,
+    "age_p95": 0.44,
+    "age_max": 1.25,
+    "age_over1_pct": 0.1,
+    "detect_ms_median": 93.0,
+    "detect_ms_p95": 176.0,
+    "stalls": 37,
+    "stalls_per_min": 2.98,
+    "stall_len_median": 1.09,
+    "stall_len_p90": 1.47,
+    "stall_len_max": 1.92,
+    "stall_time_pct": 0.9,
+    "between_stalls_median_s": 4.9,
+    "read_gap_p95": 0.31,
+    "read_gap_max": 1.42
+   },
+   "overhead": {
+    "pictures": 2712,
+    "per_s": 3.64,
+    "age_median": 0.29,
+    "age_p95": 0.55,
+    "age_max": 1.3,
+    "age_over1_pct": 0.3,
+    "detect_ms_median": 71.0,
+    "detect_ms_p95": 173.0,
+    "stalls": 181,
+    "stalls_per_min": 14.56,
+    "stall_len_median": 1.16,
+    "stall_len_p90": 1.41,
+    "stall_len_max": 2.13,
+    "stall_time_pct": 4.8,
+    "between_stalls_median_s": 2.2,
+    "read_gap_p95": 0.64,
+    "read_gap_max": 1.44
+   }
+  },
+  "both_stalls": 12,
+  "both_stall_len_median": 1.13,
+  "both_stalls_per_min": 0.97,
+  "fixes": {
+   "Alpha": {
+    "n": 3880,
+    "gap_median": 0.13,
+    "gap_p90": 0.35,
+    "gap_max": 1.2,
+    "over1_time_pct": 0.2,
+    "by_cam": {
+     "overhead": 1571,
+     "side": 2238,
+     "side+overhead": 42,
+     "overhead+side": 29
+    }
+   }
+  },
+  "fix_used_refused": {
+   "Alpha": [
+    3831,
+    32
+   ]
+  },
+  "replan": {
+   "n": 7,
+   "median": 5.83,
+   "p90": 8.47,
+   "max": 12.59,
+   "busy_pct": 6.0,
+   "over_budget": 7,
+   "by_points": [
+    [
+     2,
+     3.1
+    ],
+    [
+     2,
+     3.1
+    ],
+    [
+     4,
+     3.9
+    ],
+    [
+     14,
+     5.8
+    ],
+    [
+     20,
+     8.2
+    ],
+    [
+     20,
+     8.5
+    ],
+    [
+     32,
+     12.6
+    ]
+   ]
+  },
+  "first_plan_s": 11.4,
+  "tracker_lost": {
+   "n": 4,
+   "median": 1.24,
+   "max": 1.42
+  },
+  "old_fix": {
+   "n": 1,
+   "age_max": 0.94
+  }
+ },
+ {
+  "run": "20261130-150448",
+  "clock": "15:04",
+  "plan_s": 835,
+  "camrec_pid": "110440",
+  "robots": 1,
+  "core0": 100.0,
+  "core1": 97.0,
+  "core1_p95": 100.0,
+  "core2": 94.5,
+  "core3": 92.9,
+  "temp_c": 82.8,
+  "temp_c_p95": 83.8,
+  "arm_mhz": 1726.0,
+  "recorder_cpu": 93.2,
+  "tag_bridge_cpu": 139.3,
+  "run_plan_cpu": 23.2,
+  "run_plan_cpu_p95": 97.6,
+  "load1": 8.4,
+  "mem_avail_mb": 2186.0,
+  "rows": 347,
+  "throttled_now_rows": 331,
+  "throttle_words": [
+   [
+    "soft temperature limit",
+    331
+   ]
+  ],
+  "card_gb_end": 0.79,
+  "lag_overhead": {
+   "median": 0.18,
+   "p95": 0.23,
+   "max": 0.33,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "lag_side": {
+   "median": 0.19,
+   "p95": 0.24,
+   "max": 0.29,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "cams": {
+   "overhead": {
+    "pictures": 2374,
+    "per_s": 2.85,
+    "age_median": 0.29,
+    "age_p95": 0.62,
+    "age_max": 1.59,
+    "age_over1_pct": 0.4,
+    "detect_ms_median": 60.0,
+    "detect_ms_p95": 191.0,
+    "stalls": 307,
+    "stalls_per_min": 22.08,
+    "stall_len_median": 1.19,
+    "stall_len_p90": 1.65,
+    "stall_len_max": 2.39,
+    "stall_time_pct": 9.7,
+    "between_stalls_median_s": 1.1,
+    "read_gap_p95": 0.8,
+    "read_gap_max": 1.75
+   },
+   "side": {
+    "pictures": 5634,
+    "per_s": 6.75,
+    "age_median": 0.31,
+    "age_p95": 0.48,
+    "age_max": 1.39,
+    "age_over1_pct": 0.2,
+    "detect_ms_median": 104.0,
+    "detect_ms_p95": 176.0,
+    "stalls": 72,
+    "stalls_per_min": 5.17,
+    "stall_len_median": 1.16,
+    "stall_len_p90": 1.55,
+    "stall_len_max": 1.84,
+    "stall_time_pct": 2.2,
+    "between_stalls_median_s": 3.1,
+    "read_gap_p95": 0.3,
+    "read_gap_max": 1.15
+   }
+  },
+  "both_stalls": 42,
+  "both_stall_len_median": 1.12,
+  "both_stalls_per_min": 3.02,
+  "fixes": {
+   "Alpha": {
+    "n": 4686,
+    "gap_median": 0.13,
+    "gap_p90": 0.31,
+    "gap_max": 1.3,
+    "over1_time_pct": 1.1,
+    "by_cam": {
+     "overhead": 886,
+     "side": 3752,
+     "side+overhead": 32,
+     "overhead+side": 16
+    }
+   }
+  },
+  "fix_used_refused": {
+   "Alpha": [
+    2438,
+    61
+   ]
+  },
+  "replan": {
+   "n": 12,
+   "median": 14.55,
+   "p90": 15.27,
+   "max": 15.55,
+   "busy_pct": 16.0,
+   "over_budget": 12,
+   "by_points": [
+    [
+     0,
+     2.9
+    ],
+    [
+     2,
+     3.1
+    ],
+    [
+     2,
+     3.3
+    ],
+    [
+     4,
+     4.1
+    ],
+    [
+     29,
+     14.0
+    ],
+    [
+     29,
+     15.4
+    ],
+    [
+     30,
+     14.5
+    ],
+    [
+     30,
+     14.6
+    ],
+    [
+     30,
+     14.6
+    ],
+    [
+     30,
+     14.7
+    ],
+    [
+     30,
+     15.3
+    ],
+    [
+     30,
+     15.5
+    ]
+   ]
+  },
+  "first_plan_s": 18.5,
+  "tracker_lost": {
+   "n": 5,
+   "median": 1.32,
+   "max": 1.59
+  },
+  "old_fix": {
+   "n": 2,
+   "age_max": 1.25
+  }
+ },
+ {
+  "run": "20261130-152427",
+  "clock": "15:24",
+  "plan_s": 1667,
+  "camrec_pid": "110440",
+  "robots": 1,
+  "core0": 100.0,
+  "core1": 43.0,
+  "core1_p95": 100.0,
+  "core2": 91.0,
+  "core3": 89.9,
+  "temp_c": 82.8,
+  "temp_c_p95": 83.8,
+  "arm_mhz": 1726.0,
+  "recorder_cpu": 96.0,
+  "tag_bridge_cpu": 153.6,
+  "run_plan_cpu": 25.0,
+  "run_plan_cpu_p95": 96.9,
+  "load1": 7.3,
+  "mem_avail_mb": 2271.0,
+  "rows": 719,
+  "throttled_now_rows": 604,
+  "throttle_words": [
+   [
+    "soft temperature limit",
+    604
+   ]
+  ],
+  "card_gb_end": 0.77,
+  "lag_overhead": {
+   "median": 0.17,
+   "p95": 0.21,
+   "max": 0.26,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "lag_side": {
+   "median": 0.17,
+   "p95": 0.22,
+   "max": 0.29,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "cams": {
+   "overhead": {
+    "pictures": 6552,
+    "per_s": 3.93,
+    "age_median": 0.27,
+    "age_p95": 0.48,
+    "age_max": 1.34,
+    "age_over1_pct": 0.1,
+    "detect_ms_median": 62.0,
+    "detect_ms_p95": 160.0,
+    "stalls": 227,
+    "stalls_per_min": 8.17,
+    "stall_len_median": 1.13,
+    "stall_len_p90": 1.53,
+    "stall_len_max": 2.67,
+    "stall_time_pct": 2.7,
+    "between_stalls_median_s": 4.7,
+    "read_gap_p95": 0.57,
+    "read_gap_max": 2.18
+   },
+   "side": {
+    "pictures": 12735,
+    "per_s": 7.64,
+    "age_median": 0.28,
+    "age_p95": 0.42,
+    "age_max": 1.27,
+    "age_over1_pct": 0.1,
+    "detect_ms_median": 97.0,
+    "detect_ms_p95": 158.0,
+    "stalls": 58,
+    "stalls_per_min": 2.09,
+    "stall_len_median": 1.13,
+    "stall_len_p90": 1.41,
+    "stall_len_max": 2.04,
+    "stall_time_pct": 0.6,
+    "between_stalls_median_s": 5.4,
+    "read_gap_p95": 0.26,
+    "read_gap_max": 1.52
+   }
+  },
+  "both_stalls": 17,
+  "both_stall_len_median": 1.06,
+  "both_stalls_per_min": 0.61,
+  "fixes": {
+   "Alpha": {
+    "n": 9049,
+    "gap_median": 0.15,
+    "gap_p90": 0.31,
+    "gap_max": 3.9,
+    "over1_time_pct": 0.6,
+    "by_cam": {
+     "overhead": 2735,
+     "side+overhead": 136,
+     "side": 6053,
+     "overhead+side": 125
+    }
+   }
+  },
+  "fix_used_refused": {
+   "Alpha": [
+    6583,
+    62
+   ]
+  },
+  "replan": {
+   "n": 14,
+   "median": 4.83,
+   "p90": 9.24,
+   "max": 11.43,
+   "busy_pct": 5.0,
+   "over_budget": 14,
+   "by_points": [
+    [
+     0,
+     10.6
+    ],
+    [
+     1,
+     3.1
+    ],
+    [
+     2,
+     3.5
+    ],
+    [
+     2,
+     3.6
+    ],
+    [
+     3,
+     4.8
+    ],
+    [
+     3,
+     4.9
+    ],
+    [
+     4,
+     4.8
+    ],
+    [
+     5,
+     4.4
+    ],
+    [
+     5,
+     4.6
+    ],
+    [
+     7,
+     5.1
+    ],
+    [
+     13,
+     7.3
+    ],
+    [
+     18,
+     9.2
+    ],
+    [
+     20,
+     8.5
+    ],
+    [
+     20,
+     11.4
+    ]
+   ]
+  },
+  "first_plan_s": 14.1,
+  "tracker_lost": {
+   "n": 4,
+   "median": 1.33,
+   "max": 3.77
+  },
+  "old_fix": {
+   "n": 1,
+   "age_max": 0.99
+  }
+ },
+ {
+  "run": "20261130-161312",
+  "clock": "16:13",
+  "plan_s": 845,
+  "camrec_pid": "110440",
+  "robots": 1,
+  "core0": 100.0,
+  "core1": 99.0,
+  "core1_p95": 100.0,
+  "core2": 88.4,
+  "core3": 78.4,
+  "temp_c": 82.8,
+  "temp_c_p95": 83.8,
+  "arm_mhz": 1726.0,
+  "recorder_cpu": 93.8,
+  "tag_bridge_cpu": 127.1,
+  "run_plan_cpu": 21.8,
+  "run_plan_cpu_p95": 98.5,
+  "load1": 8.0,
+  "mem_avail_mb": 2218.0,
+  "rows": 360,
+  "throttled_now_rows": 327,
+  "throttle_words": [
+   [
+    "soft temperature limit",
+    327
+   ]
+  ],
+  "card_gb_end": 0.74,
+  "lag_overhead": {
+   "median": 0.18,
+   "p95": 0.23,
+   "max": 0.31,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "lag_side": {
+   "median": 0.18,
+   "p95": 0.24,
+   "max": 0.29,
+   "over1_pct": 0.0,
+   "none_rows": 0
+  },
+  "cams": {
+   "overhead": {
+    "pictures": 4480,
+    "per_s": 5.3,
+    "age_median": 0.27,
+    "age_p95": 0.46,
+    "age_max": 1.57,
+    "age_over1_pct": 0.2,
+    "detect_ms_median": 64.0,
+    "detect_ms_p95": 134.0,
+    "stalls": 93,
+    "stalls_per_min": 6.6,
+    "stall_len_median": 1.18,
+    "stall_len_p90": 1.52,
+    "stall_len_max": 2.5,
+    "stall_time_pct": 2.8,
+    "between_stalls_median_s": 2.5,
+    "read_gap_p95": 0.47,
+    "read_gap_max": 2.15
+   },
+   "side": {
+    "pictures": 7252,
+    "per_s": 8.58,
+    "age_median": 0.18,
+    "age_p95": 0.38,
+    "age_max": 1.38,
+    "age_over1_pct": 0.1,
+    "detect_ms_median": 0.0,
+    "detect_ms_p95": 173.0,
+    "stalls": 19,
+    "stalls_per_min": 1.35,
+    "stall_len_median": 1.2,
+    "stall_len_p90": 1.45,
+    "stall_len_max": 1.51,
+    "stall_time_pct": 0.6,
+    "between_stalls_median_s": 7.6,
+    "read_gap_p95": 0.31,
+    "read_gap_max": 1.32
+   }
+  },
+  "both_stalls": 13,
+  "both_stall_len_median": 1.19,
+  "both_stalls_per_min": 0.92,
+  "fixes": {
+   "Alpha": {
+    "n": 4084,
+    "gap_median": 0.14,
+    "gap_p90": 0.39,
+    "gap_max": 1.3,
+    "over1_time_pct": 0.8,
+    "by_cam": {
+     "overhead": 4084
+    }
+   }
+  },
+  "fix_used_refused": {
+   "Alpha": [
+    2172,
+    32
+   ]
+  },
+  "replan": {
+   "n": 11,
+   "median": 3.92,
+   "p90": 13.99,
+   "max": 14.81,
+   "busy_pct": 11.0,
+   "over_budget": 11,
+   "by_points": [
+    [
+     0,
+     3.4
+    ],
+    [
+     0,
+     3.5
+    ],
+    [
+     0,
+     3.6
+    ],
+    [
+     2,
+     3.6
+    ],
+    [
+     2,
+     3.8
+    ],
+    [
+     4,
+     3.9
+    ],
+    [
+     30,
+     13.4
+    ],
+    [
+     31,
+     13.6
+    ],
+    [
+     32,
+     13.5
+    ],
+    [
+     33,
+     14.0
+    ],
+    [
+     34,
+     14.8
+    ]
+   ]
+  },
+  "first_plan_s": 14.1,
+  "tracker_lost": {
+   "n": 8,
+   "median": 1.12,
+   "max": 1.52
+  },
+  "old_fix": {
+   "n": 1,
+   "age_max": 1.05
+  }
+ }
+]

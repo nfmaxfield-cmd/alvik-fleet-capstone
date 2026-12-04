@@ -1,0 +1,183 @@
+{
+ "runs": [
+  {
+   "run": "20261130-142446",
+   "clock": "14:24",
+   "plan_s": 708,
+   "stalls": 2,
+   "moving_stalls": 1,
+   "stall_len_median": 2.22,
+   "moving_stall_len": [
+    3.06
+   ],
+   "moving_stalls_with_veer": 0,
+   "first_moving_stall_t": 571.0,
+   "first_len": 3.06,
+   "veer_at_first": false,
+   "veers": 0,
+   "veers_moving": 0,
+   "veers_standing": 0,
+   "drove_back": 0,
+   "stayed_at_point": 2,
+   "veer_list": [],
+   "veered_stall_lens": []
+  },
+  {
+   "run": "20261130-144150",
+   "clock": "14:41",
+   "plan_s": 746,
+   "stalls": 4,
+   "moving_stalls": 2,
+   "stall_len_median": 1.24,
+   "moving_stall_len": [
+    1.14,
+    1.17
+   ],
+   "moving_stalls_with_veer": 0,
+   "first_moving_stall_t": 421.3,
+   "first_len": 1.14,
+   "veer_at_first": false,
+   "veers": 2,
+   "veers_moving": 0,
+   "veers_standing": 2,
+   "drove_back": 1,
+   "stayed_at_point": 2,
+   "veer_list": [
+    {
+     "t_run": 157.5,
+     "robot": "Alpha",
+     "speed": 0.0,
+     "moving": false,
+     "state": "idle",
+     "since_lost_cm": 0.02,
+     "in_stall_len": null,
+     "edge_cm": 17.8,
+     "drove_back": false
+    },
+    {
+     "t_run": 481.9,
+     "robot": "Alpha",
+     "speed": 0.0,
+     "moving": false,
+     "state": "turn",
+     "since_lost_cm": 0.02,
+     "in_stall_len": 1.42,
+     "edge_cm": 16.6,
+     "drove_back": true
+    }
+   ],
+   "veered_stall_lens": []
+  },
+  {
+   "run": "20261130-150448",
+   "clock": "15:04",
+   "plan_s": 835,
+   "stalls": 5,
+   "moving_stalls": 0,
+   "stall_len_median": 1.32,
+   "moving_stall_len": [],
+   "moving_stalls_with_veer": 0,
+   "first_moving_stall_t": null,
+   "first_len": null,
+   "veer_at_first": null,
+   "veers": 1,
+   "veers_moving": 0,
+   "veers_standing": 1,
+   "drove_back": 1,
+   "stayed_at_point": 0,
+   "veer_list": [
+    {
+     "t_run": 257.7,
+     "robot": "Alpha",
+     "speed": 0.0,
+     "moving": false,
+     "state": "turn",
+     "since_lost_cm": 0.28,
+     "in_stall_len": null,
+     "edge_cm": 16.9,
+     "drove_back": true
+    }
+   ],
+   "veered_stall_lens": []
+  },
+  {
+   "run": "20261130-152427",
+   "clock": "15:24",
+   "plan_s": 1667,
+   "stalls": 4,
+   "moving_stalls": 0,
+   "stall_len_median": 1.33,
+   "moving_stall_len": [],
+   "moving_stalls_with_veer": 0,
+   "first_moving_stall_t": null,
+   "first_len": null,
+   "veer_at_first": null,
+   "veers": 1,
+   "veers_moving": 0,
+   "veers_standing": 1,
+   "drove_back": 1,
+   "stayed_at_point": 4,
+   "veer_list": [
+    {
+     "t_run": 627.0,
+     "robot": "Alpha",
+     "speed": 0.0,
+     "moving": false,
+     "state": "idle",
+     "since_lost_cm": 0.0,
+     "in_stall_len": null,
+     "edge_cm": 16.3,
+     "drove_back": true
+    }
+   ],
+   "veered_stall_lens": []
+  },
+  {
+   "run": "20261130-161312",
+   "clock": "16:13",
+   "plan_s": 845,
+   "stalls": 8,
+   "moving_stalls": 1,
+   "stall_len_median": 1.12,
+   "moving_stall_len": [
+    1.14
+   ],
+   "moving_stalls_with_veer": 0,
+   "first_moving_stall_t": 462.6,
+   "first_len": 1.14,
+   "veer_at_first": false,
+   "veers": 1,
+   "veers_moving": 0,
+   "veers_standing": 1,
+   "drove_back": 0,
+   "stayed_at_point": 4,
+   "veer_list": [
+    {
+     "t_run": 288.9,
+     "robot": "Alpha",
+     "speed": 0.0,
+     "moving": false,
+     "state": "turn",
+     "since_lost_cm": 0.01,
+     "in_stall_len": null,
+     "edge_cm": 15.0,
+     "drove_back": false
+    }
+   ],
+   "veered_stall_lens": []
+  }
+ ],
+ "total": {
+  "stalls": 23,
+  "moving_stalls": 4,
+  "moving_stalls_with_veer": 0,
+  "veers": 5,
+  "veers_moving": 0,
+  "veers_standing": 5,
+  "drove_back": 3,
+  "stayed_at_point": 12,
+  "plan_s": 4801,
+  "first_yes": 0,
+  "first_n": 3
+ }
+}
