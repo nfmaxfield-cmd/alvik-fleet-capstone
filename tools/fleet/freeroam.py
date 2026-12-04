@@ -48,7 +48,7 @@ for p in (HERE, TOOLS):
 import freeroam_core as FC   # noqa: E402
 
 PY = sys.executable
-VERSION = "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
+VERSION = "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
 VERSION_E16 = "freeroam-runner-2026-11-11e16"   # e16 (home 11 Nov 08:48): each RAW row's accelerometer (ax, ay) and lift flag to the controller (on_raw_motion: a jolt while standing is a contact; a lift is evidence a person moved it). Before: "freeroam-runner-2026-11-10e14b"   # e14b: a dark picture holds every robot until the camera has adjusted. e14 (10 Nov): the battery floor from MIRLT_MIN_BATTERY, else Mission Control's Advanced, else the site file, said at the start
 VERSION_E13 = "freeroam-runner-2026-11-10e13"   # e13 (10 Nov): --readable-map (school: plan only where the camera reads tags; MIRLT_ROAM_READABLE=0 the old whole table)
 VERSION_E12 = "freeroam-runner-2026-11-10e12"   # e12 (10 Nov): the bridge's "camera" messages (no pictures) said and logged; one robot held at an edge parked and shown, the others roam on; orderly shutdown
@@ -233,6 +233,14 @@ class Runner:
         self.layer.proof_fn = (lambda n, sg: self.ctrl.proof_limit(self.ctrl.R[n], sg)) if FC.MOTION_PROOF else None
         # (e17, 1c / 6) the controller's measured corrections widen the layer's gate for that robot
         self.ctrl.record_fn = lambda n, t, d, trav: self.layer.record(n, t, d, trav)
+        # (e25) identity proofs: the steady sightings for the joint assignment, a proven name told to the layer, and
+        # the identity light asked of the camera bridge (cam_bridge answers {"type": "light_id"}; the tag bridge does
+        # not: light_fn stays None there, and the run uses its check drive)
+        if hasattr(self.ctrl, "spots_fn") and hasattr(self.layer, "steady_spots"):
+            self.ctrl.spots_fn = lambda: self.layer.steady_spots()
+            self.ctrl.seed_fn = lambda n, t, x, y, why: self.layer.proven(n, t + self.ctrl.clock, x, y, why)
+            if (getattr(a, "tracking", "lights") or "lights") == "lights" and not getattr(a, "external_bridge", False):
+                self.ctrl.light_fn = self.light_ask
         self.ctrl.fix_fn = self.fix_to_robot
         self.ctrl.place_fn = self.ask_place          # (e13, Nick 12:56) a held robot: a person clicks it on a picture
         self.ctrl.place_residual_fn = self.place_residual
@@ -643,6 +651,18 @@ class Runner:
             if self.frames is not None:
                 self.frames.event("other", p["why"], robot=p["robot"])
 
+    def light_ask(self, name, win_s):
+        """(e25) Ask the camera bridge which spot's lights go steady in the next win_s seconds (its answer comes back
+        with the fixes as {"type": "light_id"}). False: there is no bridge to ask."""
+        if getattr(self, "pose_sock", None) is None:
+            return False
+        try:
+            self.pose_sock.sendto(json.dumps({"type": "light_ask", "robot": name, "win_s": float(win_s)}).encode(),
+                                  self.pose_to)
+        except OSError:
+            return False
+        return True
+
     @staticmethod
     def det_of(ev):
         """A bridge fix as a tracking-layer sighting: roof tags and lock-ons keep their name; outlines and lights are
@@ -724,6 +744,12 @@ class Runner:
                         break
                 except Exception:   # noqa: BLE001
                     pass
+        for ev in evs:                                # (e25) the bridge's answer to an identity light
+            if ev.get("type") == "light_id" and ev.get("robot") in c.R and hasattr(c, "on_light_id"):
+                spot = (float(ev["x"]), float(ev["y"])) if ev.get("found") and ev.get("x") is not None else None
+                if spot is not None and self.cam_fix is not None:
+                    spot = self.cam_fix(*spot)
+                c.on_light_id(ev["robot"], float(ev.get("t") or now) - c.clock, spot, str(ev.get("why") or ""))
         # (e09, B1) obstacles from the bridge's brick watch: kept out by every robot
         for ev in evs:
             if ev.get("type") == "obstacle" and ev.get("center") is not None:

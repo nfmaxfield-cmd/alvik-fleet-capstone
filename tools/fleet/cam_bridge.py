@@ -27,7 +27,8 @@ Started by run-fleet-pi.sh; the dry runs start it against tools/sim/fleet_sim.py
 Writes to --out (default logs/<date-time>-bridge): track.csv (every picture: each robot's spot and status),
 events.jsonl (status changes, headings sent, obstacles), bridge_summary.json.
 """
-VERSION = "2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "2026-11-12e21"   # e21: when both cameras see a robot and agree, each camera's sighting is sent on its own (cam_bridge:overhead / cam_bridge:side, its own noise and picture time) so each camera earns its own trust (MIRLT_BRIDGE_PER_CAMERA; 0: the merged "both" sighting). Before: "2026-11-10e14"   # e14 (school 17:46, the tag bridge's SIGTERM abort): once on the way out, SIGTERM and Ctrl+C only set a flag (orderly_exit.quiet_shutdown), never a raise inside a join or close. 2026-11-10a (e12): frame_watch (no new picture from the overhead camera: said loudly, an event, a message to the run); orderly exit. No version string before
+VERSION = "2026-12-04e25"   # e25 (home 4 Dec): the identity light (light_id.LightProbe: the run asks one robot for a steady light, the bridge answers which spot it was), the lights' and outline thresholds re-learned as the room's light changes (see lighting_adapt). Before: "2026-11-24e24"
+VERSION_E24 = "2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "2026-11-12e21"   # e21: when both cameras see a robot and agree, each camera's sighting is sent on its own (cam_bridge:overhead / cam_bridge:side, its own noise and picture time) so each camera earns its own trust (MIRLT_BRIDGE_PER_CAMERA; 0: the merged "both" sighting). Before: "2026-11-10e14"   # e14 (school 17:46, the tag bridge's SIGTERM abort): once on the way out, SIGTERM and Ctrl+C only set a flag (orderly_exit.quiet_shutdown), never a raise inside a join or close. 2026-11-10a (e12): frame_watch (no new picture from the overhead camera: said loudly, an event, a message to the run); orderly exit. No version string before
 
 import argparse
 import csv
@@ -374,7 +375,40 @@ class Bridge:
                 self.bw.start([img], [(x, y) for x, y, _ in self.starts.values()])
         self.after_picture(img, rec["t"])
 
+    def on_light_ask(self, msg):
+        """(e25, Nick 4 Dec) The run asked one robot for its identity light (`idl`): the pictures before and during it
+        are compared (light_id.LightProbe) and the spot that went steady is sent back as {"type": "light_id"}."""
+        lp = self.__dict__.get("light_probe")
+        if lp is None:
+            self.send({"type": "light_id", "robot": msg.get("robot"), "t": round(time.time(), 3), "found": False,
+                       "why": "this bridge has no pictures to compare (camera workers)"})
+            return
+        lp.ask(msg.get("robot"), float(msg.get("win_s") or 1.5), time.time())
+        self.event("light_ask", robot=msg.get("robot"), win_s=msg.get("win_s"))
+
+    def light_step(self, img, t):
+        """(e25) Every picture: kept for the identity light; an asked light answered when its window is over."""
+        lp = self.__dict__.get("light_probe")
+        if lp is None:
+            if img is None or self.__dict__.get("light_probe_off"):
+                return
+            try:
+                import light_id as LI
+                lp = self.light_probe = LI.LightProbe(self.cam, self.rect)
+            except Exception as e:      # noqa: BLE001
+                self.light_probe_off = True
+                self.say("identity light: not available here (%s)" % e)
+                return
+        lp.push(img, t)
+        res = lp.poll(time.time())
+        if res is not None:
+            self.event("light_id", **{k: v for k, v in res.items() if k != "type"})
+            self.say("identity light of %s: %s" % (res["robot"], res["why"]))
+            if not self.args.observe:
+                self.send(res)
+
     def after_picture(self, img, t):
+        self.light_step(img, t)
         sts = self.trk.states()
         for n, st in sts.items():
             c = self.counts[n]
@@ -804,6 +838,8 @@ def main(argv=None):
                     br.on_pose(msg)
                 elif isinstance(msg, dict) and msg.get("type") == "seed":
                     br.on_seed(msg)
+                elif isinstance(msg, dict) and msg.get("type") == "light_ask":
+                    br.on_light_ask(msg)             # (e25) the identity light: which spot went steady
             br.on_frame(fr.img, fr.t_pi - CAPTURE_S)
             if args.max_s and time.time() - t0 > args.max_s:
                 break
@@ -905,6 +941,8 @@ def run_farm(args, br, rx, t0, rect, starts):
                     br.on_pose(msg)
                 elif isinstance(msg, dict) and msg.get("type") == "seed":
                     br.on_seed(msg)
+                elif isinstance(msg, dict) and msg.get("type") == "light_ask":
+                    br.on_light_ask(msg)             # (e25) the identity light: which spot went steady
             for m in getattr(br, "farm_out", None) or []:
                 for c in conns.values():          # a seed: each worker forgets its floor where the robot stands
                     try:

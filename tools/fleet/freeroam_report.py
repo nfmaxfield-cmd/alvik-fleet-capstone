@@ -17,7 +17,7 @@ import os
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "freeroam-report-2026-11-12mc"
+VERSION = "freeroam-report-2026-12-04e25"   # e25 (fix 10): every share and every "minutes" is weighted by TIME (each motion row counts for the time to the next one), not by rows x 0.5 s: on 4 Dec the rows came every 0.97 s and the report said "107 min of roaming" for a 240 min run. Before: "freeroam-report-2026-11-12mc"
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -51,22 +51,34 @@ def motion_stats(mot):
     n = len(ts)
     if not n:
         return None
-    out = dict(samples=n, minutes=n * 0.5 / 60.0)
+    # (e25, fix 10) each row counts for the time until the next one (the last: the median spacing): the planner writes
+    # a row every 0.5 s only when its pass is quick (4 Dec: every 0.97 s, unevenly)
+    tf = [float(t) for t in ts]
+    gaps = sorted(b - a for a, b in zip(tf, tf[1:]) if b > a)
+    med = gaps[len(gaps) // 2] if gaps else 0.5
+    w = {t: (tf[i + 1] - tf[i] if i + 1 < n else med) for i, t in enumerate(ts)}
+    W = sum(w.values()) or 1.0
+    out = dict(samples=n, minutes=W / 60.0, row_every_s=med, minutes_by_rows=n * 0.5 / 60.0)
     for key in ("any", "translating"):
         cnt = [sum(int(fnum(q[key])) for q in by_t[t]) for t in ts]
         act = [sum(1 for q in by_t[t] if q["mode"] not in ("out", "gone")) for t in ts]
-        out[key] = dict(ge1=100.0 * sum(c >= 1 for c in cnt) / n, ge2=100.0 * sum(c >= 2 for c in cnt) / n,
-                        eq3=100.0 * sum(c >= 3 for c in cnt) / n,
-                        min_ge2=sum(c >= 2 for c in cnt) * 0.5 / 60.0, min_eq3=sum(c >= 3 for c in cnt) * 0.5 / 60.0,
-                        all_active=100.0 * sum(1 for c, a in zip(cnt, act) if a >= 2 and c >= a) /
-                        max(1, sum(1 for a in act if a >= 2)))
+        wt = [w[t] for t in ts]
+        out[key] = dict(ge1=100.0 * sum(x for c, x in zip(cnt, wt) if c >= 1) / W,
+                        ge2=100.0 * sum(x for c, x in zip(cnt, wt) if c >= 2) / W,
+                        eq3=100.0 * sum(x for c, x in zip(cnt, wt) if c >= 3) / W,
+                        min_ge2=sum(x for c, x in zip(cnt, wt) if c >= 2) / 60.0,
+                        min_eq3=sum(x for c, x in zip(cnt, wt) if c >= 3) / 60.0,
+                        all_active=100.0 * sum(x for c, a, x in zip(cnt, act, wt) if a >= 2 and c >= a) /
+                        max(1e-9, sum(x for a, x in zip(act, wt) if a >= 2)))
     per = {}
     for name in sorted(set(q["robot"] for q in mot)):
         rows = [q for q in mot if q["robot"] == name and q["mode"] not in ("out", "gone", "start")]
         if rows:
-            per[name] = dict(minutes=len(rows) * 0.5 / 60.0,
-                             any=100.0 * sum(int(fnum(q["any"])) for q in rows) / len(rows),
-                             translating=100.0 * sum(int(fnum(q["translating"])) for q in rows) / len(rows))
+            wr = sum(w[q["t"]] for q in rows) or 1.0
+            per[name] = dict(minutes=wr / 60.0,
+                             any=100.0 * sum(w[q["t"]] for q in rows if int(fnum(q["any"]))) / wr,
+                             translating=100.0 * sum(w[q["t"]] for q in rows if int(fnum(q["translating"]))) / wr,
+                             any_by_rows=100.0 * sum(int(fnum(q["any"])) for q in rows) / len(rows))
     # stand-stills: the longest stretch with no motion at all, per robot still in the run (from the same samples)
     for name in per:
         rows = sorted((float(q["t"]), int(fnum(q["any"])), q["mode"]) for q in mot if q["robot"] == name)
