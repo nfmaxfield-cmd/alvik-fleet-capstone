@@ -19,6 +19,10 @@ How the firmware controls the robot decides where the errors come from:
 Time: the robot runs on its own clock (self.ms, its millis()). Everything it
 sends is stamped with that clock; the network module turns robot time into
 laptop time later, using the clock offset and drift of this robot.
+
+Changelog: 2026-12-04 (the ground-truth test runner, tools/groundtruth): `run turn` (experiments.h runTurn: repeated
+in-place turns, turn_method 0 = the library's rotate() on the wheels alone, 1 = the gyro turn; one TURN record each) and
+library_turn(), so UMBmark with odometry-only turns can be rehearsed. Nothing else changed.
 """
 import math
 import os
@@ -82,6 +86,7 @@ class Move:
     def __init__(self, dist_deg, vmax, acc, phiL0, phiR0, direction):
         self.d, self.vmax, self.acc = dist_deg, vmax, acc
         self.phiL0, self.phiR0, self.dir = phiL0, phiR0, direction
+        self.dirL = self.dirR = direction         # (2026-12-04) library rotate(): the wheels turn opposite ways
         self.t = 0.0
         if dist_deg < vmax * vmax / acc:          # too short to reach full speed
             self.vpk = math.sqrt(dist_deg * acc)
@@ -310,8 +315,8 @@ class Robot(FollowMixin, DockMixin, E02Mixin):
                 k = min(1.0, h / m.wheel_track_noise_tau_s)
                 mv.eL += (mv.nL - mv.eL) * k
                 mv.eR += (mv.nR - mv.eR) * k
-            tL = mv.phiL0 + mv.dir * p + mv.eL
-            tR = mv.phiR0 + mv.dir * p + mv.eR
+            tL = mv.phiL0 + mv.dirL * p + mv.eL
+            tR = mv.phiR0 + mv.dirR * p + mv.eR
             dL, dR = tL - self.phiL, tR - self.phiR
             self.wL, self.wR = dL / h, dR / h
         else:
@@ -1259,6 +1264,69 @@ class Robot(FollowMixin, DockMixin, E02Mixin):
         self.advance(m.target_reached_ms, busy=True)      # the successful is_target_reached() waits
         return True
 
+    def library_turn(self, delta):
+        """motion.h libraryTurn() (2026-12-04): the library's rotate(delta deg, left positive), a closed loop on the
+        WHEELS alone (each wheel driven delta x half the nominal track of arc, opposite ways); the gyro is not used.
+        So the real angle carries the wheel track error and the scrub of the tyres, not the gyro's errors."""
+        m = self.m
+        t0 = self.millis()
+        self.tick()
+        self.blink_hold()
+        self.advance(m.library_block_ms, busy=True)
+        r0 = m.wheel_radius_cm
+        arc_cm = abs(math.radians(delta)) * m.wheel_track_cm / 2.0     # the library converts with the nominal track
+        dist_deg = arc_cm / (2 * math.pi * r0) * 360.0
+        vmax = m.move_speed_cms / (2 * math.pi * r0) * 360.0
+        acc = m.move_accel_cms2 / (2 * math.pi * r0) * 360.0
+        self.turn_slip = min(0.2, max(0.0, self.rng.gauss(m.turn_slip_mean_pct, m.turn_slip_sd_pct) / 100))
+        self.mode = "move"
+        self.mv = Move(dist_deg, vmax, acc, self.phiL, self.phiR, 1)
+        s = 1 if delta >= 0 else -1
+        self.mv.dirL, self.mv.dirR = -s, s
+        while not (self.mv is not None and self.mv.t >= self.mv.total + m.move_done_settle_ms / 1000):
+            if self.should_abort():
+                return False
+            if self.millis() - t0 > self.P("turn_timeout_ms"):
+                self.brake()
+                self.send("M,library turn timed out")
+                self.fail = "turn timed out"
+                return False
+            self.loop_delay(10)
+        self.mode, self.mv = "vel", None
+        self.cmdL = self.cmdR = self.wL = self.wR = 0.0
+        self.advance(m.target_reached_ms, busy=True)
+        return True
+
+    def run_turn(self):
+        """experiments.h runTurn() (2026-12-04): turn_n in-place turns of turn_deg (turn_alt: alternating), by the
+        library's rotate() (turn_method 0) or the gyro (1); one TURN record per turn."""
+        if not self.calibrate_yaw_sign():
+            return
+        self.send("H,TURN,run,trial,method,ok,cmd_deg,dyaw_deg,err_rel_deg,err_abs_deg,odo_dyaw_deg,t_done_ms,"
+                  "lib_overhead_ms,t_total_ms,max_rpm,min_rpm,kp,tol_deg,battery")
+        n, method, size, alt = int(self.P("turn_n")), int(self.P("turn_method")), self.P("turn_deg"), self.P("turn_alt") > 0
+        goal = self.heading()
+        for i in range(1, n + 1):
+            cmd = -size if (alt and i % 2 == 0) else size
+            goal = wrap180(goal + cmd)
+            before, odo_before = self.heading(), self.odo_th
+            t0 = self.millis()
+            ok = self.library_turn(cmd) if method == 0 else self.imu_turn_to(goal)
+            ms = self.millis() - t0
+            if not ok and self.abort_reason:
+                break
+            if not self.wait_ms(self.P("settle_ms")):
+                break
+            after = self.heading()
+            dyaw = wrap180(after - before)
+            self.send("D,TURN,%s,%d,%s,%d,%.1f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%.0f,%.0f,%.2f,%.2f,%d" % (
+                self.run_id, i, "library" if method == 0 else "imu", 1 if ok else 0, cmd, dyaw, wrap180(dyaw - cmd),
+                wrap180(after - goal), wrap180((self.fw_odo_sign or 1) * (self.odo_th - odo_before)), ms,
+                self.m.library_block_ms if method == 0 else 0, self.millis() - t0, self.P("turn_max_rpm"),
+                self.P("turn_min_rpm"), self.P("turn_kp"), self.P("turn_tol_deg"), int(self.battery)))
+            if not self.wait_ms(self.P("turn_gap_ms")):
+                break
+
     def spin_by(self, deg, rpm):
         """motion.h spinBy(): spin in place by deg (left positive) counted by heading(), wheels at
         rpm opposite ways, brake about 1 deg early; the front check is off while it spins."""
@@ -1643,6 +1711,8 @@ class Robot(FollowMixin, DockMixin, E02Mixin):
         if not self.abort_reason:
             if exp == "straight":
                 self.run_straight()
+            elif exp == "turn":                 # (2026-12-04)
+                self.run_turn()
             elif exp == "demo":
                 self.run_demo()
             elif exp == "calib":

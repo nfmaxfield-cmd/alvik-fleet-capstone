@@ -1,0 +1,85 @@
+{
+ "version": "gt_run-2026-12-04a",
+ "math_version": "gt_math-2026-12-04a",
+ "test": "umbmark",
+ "session": "umb3",
+ "mode": "gyro",
+ "started": "2026-12-04 12:01:40",
+ "dry": true,
+ "board_cm": 122.0,
+ "side_cm": 40.0,
+ "speed_cms": 10.0,
+ "runs": 3,
+ "body_cm": [
+  9.5,
+  9.5
+ ],
+ "wheelbase_cm": 8.9,
+ "layout": {
+  "board": 122.0,
+  "side": 40.0,
+  "speed": 10.0,
+  "square": {
+   "strip_from_near_edge": 36.25,
+   "left_tick_from_left_edge": 56.25,
+   "right_tick_from_left_edge": 65.75,
+   "centre": [
+    61.0,
+    41.0
+   ],
+   "heading_deg": 90.0,
+   "room_cm": 21.0,
+   "need_cm": 19.119999999999997
+  },
+  "straight": {
+   "along_diagonal_to_strip": 31.5170273047588,
+   "along_each_edge": 44.57180746007305,
+   "centre": [
+    25.644660940672622,
+    25.644660940672622
+   ],
+   "heading_deg": 45.0,
+   "room_cm": 25.644660940672622,
+   "need_cm": 17.72
+  }
+ },
+ "robots": {
+  "Left": {
+   "firmware": "2026-11-05d",
+   "state": "idle",
+   "battery": 96,
+   "wheel_scale": 1.0,
+   "gyro_scale": 1.0,
+   "gyro_drift_dps": 0.0
+  },
+  "Center": {
+   "firmware": "2026-11-05d",
+   "state": "idle",
+   "battery": 91,
+   "wheel_scale": 1.0,
+   "gyro_scale": 1.0,
+   "gyro_drift_dps": 0.0
+  },
+  "Right": {
+   "firmware": "2026-11-05d",
+   "state": "idle",
+   "battery": 94,
+   "wheel_scale": 1.0,
+   "gyro_scale": 1.0,
+   "gyro_drift_dps": 0.0
+  }
+ },
+ "chosen": {
+  "side_step_cm": 5.0,
+  "speed_cms": 10.0,
+  "runs": 3,
+  "frame_hz": 2.0,
+  "still_before_s": 1.0,
+  "still_after_s": 1.5
+ },
+ "camera": false,
+ "ended": "2026-12-04 12:10:50",
+ "minutes": 9.2,
+ "valid_runs": 18,
+ "all_runs": 18
+}

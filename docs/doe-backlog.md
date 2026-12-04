@@ -701,6 +701,7 @@ check of the derived rule.
 | A fix counts as seen for 1.5 x this percentile of the robot's recent gaps between fixes (safety_rules FIX_GAP_PCT; FIX_GAP_FACTOR from e13) | 90th, CHOSEN | yes (Logs): fixes.csv of the school's dim and lit runs: the seen-time against spurious "blind" starts and late real ones | Logs | open |
 | A tag's window allows its own measured speed x this, at least this (tagcore ROI_SPEED_X, ROI_MIN_PX_S; a miss searched again full size) | 3x, 40 px/s, CHOSEN; default on (detect_bench, simulator: dim 373 -> 58 ms a picture, lit 39 -> 14, the same reads) | yes (Board): detect_bench --frames on saved school pictures, then a dim Visit run: ms a picture and fixes a second with MIRLT_TAG_ROI=max / measured | Board | open |
 | Detection speed-ups NOT switched on (detect_bench): a dim picture's whole-picture search on a half-size picture (lost the tag), smoothing each search area (5x faster but lost the mid-range tags in dim light), OpenCV on one thread (slower on this 2-core machine) | measured in the simulator only | yes (Board): detect_bench on the school Pi, cool and throttled (pi_health.csv), with saved frames | Board | open |
+| Ground-truth tests' drive speed (tools/groundtruth/gt_math.py DEFAULT_SPEED_CMS) | 10 cm/s | The 100 cm tape drive at 5 / 10 / 13 cm/s x 5 runs, one robot: wheel error against speed by tape (docs/results/ground-truth/README.md) | Board, tape measure, ~20 min | open (4 Dec; one speed answers the instructor's question) |
 
 ## Already set by data
 
