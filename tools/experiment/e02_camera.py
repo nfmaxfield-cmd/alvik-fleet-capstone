@@ -314,6 +314,15 @@ def measure_board_line(img, cam, board, which, n_profiles=17, inside_cm=12.0, ou
 
 
 # =============================================================================== the tracker
+try:      # (e25) the Safety group's switch for the tracker's light adaptation (MIRLT_LIGHT_ADAPT); off the fleet: on
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fleet")) \
+        if os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fleet") not in sys.path else None
+    import safety_group as _SG
+    _LIGHT_ADAPT = _SG.flag("MIRLT_LIGHT_ADAPT")
+except Exception:  # noqa: BLE001
+    _LIGHT_ADAPT = True
+
+
 class MotionTracker:
     """Finds and follows the one moving robot in grey frames, against a FLOOR MEMORY (Nick, 2026-10-21): what
     the floor looks like at every spot, kept fresh wherever the camera sees it with no robot on it. Thread-safe.
@@ -403,6 +412,9 @@ class MotionTracker:
         self.frame = None
         self.frame_t = None
         self.offset = 0.0
+        self._light = None                      # (e25) (gain, field or None): the room's light against the floor memory's
+        self._light_n = 0
+        self.light_log = dict(gain=1.0, patch=False, fits=0, fields=0)
         self.k_open = np.ones((3, 3), np.uint8)
         self.k_close = np.ones((7, 7), np.uint8)
         self.last_cands = []
@@ -545,6 +557,84 @@ class MotionTracker:
             m |= self._disk_mask(shape, [(self.pos[1], self.pos[2])], 1.25 + self.vmax * min(3.0, self.frame_t - self.last_seen) / ROBOT_CM)
         return m
 
+    # --- (e25) the room's light against the floor memory's ---------------------------------------
+    # Nick 4 Dec: the home lamp is constant, but a small basement window sometimes lets light in, and the system must
+    # adapt to much bigger brightness shifts than that. Before e25 the tracker took out ONE number (the median change of
+    # the whole picture, `offset`): a brighter room is not an added number but a FACTOR, and a window's light is a
+    # patch, so both were read as "everything differs from the floor" (lighting_cases.py: a robot followed in 14 % of
+    # the pictures while the room slowly brightened 0.6 -> 1.6 times, 60 % when a patch of light came on).
+    LIGHT_ADAPT = _LIGHT_ADAPT  # MIRLT_LIGHT_ADAPT (Safety group): 0 = the tracker before e25
+    LIGHT_EVERY = 5             # the light is measured again every this many pictures (as the offset was). Reused
+    LIGHT_PATCH_SHARE = 0.05    # CHOSEN: a patch is looked for (and taken out) while this share of the board's floor
+                                # differs by half the outline threshold after the whole-picture factor (three robots
+                                # cover about 2 % of the board). Under constant light it costs nothing. DOE: no
+
+    def _relight(self, g):
+        """The picture brought back to the floor memory's light: divided by the room's brightness factor (the median
+        ratio of the picture to the floor memory over the floor seen, unsaturated), and by the local patch map (the
+        ratio that is left, place by place, with the robots' own places filled in from the floor round them: a
+        window's light, a shadow) when a patch is there. The floor memory then learns the new
+        light at its own pace (_learn), and the factor and map shrink back to nothing."""
+        if not self.LIGHT_ADAPT or self.bg is None or g.shape != self.bg.shape:
+            return g
+        self._light_n += 1
+        if self._light is None or self._light_n % self.LIGHT_EVERY == 1:
+            self._light_fit(g)
+        a, fld = self._light
+        out = g / a if a != 1.0 else g
+        if fld is not None:
+            out = out / fld
+        return out
+
+    def _light_fit(self, g):
+        k = (self.known[::4, ::4] > 0)
+        try:
+            cm = self._cut_mask(g.shape)             # the board's own pixels (255 inside), where the board is known
+        except Exception:  # noqa: BLE001
+            cm = None
+        if cm is not None and cm.shape == g.shape:
+            kb = k & (cm[::4, ::4] > 0)              # the light is measured on the board's floor, not round it
+            if int(kb.sum()) >= 100:
+                k = kb
+        gs, bs = g[::4, ::4], self.bg[::4, ::4]
+        m = k & (gs < 250.0) & (gs > 3.0) & (bs > 10.0)
+        a = 1.0
+        if int(m.sum()) >= 100:
+            a = float(np.median(gs[m] / bs[m]))
+            a = min(5.0, max(0.2, a))
+            if abs(a - 1.0) < 0.02:
+                a = 1.0                              # the camera's own noise: no factor
+        fld = None
+        if int(k.sum()) >= 100:
+            r = (gs / a - bs)[k]
+            r -= float(np.median(r))
+            if float(np.mean(np.abs(r) > 0.5 * self.thr)) > self.LIGHT_PATCH_SHARE:
+                # a patch: light multiplies what the floor reflects, so the patch map is a FACTOR per place: the
+                # picture's ratio to the floor memory. Where the robots are (their cover disks: the tracker knows
+                # where it follows them) the ratio is the robot's, not the light's: those pixels take the ratio of the
+                # nearest floor outside the disk. A small median then removes the camera's noise and keeps a window
+                # patch's sharp edge and corners (half-size picture, 8 bit: 64 = no change, steps of 1.6 %, to 4 x)
+                d = (g / a) / np.maximum(self.bg, 8.0)
+                bad = (self.known == 0) | (self.bg < 8.0)
+                try:
+                    bad |= self._covered(g.shape) > 0
+                except Exception:  # noqa: BLE001
+                    pass
+                if bad.any() and not bad.all():
+                    _, lab = cv2.distanceTransformWithLabels(bad.astype(np.uint8), cv2.DIST_L2, 3,
+                                                             labelType=cv2.DIST_LABEL_PIXEL)
+                    ys, xs = np.nonzero(~bad)
+                    src = np.zeros(int(lab.max()) + 1, np.float32)
+                    src[lab[ys, xs]] = d[ys, xs]
+                    d = np.where(bad, src[lab], d)
+                h = cv2.resize(d, (d.shape[1] // 2, d.shape[0] // 2), interpolation=cv2.INTER_AREA)
+                med = cv2.medianBlur(np.clip(h * 64.0, 0, 255).astype(np.uint8), 5).astype(np.float32) / 64.0
+                fld = np.maximum(0.2, cv2.resize(med, (d.shape[1], d.shape[0]), interpolation=cv2.INTER_LINEAR))
+                if fld is not None:
+                    self.light_log["fields"] += 1
+        self._light = (a, fld)
+        self.light_log.update(gain=round(a, 3), patch=fld is not None, fits=self.light_log["fits"] + 1)
+
     # --- what differs from the floor --------------------------------------------------------------
     def _diff(self, g):
         d = np.abs(g - self.offset - self.bg)
@@ -647,6 +737,7 @@ class MotionTracker:
         """One frame (grey uint8) taken at laptop time t. Returns the active robot's (t, x, y) or None."""
         g = cv2.GaussianBlur(img, (3, 3), 0).astype(np.float32)
         with self.lock:
+            g = self._relight(g)                # (e25) in the floor memory's light
             self.n += 1
             dt_frame = (t - self.frame_t) if self.frame_t is not None else 0.04
             self.frame, self.frame_t = g, t

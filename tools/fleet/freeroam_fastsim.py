@@ -647,7 +647,7 @@ class Sim:
                 return
             rolling = b.coast is not None and b.q[0]["type"] == "R"
             nx = b.q[0]
-            ht_ = self.hang_tilt if self.hang_e25 else HUNG_TILT
+            ht_ = self.fw_tilt(b) if self.hang_e25 else HUNG_TILT
             if getattr(b, "hung", False) and ht_ > self.tilt_lim[b.name] and not (
                     self.fw_tilt_allows(b, nx) if self.hang_e25 else (nx["type"] == "D" and nx.get("rev"))):
                 # firmware 2026-11-05d follow.h: tilted: only a straight backward drive starts
@@ -828,6 +828,12 @@ class Sim:
             return 0.0, 0.0
         return self.hang_tilt * le[1], self.pitch_sign * self.hang_tilt * (-le[0])
 
+    def fw_tilt(self, b):
+        """(e25 model) The tilt the FIRMWARE compares with its stop: the larger of |pitch| and |roll| from level
+        (motion.h tilt::now), so a hang low toward a corner reads less than its whole angle."""
+        rr, pp = self.tilt_rp(b)
+        return max(abs(rr), abs(pp))
+
     def fw_tilt_allows(self, b, step):
         """(e25) May this step START while it is tilted over its stop? Firmware up to e22: only a straight reverse.
         Firmware 2026-12-04e25 with tilt_recover 1: also the straight drive AWAY from its low end by its own pitch (the
@@ -910,8 +916,8 @@ class Sim:
                                     th=round(b.th, 1), low=(round(le[0], 2), round(le[1], 2)),
                                     kind=(b.cur or {}).get("type"), rev=bool((b.cur or {}).get("rev"))))
             b.v = 0.0
-            if b.cur is not None and self.hang_tilt > self.tilt_lim[b.name] and not self.fw_tilt_allows(b, b.cur):
-                b.report(self, b.cur["id"], "failed", "tilted %.1f deg" % self.hang_tilt)
+            if b.cur is not None and self.fw_tilt(b) > self.tilt_lim[b.name] and not self.fw_tilt_allows(b, b.cur):
+                b.report(self, b.cur["id"], "failed", "tilted %.1f deg" % self.fw_tilt(b))
                 for q in b.q:
                     b.report(self, q["id"], "dropped", "an earlier step failed")
                 b.q, b.cur, b.state, b.coast = [], None, "idle", None
@@ -936,7 +942,12 @@ class Sim:
         if le is None:
             return True
         sg = -1.0 if s.get("rev") else 1.0
-        return -le[0] * sg > 0.3
+        if -le[0] * sg > 0.3:
+            return True
+        # one wheel alone over the edge (low to one side): as the e08 / e19 model, a drive whose line works the wheel
+        # still on the board (its end offset toward that side) pivots it back on
+        over = [f for q, f in self.supports(b) if FC.edge_dist(self.board, *q) < 0.0]
+        return len(over) == 1 and over[0][0] == 0.0 and "x1" in s and self.frees(b, s)
 
     def raw(self):
         """RAW rows to the controller (roll / pitch / speed), 10 a second: hung = 6.5 deg."""

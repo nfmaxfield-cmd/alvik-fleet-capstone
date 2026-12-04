@@ -138,6 +138,11 @@ SWITCHES = [
      "the planner's own pass is slower than the watchdog allows, the watchdog is stretched to the measured pass (its "
      "slowest 1 in 20 x 1.3, at most 6 s) and every drive is sent that much slower, so a robot covers no more ground "
      "unsteered than before. 0: always 1.5 s", "e25"),
+    ("MIRLT_LIGHT_ADAPT", "1", "0", "F T",
+     "(Nick 4 Dec: the basement window; the system must adapt to much bigger brightness shifts) The camera tracker "
+     "re-learns the room's light as it changes: the whole picture's brightness factor against its floor memory, and a "
+     "map of local patches (a window's light, a shadow), both measured every few pictures and taken out before robots "
+     "are looked for. 0: one added number for the whole picture (before e25)", "e25"),
     ("MIRLT_ASK_UNATTENDED", "0", "1", "F",
      "1: keeps asking a person when nobody answers; 0: decides by itself after 30 s", "e16"),
     # -- telling robots apart, trusting the camera -------------------------------------------------------------------

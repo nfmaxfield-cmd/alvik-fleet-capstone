@@ -1074,7 +1074,7 @@ class Controller:
         cur = self.__dict__.get("wd_ms", WD_MS)
         want = WD_MS if p95 * WD_PASS_K * 1000.0 <= WD_MS else min(WD_STRETCH_MAX_MS, int(math.ceil(
             p95 * WD_PASS_K * 10.0)) * 100)
-        if want > cur + 100 or want < cur - 500 or (want != WD_MS and self.t - self.__dict__.get("wd_sent", -1e9) > 30.0):
+        if want > cur + 100 or want < cur - 500 or (want == WD_MS and cur != WD_MS) or (want != WD_MS and self.t - self.__dict__.get("wd_sent", -1e9) > 30.0):
             self.wd_ms, self.wd_t, self.wd_sent = want, self.t, self.t
             self.wd_scale = min(1.0, WD_MS / float(want))
             for r in self.R.values():
@@ -1371,7 +1371,7 @@ class Controller:
                 r.shape.anchor(t, x, y, th, r.shape.iso(), "its pose was set")    # an fpose, not motion
             else:
                 spot_ = d_ / max(1e-3, t - prev[0]) < OT.SPOT_V
-                if DOUBT_BOUND and spot_ and (state in ("turn", "idle") or d_ < 0.05):
+                if DOUBT_BOUND and (state in ("turn", "idle") or (spot_ and d_ < 0.05)):
                     # (e25, fix 5; 4 Dec: Left's shape grew 0.24 cm a wiggle, 21 to 149 cm over 538 wiggles) a turn on
                     # the spot or a standing robot's pose jitter is not distance driven: the turn's degrees count
                     # (heading doubt), its millimetres do not
@@ -3872,7 +3872,11 @@ class Controller:
         """(e19) How long an unnamed robot pauses while it is being identified: the layer's steady time, one wiggle's
         watch (1.6 x its length) and the fix's delay with half a second to settle. Derived; DOE: no."""
         import tracking_layer as TL_
-        return TL_.STEADY_S + 1.6 * TL_.WIGGLE_S + self.fix_delay(r) + 0.5
+        fd = self.fix_delay(r)
+        if DOUBT_BOUND:      # (e25, fix 5) the fleet's quickest measured answer, not a lost robot's own long gaps
+            fd = min([fd] + [self.fix_delay(o) for o in self.R.values() if len(o.__dict__.get("fix_ages", [])) >= 5 and
+                             o.mode not in ("out", "gone")])
+        return TL_.STEADY_S + 1.6 * TL_.WIGGLE_S + fd + 0.5
 
     def never_still_watch(self, r):
         """(e17) Every tick: a robot that has stood idle longer than still_pause (held at an edge, unsure, needing a
@@ -6381,6 +6385,19 @@ class Controller:
             - HALF - KEEP_GAP + PLAN_M0
         return bool(((d >= 0) | (d >= d[0][None, :] - 0.5)).all())
 
+    def recover_blocked(self, r, tr):
+        """(e25, D3) Is another robot in a recovery move's way? Each other robot where the run has it, a body and the
+        reflex gap round it (REFLEX_CC between middles), NOT its whole error shape: a lost robot's doubt half a board
+        away kept a hung robot from its 8 cm back onto the board (the corner-out case, seed 2: every reverse skipped,
+        "another robot is in the way", with the nearest robot 90 cm off). MIRLT_TILT_LOW_END=0: the shapes, as e19."""
+        if not TILT_LOW_END:
+            return any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r))
+        for o in self.others(r):
+            q = self.pos(o)
+            if q is not None and float(np.min(np.hypot(tr.x - q[0], tr.y - q[1]))) < REFLEX_CC:
+                return True
+        return False
+
     def recover_low_end(self, r, p, h, sc, since, fm):
         """(e25, Nick 4 Dec, D3) The first try of every round: a straight drive AWAY from its low end, judged from its
         own pitch (the tail low: forward; the nose low: backward), with no camera agreement needed. Skipped (said why)
@@ -6413,7 +6430,7 @@ class Controller:
             return None, "the same drive just failed here"
         hd = h if fwd else wrap180(h + 180.0)
         tr = Traj.move(self.t + 0.2, p, hd, 0.0, L, BACK_V, m0=self.margin0(r))
-        if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+        if self.recover_blocked(r, tr):
             return None, "another robot is in the way"
         if not self.recover_keepout_ok(r, tr, rc.get("t_ev")):
             return None, "it would drive closer to a keep-out"
@@ -6550,7 +6567,7 @@ class Controller:
                            m0=self.margin0(r))
             if not self.recover_keepout_ok(r, tr, r.recover.get("t_ev")):
                 return no("a keep-out is in the way")
-            if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+            if self.recover_blocked(r, tr):
                 return no("another robot is in the way")
             mv = self.recover_send(r, name, p, h, 0.0, math.dist(p, (ex, ey)), tr, rev=True, end=(ex, ey))
             return True
@@ -6597,7 +6614,7 @@ class Controller:
         tr = Traj.move(self.t + 0.2, p, hd, 0.0, math.dist(p, (ex, ey)), BACK_V, m0=self.margin0(r))
         if not self.recover_keepout_ok(r, tr, (r.recover or {}).get("t_ev")):
             return no("a keep-out is in the way")
-        if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+        if self.recover_blocked(r, tr):
             return no("another robot is in the way")
         lim, raise_to = self.tilt_raise(r)
         self.out(r, "set tilt_stop_deg %g" % raise_to)

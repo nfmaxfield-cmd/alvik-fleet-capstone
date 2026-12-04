@@ -207,6 +207,7 @@ class MultiTracker(CAM.MotionTracker):
         """One frame (grey uint8) taken at laptop time t. Usable as a Feed hook (img, t)."""
         g = cv2.GaussianBlur(img, (3, 3), 0).astype(np.float32)
         with self.lock:
+            g = self._relight(g)                # (e25) in the floor memory's light (e02_camera.MotionTracker)
             self.n += 1
             self.n_frames += 1
             dt_frame = (t - self.frame_t) if self.frame_t is not None else 0.04

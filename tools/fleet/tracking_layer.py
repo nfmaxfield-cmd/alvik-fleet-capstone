@@ -503,7 +503,7 @@ class TrackingLayer:
                 g[3].add(round(q[0], 3))
         return [(g[0] / g[2], g[1] / g[2], len(g[3])) for g in groups if len(g[3]) >= max(3, min_share * frames)]
 
-    def proven(self, name, t, x, y, why="identity light"):
+    def name_proven(self, name, t, x, y, why="identity light"):
         """(e25) The run proved who stands at (x, y) (its identity light, the joint assignment, a parted pair): the
         robot's track starts there, sure; an unresolved close pass or wiggle with its name is closed (it is proven,
         whatever the pass looked like), its elimination's probation dropped, and the lock-on seeded where it may."""

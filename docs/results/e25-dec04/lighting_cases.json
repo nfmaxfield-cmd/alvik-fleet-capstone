@@ -1,0 +1,277 @@
+{
+ "version": "lighting-cases-2026-12-04a",
+ "pass_seen_pct": 95.0,
+ "pass_unseen_s": 3.0,
+ "rows": [
+  {
+   "case": "flat",
+   "adapt": false,
+   "seen_pct": {
+    "Left": 100.0,
+    "Center": 100.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 0.0,
+    "Center": 0.0,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 1.0,
+    "Center": 0.4,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": true,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 0,
+    "fields": 0
+   }
+  },
+  {
+   "case": "flat",
+   "adapt": true,
+   "seen_pct": {
+    "Left": 100.0,
+    "Center": 100.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 0.0,
+    "Center": 0.0,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 1.0,
+    "Center": 0.4,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": true,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 120,
+    "fields": 0
+   }
+  },
+  {
+   "case": "drift_global",
+   "adapt": false,
+   "seen_pct": {
+    "Left": 26.2,
+    "Center": 25.0,
+    "Right": 25.5
+   },
+   "longest_unseen_s": {
+    "Left": 29.5,
+    "Center": 29.9,
+    "Right": 29.8
+   },
+   "err95_cm": {
+    "Left": 3.5,
+    "Center": 0.6,
+    "Right": 0.6
+   },
+   "thr_end": 16.0,
+   "passed": false,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 0,
+    "fields": 0
+   }
+  },
+  {
+   "case": "drift_global",
+   "adapt": true,
+   "seen_pct": {
+    "Left": 100.0,
+    "Center": 100.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 0.0,
+    "Center": 0.0,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 0.6,
+    "Center": 0.4,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": true,
+   "light": {
+    "gain": 2.595,
+    "patch": false,
+    "fits": 120,
+    "fields": 0
+   }
+  },
+  {
+   "case": "jump_global",
+   "adapt": false,
+   "seen_pct": {
+    "Left": 59.3,
+    "Center": 59.3,
+    "Right": 59.3
+   },
+   "longest_unseen_s": {
+    "Left": 16.3,
+    "Center": 16.3,
+    "Right": 16.3
+   },
+   "err95_cm": {
+    "Left": 1.0,
+    "Center": 0.5,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": false,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 0,
+    "fields": 0
+   }
+  },
+  {
+   "case": "jump_global",
+   "adapt": true,
+   "seen_pct": {
+    "Left": 100.0,
+    "Center": 100.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 0.0,
+    "Center": 0.0,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 1.0,
+    "Center": 0.4,
+    "Right": 0.2
+   },
+   "thr_end": 16.0,
+   "passed": true,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 120,
+    "fields": 0
+   }
+  },
+  {
+   "case": "drift_patch",
+   "adapt": false,
+   "seen_pct": {
+    "Left": 44.8,
+    "Center": 14.8,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 22.0,
+    "Center": 34.1,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 1.0,
+    "Center": 0.3,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": false,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 0,
+    "fields": 0
+   }
+  },
+  {
+   "case": "drift_patch",
+   "adapt": true,
+   "seen_pct": {
+    "Left": 85.7,
+    "Center": 22.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 5.7,
+    "Center": 31.1,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 4.1,
+    "Center": 5.1,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": false,
+   "light": {
+    "gain": 1.0,
+    "patch": true,
+    "fits": 120,
+    "fields": 102
+   }
+  },
+  {
+   "case": "jump_patch",
+   "adapt": false,
+   "seen_pct": {
+    "Left": 73.0,
+    "Center": 60.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 10.8,
+    "Center": 16.0,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 1.0,
+    "Center": 0.5,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": false,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 0,
+    "fields": 0
+   }
+  },
+  {
+   "case": "jump_patch",
+   "adapt": true,
+   "seen_pct": {
+    "Left": 98.7,
+    "Center": 100.0,
+    "Right": 100.0
+   },
+   "longest_unseen_s": {
+    "Left": 0.5,
+    "Center": 0.0,
+    "Right": 0.0
+   },
+   "err95_cm": {
+    "Left": 3.3,
+    "Center": 2.5,
+    "Right": 0.3
+   },
+   "thr_end": 16.0,
+   "passed": true,
+   "light": {
+    "gain": 1.0,
+    "patch": false,
+    "fits": 120,
+    "fields": 48
+   }
+  }
+ ]
+}

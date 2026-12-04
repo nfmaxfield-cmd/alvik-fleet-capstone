@@ -86,7 +86,7 @@ class CameraSources:
         ctl_ = sim.ctrl
         if hasattr(ctl_, "spots_fn") and hasattr(self.layer, "steady_spots"):
             ctl_.spots_fn = lambda: self.layer.steady_spots()
-            ctl_.seed_fn = lambda n, t, x, y, why: self.layer.proven(n, t + sim.cam_clock, x, y, why)
+            ctl_.seed_fn = lambda n, t, x, y, why: self.layer.name_proven(n, t + sim.cam_clock, x, y, why)
             ctl_.light_fn = self.light_ask
         self.light_q = []           # (due, name, asked at)
         self.locks = {}             # name -> dict(body, last_ok)

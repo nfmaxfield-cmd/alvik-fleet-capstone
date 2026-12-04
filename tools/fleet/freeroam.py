@@ -238,7 +238,7 @@ class Runner:
         # not: light_fn stays None there, and the run uses its check drive)
         if hasattr(self.ctrl, "spots_fn") and hasattr(self.layer, "steady_spots"):
             self.ctrl.spots_fn = lambda: self.layer.steady_spots()
-            self.ctrl.seed_fn = lambda n, t, x, y, why: self.layer.proven(n, t + self.ctrl.clock, x, y, why)
+            self.ctrl.seed_fn = lambda n, t, x, y, why: self.layer.name_proven(n, t + self.ctrl.clock, x, y, why)
             if (getattr(a, "tracking", "lights") or "lights") == "lights" and not getattr(a, "external_bridge", False):
                 self.ctrl.light_fn = self.light_ask
         self.ctrl.fix_fn = self.fix_to_robot
