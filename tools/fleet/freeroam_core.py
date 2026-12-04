@@ -6448,8 +6448,10 @@ class Controller:
         """(e25, Nick 4 Dec, D3) The first try of every round: a straight drive AWAY from its low end, judged from its
         own pitch (the tail low: forward; the nose low: backward), with no camera agreement needed. Skipped (said why)
         only when pitch carries under TILT_PITCH_SHARE of the tilt, when the same try just failed here, when another
-        robot is in the way, or, in a round's first pass, when the camera AND its own pose both say that drive ends
-        nearer the edge (a contradiction is logged; from the second round on the tilt decides alone)."""
+        robot is in the way, or while a fresh camera fix AND its own pose BOTH say that drive ends nearer the edge
+        (then either the pitch sign or both poses are wrong: the contradiction is logged and the other tries go on;
+        the school table is raised, and the pitch sign is not bench-checked yet). No camera, or the two disagreeing
+        with each other: the tilt decides alone."""
         le = self.low_end(r)
         if le is None:
             return None, "its own tilt reading is level or older than 1 s"
@@ -6463,7 +6465,7 @@ class Controller:
         rc = r.recover or {}
         own = (r.own[1], r.own[2]) if r.own is not None else None
         cam = (r.cam[1], r.cam[2]) if (r.cam is not None and self.fresh(r) and r.lost is None) else None
-        if own is not None and cam is not None and rc.get("n", 1) <= 1:
+        if own is not None and cam is not None:
             outs = []
             for q in (own, cam):
                 qe = (q[0] + sg * L * math.cos(hr), q[1] + sg * L * math.sin(hr))
@@ -6471,7 +6473,7 @@ class Controller:
             if all(outs):
                 self.counts["tilt_low_end_contradicted"] = self.counts.get("tilt_low_end_contradicted", 0) + 1
                 return None, "its tilt says drive %s, but the camera and its own pose both say that ends nearer the " \
-                    "edge: the other tries first this round" % ("forward" if fwd else "backward")
+                    "edge: not driven against both; the other tries go on" % ("forward" if fwd else "backward")
         if fm.same("recover:low_end", 1 if fwd else -1, L, p[0], p[1], since=since):
             return None, "the same drive just failed here"
         hd = h if fwd else wrap180(h + 180.0)
