@@ -51,11 +51,11 @@ import time
 VERSION = "update-pi-2026-12-04e24b"   # before: "update-pi-2026-11-24"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
+FIRST_TIME = not os.path.isdir(os.path.join(REPO, ".git"))     # (e24b) run as a copy outside the code's folder
 if not os.path.isdir(os.path.join(REPO, ".git")):
     # the FIRST update of a Pi that does not have this file yet runs a copy fetched to another place
     # (git show origin/main:tools/pi/update_pi.py > ~/update_pi.py; python3 ~/update_pi.py): the folder it is typed in
     REPO = os.getcwd()
-FIRST_TIME = not os.path.abspath(__file__).startswith(os.path.abspath(REPO) + os.sep)
 REPO = os.path.abspath(os.environ.get("MIRLT_UPDATE_REPO") or REPO)
 # (e24b) the command to type again, as it was really typed: the first update runs a copy (python3 ~/update_pi.py);
 # ./run-fleet-pi.sh update does not exist on a Pi before its first update
