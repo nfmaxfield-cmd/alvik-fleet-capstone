@@ -68,6 +68,8 @@ EDGE_SLOW_END = SG.flag("MIRLT_EDGE_SLOW_END")                 # the last part o
 VEER_AT_POINT_STAND = SG.value("MIRLT_VEER_AT_POINT") != "recover"   # (e23) no early turn-back for a robot standing in its dwell
 VEER_REACH = SG.value("MIRLT_VEER_RULE") != "ahead"            # (e24, Nick D1) a driving robot turns back only when its doubt could reach the edge; slow till then
 BLIND_STANDING_STAY = SG.value("MIRLT_BLIND_STANDING") != "act"   # (e24, Nick D2) a standing robot stays put on a picture stall, anywhere
+HEAD_MEASURED = SG.value("MIRLT_HEAD_BOUND") != "jump"              # (e24b, audit 3) the heading check's bound, tolerance and margin from the measured disagreements
+GUARD_TURN_WAIT = SG.value("MIRLT_GUARD_IN_TURN") != "compare"       # (e24b) the camera guard does not judge heading while the robot turns
 STOP_CUT_REDO = SG.value("MIRLT_STOP_CUT") != "credit"             # (e24b, N11) a stop cut short by a hold is made again, never credited
 REJOIN_STALL_STEP = SG.value("MIRLT_REJOIN_STALL") != "fixed"      # (e24b, N9) "stuck after a rejoin" judged from the step in progress
 POINT_LISTED_UNDONE = SG.value("MIRLT_POINT_LISTED") != "order"   # (e24b, audit 2) a point is "listed" only while its steps are not done
@@ -982,6 +984,15 @@ class Coordinator:
                 own_ = self.pose_at(b, ch[-1][0]) if ch else None      # its own heading AT THE PICTURE'S TIME
                 oth = own_[3] if own_ is not None else b.pose[2]          # (the camera lags ~0.3 s: turns)
                 dth = abs(((cam[2] - oth + 180.0) % 360.0) - 180.0)
+                if GUARD_TURN_WAIT and dth > self.HEAD_GUARD_DEG and self.heading_moved(b, t):
+                    # (e24b; 23 Nov run 12, 30 Nov: 9 resets on heading alone, 6 of them in a turn) its own heading
+                    # has been changing while this picture may have been taken: the two headings are from different
+                    # moments, so the difference says nothing. Position still counts; the heading is judged again
+                    # once it has stood or driven straight for as long as a picture can be old
+                    if getattr(b, "guard_turn_said", 0.0) < t - 5.0:
+                        b.guard_turn_said = t
+                        self.log("cam_guard_turning", robot=b.name, dth_deg=round(dth, 1), cam=cam, own=list(b.pose))
+                    dth = 0.0
             if d <= lim and dth <= self.HEAD_GUARD_DEG:
                 b.guard_since = None
                 continue
@@ -1017,6 +1028,9 @@ class Coordinator:
                     self.retire(b, "camera and its own pose disagreed 3 times in a minute", kind="restarted")
                     continue
                 th = cam[2] if cam[2] is not None else b.pose[2]
+                if GUARD_TURN_WAIT and cam[2] is not None and self.heading_moved(b, t):
+                    th = b.pose[2]         # (e24b) a reset on POSITION while it turns: the picture's heading is old
+                    #                        (run 12: 46.6 deg wrong for 4 s after such a reset); its own is kept
                 if self.keep_going():
                     self.carry_on("cam_guard", b.name, "%s: the camera and its own pose disagreed by %s for %.1f s: "
                                   "its pose was set to the camera's (the camera is trusted), the run goes on"
@@ -1041,6 +1055,22 @@ class Coordinator:
                 self.say(self.abort)
                 self.halt_all()
                 return
+
+    def heading_moved(self, b, t):
+        """(e24b) Has the robot's own heading changed by more than half the guard's limit within the time a picture
+        can be old (TURN_HEAD_OLDEST_S, measured), or is a turn step in progress? Then a camera heading cannot be
+        matched to its own heading in time."""
+        try:
+            steps = self.steps(b.name)
+            if any(st["status"] == "started" and k < len(steps) and steps[k].get("type") == "turn"
+                   for k, st in enumerate(b.stat)):
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        hs = [q[3] for q in (getattr(b, "pose_hist", None) or []) if q[0] >= t - self.TURN_HEAD_OLDEST_S]
+        if len(hs) < 2:
+            return False
+        return max(abs((h - hs[-1] + 180.0) % 360.0 - 180.0) for h in hs) > 0.5 * self.HEAD_GUARD_DEG
 
     def disagree_words(self, d, dth, lim):
         """(e24, school 23 Nov N5 / the audit's B5: a hold on HEADING read "disagree by 0.0 cm") What disagreed, in its
@@ -4571,6 +4601,11 @@ class Coordinator:
             return False, float("inf"), 0.0
         stop = SRh_.stop_cm(stp.get("speed"))
         need = SRh_.HALF_DIAG_CM + stop
+        if HEAD_MEASURED:
+            # (e24b, audit: zero margin: at the bound the body's corner ended 1.1 cm inside the edge) + how far a leg
+            # strays sideways by itself (measured, 95 of 100 drives): the leg waits when the room at the bound is
+            # within the body, the stopping room and that
+            need += SRh_.TRACK_P95_CM
         L += stop
         th0 = math.atan2(dy, dx)
         room0 = self._room_at(x0, y0)
@@ -4586,6 +4621,71 @@ class Coordinator:
                     worst, at = room, e
                 d += 2.0
         return worst < need, worst, at
+
+    # -- (e24b, audit finding 3) the check's numbers from the real logs ------------------------------------------------
+    # docs/results/e24b-audit-fixes/heading_replay.py runs this check on every turn of the 23 and 30 Nov school runs
+    # (heading_replay.json). MIRLT_HEAD_BOUND=jump: e24's numbers (30 deg, 1.5 deg sigma, no margin, no old-picture rule).
+    HEAD_ERR_MEASURED_DEG = 80.9  # MEASURED: the largest heading disagreement that STOOD (both headings steady, 1 s or
+    #                              more) in the 23 and 30 Nov logs: 80.9 deg for 1.6 s (30 Nov run 3, 359 s), then 59.0,
+    #                              58.2, 46.4 (23 Nov run 12: the audit's 46.6) and 40.4 deg; all five followed a camera
+    #                              guard reset from an old picture in a turn (fixed in e24b: MIRLT_GUARD_IN_TURN). The
+    #                              gyro jumps were 19 to 30 deg. Not chosen; whether the bound should go back to the
+    #                              jumps once the guard fix is seen to hold on the table is a question for Nick
+    HEAD_ERR_MARGIN_X = 1.15      # [chosen] the bound is the largest measured x this (as e24 did for the jumps). DOE: no;
+    #                              it should shrink or grow with more recorded disagreements (Nick's question, e24b)
+    TURN_HEAD_SIGMA_MEAS_DEG = 1.78  # MEASURED: the spread (robust sigma: 1.4826 x the median distance from the median)
+    #                              of what this check read, camera pair minus own heading, over the 659 real turns of
+    #                              23 and 30 Nov where the headings truly agreed. e24 used the bridge's default (1.5 deg
+    #                              for one picture, 4.4 deg tolerance): on those turns it would have corrected 31 that
+    #                              were right. Tolerance now 3 x 1.78 = 5.3 deg
+    TURN_HEAD_AGE_S = 0.34        # MEASURED: how old a picture is when the Pi reads it (median of 65,204 pictures, 23 and
+    #                              30 Nov; 95 of 100 within 0.73 s). The camera's heading is compared with the robot's
+    #                              own heading this long BEFORE the picture arrived (e24: at the moment it arrived, which
+    #                              is wrong by the turn rate x the age once the robot moves again). The Pi's clock only
+    TURN_HEAD_OLDEST_S = 4.1      # MEASURED: the oldest picture read on 23 / 30 Nov (two robots; 1.6 to 1.8 s with one)
+
+    def head_err_possible(self):
+        """The heading error a turn may hide until a picture has checked it (deg)."""
+        return self.HEAD_ERR_MEASURED_DEG * self.HEAD_ERR_MARGIN_X if HEAD_MEASURED else self.YAW_JUMP_POSSIBLE_DEG
+
+    def turn_head_tol(self, n_use):
+        """How far the camera's heading may be from the robot's own after a turn and still agree (deg)."""
+        if HEAD_MEASURED:
+            # 3 sigma of what was MEASURED: the camera pair's heading minus its own after the real turns of 23 and
+            # 30 Nov where nothing was wrong (the robot's own doubt and the timing are inside that number)
+            return self.TURN_HEAD_SIGMAS * self.TURN_HEAD_SIGMA_MEAS_DEG
+        return self.TURN_HEAD_SIGMAS * math.hypot(self.TURN_HEAD_SIGMA_DEG / math.sqrt(max(1, n_use)),
+                                                  self.TURN_HEAD_OWN_DEG / 3.0)
+
+    def headings_stale(self, b, j, use, tol):
+        """(e24b) Do these pictures show the heading the robot had BEFORE turn j? Then they are old pictures (the Pi
+        read them late: up to 4.1 s on 23 Nov), not a wrong heading: they are not used and newer ones are waited for.
+        Only for a turn larger than twice the tolerance, and only while a picture can still be that old."""
+        st = b.stat[j] if 0 <= j < len(b.stat) else {}
+        p0, t0 = st.get("pose_started"), st.get("t_started")
+        if p0 is None or t0 is None or b.pose is None:
+            return False
+        wrap = lambda a: (a + 180.0) % 360.0 - 180.0                      # noqa: E731
+        if abs(wrap(b.pose[2] - p0[2])) <= 2.0 * tol:
+            return False
+        if max(f[1] for f in use) - t0 > self.TURN_HEAD_OLDEST_S:
+            return False
+        sx = sum(math.cos(math.radians(f[5] - p0[2])) for f in use)
+        sy = sum(math.sin(math.radians(f[5] - p0[2])) for f in use)
+        return abs(math.degrees(math.atan2(sy, sx))) <= tol
+
+    def turn_heading_judge(self, b, j, t_done, until=None):
+        """(pictures used, camera minus own heading deg, tolerance deg, "agreed" / "disagree" / "stale" / None)."""
+        use = self.fresh_headings(b, t_done, until)
+        if not use:
+            return [], None, None, None
+        tol = self.turn_head_tol(len(use))
+        d = self._heading_diff(b, use)
+        if abs(d) <= tol:
+            return use, d, tol, "agreed"
+        if HEAD_MEASURED and self.headings_stale(b, j, use, tol):
+            return [], d, tol, "stale"
+        return use, d, tol, "disagree"
 
     def turn_heading_open(self, b, i, t):
         """(e24) May step i (a leg after a turn) be sent? See the block comment above."""
@@ -4609,10 +4709,14 @@ class Coordinator:
         yj = getattr(b, "yaw_jump", None)
         jumped = yj is not None and yj["t"] >= (tj.get("t_sent") or t_done) - 1.0 and not yj.get("checked")
         if hz["risk"] is None:
-            hz["risk"] = self.leg_heading_risk(b.name, stp, self.YAW_JUMP_POSSIBLE_DEG)
+            hz["risk"] = self.leg_heading_risk(b.name, stp, self.head_err_possible())
         risky, room, at = hz["risk"]
         # pictures TAKEN after the turn ended that carry a heading (fresh_headings), against its own heading
-        use = self.fresh_headings(b, t_done)
+        use, d, sig, verdict = self.turn_heading_judge(b, j, t_done)
+        if verdict == "stale" and not hz.get("stale_said"):
+            hz["stale_said"] = True
+            self.log("turn_heading_stale", robot=b.name, i=i, plan=self.plan_no, dth_deg=round(d, 1),
+                     words="the pictures still show its heading from before the turn (read late): not used")
         if not use:
             if not (risky or jumped):
                 # nothing at risk on this leg: it drives, and the first picture after the turn is compared on the way
@@ -4621,6 +4725,20 @@ class Coordinator:
                 self.log("turn_heading", robot=b.name, i=i, plan=self.plan_no, result="drives, checked on the way",
                          room_cm=None if room == float("inf") else round(room, 1))
                 return True
+            if HEAD_MEASURED and not jumped and t - max(hz["t_block"], t_done) >= self.TURN_HEAD_OLDEST_S and \
+                    not self.cam_heading_since(b, t_done):
+                # (e24b; never still) no picture with a heading has come for as long as the oldest picture ever read
+                # (4.1 s): the camera does not read its heading here (a dark patch, motion tracking only). It does
+                # not stand until one comes: it drives, and the first heading picture is compared on the way. Its
+                # edge sensors and the blind rules stay as they are
+                b.thead_late = dict(key=key, t_done=t_done, j=j, i=i)
+                hz["passed"] = True
+                self.log("turn_heading", robot=b.name, i=i, plan=self.plan_no,
+                         result="no heading picture: drives, checked on the way",
+                         waited_s=round(t - hz["t_block"], 2), room_cm=None if room == float("inf") else round(room, 1))
+                self.say("%s: no camera has shown its heading for %.0f s after its turn: it drives on and its heading "
+                         "is checked by the first picture that does" % (b.name, t - hz["t_block"]))
+                return True
             if t - hz["said"] >= 5.0:
                 hz["said"] = t
                 self.log("turn_heading_wait", robot=b.name, i=i, plan=self.plan_no, waited_s=round(t - hz["t_block"], 2),
@@ -4628,11 +4746,9 @@ class Coordinator:
                 if t - hz["t_block"] >= 5.0:
                     self.say("%s: standing after its turn until a camera shows its heading (%s): %.0f s so far"
                              % (b.name, "its gyro jumped" if jumped else "a heading %.0f deg wrong would leave only "
-                                "%.0f cm on its next leg" % (abs(at) or self.YAW_JUMP_POSSIBLE_DEG, room),
+                                "%.0f cm on its next leg" % (abs(at) or self.head_err_possible(), room),
                                 t - hz["t_block"]))
             return False
-        d = self._heading_diff(b, use)
-        sig = self.TURN_HEAD_SIGMAS * math.hypot(self.TURN_HEAD_SIGMA_DEG / math.sqrt(len(use)), self.TURN_HEAD_OWN_DEG / 3.0)
         rec = dict(robot=b.name, i=i, plan=self.plan_no, dth_deg=round(d, 1), tol_deg=round(sig, 1), fixes=len(use),
                    waited_s=round(t - hz["t_block"], 2), risky=bool(risky), jumped=bool(jumped),
                    t_run=round(t - self.t_run, 2) if self.t_run_started() else None)
@@ -4644,6 +4760,10 @@ class Coordinator:
             self.log("turn_heading", result="agreed", **rec)
             return True
         return self.turn_heading_correct(b, j, i, use, d, rec, hz)
+
+    def cam_heading_since(self, b, t_done):
+        """Has any picture carrying a heading arrived since the turn ended?"""
+        return any(len(f) > 5 and f[5] is not None and f[1] >= t_done for f in getattr(b, "cam_hist", []))
 
     def fresh_headings(self, b, t_done, until=None):
         """The newest two pictures in a row that carry a heading, ARRIVED at least TURN_HEAD_LAG_S after the turn ended
@@ -4663,8 +4783,9 @@ class Coordinator:
         """Camera heading minus own heading (deg, -180..180): the mean over the given pictures, each against the
         robot's own heading when the picture arrived (the Pi's clock; the robot stands or drives straight then)."""
         sx = sy = 0.0
+        age = self.TURN_HEAD_AGE_S if HEAD_MEASURED else 0.0
         for f in use:
-            own = self.pose_at(b, f[1])
+            own = self.pose_at(b, f[1] - age)
             oth = own[3] if own is not None else b.pose[2]
             a = math.radians(f[5] - oth)
             sx, sy = sx + math.cos(a), sy + math.sin(a)
@@ -4717,16 +4838,17 @@ class Coordinator:
             # the robot may have turned again since (short legs): only pictures before its next turn started count
             nxt = next((st.get("t_sent") for k, st in enumerate(b.stat) if k > lt["i"] and
                         self.steps(b.name)[k]["type"] == "turn" and st.get("t_sent")), None)
-            use = self.fresh_headings(b, lt["t_done"], until=nxt)
+            use, d, sig, verdict = self.turn_heading_judge(b, lt["j"], lt["t_done"], until=nxt)
+            if verdict == "stale" and not lt.get("stale_said"):
+                lt["stale_said"] = True
+                self.log("turn_heading_stale", robot=b.name, i=lt["i"], plan=self.plan_no, dth_deg=round(d, 1),
+                         words="the pictures still show its heading from before the turn (read late): not used")
             if not use:
                 if nxt is not None or (all(st["status"] == "done" for st in b.stat[:lt["i"] + 2]) and
                                        len(b.stat) > lt["i"] + 1):
                     b.thead_late = None        # its next turn has begun: that turn's own check takes over
                 continue
             b.thead_late = None
-            d = self._heading_diff(b, use)
-            sig = self.TURN_HEAD_SIGMAS * math.hypot(self.TURN_HEAD_SIGMA_DEG / math.sqrt(len(use)),
-                                                     self.TURN_HEAD_OWN_DEG / 3.0)
             rec = dict(robot=b.name, i=lt["i"], plan=self.plan_no, dth_deg=round(d, 1), tol_deg=round(sig, 1),
                        fixes=len(use), waited_s=0.0, risky=False, jumped=False,
                        t_run=round(now() - self.t_run, 2) if self.t_run_started() else None)

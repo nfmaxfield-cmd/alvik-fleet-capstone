@@ -4,6 +4,7 @@ Each test fails on e24 (453e81c). Offline only.
 Changelog
   2026-12-04e24b  first version.
 """
+import json
 import os
 import sys
 
@@ -295,3 +296,172 @@ def test_the_at_most_line_of_a_run_without_a_points_list_is_said_again_when_a_ne
     assert d2 == d1 + 15.0 and len(lines) == 2
     assert "270 s for now" in lines[0] and "285 s for now" in lines[1] and all("never past 300 s" in w for w in lines)
     assert [k["to_s"] for ev, k in c.logged if ev == "time_limit_moved"] == [285.0]
+
+
+# ============================================================ audit finding 3: the heading check's numbers and the guard
+def _turned(own_before, own_after, leg_to=(220.0, 84.0), turn_s=1.5):
+    """Alpha has just turned on the spot from own_before to own_after (its own headings), the turn done 1.0 s ago."""
+    c, b, t = T._turn_coord((200.0, 84.0), leg_to, own_after)
+    td = b.stat[0]["t_done"]
+    b.stat[0].update(t_started=td - turn_s, pose_started=(200.0, 84.0, own_before))
+    b.pose_hist = [(td - turn_s - 2.0 + 0.1 * k, 200.0, 84.0, own_before, 0) for k in range(20)] + \
+                  [(td - turn_s + 0.1 * k, 200.0, 84.0, own_before + (own_after - own_before) * k / (10 * turn_s), 0)
+                   for k in range(int(10 * turn_s))] + \
+                  [(td + 0.1 * k, 200.0, 84.0, own_after, 0) for k in range(int((t - td) * 10) + 1)]
+    return c, b, t, td
+
+
+def test_the_heading_checks_numbers_come_from_the_real_turns_and_the_bound_covers_the_largest_disagreement():
+    """Audit: 30 deg was chosen below a real 46.6 deg event, with zero margin, and the tolerance came from the bridge's
+    default sigma. Replay on 720 real turns: e24's 4.4 deg corrects 31 headings that were right."""
+    assert RP.HEAD_MEASURED and SG.DEFAULT["MIRLT_HEAD_BOUND"] == "measured" and SG.OLD["MIRLT_HEAD_BOUND"] == "jump"
+    C = RP.Coordinator
+    c, b, t, td = _turned(0.0, 90.0)
+    assert C.head_err_possible(c) >= 46.6 * 1.15 and C.head_err_possible(c) == C.HEAD_ERR_MEASURED_DEG * C.HEAD_ERR_MARGIN_X
+    assert abs(C.turn_head_tol(c, 2) - 3 * C.TURN_HEAD_SIGMA_MEAS_DEG) < 1e-9 and 5.0 < C.turn_head_tol(c, 2) < 6.0
+    rep = json.load(open(os.path.join(REPO, "docs", "results", "e24b-audit-fixes", "heading_replay.json")))
+    assert rep["measured"]["largest_standing_deg"] == C.HEAD_ERR_MEASURED_DEG
+    assert rep["measured"]["after_check_robust_sigma_deg"] == C.TURN_HEAD_SIGMA_MEAS_DEG
+    assert rep["after_e24b"]["false"] < rep["before_e24"]["false"] / 2
+    # the audit's leg: P19 (170, 18) to P13 (137, 28), 18.4 cm from the long edge. e24: "drives, checked on the way"
+    stp = {"type": "drive", "from": [170.0, 18.0, 163.0], "to": [137.0, 28.0, 163.0], "speed": 10.0}
+    risky, room, at = C.leg_heading_risk(c, "Alpha", stp, C.head_err_possible(c))
+    assert risky and room < 6.72 + 2.0
+    # margin: a leg whose worst room is inside body + stopping room + the 1.7 cm a leg strays is at risk; e24 said no
+    import safety_rules as SR
+    need0 = SR.HALF_DIAG_CM + SR.stop_cm(10.0)
+    c.m["floor"]["y_min"] = 84.0 - (need0 + 1.0)                 # the edge 1 cm beyond body + stop, along the whole leg
+    stp2 = {"type": "drive", "from": [150.0, 84.0 + 20.0, 0.0], "to": [250.0, 84.0, 0.0], "speed": 10.0}
+    assert C.leg_heading_risk(c, "Alpha", stp2, 0.0)[0] is True
+    RP.HEAD_MEASURED = False
+    try:
+        assert C.leg_heading_risk(c, "Alpha", stp2, 0.0)[0] is False
+        assert C.head_err_possible(c) == 30.0 and abs(C.turn_head_tol(c, 2) - 4.4) < 0.1
+    finally:
+        RP.HEAD_MEASURED = True
+
+
+def test_pictures_that_still_show_the_heading_from_before_the_turn_are_old_pictures_not_a_wrong_heading():
+    """Audit: heading pictures 1.4 s late occur on the Pi (run 12); two of them agree with each other (the robot
+    stood before its turn) and e24 would "correct" a right heading by the size of the turn."""
+    C = RP.Coordinator
+    c, b, t, td = _turned(0.0, 90.0)
+    b.cam_hist = [(td - 1.9, td + 0.50, 200.0, 84.0, "overhead", 0.4),      # taken before the turn, read 2.4 s late
+                  (td - 1.7, td + 0.70, 200.0, 84.0, "overhead", 0.1)]
+    use, d, tol, verdict = C.turn_heading_judge(c, b, 0, td)
+    assert verdict == "stale" and use == [] and abs(d + 89.7) < 1.0
+    assert C.turn_heading_open(c, b, 1, td + 0.8) is True                    # (nothing at risk on this short leg)
+    assert not [x for x in c.sent if x[1].startswith("fpose")]               # and nothing was "corrected"
+    assert any(ev == "turn_heading_stale" for ev, _ in c.logged)
+    RP.HEAD_MEASURED = False
+    try:
+        assert C.turn_heading_judge(c, b, 0, td)[3] == "disagree"            # e24: a 90 deg "correction"
+    finally:
+        RP.HEAD_MEASURED = True
+    # a real jump is still found: the camera shows neither its own heading now nor the one before the turn
+    c, b, t, td = _turned(0.0, 90.0)
+    b.cam_hist = [(td + 0.2, td + 0.55, 200.0, 84.0, "overhead", 64.0), (td + 0.4, td + 0.75, 200.0, 84.0, "overhead", 64.3)]
+    assert C.turn_heading_judge(c, b, 0, td)[3] == "disagree"
+    # and a picture can only be "old" for as long as pictures have ever been old (4.1 s): after that it is believed
+    c, b, t, td = _turned(0.0, 90.0)
+    late = td - 1.5 + C.TURN_HEAD_OLDEST_S + 0.5
+    b.pose_hist += [(late - 1.0 + 0.1 * k, 200.0, 84.0, 90.0, 0) for k in range(12)]
+    b.cam_hist = [(late - 0.5, late - 0.2, 200.0, 84.0, "overhead", 0.3), (late - 0.3, late, 200.0, 84.0, "overhead", 0.2)]
+    assert C.turn_heading_judge(c, b, 0, td)[3] == "disagree"
+
+
+def test_the_camera_heading_is_compared_with_its_own_heading_when_the_picture_was_taken():
+    """The picture is 0.34 s old when it is read (measured). A robot already driving on and curving 10 deg a second
+    is 3.4 deg further by then: e24 compared with the heading at arrival."""
+    C = RP.Coordinator
+    c, b, t, td = _turned(0.0, 90.0)
+    b.pose_hist += [(td + 1.0 + 0.1 * k, 200.0, 84.0, 90.0 + 1.5 * k, 0) for k in range(1, 9)]     # 15 deg/s from td + 1
+    f = (td + 1.4, td + 1.4 + C.TURN_HEAD_AGE_S, 200.0, 84.0, "overhead", 96.0)                      # true then: 96
+    assert abs(C._heading_diff(c, b, [f])) < 1.0
+    RP.HEAD_MEASURED = False
+    try:
+        assert abs(C._heading_diff(c, b, [f])) > 4.0
+    finally:
+        RP.HEAD_MEASURED = True
+
+
+def test_with_no_heading_picture_for_as_long_as_a_picture_can_be_old_it_drives_and_is_checked_on_the_way():
+    """Never still: with the measured bound many more legs are 'at risk'; in a place where the camera gives no
+    heading (a dark patch) e24's wait had no end."""
+    C = RP.Coordinator
+    plate = {"id": "plate", "shape": "polygon", "points": [[225, 70], [245, 70], [245, 98], [225, 98]]}
+    c, b, t = T._turn_coord((200.0, 84.0), (215.0, 84.0), 0.0, obstacles=[plate])
+    td = b.stat[0]["t_done"]
+    assert C.turn_heading_open(c, b, 1, td + 1.0) is False                   # at risk, no picture yet: a brief pause
+    assert C.turn_heading_open(c, b, 1, td + 1.0 + C.TURN_HEAD_OLDEST_S + 0.1) is True
+    assert b.thead_late is not None and any("no heading picture" in k.get("result", "") for ev, k in c.logged
+                                            if ev == "turn_heading")
+    # a gyro jump that was seen still waits for the camera
+    c, b, t = T._turn_coord((200.0, 84.0), (215.0, 84.0), 0.0, obstacles=[plate])
+    b.yaw_jump = dict(t=t - 2.0, deg=25.0)
+    assert C.turn_heading_open(c, b, 1, t + 10.0) is False
+
+
+def _guard_coord(own_hist_th, cam_th, cam_xy=(100.0, 80.0)):
+    c = RP.Coordinator.__new__(RP.Coordinator)
+    c.logged, c.said, c.sent = [], [], []
+    c.log = lambda ev, **k: c.logged.append((ev, k))
+    c.say = c.said.append
+    c.send = lambda n, text: c.sent.append((n, text))
+    c.control = lambda bb, text, ok=None: c.sent.append((bb.name, text))
+    c.source = T._Src()
+    c.args = type("A", (), {"cam_guard_cm": 6.0, "on_problem": "keep_going"})()
+    c.self_correct, c.straightening, c.pending_replan, c.t_run = True, False, None, RP.now() - 100.0
+    c.plan = {"robots": {"Alpha": {"steps": []}}}
+    c.steps = lambda n: c.plan["robots"][n]["steps"]
+    b = RP.Bot("Alpha")
+    b.out, b.own_until, b.backoff, b.stat = None, 0.0, None, []
+    t = RP.now()
+    b.pose_hist = [(t - 0.1 * (len(own_hist_th) - 1 - k), 100.0, 80.0, th, 0) for k, th in enumerate(own_hist_th)]
+    b.pose, b.pose_t = (100.0, 80.0, own_hist_th[-1]), t
+    b.last_cam, b.cam_t = [cam_xy[0], cam_xy[1], cam_th], t
+    b.cam_hist = [(t - 0.3, t, cam_xy[0], cam_xy[1], "overhead", cam_th)]
+    b.last_cam_src = "cam_bridge:overhead"
+    b.follow = {}
+    c.bots, c.names = {"Alpha": b}, ["Alpha"]
+    return c, b, t
+
+
+def test_the_camera_guard_does_not_reset_a_heading_from_an_old_picture_while_the_robot_turns():
+    """23 Nov run 12 (387 s): mid-turn the camera's heading was 40.6 deg from its own (the picture 1.4 s old at
+    60 deg/s); the guard reset its pose to that heading and it stood 46.6 deg wrong for 4 s. 30 Nov: 9 such resets."""
+    assert RP.GUARD_TURN_WAIT and SG.DEFAULT["MIRLT_GUARD_IN_TURN"] == "wait" and SG.OLD["MIRLT_GUARD_IN_TURN"] == "compare"
+    C = RP.Coordinator
+    turning = [30.0 + 6.0 * k for k in range(16)]            # 60 deg/s for 1.5 s, still turning now (120 deg)
+    c, b, t = _guard_coord(turning, cam_th=36.0)             # an old picture: the heading it had 1.4 s ago
+    C.cam_guard(c)
+    assert b.guard_since is None and [ev for ev, _ in c.logged] == ["cam_guard_turning"]
+    b.guard_since = t - 5.0
+    C.cam_guard(c)
+    assert not [x for x in c.sent if x[1].startswith("fpose")]
+    # the old way, behind its switch: the same picture starts the guard and resets the heading to 36 deg
+    RP.GUARD_TURN_WAIT = False
+    try:
+        c, b, t = _guard_coord(turning, cam_th=36.0)
+        C.cam_guard(c)
+        assert b.guard_since is not None
+        b.guard_since = t - 5.0
+        C.cam_guard(c)
+        fp = [x for x in c.sent if x[1].startswith("fpose")]
+        assert fp and abs(float(fp[0][1].split()[3]) - 36.0) < 0.1
+    finally:
+        RP.GUARD_TURN_WAIT = True
+    # a robot whose heading has been steady and is truly 105 deg off (5 Nov rehearsal) is still reset from the camera
+    c, b, t = _guard_coord([10.0] * 60, cam_th=115.0)
+    C.cam_guard(c)
+    b.guard_since = t - 5.0
+    C.cam_guard(c)
+    fp = [x for x in c.sent if x[1].startswith("fpose")]
+    assert fp and abs(float(fp[0][1].split()[3]) - 115.0) < 0.1
+    # a reset on POSITION while it turns keeps its own heading (the picture's heading is old)
+    c, b, t = _guard_coord(turning, cam_th=36.0, cam_xy=(110.0, 80.0))
+    C.cam_guard(c)
+    b.guard_since = t - 5.0
+    C.cam_guard(c)
+    fp = [x for x in c.sent if x[1].startswith("fpose")]
+    assert fp and abs(float(fp[0][1].split()[1]) - 110.0) < 0.1 and abs(float(fp[0][1].split()[3]) - 120.0) < 0.1

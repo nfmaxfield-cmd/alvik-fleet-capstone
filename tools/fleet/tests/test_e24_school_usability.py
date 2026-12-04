@@ -85,6 +85,7 @@ def test_a_yaw_jump_at_a_turn_is_found_by_the_camera_and_the_turn_is_driven_agai
     b.pose_hist += [(t + 0.1 * k, 150.0, 120.0, -139.0) for k in range(1, 21)]
     b.pose = (150.0, 120.0, -139.0)
     _pic(b, t2 - 0.4, -139.3)
+    _pic(b, t2 - 0.2, -139.1)             # (e24b) the measured bound makes this leg wait for its pair of pictures
     assert RP.Coordinator.turn_heading_open(c, b, 1, t2) is True
     assert RP.Coordinator.turn_heading_summary(c)["corrected"][0]["robot"] == "Alpha"
 

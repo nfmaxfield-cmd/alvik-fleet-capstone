@@ -489,6 +489,21 @@ SWITCHES = [
      "line said about it names what ends the run, not a time that later plans move (30 Nov run 4 said 1320 s at "
      "most and ended at 1668 s). plan: 4 times the plan alone, as e24 (a 4 + 4 list had 348 s where it had 900 s "
      "before)", "e24b"),
+    ("MIRLT_HEAD_BOUND", "measured", "jump", "M",
+     "The heading check after a turn uses numbers measured on the 23 and 30 Nov school logs: the heading error a "
+     "turn may hide is the largest disagreement that stood there (80.9 deg) x 1.15; a leg waits for a fresh camera "
+     "heading when its room at that error is within the body, the stopping room and the 1.7 cm a leg strays by "
+     "itself; the tolerance is 3 x the measured spread of the check on real turns (5.3 deg); the camera heading is "
+     "compared with the robot's own 0.34 s earlier (the measured picture age); pictures that still show the "
+     "heading from before the turn are not used; and with no heading picture for 4.1 s it drives and is checked on "
+     "the way. jump: e24 (30 deg, no margin, 4.4 deg from the bridge's default sigma: on the real turns it would "
+     "have corrected 31 headings that were right)", "e24b"),
+    ("MIRLT_GUARD_IN_TURN", "wait", "compare", "M",
+     "The camera guard does not judge HEADING while the robot's own heading has changed by more than half its "
+     "limit within the time a picture can be old (4.1 s) or a turn is in progress, and a reset on position in that "
+     "time keeps the robot's own heading: an old picture read in a turn no longer resets its heading (23 Nov run "
+     "12: 46.6 deg wrong for 4 s; 30 Nov: 9 resets on heading alone, up to 80.9 deg wrong afterwards). compare: "
+     "heading is compared at any time, as before e24b", "e24b"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
