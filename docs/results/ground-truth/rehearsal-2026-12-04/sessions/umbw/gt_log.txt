@@ -1,0 +1,142 @@
+Ground truth by tape: umbmark (gt_run-2026-12-04a), wheel-only turns. Session umbw
+Practice run: simulated robots on a simulated 122 cm board, and a simulated tape measure. Nothing real moves.
+Camera: switched off (--no-camera).
+Robots heard: Center, Left, Right
+
+Plan: Center x 6. About 14 minutes in all (2.1 min a run with the measuring).
+Only the robot being tested may be on the board. The others: off the board, or switched off.
+
+##############################################################################
+Center
+Center: firmware 2026-11-05d, battery 91 %.
+  Its saved corrections: wheel_scale 1.0, gyro_scale 1.0, gyro_drift_dps 0.0.
+
+==============================================================================
+Center, run 1 of 6: a 40 cm square to its LEFT (counter-clockwise).
+Put Center on the SQUARE mark (the strip parallel to the board's edge), facing AWAY from that edge:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Center is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Center has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 3. LEFT back corner: how far IN FRONT of the tape's edge?   (behind the edge: a minus sign, e.g. -1.2)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -4.4   (the simulated tape measure)
+2 of 3. RIGHT back corner: how far IN FRONT of the tape's edge?  (behind: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -7.3   (the simulated tape measure)
+3 of 3. LEFT back corner: how far to the RIGHT of its pen mark, measured along the tape?   (to the left: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -8.1   (the simulated tape measure)
+   Noted: its middle is 6.1 cm behind and 6.9 cm to the left of where it started, turned 17.8 deg to the right.
+   The robot itself believes: -0.0 cm ahead, 0.1 cm left, turned -0.1 deg.
+
+==============================================================================
+Center, run 2 of 6: a 40 cm square to its RIGHT (clockwise).
+Put Center on the SQUARE mark (the strip parallel to the board's edge), facing AWAY from that edge:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Center is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Center has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 3. LEFT back corner: how far IN FRONT of the tape's edge?   (behind the edge: a minus sign, e.g. -1.2)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -8.7   (the simulated tape measure)
+2 of 3. RIGHT back corner: how far IN FRONT of the tape's edge?  (behind: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -4.7   (the simulated tape measure)
+3 of 3. LEFT back corner: how far to the RIGHT of its pen mark, measured along the tape?   (to the left: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 11.4   (the simulated tape measure)
+   Noted: its middle is 7.1 cm behind and 9.0 cm to the right of where it started, turned 24.9 deg to the left.
+   The robot itself believes: -0.2 cm ahead, 0.0 cm left, turned 0.4 deg.
+
+==============================================================================
+Center, run 3 of 6: a 40 cm square to its LEFT (counter-clockwise).
+Put Center on the SQUARE mark (the strip parallel to the board's edge), facing AWAY from that edge:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Center is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Center has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 3. LEFT back corner: how far IN FRONT of the tape's edge?   (behind the edge: a minus sign, e.g. -1.2)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -3.6   (the simulated tape measure)
+2 of 3. RIGHT back corner: how far IN FRONT of the tape's edge?  (behind: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -6.1   (the simulated tape measure)
+3 of 3. LEFT back corner: how far to the RIGHT of its pen mark, measured along the tape?   (to the left: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -7.1   (the simulated tape measure)
+   Noted: its middle is 5.0 cm behind and 6.0 cm to the left of where it started, turned 15.3 deg to the right.
+   The robot itself believes: -0.1 cm ahead, 0.1 cm left, turned 0.0 deg.
+
+==============================================================================
+Center, run 4 of 6: a 40 cm square to its RIGHT (clockwise).
+Put Center on the SQUARE mark (the strip parallel to the board's edge), facing AWAY from that edge:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Center is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Center has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 3. LEFT back corner: how far IN FRONT of the tape's edge?   (behind the edge: a minus sign, e.g. -1.2)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -9.5   (the simulated tape measure)
+2 of 3. RIGHT back corner: how far IN FRONT of the tape's edge?  (behind: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -5.1   (the simulated tape measure)
+3 of 3. LEFT back corner: how far to the RIGHT of its pen mark, measured along the tape?   (to the left: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 13.4   (the simulated tape measure)
+   Noted: its middle is 7.8 cm behind and 10.7 cm to the right of where it started, turned 27.6 deg to the left.
+   The robot itself believes: 0.3 cm ahead, 0.1 cm left, turned -0.3 deg.
+
+==============================================================================
+Center, run 5 of 6: a 40 cm square to its LEFT (counter-clockwise).
+Put Center on the SQUARE mark (the strip parallel to the board's edge), facing AWAY from that edge:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Center is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Center has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 3. LEFT back corner: how far IN FRONT of the tape's edge?   (behind the edge: a minus sign, e.g. -1.2)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -3.5   (the simulated tape measure)
+2 of 3. RIGHT back corner: how far IN FRONT of the tape's edge?  (behind: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -6.5   (the simulated tape measure)
+3 of 3. LEFT back corner: how far to the RIGHT of its pen mark, measured along the tape?   (to the left: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -8.3   (the simulated tape measure)
+   Noted: its middle is 5.2 cm behind and 7.0 cm to the left of where it started, turned 18.4 deg to the right.
+   The robot itself believes: 0.2 cm ahead, 0.0 cm left, turned 0.3 deg.
+
+==============================================================================
+Center, run 6 of 6: a 40 cm square to its RIGHT (clockwise).
+Put Center on the SQUARE mark (the strip parallel to the board's edge), facing AWAY from that edge:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Center is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Center has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 3. LEFT back corner: how far IN FRONT of the tape's edge?   (behind the edge: a minus sign, e.g. -1.2)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -8.6   (the simulated tape measure)
+2 of 3. RIGHT back corner: how far IN FRONT of the tape's edge?  (behind: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> -4.0   (the simulated tape measure)
+3 of 3. LEFT back corner: how far to the RIGHT of its pen mark, measured along the tape?   (to the left: minus)
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 15.2   (the simulated tape measure)
+   Noted: its middle is 6.9 cm behind and 12.3 cm to the right of where it started, turned 29.0 deg to the left.
+   The robot itself believes: -0.1 cm ahead, -0.0 cm left, turned 0.2 deg.
+Center is finished. Take it off the board (or switch it off) and press Enter.
+>    (simulated Enter)
+
+6 runs measured (0 did not count). Saved in /tmp/reh/umbw

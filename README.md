@@ -42,6 +42,7 @@ Two sites today:
 **Mission Control** (Start screen) runs Calibrate, Free roam, Visit points and Experiment routes for any number of
 robots, and finds by itself which site it is at: [docs/how-to/mission-control-start.md](docs/how-to/mission-control-start.md).
 Home free roam: [docs/how-to/home-free-roam.md](docs/how-to/home-free-roam.md).
+Ground truth by tape measure (100 cm drive, UMBmark squares): [docs/how-to/ground-truth-umbmark.md](docs/how-to/ground-truth-umbmark.md).
 
 **The plan** (Nick, 7 Nov): one pipeline for every site, built in phases: one tracking layer for every camera source,
 the fused estimate in the loop, one controller, discovery at start, and edge safety from one derived rule. The old

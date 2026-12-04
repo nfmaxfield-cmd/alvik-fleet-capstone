@@ -1,0 +1,106 @@
+Ground truth by tape: tape100 (gt_run-2026-12-04a), gyro turns. Session t100
+Practice run: simulated robots on a simulated 122 cm board, and a simulated tape measure. Nothing real moves.
+Camera: the recorder's pictures are arriving; 2 a second are saved while a robot drives.
+Robots heard: Center, Left, Right
+
+Plan: Left x 5. About 6 minutes in all (1.0 min a run with the measuring).
+Only the robot being tested may be on the board. The others: off the board, or switched off.
+
+##############################################################################
+Left
+Left: firmware 2026-11-05d, battery 96 %.
+  Its saved corrections: wheel_scale 1.0, gyro_scale 1.0, gyro_drift_dps 0.0.
+
+==============================================================================
+Left, run 1 of 5: 100 cm straight along the board's diagonal.
+Put Left on the STRAIGHT mark (the strip across the corner), facing the far corner:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Left is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Left has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 2. From the LEFT pen mark straight to the robot's LEFT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.1   (the simulated tape measure)
+2 of 2. From the RIGHT pen mark straight to the robot's RIGHT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.1   (the simulated tape measure)
+   Noted: it travelled 99.1 cm by the tape and ended turned 0.0 deg to the left.
+   The robot itself believes it travelled 100.0 cm.
+
+==============================================================================
+Left, run 2 of 5: 100 cm straight along the board's diagonal.
+Put Left on the STRAIGHT mark (the strip across the corner), facing the far corner:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Left is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Left has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 2. From the LEFT pen mark straight to the robot's LEFT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.1   (the simulated tape measure)
+2 of 2. From the RIGHT pen mark straight to the robot's RIGHT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.0   (the simulated tape measure)
+   Noted: it travelled 99.0 cm by the tape and ended turned 0.6 deg to the right.
+   The robot itself believes it travelled 100.0 cm.
+
+==============================================================================
+Left, run 3 of 5: 100 cm straight along the board's diagonal.
+Put Left on the STRAIGHT mark (the strip across the corner), facing the far corner:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Left is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Left has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 2. From the LEFT pen mark straight to the robot's LEFT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.1   (the simulated tape measure)
+2 of 2. From the RIGHT pen mark straight to the robot's RIGHT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.0   (the simulated tape measure)
+   Noted: it travelled 99.0 cm by the tape and ended turned 0.6 deg to the right.
+   The robot itself believes it travelled 100.0 cm.
+
+==============================================================================
+Left, run 4 of 5: 100 cm straight along the board's diagonal.
+Put Left on the STRAIGHT mark (the strip across the corner), facing the far corner:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Left is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Left has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 2. From the LEFT pen mark straight to the robot's LEFT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.0   (the simulated tape measure)
+2 of 2. From the RIGHT pen mark straight to the robot's RIGHT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.2   (the simulated tape measure)
+   Noted: it travelled 99.1 cm by the tape and ended turned 1.2 deg to the left.
+   The robot itself believes it travelled 100.0 cm.
+
+==============================================================================
+Left, run 5 of 5: 100 cm straight along the board's diagonal.
+Put Left on the STRAIGHT mark (the strip across the corner), facing the far corner:
+   its BACK flat against the tape's edge, its two back corners on the two pen marks.
+Take your hands away; nothing else on the board. Then press Enter.   (s + Enter: skip this run, q + Enter: finish now)
+>    (simulated Enter)
+Left is driving. To stop it: Ctrl+C here, or ./run-fleet-pi.sh stopall in another window.
+
+Left has stopped. DO NOT move it yet. Measure with the tape measure, in cm (one decimal: 3.4).
+1 of 2. From the LEFT pen mark straight to the robot's LEFT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.1   (the simulated tape measure)
+2 of 2. From the RIGHT pen mark straight to the robot's RIGHT back corner: how many cm?
+   (r + Enter: this run does not count, e.g. the robot was touched)
+> 99.3   (the simulated tape measure)
+   Noted: it travelled 99.2 cm by the tape and ended turned 1.2 deg to the left.
+   The robot itself believes it travelled 100.0 cm.
+Left is finished. Take it off the board (or switch it off) and press Enter.
+>    (simulated Enter)
+
+5 runs measured (0 did not count). Saved in /tmp/reh/t100

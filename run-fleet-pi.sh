@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+# (2026-12-04, ground truth by tape: the instructor's request for truth the cameras did not measure) `tape100 [Left]`:
+# one robot drives 100 cm straight 5 times and Nick types the tape measure's reading; `umbmark [Left|Center|Right|all]
+# [runs] [wheels]`: Borenstein and Feng's square test both ways (default every robot, 3 runs each way, turns on the
+# gyro as the fleet drives; `wheels`: the library's wheel-only moves and turns); `gt-mark`: where the tape goes;
+# `gt-upload [folder]`: a ground-truth session uploaded again. tools/groundtruth/gt_run.py, in this window (it asks
+# questions); the session uploads when it ends. FLEET_DRY=1 practises with simulated robots and a simulated tape.
+# Commands of firmware 2026-11-05d only. docs/how-to/ground-truth-umbmark.md
 # (2026-11-24 e24, the usability audit) `update`: this Pi brought to GitHub's newest code with one command (closes Mission
 # Control, backs up every local change, carries this Pi's own choices over, checks, restarts, PASS / FAIL:
 # tools/pi/update_pi.py). `local`: choices that belong to this one Pi (camera 2 on or off, a capture rate by hand),
@@ -148,12 +155,14 @@ The commands used most (type them after ./run-fleet-pi.sh ):
   local           what is set on this Pi only (camera 2 on/off, capture rate); local set <key> <value> changes one
   site            which site is in use (home, school-conference) and the list
   check           ask every robot for its status (battery, firmware)
+  tape100 Left    ground truth: Left drives 100 cm five times, you measure with a tape (docs/how-to/ground-truth-umbmark.md)
+  umbmark         ground truth: every robot drives squares both ways, you measure where it stopped (gt-mark: the tape layout)
   visit P01,P05   Visit points from the terminal (add dry to practise in the simulator)
   selfcheck       a new Pi's setup tested, one PASS / WARN / FAIL line each
   help all        every command, with its history
 HELP_EOF
 }
-ALL_COMMANDS="timing bench ladder turncheck doe doe-run doe-finish reupload-frames doe-status doe-stop freeroam freeroam-run freeroam-finish freeroam-upload freeroam-status freeroam-stop monday practice mc site jay-bundle camcheck visit mc-stop space clean-uploaded uploads ladder-status ladder-reset setup rec check stopall calib calib-upload selfcheck address settings dance turn calibrate one cross watch brick stop update local help school-setup"
+ALL_COMMANDS="timing bench ladder turncheck doe doe-run doe-finish reupload-frames doe-status doe-stop freeroam freeroam-run freeroam-finish freeroam-upload freeroam-status freeroam-stop monday practice mc site jay-bundle camcheck visit mc-stop space clean-uploaded uploads ladder-status ladder-reset setup rec check stopall calib calib-upload selfcheck address settings dance turn calibrate one cross watch brick stop update local help school-setup tape100 umbmark gt-mark gt-upload"
 case "$WHAT0" in
   ""|help|-h|--help)
     if [ "${2:-}" = all ]; then sed -n '2,/^set -u$/p' "$0" | sed '$d'; else short_help; fi
@@ -701,6 +710,46 @@ case "$WHAT" in
     echo "Recorder running. Its picture: http://$PIADDR:8000 in the laptop's browser" ;;
   check)
     python3 tools/fleet/robot_cmd.py $IPS --wait-s 3 status ;;
+  tape100|umbmark)   # (2026-12-04) ground truth by tape measure (tools/groundtruth/gt_run.py); in THIS window
+    GT_ARGS=""; GT_ROBOTS=""
+    for x in "$@"; do case "$x" in
+      all) GT_ROBOTS="${MIRLT_ROBOTS:-Left,Center,Right}" ;;
+      wheels) GT_ARGS="$GT_ARGS --mode wheels" ;;
+      gyro) GT_ARGS="$GT_ARGS --mode gyro" ;;
+      [0-9]|[0-9][0-9]) GT_ARGS="$GT_ARGS --runs $x" ;;
+      --*) GT_ARGS="$GT_ARGS $x" ;;
+      *) GT_ROBOTS="${GT_ROBOTS:+$GT_ROBOTS,}$x" ;;
+    esac; done
+    [ -n "$GT_ROBOTS" ] && GT_ARGS="$GT_ARGS --robots $GT_ROBOTS"
+    GT_OUT="logs/$(date +%Y%m%d-%H%M%S)-groundtruth-$WHAT"
+    if [ "$DRY" = 1 ]; then
+      python3 tools/groundtruth/gt_run.py "$WHAT" --dry --out "$GT_OUT-dryrun" $GT_ARGS
+      echo "Practice run: nothing is uploaded."
+    else
+      # only one program can listen to the robots (UDP 5005): found by trying the port itself, not by a name
+      if ! python3 -c "import socket,sys; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.bind(('',5005))" 2>/dev/null; then
+        echo "Another program is listening to the robots on this Pi (Mission Control, or a run). Close it first:"
+        echo "    ./run-fleet-pi.sh mc-stop"
+        echo "and, if a run is going,"
+        echo "    ./run-fleet-pi.sh stopall"
+        echo "then start this again. Nothing moved."; exit 1
+      fi
+      python3 tools/groundtruth/gt_run.py "$WHAT" $IPS --calib "$CALIB" --out "$GT_OUT" $GT_ARGS
+      if [ -f "$GT_OUT/gt_runs.csv" ]; then
+        echo; echo "Uploading $GT_OUT to GitHub ..."
+        python3 tools/pi/upload_session.py --recordings "$HOME/recordings" --session "$GT_OUT" --logs-only \
+          --tag "groundtruth-$(basename "$GT_OUT")" --unique-tag --keep-local \
+          || echo "The upload did not finish. Nothing is lost: send it again with   ./run-fleet-pi.sh gt-upload"
+      fi
+    fi ;;
+  gt-mark)         # (2026-12-04) where the two strips of masking tape go for the ground-truth tests (nothing moves)
+    python3 tools/groundtruth/gt_run.py mark "$@" ;;
+  gt-upload)       # (2026-12-04) a ground-truth session (the newest, or the folder given) uploaded again
+    F="${1:-$(ls -td logs/*-groundtruth-*/ 2>/dev/null | grep -v dryrun | head -1)}"; F="${F%/}"
+    [ -z "$F" ] && { echo "No ground-truth session folder found."; exit 1; }
+    echo "Uploading $F ..."
+    python3 tools/pi/upload_session.py --recordings "$HOME/recordings" --session "$F" --logs-only \
+      --tag "groundtruth-$(basename "$F")" --unique-tag --keep-local ;;
   stopall)         # everything that drives the robots stops, and `stop` straight to each robot (works mid-run): the
                    # site's robots, a broadcast `stop` and every robot heard on the WiFi (2026-11-03; risk review #2).
                    # `stopall listed`: the old way, only the listed addresses (home's three when the site has none)

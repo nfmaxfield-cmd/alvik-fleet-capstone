@@ -190,6 +190,11 @@ class LiveRobot(R.Robot):
                 # nudged. Only its TRUE pose moves; its own pose and heading are left as they were
                 self.x, self.y, self.th = float(parts[2]), float(parts[3]), math.radians(float(parts[4]))
                 self.send("M,%s: moved to %s %s %s (simulated)" % (self.name, parts[2], parts[3], parts[4]))
+            elif len(parts) >= 2 and parts[1] == "where":
+                # (2026-12-04, tools/groundtruth) where the robot TRULY is: the dry run's stand-in for Nick's tape
+                # measure reads it (truth.csv is written in blocks, so it cannot be read live)
+                self.send("M,%s: truly at %.3f %.3f %.3f (simulated)" % (self.name, self.x, self.y,
+                                                                          math.degrees(self.th)))
             elif len(parts) >= 2 and parts[1] == "lose-leg-end":
                 # (19:22, 28 Oct, Left) the next leg's `done` / `failed` record is lost on the WiFi
                 self.lose_leg_end = int(parts[2]) if len(parts) >= 3 else 1
