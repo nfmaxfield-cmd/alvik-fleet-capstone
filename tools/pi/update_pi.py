@@ -26,6 +26,17 @@ folder, and the last lines say where. To look at a backup later:   git log pi-ba
 To put the Pi back as it was before the update:                    git reset --hard pi-backup-<date-time>
 
 Changelog
+  2026-12-04  e24b (the audit of e24): (1) an update that was INTERRUPTED after its stash was made (the window closed,
+              the link dropped) left this Pi's uncommitted choices only in the stash, and the next update said PASS
+              without carrying them: the next update now finds that stash (its backup folder has no update-log.txt),
+              reads the site files in it and carries the choices, saying so. (2) run_going: Mission Control open but
+              not answering /api/start (a loaded Pi) no longer falls through to "no run": it is asked three times,
+              the run programs are looked for among the Pi's processes, and if nothing can be told the update is
+              refused with nothing changed (before: Mission Control could be closed in the middle of a run it had
+              started). (3) words: after a failed check the lines no longer list a stash and a site_local.json that
+              were just put back; the wrong-folder advice and every "type ... again" name the command that was really
+              typed (python3 ~/update_pi.py on the first update); a Pi on another branch gets main's own tip backed
+              up before main is moved.
   2026-11-24  first version (e24). Rehearsed on a scratch clone rebuilt like the school Pi on 23 Nov (four local
               commits on top of 294d937, an edited site file, loose .bak files): docs/build-reports/e24-...md.
 """
@@ -37,14 +48,22 @@ import subprocess
 import sys
 import time
 
-VERSION = "update-pi-2026-11-24"
+VERSION = "update-pi-2026-12-04e24b"   # before: "update-pi-2026-11-24"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 if not os.path.isdir(os.path.join(REPO, ".git")):
     # the FIRST update of a Pi that does not have this file yet runs a copy fetched to another place
     # (git show origin/main:tools/pi/update_pi.py > ~/update_pi.py; python3 ~/update_pi.py): the folder it is typed in
     REPO = os.getcwd()
+FIRST_TIME = not os.path.abspath(__file__).startswith(os.path.abspath(REPO) + os.sep)
 REPO = os.path.abspath(os.environ.get("MIRLT_UPDATE_REPO") or REPO)
+# (e24b) the command to type again, as it was really typed: the first update runs a copy (python3 ~/update_pi.py);
+# ./run-fleet-pi.sh update does not exist on a Pi before its first update
+AGAIN = ("python3 %s" % (sys.argv[0] if sys.argv and sys.argv[0] else "~/update_pi.py")) if FIRST_TIME \
+    else "./run-fleet-pi.sh update"
+RUN_PROGRAMS = ("mission_run.py", "run_plan.py", "calib_run.py", "freeroam.py", "doe_loop.py")
+ASK_TRIES = 3           # [chosen] how often Mission Control is asked whether a run is going before the update gives up
+#                         (4 s each). DOE: no (a patience; the answer normally comes in under 0.1 s)
 MC_PORT = int(os.environ.get("MIRLT_MC_PORT") or 8095)
 PORT_WAIT_S = 40.0      # [chosen] how long Mission Control gets to close or to answer (it closes in about 5 s on the Pi
 #                         and opens in about 10). DOE: no (a patience; a longer wait only delays the FAIL words)
@@ -81,19 +100,58 @@ def tmux_has(name):
         return False
 
 
+def run_processes():
+    """Run programs among this Pi's processes (read from /proc, nothing is signalled): [(pid, program)]."""
+    out = []
+    try:
+        pids = [p for p in os.listdir("/proc") if p.isdigit()]
+    except OSError:
+        return out
+    for pid in pids:
+        try:
+            with open("/proc/%s/cmdline" % pid, "rb") as f:
+                words = f.read().decode("utf-8", "replace").split("\0")
+        except OSError:
+            continue
+        if not words or "python" not in os.path.basename(words[0]):
+            continue
+        for w in words[1:4]:
+            if os.path.basename(w) in RUN_PROGRAMS:
+                out.append((int(pid), os.path.basename(w)))
+                break
+    return out
+
+
 def run_going():
-    """Words when a run is going (nothing may be updated then), else ''."""
+    """Words when a run is going, or when it cannot be told (nothing may be updated then), else ''."""
     if os.environ.get("MIRLT_UPDATE_NO_MC") == "1":
         return ""
     if port_open():
-        try:
-            import urllib.request
-            with urllib.request.urlopen("http://127.0.0.1:%d/api/start" % MC_PORT, timeout=4) as r:
-                st = (json.load(r).get("status") or {})
-            if st.get("running") or st.get("stopping"):
-                return "Mission Control is running %s" % (st.get("title") or "a run")
-        except Exception:  # noqa: BLE001  (an old Mission Control that does not answer this: the tmux check below)
-            pass
+        import urllib.error
+        import urllib.request
+        answered = False
+        for k in range(ASK_TRIES):
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:%d/api/start" % MC_PORT, timeout=4) as r:
+                    st = (json.load(r).get("status") or {})
+                answered = True
+                if st.get("running") or st.get("stopping"):
+                    return "Mission Control is running %s" % (st.get("title") or "a run")
+                break
+            except urllib.error.HTTPError:
+                answered = True     # an old Mission Control without this question: it answered; the checks below
+                break
+            except Exception:  # noqa: BLE001  (no answer in 4 s, or the link broke: asked again)
+                time.sleep(1.0)
+        if not answered:
+            # (e24b) open but silent: a loaded Pi in the middle of a run looks like this. Before, this fell through to
+            # the tmux check, which does not see a run Mission Control started, and Mission Control was closed
+            procs = run_processes()
+            if procs:
+                return "a run is going (%s, process %d) and Mission Control is too busy to answer" % (procs[0][1],
+                                                                                                    procs[0][0])
+            return ("Mission Control is open but did not answer in %d tries, so it cannot be told whether a run is "
+                    "going" % ASK_TRIES)
     for s in RUN_SESSIONS:
         if tmux_has(s):
             r = subprocess.run(["tmux", "list-panes", "-t", s, "-F", "#{pane_dead} #{pane_current_command}"],
@@ -101,6 +159,26 @@ def run_going():
             if "python" in r.stdout:
                 return "a run is going in the terminal (tmux session %s)" % s
     return ""
+
+
+def interrupted_stashes(backups_root):
+    """(e24b) Stashes left by an update that was INTERRUPTED after it had stashed this Pi's uncommitted changes: the
+    stash is named pi-backup-<stamp>, its backup folder exists and has no update-log.txt (written at PASS), and it
+    was not carried before (no carried.txt). [(stash ref, stamp, folder)]."""
+    out = []
+    r = git("stash", "list", "--format=%gd %gs", check=False)
+    for ln in r.stdout.splitlines():
+        ref, _, msg = ln.partition(" ")
+        i = msg.find("pi-backup-")
+        if i < 0:
+            continue
+        name = msg[i:].split()[0]
+        stamp = name[len("pi-backup-"):]
+        folder = os.path.join(backups_root, stamp[:15])
+        if os.path.isdir(folder) and not os.path.exists(os.path.join(folder, "update-log.txt")) and \
+                not os.path.exists(os.path.join(folder, "carried.txt")):
+            out.append((ref, stamp, folder))
+    return out
 
 
 def close_mc():
@@ -219,14 +297,14 @@ def main(argv=None):
     # 1. a run going?
     rg = run_going()
     if rg:
-        return fail("%s. Nothing was changed." % rg, "stop the run (the red STOP button, or ./run-fleet-pi.sh stopall), "
-                    "then type ./run-fleet-pi.sh update again.")
+        return fail("%s. Nothing was changed." % rg, "if a run is going, stop it (the red STOP button in Mission "
+                    "Control, or type ./run-fleet-pi.sh stopall) or wait for it to end; then type %s again." % AGAIN)
     try:
         cur = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
         head = git("rev-parse", "HEAD").stdout.strip()
     except (RuntimeError, OSError) as e:
         return fail("this folder is not the code's git folder (%s). Nothing was changed." % e,
-                    "type cd ~/alvik-fleet-capstone and then ./run-fleet-pi.sh update")
+                    "type cd ~/alvik-fleet-capstone and then %s" % AGAIN)
     # 2. Mission Control closed
     was_open = False
     if not only_check:
@@ -234,7 +312,7 @@ def main(argv=None):
         was_open, closed = close_mc()
         if not closed:
             return fail("Mission Control did not close within %.0f s. Nothing was changed." % PORT_WAIT_S,
-                        "type tmux attach -t mc, press Ctrl+C there, then ./run-fleet-pi.sh update again.")
+                        "type tmux attach -t mc, press Ctrl+C there, then %s again." % AGAIN)
         say("   %s" % ("closed." if was_open else "it was not open."))
     # 3. fetch
     say("2. Getting GitHub's newest code ...")
@@ -244,7 +322,7 @@ def main(argv=None):
             open_mc()
         return fail("GitHub could not be reached (%s). Nothing was changed%s." % (
             (r.stderr.strip().splitlines() or ["no answer"])[-1][:160], "; Mission Control is open again" if was_open else ""),
-                    "check the Pi's internet (ping github.com), then type ./run-fleet-pi.sh update again.")
+                    "check the Pi's internet (ping github.com), then type %s again." % AGAIN)
     target = git("rev-parse", "origin/main").stdout.strip()
     tsub = git("log", "-1", "--format=%h %s", "origin/main").stdout.strip()
     base = git("merge-base", "HEAD", "origin/main", check=False).stdout.strip() or head
@@ -259,7 +337,27 @@ def main(argv=None):
                                  "; %d changed file%s not committed" % (len(changed), "" if len(changed) == 1 else "s")
                                  if changed else ""))
     edits = site_files_edited(base)
-    if head == target and not changed:
+    # (e24b) an earlier update that was interrupted after its stash: the site files in that stash are this Pi's
+    # uncommitted choices; they are read here and carried in step 5 (the audit: PASS was said without them)
+    left = interrupted_stashes(os.path.dirname(backup_dir))
+    for ref, stamp_, folder_ in left:
+        r_ = git("stash", "show", "--name-only", ref, check=False)
+        for p_ in r_.stdout.split():
+            if not (p_.startswith("tools/fleet/sites/") and p_.endswith(".json")):
+                continue
+            txt_ = git("show", "%s:%s" % (ref, p_), check=False)
+            b_ = git("show", "%s:%s" % (base, p_), check=False)
+            if txt_.returncode != 0 or b_.returncode != 0:
+                continue
+            say("   An earlier update (%s) was interrupted before it finished: this Pi's uncommitted choices in %s "
+                "are in its stash and are carried now." % (stamp_, p_))
+            old_ = next((e for e in edits if e[0] == p_), None)
+            if old_ is not None:
+                edits.remove(old_)
+                edits.append((p_, txt_.stdout, old_[2], list(old_[3]) + [old_[1]]))
+            else:
+                edits.append((p_, txt_.stdout, b_.stdout, []))
+    if head == target and not changed and not (left and edits):
         say("   Already on GitHub's newest code: nothing to update.")
         if not only_check:
             if was_open:
@@ -278,7 +376,7 @@ def main(argv=None):
         for p, _m, _b, _h in edits:
             say("   would carry this Pi's own choices from %s into the Pi's own file" % p)
         say("")
-        say("CHECK ONLY: nothing was changed. To update: ./run-fleet-pi.sh update")
+        say("CHECK ONLY: nothing was changed. To update: %s" % ("./run-fleet-pi.sh update" if not FIRST_TIME else AGAIN))
         return 0
     # 4. backups, before anything is touched
     say("3. Backing up everything that is only on this Pi ...")
@@ -327,6 +425,11 @@ def main(argv=None):
             shutil.move(src, dst)
             say("   a loose file in the new code's way was moved to the backup: %s" % p)
         if cur != "main":
+            mt = git("rev-parse", "--verify", "-q", "refs/heads/main", check=False).stdout.strip()
+            if mt and mt != head and mt != target:
+                # (e24b) the Pi was on another branch: main's own tip is kept too before main is moved
+                git("branch", branch + "-main", mt, check=False)
+                kept.append("the Pi's own main (it was on %s): branch %s-main" % (cur, branch))
             git("checkout", "-B", "main", "origin/main")
         else:
             git("reset", "--hard", "origin/main")
@@ -334,6 +437,8 @@ def main(argv=None):
         git("reset", "--hard", branch, check=False)
         if stashed:
             git("stash", "pop", check=False)
+            kept[:] = [k for k in kept if not k.startswith("the uncommitted changes: git stash")]
+            kept.append("the uncommitted changes are back in their files (the stash was put back)")
         if was_open:
             open_mc()
         return fail("the code could not be switched (%s). The Pi is back as it was." % e,
@@ -392,6 +497,12 @@ def main(argv=None):
                 say("   (%s: its edits could not be read as choices (%s); the file itself is in the backup)" % (p, e))
     else:
         say("5. No site file was edited on this Pi: nothing to carry.")
+    for ref, stamp_, folder_ in left:
+        try:
+            with open(os.path.join(folder_, "carried.txt"), "w") as f:
+                f.write("The choices in this interrupted update's stash were carried by the update of %s.\n" % stamp)
+        except OSError:
+            pass
     # 7. checks
     say("6. Checking the result ...")
     bad = []
@@ -404,6 +515,10 @@ def main(argv=None):
         if stashed:
             git("stash", "pop", check=False)
         local_back()
+        # (e24b) what was put back is no longer "kept" somewhere else: the lines below say only what still exists
+        kept[:] = [k for k in kept if not k.startswith(("the uncommitted changes: git stash", "this Pi's own choices:"))]
+        if stashed:
+            kept.append("the uncommitted changes are back in their files (the stash was put back)")
         if was_open:
             open_mc()
         return fail("the new code did not pass its checks (%s). The Pi was put back exactly as it was before the "

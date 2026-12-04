@@ -56,7 +56,7 @@ FRAMES_GB_PER_H = 2.9   # measured, not chosen: 2026-10-27 21:34-22:03, both cam
                         # zipped to 1.42 GB in 29 min. A 4 h loop: ~12 GB of frames, ~24 GB with the upload's copy
 
 
-VERSION = "2026-11-24e24"   # e24 (school 23 Nov: the card ended two starts and cut a run with 16.7 GB free on the USB drive): Mission Control's own runs (logs/mission-control-<site>/runs/<run>) count as run folders and are moved (MIRLT_MOVE_NESTED=0: as before); auto_move: at every real start and after every real run, when the card has less than its floor plus a day's room (not only once it is under the floor); `space` reads the card's size where logs/ does not exist yet. Before: "2026-11-10e14"   # e14 (school 18:07: a visit refused with the card at 0.52 GB while the USB drive had 22.4
+VERSION = "2026-12-04e24b"   # e24b: auto_move's words say what the copy check does (file count and total bytes, not byte by byte). Before: "2026-11-24e24"   # e24 (school 23 Nov: the card ended two starts and cut a run with 16.7 GB free on the USB drive): Mission Control's own runs (logs/mission-control-<site>/runs/<run>) count as run folders and are moved (MIRLT_MOVE_NESTED=0: as before); auto_move: at every real start and after every real run, when the card has less than its floor plus a day's room (not only once it is under the floor); `space` reads the card's size where logs/ does not exist yet. Before: "2026-11-10e14"   # e14 (school 18:07: a visit refused with the card at 0.52 GB while the USB drive had 22.4
                           # GB free): finished run folders MOVED to the drive (never deleted), oldest first, with a
                           # link left where each was (move_old_runs; preflight does it by itself under the floor;
                           # `space --move`; MIRLT_MOVE_RUNS=0: as before). 2026-11-10a (e12, Nick 10 Nov): the card floor per site (card_stop_gb in the site file, school
@@ -385,7 +385,8 @@ def auto_move(out=print, keep=(), logs=None):
     """(e24, Nick: "make finished runs move to USB automatically when space is low, safely") Called at every real
     start and after every real run: when the card has less room than its floor plus room for another day like the last
     (margin_gb, derived) and a USB drive is plugged in, finished run folders are moved to the drive, oldest first
-    (move_old_runs: copied, checked file by file and byte by byte, only then removed, a link left where each was;
+    (move_old_runs: copied, checked by the number of files and the total bytes (not byte by byte: e24b corrected
+    these words to what _copy_verified does), only then removed, a link left where each was;
     never a folder written in the last 30 min, never the run in `keep`). MIRLT_MOVE_RUNS=floor: only once the card is
     UNDER its floor (e14's way, at `visit` starts only); =0: never. Returns what was moved."""
     mode = os.environ.get("MIRLT_MOVE_RUNS", "1")
@@ -414,6 +415,9 @@ def margin_gb(rows, now):
 
 
 def _copy_verified(src, dst):
+    """Copy a folder and check the copy: the same number of files and the same total size in bytes. It does NOT
+    compare the files' contents (a Pi's card reads about 20 MB a second: a day's runs would take minutes); a copy
+    that differs is removed and the source kept."""
     shutil.copytree(src, dst, symlinks=True)
     n_src = sum(len(f) for _, _, f in os.walk(src))
     n_dst = sum(len(f) for _, _, f in os.walk(dst))

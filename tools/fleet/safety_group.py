@@ -47,11 +47,14 @@ Changelog
                  MIRLT_BLIND_STANDING (picture stalls: slow, or stay put), MIRLT_PLAN_FAST, MIRLT_POINT_RETRY,
                  MIRLT_HELD_POINTS, MIRLT_REJOIN_CAP, MIRLT_REJOIN_STRANDED, MIRLT_BATTERY_LOW, MIRLT_VISIT_TIME_LIMIT,
                  MIRLT_CALIBRATED_CORR, MIRLT_NAMING_SETTLE, MIRLT_DWELL_PLACE, MIRLT_CRAWL_AGAIN.
+  2026-12-04e24b the audit of e24 and the school runs of 30 Nov: MIRLT_POINT_LISTED, MIRLT_REJOIN_STALL,
+                 MIRLT_STOP_CUT, MIRLT_VISIT_LIMIT_FLOOR, MIRLT_HEAD_BOUND, MIRLT_GUARD_IN_TURN, MIRLT_BLIND_KEEPOUT;
+                 the words of MIRLT_TURN_HEADING, MIRLT_VEER_RULE and MIRLT_VISIT_TIME_LIMIT say what the code does now.
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -393,8 +396,8 @@ SWITCHES = [
      "Control and the run log). quiet: a NOTE line only", "e23"),
     ("MIRLT_TURN_HEADING", "check", "off", "M",
      "After every turn the camera's heading is compared with the robot's own. It waits for a fresh camera heading "
-     "only when its next leg, driven on a heading as wrong as a gyro jump can make it (30 deg), could bring its "
-     "body to an edge or a keep-out; otherwise it drives and the first picture after the turn is compared on the "
+     "only when its next leg, driven on a heading as wrong as has been measured (MIRLT_HEAD_BOUND: 93 deg; 30 deg "
+     "with its old way), could bring its body to an edge or a keep-out; otherwise it drives and the first picture after the turn is compared on the "
      "way. When they disagree the camera wins: heading set from the camera, the turn driven again (school 23 Nov: "
      "a 26 deg gyro jump put a robot on an outlet plate). off: position only, as before e24", "e24"),
     ("MIRLT_SIGINT_RESTORE", "1", "0", "F M C",
@@ -408,7 +411,7 @@ SWITCHES = [
      "program where it is, as before e24", "e24"),
     ("MIRLT_VEER_RULE", "reach", "ahead", "M",
      "A DRIVING robot the camera has lost turns back only when its position doubt, at its speed, could reach an "
-     "edge; until then it keeps going, slowed to the slowest measured speed when the room left is less than it "
+     "edge (e24b: or a keep-out or plate, MIRLT_BLIND_KEEPOUT); until then it keeps going, slowed to the slowest measured speed when the room left is less than it "
      "would drive before pictures usually return (Nick 24 Nov; school 23 Nov: 3 of 223 losses of a moving robot "
      "needed a turn-back). ahead: e21's early turn-back when its doubt would reach an edge within the next 27.5 cm", "e24"),
     ("MIRLT_BLIND_STANDING", "stay", "act", "M",
@@ -443,7 +446,8 @@ SWITCHES = [
     ("MIRLT_VISIT_TIME_LIMIT", "plan", "fixed", "M",
      "A Visit points run's time limit follows its own plan: 4 times the first plan's length (the school's finished "
      "runs took 1.2 to 3.3 times theirs), and past that it ends only once no new point has been reached for 4 "
-     "times the plan's time per point. fixed: the typed limit (900 s from Mission Control), as before e24", "e24"),
+     "times the plan's time per point (e24b: never less than the limit asked for, MIRLT_VISIT_LIMIT_FLOOR). "
+     "fixed: the typed limit (900 s from Mission Control), as before e24", "e24"),
     ("MIRLT_CALIBRATED_CORR", "robot", "prior", "M",
      "A robot that has been through a calibration run is sent its OWN fitted wheel and gyro corrections at each "
      "start and re-check. prior: every robot gets the general ones (1.075 / 0.979 / 0), which wrote over what a "

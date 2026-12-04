@@ -560,3 +560,95 @@ def test_the_slow_speed_is_sent_again_at_each_new_step_while_it_is_still_unseen_
         assert len(c.sent) == 1
     finally:
         RP.BLIND_KEEPOUT = True
+
+
+# ============================================================ audit minor items
+def test_the_base_map_stays_in_the_planners_memory_however_many_maps_are_derived_from_it():
+    """Audit: the base map was not moved up when it was used to derive another: after 8 derived maps it was dropped
+    and later re-plans were made from nothing (the speed-up lost in long runs)."""
+    import fleetmap as FM
+    import planner as P
+    m = FM.normalize(dict(FM.DEFAULT_MAP, floor={"x_min": 0.0, "x_max": 200.0, "y_min": 0.0, "y_max": 120.0}))
+    body, s = FM.body_of(m), P.settings({})
+    P._GRID_CACHE.clear()
+    w0 = FM.World(m)
+    P.Grid(w0, body, s)
+    base_key = P._grid_key(w0, body, s)
+    assert base_key in P._GRID_CACHE
+    for k in range(P.GRID_CACHE_N + 4):                   # twelve different held-robot outlines, one after another
+        extra = [{"id": "out-%d" % k, "shape": "circle", "center": [20.0 + 12.0 * k, 60.0], "radius": 8.0}]
+        P.Grid(FM.World(m, extra=extra), body, s)
+        assert base_key in P._GRID_CACHE, "the base map was dropped after %d derived maps" % (k + 1)
+    assert len(P._GRID_CACHE) <= P.GRID_CACHE_N
+    P._GRID_CACHE.clear()
+
+
+def test_runs_are_started_without_preexec_fn_and_still_take_ctrl_c():
+    """Audit: preexec_fn was used from Mission Control's threaded server (Python's documentation: not safe with
+    threads). A handled SIGINT is reset to the default at exec; only a process that still IGNORES it uses the wrapper."""
+    import signal
+    import subprocess
+    import sigint_default as SDF
+    for f in ("mission_control.py", "start_job.py"):
+        src = open(os.path.join(REPO, "tools", "fleet", f)).read()
+        assert "preexec_fn=" not in src and "SDF.wrap(cmd)" in src
+    assert SDF.popen_kw() == {}
+    old = signal.getsignal(signal.SIGINT)
+    probe = [sys.executable, "-c", "import signal; print(signal.getsignal(signal.SIGINT) == signal.SIG_IGN)"]
+    try:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)       # as when started from a shell that ignores Ctrl+C
+        cmd = SDF.wrap(probe)
+        assert cmd[1].endswith("sigint_default.py") and cmd[2] == "--exec"
+        assert subprocess.run(cmd, capture_output=True, text=True).stdout.strip() == "False"
+        assert subprocess.run(probe, capture_output=True, text=True).stdout.strip() == "True"      # without it: ignored
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+        assert SDF.wrap(probe) == probe                    # handled here: exec gives the child the default by itself
+        assert subprocess.run(probe, capture_output=True, text=True).stdout.strip() == "False"
+    finally:
+        signal.signal(signal.SIGINT, old)
+
+
+def test_chosen_numbers_named_by_the_audit_are_marked_chosen():
+    src = open(os.path.join(REPO, "tools", "fleet", "run_plan.py")).read()
+    for name in ("DWELL_AT_X", "YAW_WATCH_GAP_S", "YAW_SENT_BACK_S", "BLIND_SLOW_MIN_SCALE", "BLIND_SLOW_SAME"):
+        line = next(ln for ln in src.splitlines() if ln.strip().startswith(name + " ="))
+        assert "[chosen]" in line and "DOE" in line, name
+    assert RP.Coordinator.DWELL_AT_X == 2.0 and RP.Coordinator.YAW_WATCH_GAP_S == 0.25
+
+
+# ============================================================ N10: the tilt limit is NOT changed; a record is added
+def test_each_robots_tilt_from_its_own_standing_pitch_is_recorded_and_nothing_acts_on_it():
+    """30 Nov: AL-EB54 tripped the 4 deg tilt stop four times on a flat table (4.3 to 4.9 deg from its standing pitch
+    as it braked or started a turn). The limit waits for Nick; the record a per-robot limit needs is kept."""
+    c = RP.Coordinator.__new__(RP.Coordinator)
+    c.logged, c.sent = [], []
+    c.log = lambda ev, **k: c.logged.append((ev, k))
+    c.send = lambda n, text: c.sent.append((n, text))
+    c.m = {"floor": dict(x_min=0.0, y_min=0.0, x_max=396.2, y_max=167.6)}
+    c.plan = {"robots": {"Alpha": {"steps": [{"type": "drive"}]}}}
+    c.steps = lambda n: c.plan["robots"][n]["steps"]
+    t = RP.now()
+    c.t_run = t - 100.0
+    b = RP.Bot("Alpha")
+    b.out, b.pose, b.stat = None, (225.0, 51.0, 0.0), [dict(status="started")]
+    c.bots = {"Alpha": b}
+    for k in range(300):                                           # 6 s standing: pitch 1.2, roll -0.4
+        RP.Coordinator.tilt_note(c, b, t + 0.02 * k, dict(roll_deg="-0.4", pitch_deg="1.2", v_cms="0.0", w_dps="0.0"))
+    for k in range(100):                                           # driving: 1 deg of wobble
+        RP.Coordinator.tilt_note(c, b, t + 6.0 + 0.02 * k, dict(roll_deg="-0.4", pitch_deg="2.2", v_cms="9.7", w_dps="0.0"))
+    for k in range(15):                                            # braking: nose up 4.6 deg from standing for 0.3 s
+        RP.Coordinator.tilt_note(c, b, t + 8.0 + 0.02 * k, dict(roll_deg="-0.3", pitch_deg="5.8", v_cms="3.0", w_dps="0.0"))
+    rec = RP.Coordinator.tilt_record(c)["Alpha"]
+    assert rec["standing_pitch_deg"] == 1.2 and rec["standing_roll_deg"] == -0.4
+    assert rec["rows_standing"] == 300 and rec["rows_moving"] == 115
+    assert rec["moving_largest_from_standing_deg"] == 4.6
+    assert rec["moving_rows_by_deg"]["1 to 2"] == 100 and rec["moving_rows_by_deg"]["4 to 5"] == 15
+    top = rec["largest_moments"][0]
+    assert top["pitch_from_standing_deg"] == 4.6 and top["doing"] == "drive" and top["edge_cm"] == 51.0
+    assert not c.sent and not c.logged                             # a record only
+    # the limit itself is untouched by this build
+    import subprocess
+    if subprocess.run(["git", "cat-file", "-e", "453e81c^{commit}"], cwd=REPO, capture_output=True).returncode == 0:
+        r = subprocess.run(["git", "diff", "--quiet", "453e81c", "--", "firmware", "tools/fleet/observe.py",
+                            "tools/fleet/safety_rules.py"], cwd=REPO, capture_output=True)
+        assert r.returncode == 0, "the firmware, observe.py or safety_rules.py changed: the tilt limit must not"

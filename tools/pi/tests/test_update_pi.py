@@ -61,3 +61,104 @@ def test_the_launcher_answers_a_mistyped_command_in_a_few_lines():
     r = subprocess.run(["bash", os.path.join(REPO, "run-fleet-pi.sh"), "stop"], capture_output=True, text=True, env=env,
                        stdin=subprocess.DEVNULL)
     assert "It does NOT stop the robots" in r.stdout and "stopall" in r.stdout and "Nothing was stopped." in r.stdout
+
+
+# ============================================================ e24b (4 Dec 2026): the audit's update findings
+import importlib.util   # noqa: E402
+import json             # noqa: E402
+import socket           # noqa: E402
+import sys              # noqa: E402
+import threading        # noqa: E402
+
+
+def _load(monkeypatch, repo, first_time=False):
+    """update_pi imported with REPO pointing at `repo` (a scratch git folder)."""
+    monkeypatch.setenv("MIRLT_UPDATE_REPO", str(repo))
+    src = os.path.join(REPO, "tools", "pi", "update_pi.py")
+    if first_time:                                      # the first update runs a COPY outside the repo
+        dst = os.path.join(str(repo), "..", "update_pi_copy.py")
+        with open(src) as f, open(dst, "w") as g:
+            g.write(f.read())
+        src = os.path.abspath(dst)
+        monkeypatch.chdir(str(repo))
+    spec = importlib.util.spec_from_file_location("update_pi_e24b_%d" % int(first_time), src)
+    mod = importlib.util.module_from_spec(spec)
+    monkeypatch.setattr(sys, "argv", [src])
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_mission_control_open_but_silent_is_never_taken_as_no_run_going(tmp_path, monkeypatch):
+    """Audit: any exception or timeout on /api/start fell through to the tmux check, which does not see a run that
+    Mission Control started: the update would have closed Mission Control in the middle of a run on a loaded Pi."""
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(8)                                       # accepts the connection and never answers (a frozen server)
+    port = srv.getsockname()[1]
+    monkeypatch.setenv("MIRLT_MC_PORT", str(port))
+    monkeypatch.delenv("MIRLT_UPDATE_NO_MC", raising=False)
+    U = _load(monkeypatch, tmp_path)
+    monkeypatch.setattr(U, "ASK_TRIES", 1)
+    monkeypatch.setattr(U, "tmux_has", lambda name: False)
+    import urllib.request
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(socket.timeout("timed out")))
+    monkeypatch.setattr(U.time, "sleep", lambda s: None)
+    monkeypatch.setattr(U, "run_processes", lambda: [])
+    words = U.run_going()
+    assert "did not answer" in words and "cannot be told" in words
+    monkeypatch.setattr(U, "run_processes", lambda: [(4242, "run_plan.py")])
+    assert "a run is going (run_plan.py, process 4242)" in U.run_going()
+    srv.close()
+    # the processes are read, never signalled: this test's own interpreter is not a run program
+    assert all(prog in U.RUN_PROGRAMS for _pid, prog in U.run_processes())
+
+
+def _git(repo, *a):
+    return subprocess.run(["git"] + list(a), cwd=str(repo), capture_output=True, text=True, check=True).stdout
+
+
+def test_an_update_interrupted_after_its_stash_is_found_by_the_next_one(tmp_path, monkeypatch):
+    """Audit: SIGHUP right after the stash; the re-run said PASS and the uncommitted choice (capture 15, camera off)
+    was only in the stash and the backup folder."""
+    repo = tmp_path / "pi"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "user.name", "t")
+    _git(repo, "config", "user.email", "t@t")
+    (repo / "tools" / "fleet" / "sites").mkdir(parents=True)
+    site = repo / "tools" / "fleet" / "sites" / "school-conference.json"
+    site.write_text(json.dumps({"capture": {"fps": 10}}, indent=1))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "base")
+    site.write_text(json.dumps({"capture": {"fps": 15}}, indent=1))        # this Pi's uncommitted choice
+    U = _load(monkeypatch, repo)
+    backups = tmp_path / "home" / "mirlt-backups"
+    (backups / "20261204-101500").mkdir(parents=True)                      # the interrupted update's backup folder
+    _git(repo, "stash", "push", "-m", "pi-backup-20261204-101500")
+    left = U.interrupted_stashes(str(backups))
+    assert len(left) == 1 and left[0][1] == "20261204-101500"
+    assert '"fps": 15' in _git(repo, "show", "%s:tools/fleet/sites/school-conference.json" % left[0][0])
+    # an update that finished (its log is there), or one already carried, is not read again
+    (backups / "20261204-101500" / "update-log.txt").write_text("PASS\n")
+    assert U.interrupted_stashes(str(backups)) == []
+    os.remove(str(backups / "20261204-101500" / "update-log.txt"))
+    (backups / "20261204-101500" / "carried.txt").write_text("x\n")
+    assert U.interrupted_stashes(str(backups)) == []
+
+
+def test_the_words_name_the_command_that_was_typed(tmp_path, monkeypatch):
+    """Audit: in the wrong folder the first update said to type ./run-fleet-pi.sh update, which does not exist on a
+    Pi before its first update (it prints 90 lines of comments)."""
+    repo = tmp_path / "notgit"
+    repo.mkdir()
+    U = _load(monkeypatch, repo, first_time=True)
+    assert U.FIRST_TIME and U.AGAIN.startswith("python3 ") and "update_pi_copy.py" in U.AGAIN
+    monkeypatch.setenv("MIRLT_UPDATE_NO_MC", "1")
+    rc = U.main([])
+    out = "\n".join(U.LINES)
+    assert rc == 1 and "FAIL: this folder is not the code's git folder" in out
+    assert "type cd ~/alvik-fleet-capstone and then python3 " in out and "./run-fleet-pi.sh update" not in out
+    U2 = _load(monkeypatch, tmp_path)                   # run from inside the repo: the launcher's command
+    assert not U2.FIRST_TIME or U2.AGAIN                # (tmp_path is not this file's repo: only the wording matters)
+    src = open(os.path.join(REPO, "tools", "pi", "update_pi.py")).read()
+    assert "the uncommitted changes are back in their files" in src and src.count("update again") == 0

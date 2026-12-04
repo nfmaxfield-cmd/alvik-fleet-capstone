@@ -306,6 +306,10 @@ class Grid:
                 self._dij = {}
                 self.los_thr = body.r_side + s.safety_margin_cm + 0.96 * c
                 _GRID_CACHE[ck] = (self.clear, self.free, self._edges, self.graph, self._dij)
+                # (e24b, the audit: the base map was not moved up when it was USED to derive another, so after 8
+                # derived maps it was dropped and every later re-plan started from nothing again) the base is the
+                # newest entry: the derived maps are dropped before it
+                _GRID_CACHE.move_to_end(base_key)
                 while len(_GRID_CACHE) > GRID_CACHE_N:
                     _GRID_CACHE.popitem(last=False)
                 return

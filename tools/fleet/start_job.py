@@ -283,8 +283,10 @@ class ProcJob:
         self.out_path = os.path.join(folder, "stdout.txt")
         self.out = open(self.out_path, "w")
         import sigint_default as SDF       # (e24, audit B1) the job takes Ctrl+C whatever shell started Mission Control
-        self.p = subprocess.Popen(cmd, stdout=self.out, stderr=subprocess.STDOUT, cwd=REPO, start_new_session=True,
-                                  env=dict(os.environ, **(env or {})), preexec_fn=SDF.preexec())
+        # (e24b) no preexec_fn from this threaded server: SDF.wrap (see sigint_default.py)
+        self.p = subprocess.Popen(SDF.wrap(cmd) if not SDF.popen_kw() else cmd, stdout=self.out,
+                                  stderr=subprocess.STDOUT, cwd=REPO, start_new_session=True,
+                                  env=dict(os.environ, **(env or {})), **SDF.popen_kw())
         self.t0 = time.time()
 
     def running(self):
@@ -741,6 +743,14 @@ class Starter:
             lo = self.last_order()
             if lo:
                 order, keep_unreadable = lo["order"], lo["keep"]
+        if kind == "visit" and str(order or "").strip():
+            # (e24b, the audit: an order with one unknown sticker started a run that refused itself a moment later,
+            # and "Run again" then offered that order) the stickers are checked here, before anything is started or
+            # remembered: a clear refusal that names the sticker
+            unknown = self.unknown_stickers(order)
+            if unknown:
+                raise ValueError("Not started, nothing moved: no such sticker on this site: %s. Correct the order "
+                                 "and press Start again." % ", ".join(unknown))
         with self.lock:
             if self.busy():
                 raise ValueError("A run is going: press Stop first (or wait for it to finish).")
@@ -782,6 +792,24 @@ class Starter:
             self.last = None
             self.deferred_sleep = None      # (e11) a new run: the sleep held after a refused start is off
             return r
+
+    def unknown_stickers(self, order):
+        """(e24b) The labels in a Visit points order that are not stickers of this site ([] when the site's sticker
+        sheet cannot be read here: the run's own check then decides, as before)."""
+        try:
+            import sticker_points as SP
+            pts, _z, _w = SP.points_cm(self.S.site or {})
+        except Exception:  # noqa: BLE001
+            return []
+        if not pts:
+            return []
+        have = {str(k).upper() for k in pts}
+        bad = []
+        for labs in order_lists(order).values():
+            for lab in labs:
+                if lab.upper() not in have and lab not in bad:
+                    bad.append(lab)
+        return bad
 
     # -- (e24, the audit's findings 2, 3, 4, 8) Run again's order, the plain phase line, the end card ---------------------
     def last_order(self):

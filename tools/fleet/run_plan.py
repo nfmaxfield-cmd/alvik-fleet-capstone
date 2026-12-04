@@ -36,7 +36,7 @@ Position source (--fixes): where camera poses come from (data-formats.md,
 runs against it with --fixes udp; at the end it prints the simulator's ground
 truth: docking errors, closest robots, contact.
 """
-VERSION = "2026-11-24e24"   # e24 (school 23 Nov, Nick's decisions of 24 Nov, the usability audit): the heading check after every turn (turn_heading_open / turn_heading_watch, a gyro yaw jump seen in the raw rows: yaw_jump_watch; MIRLT_TURN_HEADING); picture stalls: a driving robot is slowed and turns back only when its doubt could reach the edge (blind_slow; MIRLT_VEER_RULE), a standing robot stays put (standing_blind; MIRLT_BLIND_STANDING); the points ledger: no point leaves every list without a line, a missed point is tried once more at the end of the list, "Ended: N of M points reached" with each miss's reason and what to do next (ledger_*; MIRLT_POINT_RETRY), with a list per robot a held robot's points wait for it (MIRLT_HELD_POINTS), a robot under the battery floor finishes its point and goes home (battery_home; MIRLT_BATTERY_LOW), no cap on rejoins (MIRLT_REJOIN_CAP), a rejoined robot with no route waits (MIRLT_REJOIN_STRANDED), the time limit of a Visit points run follows its plan (visit_limit_s; MIRLT_VISIT_TIME_LIMIT); a heading disagreement is said in degrees; the wrap-up survives a second Ctrl+C (MIRLT_WRAPUP_GUARD); live.json carries the points reached and the alerts; the simulator lives as long as its run; a start crawl whose answer for a tag's turn is between two quarter turns is measured again and averaged (crawl_again_if_between; MIRLT_CRAWL_AGAIN). Before: "2026-11-19e23c"   # e23c (audit of e23): an old picture is carried forward by what the robot DROVE only, the corrections since removed (motion_since; MIRLT_OLD_FIX_JUMPS=count: as e23); the stop tolerance is learned from reached stops only, the stop's own +- counts against it, bounded (reach_tols; MIRLT_REACH_TOL=e23); [chosen] marks on LATE_MOVED_SHARE, LATE_CHECK_KEEP_S, POSE_HOLE_S, PLAN_COST_KEEP_N, PLAN_FIT_MIN_N, PLAN_FIT_MIN_SPREAD, REACH_TOL_CAP. Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, Jay-Sun's Visit points runs): (19 Nov, finishing) a re-plan's cost is FIXED + PER POINT fitted to the run's own re-plans (plan_cost; a machine whose fixed part is over the budget plans the whole list, as before e23), and the run is not "done" while points handed to a finished robot wait for a re-plan that is due (handed_points_waiting); a stop is judged against the point's own place (point_xy), not the pause step's. A robot standing in its dwell at a point is not sent on the veer stage's early turn-back when the camera loses it (MIRLT_VEER_AT_POINT; standing_at_point), and a point is not moved to the end of the list while the robot dwells at it (defer_current_point). finish_replan no longer crashes when a robot rejoined while a plan made without it was worked out (it plans again with it); any exception in the run is "crashed: <why>", never "done"; the move check (fast_done) judges a step from where it STARTED, takes a step whose own pose ended at its target as moved, and counts the camera only when its picture is newer than the step's end (late_move_check logs what the camera says afterwards); fixed-order lists are planned a few points ahead (MIRLT_PLAN_AHEAD) and the improvement try is skipped when the first plan was over budget; a point is credited only when the robot's best position is within its tolerance (else "not reached", MIRLT_POINT_CREDIT); a fix the robot would refuse as too old is carried forward by its own motion since the picture (MIRLT_OLD_FIX); the last part of a leg that ends inside the edge rule's room is driven slowly (MIRLT_EDGE_SLOW_END). Before: "2026-11-13e22"   # e22: a start wakes sleeping robots (find_robots: wake_robots.Waker through one check-in; MIRLT_WAKE_AT_START=0: e21's wait). (Nick 13 Nov: "missions' veer: yes, turn back early toward where the camera last saw it, and may leave the lane only if its shape stays clear of the edge and others' shapes"): the early turn-back's line is checked with the robot's error SHAPE grown along it (never worse toward an edge) and kept clear of every other robot's own shape (a blind one's grown shape; one the camera has: its 95 % noise), recover_shape_ok; the circle check stays for MIRLT_ERROR_SHAPE=circle. Before: "2026-11-12e21"   # e21 (Nick 12 Nov, decisions 1 and 2): a blind mission robot's possible error is the ONE error shape (error_shape.Shape: the cone along its own track, one-sided, plus the disc) instead of a circle, for its stop (MIRLT_ERROR_SHAPE); and missions get the VEER stage where the lane allows (MIRLT_STAGES): when its shape would reach an edge within its next moves, it does not wait for the limit but turns back early along the recovery line to where the camera last read it (more room, and ground the camera reads), the lane's own check of the others kept. Before: "2026-11-12e19"   # e19 (the Fable audit, 12 Nov): SIGTERM ends a mission the Ctrl+C way (stop to every robot first, then the saves; install_signals). Before: "2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 4, 5, 6): never still in missions too: a held robot that still hears creeps (2-8 cm, scaled by its doubt, at most every derived pause) toward being found (where the camera last read it) and safety (the board's middle), inside its own held outline grown by the creep's reach so the others' plans stay valid (held_creep_watch; MIRLT_NEVER_STILL=0 the e16 hold). A lost robot first: a robot standing in its recovery's straight path steps aside (MIRLT_LOST_PRIORITY). Each robot's odometry trust (odo_trust) gives its blind error instead of the fixed 2 + 0.07 cm per cm, is checked when it is seen again, and lets a point the camera does not read stay on the list when an out-and-back from readable ground is allowed (MIRLT_BLIND_ALLOW). The trust records saved at any end (MIRLT_SAVE_CAL_AT_END). Before: "2026-11-11e16"   # e16 (6a, Claude's suggestion, Nick not asked yet; school 18:26 ended "every robot is out (none heard again within 90 s)", 18:54 by the keep-going cap): 6b: every robot whose roof-tag turn is not verified is crawled at the start, even one that needs no straightening (MIRLT_CRAWL_UNKNOWN=need: e15's way). 6a: every robot held never ends the run by itself: it holds them safely, says so every minute (NEEDS A HAND) and goes on as soon as one rejoins; the cap (--all-held-max 3 / --all-held-max-s 180) and the 90 s wait are the switch MIRLT_HELD_NEVER_END=0. (item 7, home 11 Nov 08:45): a tilt or drop trip backs out along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target: clearance with its uncertainty and own-vs-camera doubt, the stop where it ends), checked against the other robots, instead of a fixed 10 cm; the fixed back-off where the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: always the fixed 10 cm). Before: "2026-11-11e15"   # e15 (school 10 Nov 18:54): every facing check and re-check reads the tag CORRECTED by the turn this run knows (facing.corrected_tags: the tags file plus yaw_fix); a robot whose tag turn is unverified (not measured this run, nothing remembered; or remembered and a big turn would follow) is measured by the start's watched crawl before any straightening, and the crawl's measurement sets its yaw_fix; what is re-learned or crawled is remembered (--tag-heading-store, tag_heading_store). Before: "2026-11-10e14c"   # e14c (school 17:46): how old a fix may be and still count as seen comes from each robot's measured fix interval (blind_after; a slow detector treated like a slow camera; MIRLT_FIX_GAP_RULE=fixed the 0.6 s). e14b: a dark picture pauses every robot until the camera has adjusted (dark_watch). e14: a visit point whose tag was lost on the way is moved to the end of the robot's list once, then skipped (defer_current_point; MIRLT_RETRY_LOST=again the old way); the spot where it was lost kept as evidence. 2026-11-10e13 (e13): never give up blind (no BLIND_MAX_CM cap: it stops only when blind error + body + stop could reach an edge; MIRLT_BLIND_RULE=cap the old caps); no pictures: each blind robot's risk-based limit (safety_rules.no_picture_limit; MIRLT_NOPIC_RULE=off: e12's rules alone).
+VERSION = "2026-12-04e24b"   # e24b (the audit of e24 and the 30 Nov school runs): a point is listed only while its steps are not done (listed_labels; MIRLT_POINT_LISTED); stuck-after-a-rejoin judged from the step in progress (rejoin_stall, step_allowed_s, stall_motion; MIRLT_REJOIN_STALL); a stop cut short by a hold is made again and never credited (stop_cut_check, dwell_cut; MIRLT_STOP_CUT); the Visit points time limit is the larger of the plan's and the one asked for and never ends a run that gets on (deadline; MIRLT_VISIT_LIMIT_FLOOR); the heading check's bound, tolerance, margin and picture timing measured on the real turns, old pictures told from a wrong heading, a bounded wait (turn_heading_judge, headings_stale; MIRLT_HEAD_BOUND); the camera guard does not judge heading while the robot turns (heading_moved; MIRLT_GUARD_IN_TURN); the blind rule counts keep-outs and plates, uses the speed it has now and sends the slow speed again at each step (keepout_room, fixed_room, blind_slow; MIRLT_BLIND_KEEPOUT); each robot's tilt recorded (tilt_note, tilt_record: a record only, the limit unchanged); [chosen] marks on DWELL_AT_X, YAW_WATCH_GAP_S, YAW_SENT_BACK_S, BLIND_SLOW_MIN_SCALE, BLIND_SLOW_SAME. Before: "2026-11-24e24"   # e24 (school 23 Nov, Nick's decisions of 24 Nov, the usability audit): the heading check after every turn (turn_heading_open / turn_heading_watch, a gyro yaw jump seen in the raw rows: yaw_jump_watch; MIRLT_TURN_HEADING); picture stalls: a driving robot is slowed and turns back only when its doubt could reach the edge (blind_slow; MIRLT_VEER_RULE), a standing robot stays put (standing_blind; MIRLT_BLIND_STANDING); the points ledger: no point leaves every list without a line, a missed point is tried once more at the end of the list, "Ended: N of M points reached" with each miss's reason and what to do next (ledger_*; MIRLT_POINT_RETRY), with a list per robot a held robot's points wait for it (MIRLT_HELD_POINTS), a robot under the battery floor finishes its point and goes home (battery_home; MIRLT_BATTERY_LOW), no cap on rejoins (MIRLT_REJOIN_CAP), a rejoined robot with no route waits (MIRLT_REJOIN_STRANDED), the time limit of a Visit points run follows its plan (visit_limit_s; MIRLT_VISIT_TIME_LIMIT); a heading disagreement is said in degrees; the wrap-up survives a second Ctrl+C (MIRLT_WRAPUP_GUARD); live.json carries the points reached and the alerts; the simulator lives as long as its run; a start crawl whose answer for a tag's turn is between two quarter turns is measured again and averaged (crawl_again_if_between; MIRLT_CRAWL_AGAIN). Before: "2026-11-19e23c"   # e23c (audit of e23): an old picture is carried forward by what the robot DROVE only, the corrections since removed (motion_since; MIRLT_OLD_FIX_JUMPS=count: as e23); the stop tolerance is learned from reached stops only, the stop's own +- counts against it, bounded (reach_tols; MIRLT_REACH_TOL=e23); [chosen] marks on LATE_MOVED_SHARE, LATE_CHECK_KEEP_S, POSE_HOLE_S, PLAN_COST_KEEP_N, PLAN_FIT_MIN_N, PLAN_FIT_MIN_SPREAD, REACH_TOL_CAP. Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, Jay-Sun's Visit points runs): (19 Nov, finishing) a re-plan's cost is FIXED + PER POINT fitted to the run's own re-plans (plan_cost; a machine whose fixed part is over the budget plans the whole list, as before e23), and the run is not "done" while points handed to a finished robot wait for a re-plan that is due (handed_points_waiting); a stop is judged against the point's own place (point_xy), not the pause step's. A robot standing in its dwell at a point is not sent on the veer stage's early turn-back when the camera loses it (MIRLT_VEER_AT_POINT; standing_at_point), and a point is not moved to the end of the list while the robot dwells at it (defer_current_point). finish_replan no longer crashes when a robot rejoined while a plan made without it was worked out (it plans again with it); any exception in the run is "crashed: <why>", never "done"; the move check (fast_done) judges a step from where it STARTED, takes a step whose own pose ended at its target as moved, and counts the camera only when its picture is newer than the step's end (late_move_check logs what the camera says afterwards); fixed-order lists are planned a few points ahead (MIRLT_PLAN_AHEAD) and the improvement try is skipped when the first plan was over budget; a point is credited only when the robot's best position is within its tolerance (else "not reached", MIRLT_POINT_CREDIT); a fix the robot would refuse as too old is carried forward by its own motion since the picture (MIRLT_OLD_FIX); the last part of a leg that ends inside the edge rule's room is driven slowly (MIRLT_EDGE_SLOW_END). Before: "2026-11-13e22"   # e22: a start wakes sleeping robots (find_robots: wake_robots.Waker through one check-in; MIRLT_WAKE_AT_START=0: e21's wait). (Nick 13 Nov: "missions' veer: yes, turn back early toward where the camera last saw it, and may leave the lane only if its shape stays clear of the edge and others' shapes"): the early turn-back's line is checked with the robot's error SHAPE grown along it (never worse toward an edge) and kept clear of every other robot's own shape (a blind one's grown shape; one the camera has: its 95 % noise), recover_shape_ok; the circle check stays for MIRLT_ERROR_SHAPE=circle. Before: "2026-11-12e21"   # e21 (Nick 12 Nov, decisions 1 and 2): a blind mission robot's possible error is the ONE error shape (error_shape.Shape: the cone along its own track, one-sided, plus the disc) instead of a circle, for its stop (MIRLT_ERROR_SHAPE); and missions get the VEER stage where the lane allows (MIRLT_STAGES): when its shape would reach an edge within its next moves, it does not wait for the limit but turns back early along the recovery line to where the camera last read it (more room, and ground the camera reads), the lane's own check of the others kept. Before: "2026-11-12e19"   # e19 (the Fable audit, 12 Nov): SIGTERM ends a mission the Ctrl+C way (stop to every robot first, then the saves; install_signals). Before: "2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 4, 5, 6): never still in missions too: a held robot that still hears creeps (2-8 cm, scaled by its doubt, at most every derived pause) toward being found (where the camera last read it) and safety (the board's middle), inside its own held outline grown by the creep's reach so the others' plans stay valid (held_creep_watch; MIRLT_NEVER_STILL=0 the e16 hold). A lost robot first: a robot standing in its recovery's straight path steps aside (MIRLT_LOST_PRIORITY). Each robot's odometry trust (odo_trust) gives its blind error instead of the fixed 2 + 0.07 cm per cm, is checked when it is seen again, and lets a point the camera does not read stay on the list when an out-and-back from readable ground is allowed (MIRLT_BLIND_ALLOW). The trust records saved at any end (MIRLT_SAVE_CAL_AT_END). Before: "2026-11-11e16"   # e16 (6a, Claude's suggestion, Nick not asked yet; school 18:26 ended "every robot is out (none heard again within 90 s)", 18:54 by the keep-going cap): 6b: every robot whose roof-tag turn is not verified is crawled at the start, even one that needs no straightening (MIRLT_CRAWL_UNKNOWN=need: e15's way). 6a: every robot held never ends the run by itself: it holds them safely, says so every minute (NEEDS A HAND) and goes on as soon as one rejoins; the cap (--all-held-max 3 / --all-held-max-s 180) and the 90 s wait are the switch MIRLT_HELD_NEVER_END=0. (item 7, home 11 Nov 08:45): a tilt or drop trip backs out along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target: clearance with its uncertainty and own-vs-camera doubt, the stop where it ends), checked against the other robots, instead of a fixed 10 cm; the fixed back-off where the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: always the fixed 10 cm). Before: "2026-11-11e15"   # e15 (school 10 Nov 18:54): every facing check and re-check reads the tag CORRECTED by the turn this run knows (facing.corrected_tags: the tags file plus yaw_fix); a robot whose tag turn is unverified (not measured this run, nothing remembered; or remembered and a big turn would follow) is measured by the start's watched crawl before any straightening, and the crawl's measurement sets its yaw_fix; what is re-learned or crawled is remembered (--tag-heading-store, tag_heading_store). Before: "2026-11-10e14c"   # e14c (school 17:46): how old a fix may be and still count as seen comes from each robot's measured fix interval (blind_after; a slow detector treated like a slow camera; MIRLT_FIX_GAP_RULE=fixed the 0.6 s). e14b: a dark picture pauses every robot until the camera has adjusted (dark_watch). e14: a visit point whose tag was lost on the way is moved to the end of the robot's list once, then skipped (defer_current_point; MIRLT_RETRY_LOST=again the old way); the spot where it was lost kept as evidence. 2026-11-10e13 (e13): never give up blind (no BLIND_MAX_CM cap: it stops only when blind error + body + stop could reach an edge; MIRLT_BLIND_RULE=cap the old caps); no pictures: each blind robot's risk-based limit (safety_rules.no_picture_limit; MIRLT_NOPIC_RULE=off: e12's rules alone).
 VERSION_MONITOR = "2026-11-12mc"   # (Mission Control build, 12 Nov) write_live ticks the Pi efficiency monitor's feed (monitor_feed.json: the loop period; read-only)
 VERSION_B = "2026-11-10b"   # 2026-11-10b (e12 item 9): a lock-only fix never resets a pose (MIRLT_LOCK_GUARD=0: as before); a dwell broken by a halt where the robot did not move keeps its start (MIRLT_DWELL_KEEP=0). 2026-11-10a (e12): the bridge's "camera" messages (no pictures / pictures again) said and logged. No version before
 LOCK_GUARD = __import__("os").environ.get("MIRLT_LOCK_GUARD", "1") != "0"
@@ -675,12 +675,105 @@ class Coordinator:
             ev = w.feed(t, float(row["roll_deg"]), float(row["pitch_deg"]), float(row.get("v_cms") or 0.0))
         except (KeyError, ValueError, TypeError):
             return
+        try:
+            self.tilt_note(b, t, row)          # (e24b, N10) the flat-table tilt record: a record only, nothing acts on it
+        except Exception:  # noqa: BLE001  (a record never stops a run)
+            pass
         if ev and getattr(self, "t_run", None) and not getattr(self, "straightening", False):
             self.log("tilt_hazard", robot=b.name, **ev)
             self.send(b.name, "halt")
             i = next((k for k, st in enumerate(b.stat) if st["status"] in ACTIVE), -1)
             self.trip_back_off(b, i, b.pose, "standing tilt %.1f deg for %.1f s (tilted: a wheel over an edge?)" % (
                 ev["dev_deg"], ev["for_s"]), "tilt")
+
+    # -- (e24b, school 30 Nov N10) each robot's own tilt on the table, recorded -----------------------------------------
+    # AL-EB54 tripped its tilt stop (4 deg for 0.3 s, a firmware setting) four times in two days on a flat table, rising
+    # 4.3 to 4.9 deg from its standing pitch as it braked or began a turn; AL-E7DC's largest was 3.3 deg. The limit is
+    # NOT changed here (Nick has not answered). What is added is the record a per-robot limit could be derived from:
+    # for every robot, its standing roll and pitch, and how far it tilts from them while it moves, in every run
+    # (run_plan_summary.json "tilt_record", tilt_record.json in the run folder, and tilt_record lines in
+    # coordinator.jsonl for the largest moments). Nothing reads it back.
+    TILT_STAND_CMS = 0.5       # [chosen] "standing" for the record: slower than this and turning under TILT_STAND_DPS.
+    TILT_STAND_DPS = 2.0       # [chosen] DOE: no (they only sort rows into standing and moving; the record keeps both)
+    TILT_TOP_N = 8             # the largest moving moments kept per robot, 1 s or more apart. No DOE: a list length
+
+    def tilt_note(self, b, t, row):
+        roll, pitch = float(row["roll_deg"]), float(row["pitch_deg"])
+        v = abs(float(row.get("v_cms") or 0.0))
+        w_ = abs(float(row.get("w_dps") or row.get("gz") or 0.0))
+        tr = b.__dict__.get("tilt_rec")
+        if tr is None:
+            tr = b.tilt_rec = dict(stand=[], ref=None, n_stand=0, n_move=0, bins=[0] * 8, max_dev=0.0, top=[],
+                                   stand_dev_max=0.0)
+        if v < self.TILT_STAND_CMS and w_ < self.TILT_STAND_DPS:
+            tr["n_stand"] += 1
+            if tr["n_stand"] % 10 == 1:                         # every tenth standing row (50 rows a second)
+                tr["stand"].append((roll, pitch))
+                del tr["stand"][:-600]
+                if len(tr["stand"]) >= 5 and (tr["ref"] is None or len(tr["stand"]) % 25 == 0):
+                    rs = sorted(q[0] for q in tr["stand"])
+                    ps = sorted(q[1] for q in tr["stand"])
+                    tr["ref"] = (rs[len(rs) // 2], ps[len(ps) // 2])
+            if tr["ref"] is not None:
+                tr["stand_dev_max"] = max(tr["stand_dev_max"], abs(roll - tr["ref"][0]), abs(pitch - tr["ref"][1]))
+            return
+        if tr["ref"] is None:
+            return
+        dr, dp = roll - tr["ref"][0], pitch - tr["ref"][1]
+        dev = max(abs(dr), abs(dp))
+        tr["n_move"] += 1
+        tr["bins"][min(7, int(dev))] += 1
+        tr["max_dev"] = max(tr["max_dev"], dev)
+        top = tr["top"]
+        if len(top) < self.TILT_TOP_N or dev > top[-1]["dev_deg"]:
+            near = next((q for q in top if abs(q["t"] - t) < 1.0), None)
+            if near is not None and dev <= near["dev_deg"]:
+                return
+            if near is not None:
+                top.remove(near)
+            doing = None
+            try:
+                steps = self.steps(b.name)
+                k = next((j for j, st in enumerate(b.stat) if st["status"] == "started"), None)
+                doing = steps[k].get("type") if k is not None and k < len(steps) else None
+            except Exception:  # noqa: BLE001
+                pass
+            f = self.m.get("floor") or {}
+            edge = None
+            if b.pose is not None and f:
+                edge = round(min(b.pose[0] - f["x_min"], f["x_max"] - b.pose[0], b.pose[1] - f["y_min"],
+                                 f["y_max"] - b.pose[1]), 1)
+            top.append(dict(t=t, t_run=round(t - self.t_run, 1) if getattr(self, "t_run", None) else None,
+                            dev_deg=round(dev, 2), pitch_from_standing_deg=round(dp, 2),
+                            roll_from_standing_deg=round(dr, 2), v_cms=round(v, 1), turn_dps=round(w_, 1),
+                            doing=doing, x=None if b.pose is None else round(b.pose[0], 1),
+                            y=None if b.pose is None else round(b.pose[1], 1), edge_cm=edge))
+            top.sort(key=lambda q: -q["dev_deg"])
+            del top[self.TILT_TOP_N:]
+
+    def tilt_record(self):
+        """{robot: its tilt record of this run} for the summary and tilt_record.json."""
+        out = {}
+        for n, b in self.bots.items():
+            tr = b.__dict__.get("tilt_rec")
+            if not tr:
+                continue
+            nm = max(1, tr["n_move"])
+            out[n] = {"robot_boot": getattr(b, "boot_start", None) or getattr(b, "boot", None),
+                      "firmware": getattr(b, "firmware", None),
+                      "standing_roll_deg": None if tr["ref"] is None else round(tr["ref"][0], 2),
+                      "standing_pitch_deg": None if tr["ref"] is None else round(tr["ref"][1], 2),
+                      "rows_standing": tr["n_stand"], "rows_moving": tr["n_move"],
+                      "standing_largest_from_reference_deg": round(tr["stand_dev_max"], 2),
+                      "moving_largest_from_standing_deg": round(tr["max_dev"], 2),
+                      "moving_rows_by_deg": {("%d to %d" % (k, k + 1)) if k < 7 else "7 or more": c
+                                             for k, c in enumerate(tr["bins"])},
+                      "moving_share_3_deg_or_more": round(sum(tr["bins"][3:]) / nm, 5),
+                      "largest_moments": [{k: v for k, v in q.items() if k != "t"} for q in tr["top"]],
+                      "what": "roll / pitch from the robot's RAW rows against its own standing median in this run; "
+                              "moving = faster than %.1f cm/s or turning over %.0f deg/s. A record only (e24b, N10): "
+                              "the tilt limit is unchanged" % (self.TILT_STAND_CMS, self.TILT_STAND_DPS)}
+        return out
 
     def fast_done(self, b, i, st, t):
         """(11-05h, 3') A drive step reported done: did it happen? observe.move_outcome fuses its own pose (the wheels),
@@ -1684,7 +1777,7 @@ class Coordinator:
         over["plan_ahead_points"] = self.plan_ahead_k() if PLAN_AHEAD_NEAR else 0      # (e23)
         if SG.value("MIRLT_DWELL_PLACE") != "where":
             try:
-                over["dwell_at_cm"] = float(self.reach_tols()[0]) * 2.0      # (e24, N7) see planner.obstacle_replan:
+                over["dwell_at_cm"] = float(self.reach_tols()[0]) * self.DWELL_AT_X      # (e24, N7) see planner.obstacle_replan:
                 #   twice the run's own reach tolerance (a robot a few cm off its point still stops there and the stop
                 #   is judged as before; only one well away from it drives back). Derived from the tolerance; no DOE
             except Exception:  # noqa: BLE001
@@ -4526,6 +4619,12 @@ class Coordinator:
     #                              the leg is re-planned from where it stands. DOE: no (a guard; one re-turn is enough
     #                              when the camera's heading is right)
 
+    DWELL_AT_X = 2.0             # [chosen] a robot within this many times the run's reach tolerance of its point makes its stop where it stands; further off it drives back first (dwell_at_cm). DOE: no (the tolerance is measured; 2 x keeps a robot a few cm off from a pointless drive)
+    YAW_WATCH_GAP_S = 0.25       # [chosen] two raw gyro rows further apart than this are not compared for a jump (rows come every 0.02 to 0.03 s; a gap means rows were lost). DOE: no (a data-quality guard)
+    YAW_SENT_BACK_S = 1.0        # [chosen] a jump seen up to this long before the turn was sent still makes that turn's check wait for the camera. DOE: no (a guard: the cost of counting one too many is one wait)
+    BLIND_SLOW_MIN_SCALE = 0.1   # [chosen] the slow speed is never under this share of the step's own speed. DOE: no (the firmware's own floor for a moving step)
+    BLIND_SLOW_SAME = 0.95       # [chosen] a slow speed within 5 % of the step's own is not sent (nothing would change). DOE: no
+
     def yaw_jump_watch(self, b, t, yaw, gz):
         """A step of the raw gyro yaw the gyro's own turn rate does not explain = a yaw jump (logged; the next heading
         check then waits for the camera whatever the leg)."""
@@ -4538,7 +4637,7 @@ class Coordinator:
             return
         pv = getattr(b, "yaw_prev", None)
         b.yaw_prev = (t, yaw, gz)
-        if pv is None or not 0.0 < t - pv[0] < 0.25 or gz is None:
+        if pv is None or not 0.0 < t - pv[0] < self.YAW_WATCH_GAP_S or gz is None:
             return
         d = (yaw - pv[1] + 180.0) % 360.0 - 180.0
         rate = max(abs(gz), abs(pv[2] if pv[2] is not None else gz))
@@ -4755,7 +4854,7 @@ class Coordinator:
             return True
         stp = self.steps(b.name)[i]
         yj = getattr(b, "yaw_jump", None)
-        jumped = yj is not None and yj["t"] >= (tj.get("t_sent") or t_done) - 1.0 and not yj.get("checked")
+        jumped = yj is not None and yj["t"] >= (tj.get("t_sent") or t_done) - self.YAW_SENT_BACK_S and not yj.get("checked")
         if hz["risk"] is None:
             hz["risk"] = self.leg_heading_risk(b.name, stp, self.head_err_possible())
         risky, room, at = hz["risk"]
@@ -5551,8 +5650,8 @@ class Coordinator:
                 cur = None
             if bl.get("slowed") and cur is not None and bl.get("slow_step") != cur and v_step:
                 bl["slow_step"] = cur
-                scale = max(0.1, min(1.0, SRv_.slow_end_cms() / max(float(v_step), 0.1)))
-                if scale < 0.95:
+                scale = max(self.BLIND_SLOW_MIN_SCALE, min(1.0, SRv_.slow_end_cms() / max(float(v_step), 0.1)))
+                if scale < self.BLIND_SLOW_SAME:
                     self.send(b.name, "fspd %.2f" % scale)
                     self.log("blind_slow", robot=b.name, again=True, step=cur, scale=round(scale, 2),
                              room_cm=round(room, 1), v_cms=round(v_s, 1), own=list(b.pose))
@@ -5564,8 +5663,8 @@ class Coordinator:
         if room >= reach:
             return
         # the slowest speed its stopping distance was measured at (5 cm/s), never faster than it was going
-        scale = max(0.1, min(1.0, SRv_.slow_end_cms() / max(float(v_step) if v_step else v_s, 0.1)))
-        if scale >= 0.95:
+        scale = max(self.BLIND_SLOW_MIN_SCALE, min(1.0, SRv_.slow_end_cms() / max(float(v_step) if v_step else v_s, 0.1)))
+        if scale >= self.BLIND_SLOW_SAME:
             return
         bl["slowed"] = now()
         bl["slow_step"] = cur
@@ -6683,6 +6782,7 @@ class Coordinator:
                 "kept_going": self.__dict__.get("kept_going", []),
                 "points": self.__dict__.get("points", []),
                 "stops_cut": self.__dict__.get("cut_stops", []),            # (e24b, N11) stops cut short, not credited
+                "tilt_record": self.tilt_record(),                          # (e24b, N10) each robot's own tilt, recorded
                 "points_not_reached": self.__dict__.get("not_reached", []),      # (e23) stops the robot was not at
                 "plan_ahead": {"on": PLAN_AHEAD_NEAR, "points_each": getattr(self, "_ahead_said", None),
                                "replans_points_s": [[p_, round(t_, 3)] for p_, t_ in self.__dict__.get("plan_costs", [])],
@@ -8626,6 +8726,12 @@ def main(argv=None):
                     summ["simulator"] = json.load(f)
         with open(os.path.join(outdir, "run_plan_summary.json"), "w") as f:
             json.dump(summ, f, indent=1)
+        try:                                   # (e24b, N10) the tilt record as its own small file too
+            if summ.get("tilt_record"):
+                with open(os.path.join(outdir, "tilt_record.json"), "w") as f:
+                    json.dump({"version": VERSION.split()[0], "robots": summ["tilt_record"]}, f, indent=1)
+        except Exception:  # noqa: BLE001
+            pass
         print_summary(summ)
         print("Saved to %s" % outdir)
     if summ.get("result") != "done" and not str(summ.get("result")).startswith("limited:"):
