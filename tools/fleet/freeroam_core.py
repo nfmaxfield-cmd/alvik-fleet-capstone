@@ -2566,6 +2566,46 @@ class Controller:
                 out = [q for q in out if math.hypot(q[0] - q0[0], q[1] - q0[1]) > BODY + noise]
         return out
 
+    def absent_watch(self):
+        """(e25, D1; found by the hand-move case, seed 2: two robots carried while they stood were believed where they
+        had been for 10-16 s, "fresh" because a standing robot's last fix holds) Twice a second: a robot the run
+        believes STANDS somewhere the cameras show no robot, while a steady sighting stands where the run has nobody,
+        was moved (or was never there): its pose is not believed until it has proven who it is. Needs both halves of
+        the evidence, so a robot standing unseen on a dark patch with no stray sighting anywhere keeps its fix (e13)."""
+        if not (POSE_SET_GUARD and JOINT_ID) or self.spots_fn is None or self.pair_job is not None:
+            return
+        try:
+            S = [(float(q[0]), float(q[1])) for q in self.spots_fn()]
+        except Exception:  # noqa: BLE001
+            return
+        if not S:
+            return
+        first = next(iter(self.R.values()))
+        noise = 2.45 * max(0.3, self.trust[first.name].cam_sd or 1.0)
+        free = self.spots_unclaimed(S, [o for o in self.R.values() if self.unresolved(o)], noise)
+        if not free:
+            return
+        for r in self.R.values():
+            if r.lost is not None or r.own is None or self.unresolved(r) or r.silent or r.mode in ("out", "gone",
+                                                                                                    "start"):
+                r.absent_since = None
+                continue
+            if any(math.hypot(q[0] - r.own[1], q[1] - r.own[2]) <= BODY + noise for q in S):
+                r.absent_since = None
+                continue
+            a0 = r.__dict__.get("absent_since")
+            if a0 is None or math.hypot(r.own[1] - a0[1], r.own[2] - a0[2]) > HALF:
+                # (re)start: it must stay within half a body of one place for the whole wait, or a steady sighting
+                # of it could not exist anyway (a driving robot has none)
+                r.absent_since = (self.t, r.own[1], r.own[2])
+            elif self.t - a0[0] >= self.rescue_dwell(r):       # the camera's answer time, the fleet's (derived)
+                r.absent_since = None
+                self.counts["absent_unproven"] = self.counts.get("absent_unproven", 0) + 1
+                self.event(r, "not where it stood", "the cameras show no robot at %.0f, %.0f where %s is believed to "
+                           "stand, and a robot nobody is believed to be at %.0f, %.0f: it was moved; it proves who it "
+                           "is first" % (r.own[1], r.own[2], r.name, free[0][0], free[0][1]))
+                self.id_prove(r, "no robot is seen where it stood, and one is seen where nobody is believed to be")
+
     def joint_step(self, r):
         """(e25, fix 2 and D2) One step of the joint resolution, the ladder's first rung for an unresolved robot:
           1. the assignment of the sightings to the robots' own poses that is shortest in total; when it beats every
@@ -8739,6 +8779,8 @@ class Controller:
             self.clear_keepouts()
         if self.pair_job is not None:
             self.pair_watch()                          # (e25, D2) a pair being parted: who moved
+        if int(t * 2) != int((t - 0.05) * 2):
+            self.absent_watch()                        # (e25, D1) a standing robot that is not where it stood
         self.reflex()
         self.adj_watch()
         half = int(t * 2) != int((t - 0.05) * 2)
