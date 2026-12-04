@@ -465,3 +465,98 @@ def test_the_camera_guard_does_not_reset_a_heading_from_an_old_picture_while_the
     C.cam_guard(c)
     fp = [x for x in c.sent if x[1].startswith("fpose")]
     assert fp and abs(float(fp[0][1].split()[1]) - 110.0) < 0.1 and abs(float(fp[0][1].split()[3]) - 120.0) < 0.1
+
+
+# ============================================================ audit finding 4 (D1): the blind rule
+def _blind_coord():
+    c = RP.Coordinator.__new__(RP.Coordinator)
+    c.logged, c.said, c.sent = [], [], []
+    c.log = lambda ev, **k: c.logged.append((ev, k))
+    c.say = c.said.append
+    c.send = lambda n, text: c.sent.append((n, text))
+    plate = [[60.96, 75.41], [67.16, 75.41], [67.16, 92.23], [60.96, 92.23]]            # the zone 1 outlet plate
+    wide = [[56.78, 71.23], [71.34, 71.23], [71.34, 96.41], [56.78, 96.41]]             # grown 4.18 cm for the paths
+    c.m = {"floor": dict(x_min=0.0, y_min=0.0, x_max=396.2, y_max=167.6), "obstacles": [
+        {"id": "out-Bravo", "shape": "polygon", "points": [[290, 70], [310, 70], [310, 90], [290, 90]]}],
+        "keepouts": [{"name": "zone 1 outlet plate", "polygon": wide, "measured_polygon": plate}]}
+    steps = [{"type": "drive", "from": [120.0, 62.0, 180.0], "to": [40.0, 62.0, 180.0], "speed": 10.0},
+             {"type": "drive", "from": [40.0, 62.0, 180.0], "to": [40.0, 120.0, 90.0], "speed": 10.0}]
+    c.plan = {"robots": {"Alpha": {"steps": steps}}}
+    c.steps = lambda n: c.plan["robots"][n]["steps"]
+    b = RP.Bot("Alpha")
+    b.out = None
+    t = RP.now()
+    b.stat = [dict(status="started", t_started=t - 5.0, speed_sent=10.0), dict(status="unsent")]
+    b.pose, b.pose_t = (64.0, 62.0, 180.0), t
+    b.pose_hist = [(t - 0.6 + 0.1 * k, 70.0 - k, 62.0, 180.0, 0) for k in range(7)]     # 10 cm/s now
+    c.bots, c.names = {"Alpha": b}, ["Alpha"]
+    c.t_run = t - 60.0
+    return c, b, t
+
+
+def test_the_blind_rooms_count_keep_outs_and_plates_and_not_the_robots_own_held_outline():
+    """Audit: blind_watch used the table's edges only; the e24 report said "edge or keep-out"."""
+    assert RP.BLIND_KEEPOUT and SG.DEFAULT["MIRLT_BLIND_KEEPOUT"] == "count" and SG.OLD["MIRLT_BLIND_KEEPOUT"] == "edges"
+    C = RP.Coordinator
+    c, b, t = _blind_coord()
+    # passing 13.4 cm below the plate's measured edge (the planner's own clearance is the body + 4.1 = 8.85 cm)
+    r, name = C.fixed_room(c, 64.0, 62.0)
+    assert name == "zone 1 outlet plate" and abs(r - 13.41) < 0.05
+    room, nm = C.keepout_room(c, b, reach=3.0, stop=2.0)
+    assert nm == "zone 1 outlet plate" and abs(room - (13.41 - 3.0 - 4.75)) < 0.05
+    assert C.keepout_room(c, b, reach=9.0, stop=2.0)[0] < 0                 # its doubt has grown: it could reach the plate
+    # heading for the plate: where it would stand after its stopping distance counts
+    b.pose = (64.0, 70.0, 90.0)
+    assert C.keepout_room(c, b, reach=0.0, stop=2.0)[0] == pytest_approx(5.41 - 2.0 - 4.75)
+    # an older map without the measured outline: the note's "paths keep 4.18 cm more" is given back
+    c.m["keepouts"][0].pop("measured_polygon")
+    c.m["keepouts"][0]["note"] = "site keep-out; paths keep 4.18 cm more (track error + stopping distance)"
+    assert abs(C.fixed_room(c, 64.0, 62.0)[0] - 13.41) < 0.05
+    # its own held outline is not a keep-out for itself; another robot's is
+    assert C.fixed_room(c, 300.0, 60.0)[1] == "out-Bravo" and C.fixed_room(c, 300.0, 60.0, skip="out-Bravo")[0] > 100
+    # the heading check sees the plate too (e24 read the map's obstacles only)
+    stp = {"type": "drive", "from": [120.0, 84.0, 180.0], "to": [77.0, 84.0, 180.0], "speed": 10.0}
+    assert C.leg_heading_risk(c, "Alpha", stp, 10.0)[0] is True
+    # normalize keeps the measured outline
+    import fleetmap as FM
+    m = FM.normalize(dict(FM.DEFAULT_MAP, keepouts=[{"name": "p", "polygon": [[10, 10], [30, 10], [30, 30], [10, 30]],
+                                                    "measured_polygon": [[14, 14], [26, 14], [26, 26], [14, 26]]}]))
+    assert m["keepouts"][0]["measured_polygon"][0] == [14.0, 14.0]
+
+
+def pytest_approx(v):
+    import pytest
+    return pytest.approx(v, abs=0.05)
+
+
+def test_the_slow_speed_is_sent_again_at_each_new_step_while_it_is_still_unseen_and_the_speed_is_the_one_it_has_now():
+    """Audit: fspd was sent once per loss; the firmware sets the speed back to full at every new step (follow.h:546),
+    so the next leg ran at full speed while still blind. And the stopping room used the AVERAGE blind speed."""
+    C = RP.Coordinator
+    c, b, t = _blind_coord()
+    bl = dict(dist=20.0, t0=t - 4.0)
+    C.blind_slow(c, b, bl, room=3.0, v_s=10.0)
+    assert c.sent == [("Alpha", "fspd 0.50")] and bl["slow_step"] == 0
+    C.blind_slow(c, b, bl, room=3.0, v_s=5.0)
+    assert len(c.sent) == 1                                                  # same step: not sent again
+    b.stat[0]["status"] = "done"
+    b.stat[1].update(status="started", t_started=t, speed_sent=10.0)         # its next leg starts: full speed again
+    C.blind_slow(c, b, bl, room=30.0, v_s=5.0)
+    assert c.sent[-1] == ("Alpha", "fspd 0.50") and len(c.sent) == 2
+    assert [k.get("again") for ev, k in c.logged if ev == "blind_slow"] == [None, True]
+    C.blind_slow(c, b, bl, room=30.0, v_s=5.0)
+    assert len(c.sent) == 2
+    # the speed it has now: it stood 9 s of the 10 s it has been unseen, and drives 10 cm/s now (average 1 cm/s)
+    assert abs(C.speed_now(c, b, t) - 10.0) < 0.2
+    # the old way behind the switch: once per loss
+    RP.BLIND_KEEPOUT = False
+    try:
+        c, b, t = _blind_coord()
+        bl = dict(dist=20.0, t0=t - 4.0)
+        C.blind_slow(c, b, bl, room=3.0, v_s=10.0)
+        b.stat[0]["status"] = "done"
+        b.stat[1].update(status="started", t_started=t, speed_sent=10.0)
+        C.blind_slow(c, b, bl, room=3.0, v_s=10.0)
+        assert len(c.sent) == 1
+    finally:
+        RP.BLIND_KEEPOUT = True

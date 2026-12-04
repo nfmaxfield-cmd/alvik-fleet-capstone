@@ -13,7 +13,7 @@ Per run type (Nick's decisions 1-3):
 Practice: with no real camera (or Mission Control --dry) every button runs the simulator instead, with the guesses
 broken on purpose (turned roof tags, a dark patch, the camera's clock off, a robot restarting), as the rehearsals do.
 """
-VERSION = "2026-11-24e24"   # e24 (the 24 Nov usability audit; Nick's D4): Run again runs the last order again (last_order; MIRLT_MC_RUN_AGAIN=empty: as before), a plain phase line (phase_words), the whole run's log (run_log), the end card from the run's own summary (end_card: "Ended: 5 of 6 points reached", each missed point with its reason and what to do next), the run's alerts and held reasons passed on, "last heard" read from the run's own files, the run takes Ctrl+C whatever shell started Mission Control (sigint_default). Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, cause A): a Stop before the robots are named no longer watches slot names for ever (robots_for_stop marks guesses, one watcher at a time, a new Start ends the watcher and waits for the log port), start_wait_words. Before: "2026-11-13e22"   # e22 (Nick 13 Nov): headline() (one plain status line: what runs, since when, each robot found / asleep / not heard, what it waits for), STOP also stops a free roam started from the terminal (its tmux session's Ctrl+C), needs-a-hand requests of an earlier run cleared, the start-failure words say the robots were woken first, note_sleep when robots are sent to sleep. Before: "2026-11-12mc-3"   # (Part 3) the Pi monitor beside practice and calibration runs. 1c: "2026-11-12mc-c"   # (1c) the Start screen's live table (live_view.py, /api/live). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) uploads: upload_state (will upload / uploading / uploaded / failed / off / practice) on the Start screen; home free roam on the robots uploads when it ends (run-fleet-pi.sh freeroam-upload, the recorder left running). 1a: STOP: the StopWatch (stop_confirm.py): "stopping..." until every robot has confirmed, then "stopped" (never "ended"), its record in the run folder (stop.json); robot_refs (each nickname's WiFi name). Before: "2026-11-11e16"   # e16 (9a, home 11 Nov: "No camera model here: use a point below" on Right's needs-a-hand card): the click to locate a held robot uses whatever camera-to-board model the site has: the roof-tag fit where there is one, else the lights tracking's floor calibration (setup_conf: overhead_floorcal_*.json, side_floorcal_*.json) at the robot's top (e02_camera.ROBOT_TOP_CM). Before: "2026-11-10e14"   # e14: the clear-space question's words (clear_space) and the answer to every run (MIRLT_CLEAR_SPACE_OK / --clear-space); the Area line from the readability store (what is used, at what light, on how much evidence); Advanced "Battery floor"; practice runs keep their own readability store. e13: robots waiting for a hand (needs_hand) in the status. 2026-11-10a # 2026-11-10a (e12): Advanced "Curves in the calibration" (calib_curves) passed to calib_run
+VERSION = "2026-12-04e24b"   # e24b (the audit of e24): a refused start is not kept as the order Run again runs; the page is told whether its requests time out (fetch_timeout; MIRLT_MC_FETCH_TIMEOUT=0: as e24). Before: "2026-11-24e24"   # e24 (the 24 Nov usability audit; Nick's D4): Run again runs the last order again (last_order; MIRLT_MC_RUN_AGAIN=empty: as before), a plain phase line (phase_words), the whole run's log (run_log), the end card from the run's own summary (end_card: "Ended: 5 of 6 points reached", each missed point with its reason and what to do next), the run's alerts and held reasons passed on, "last heard" read from the run's own files, the run takes Ctrl+C whatever shell started Mission Control (sigint_default). Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, cause A): a Stop before the robots are named no longer watches slot names for ever (robots_for_stop marks guesses, one watcher at a time, a new Start ends the watcher and waits for the log port), start_wait_words. Before: "2026-11-13e22"   # e22 (Nick 13 Nov): headline() (one plain status line: what runs, since when, each robot found / asleep / not heard, what it waits for), STOP also stops a free roam started from the terminal (its tmux session's Ctrl+C), needs-a-hand requests of an earlier run cleared, the start-failure words say the robots were woken first, note_sleep when robots are sent to sleep. Before: "2026-11-12mc-3"   # (Part 3) the Pi monitor beside practice and calibration runs. 1c: "2026-11-12mc-c"   # (1c) the Start screen's live table (live_view.py, /api/live). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) uploads: upload_state (will upload / uploading / uploaded / failed / off / practice) on the Start screen; home free roam on the robots uploads when it ends (run-fleet-pi.sh freeroam-upload, the recorder left running). 1a: STOP: the StopWatch (stop_confirm.py): "stopping..." until every robot has confirmed, then "stopped" (never "ended"), its record in the run folder (stop.json); robot_refs (each nickname's WiFi name). Before: "2026-11-11e16"   # e16 (9a, home 11 Nov: "No camera model here: use a point below" on Right's needs-a-hand card): the click to locate a held robot uses whatever camera-to-board model the site has: the roof-tag fit where there is one, else the lights tracking's floor calibration (setup_conf: overhead_floorcal_*.json, side_floorcal_*.json) at the robot's top (e02_camera.ROBOT_TOP_CM). Before: "2026-11-10e14"   # e14: the clear-space question's words (clear_space) and the answer to every run (MIRLT_CLEAR_SPACE_OK / --clear-space); the Area line from the readability store (what is used, at what light, on how much evidence); Advanced "Battery floor"; practice runs keep their own readability store. e13: robots waiting for a hand (needs_hand) in the status. 2026-11-10a # 2026-11-10a (e12): Advanced "Curves in the calibration" (calib_curves) passed to calib_run
                            # (--arc-phase, --roam-motion); robots left at an edge in the status (edge_parked). No version
                            # string before this.
 import glob
@@ -766,12 +766,19 @@ class Starter:
             self.clear_space_ = bool(clear_space)
             self.visit_order_ = {"order": str(order or "").strip(), "keep": bool(keep_unreadable)} \
                 if kind == "visit" else None
+            prev_lo_ = getattr(self, "last_order_", None)
             if kind == "visit":
                 self.last_order_ = dict(self.visit_order_)
-            if self.tags():
-                r = self.start_tags(kind, pr)
-            else:
-                r = self.start_home(kind, pr)
+            try:
+                if self.tags():
+                    r = self.start_tags(kind, pr)
+                else:
+                    r = self.start_home(kind, pr)
+            except Exception:
+                # (e24b, the audit: after a refused start the button read "Run again: P01, P99") a start that was
+                # refused is not an order to run again: Run again keeps the last order that really started
+                self.last_order_ = prev_lo_
+                raise
             self.last = None
             self.deferred_sleep = None      # (e11) a new run: the sleep held after a refused start is off
             return r
@@ -1726,6 +1733,8 @@ class Starter:
                 "upload_migrated": getattr(self.S, "upload_migrated", ""),
                 "clear_space": self.clear_space_words(),
                 "last_order": self.last_order(),        # (e24) what "Run again" will run, named on its button
+                # (e24b, audit finding 1) the page gives up on a request after its poll period and counts it as a miss
+                "fetch_timeout": os.environ.get("MIRLT_MC_FETCH_TIMEOUT", "1") != "0",
                 "session_asked": dict(getattr(self.S, "asked_once", {}) or {})}
 
     def clear_space_words(self):

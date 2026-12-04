@@ -8,7 +8,13 @@
      option 1), laptop first. The live table is the page: plan on it before a run, watch it during, see where the robots
      went after. The old page stays at /classic (the engineer view: setup, Measure, every typed value), and opens at /
      again with Settings > "Open the old page by default" (keep features, switch them off).
-     Changelog: 2026-11-24e24 (the 24 Nov usability audit, Nick's "perfect and user friendly"): every message is a toast
+     Changelog: 2026-12-04e24b (the audit of e24): every request the page makes gives up after one poll period and
+     counts as a miss, so a server that is frozen (requests hang instead of failing) shows the red "not answering" band;
+     the bar says "STOP sent" only after Mission Control has answered, and until then, or when it does not answer, says
+     that STOP may not have reached the robots and how to stop from the Pi (MIRLT_MC_FETCH_TIMEOUT=0: no timeouts, as
+     e24); an order typed in the box and not usable (an unknown sticker) refuses the Start and names it, never sharing
+     all points out instead; messages move to the top while the phone's list sheet is open.
+     2026-11-24e24 (the 24 Nov usability audit, Nick's "perfect and user friendly"): every message is a toast
      above the bottom bar (the old line stays under Details); a red band when Mission Control has not answered two polls;
      the run's alerts (no pictures from a camera, every robot held) in the red slot and the status band, each held
      robot's reason on its card; a plain phase line and "5 of 6 points" in the bar, the Log box scrolls the whole run;
@@ -89,6 +95,7 @@ details>summary{cursor:pointer}
 /* (e24) toasts: every message where it is seen, above the bottom bar */
 #toasts{position:fixed;left:0;right:0;bottom:var(--barh,84px);z-index:12;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px 10px;pointer-events:none}
 .toast{pointer-events:auto;max-width:min(760px,100%);background:var(--green-bg);color:#0B5A40;border:1.5px solid var(--green);border-radius:10px;padding:9px 14px;font-size:14px;box-shadow:0 4px 14px rgba(16,24,40,.18);cursor:pointer;overflow-wrap:anywhere}
+body.sheetopen #toasts{bottom:auto;top:8px}   /* (e24b) the phone's list sheet is open: messages go to the top, off the list chooser */
 .toast.bad{background:var(--red-bg);color:var(--red);border-color:var(--red);font-weight:600}
 #deadband{display:none;background:var(--red);color:#fff;padding:10px 20px;font-weight:600;font-size:14.5px}
 #deadband.on{display:block}
@@ -206,9 +213,28 @@ function vpTyped(text) {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const fmt = t => { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
-async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+// (e24b, audit finding 1: with the server frozen, requests hang instead of failing, nothing counted as missed and the
+// page looked healthy) every request gives up after a time derived from the page's own poll period and then counts
+// as a failure. POLL_MS: how often /api/start is asked. REQ_TIMEOUT_MS = one poll period [chosen: an answer that
+// takes longer than the gap to the next question is a missed answer; measured in practice: /api/start answers in
+// 5 to 40 ms. DOE: no]; it is used by the two polls the band and the live map rest on (/api/start, /api/live). Every
+// other request (a start, a save, a camera picture) gets SLOW_TIMEOUT_MS = 10 poll periods [chosen: a start checks
+// cameras and robots first and may take seconds. DOE: no], so nothing hangs for ever. STOP gets POLL_MISS_N poll
+// periods (the same 4 s after which the band says "not answering").
+const POLL_MS = 2000, REQ_TIMEOUT_MS = POLL_MS, SLOW_TIMEOUT_MS = 10 * POLL_MS;
+const timeoutsOn = () => !(T && T.fetch_timeout === false);
+async function api(path, body, timeoutMs) {
+  const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const ms = timeoutMs || SLOW_TIMEOUT_MS;
+  let timer = null;
+  if (timeoutsOn() && window.AbortController) { const ac = new AbortController(); opt.signal = ac.signal; timer = setTimeout(() => ac.abort(), ms); }
+  try {
+    const r = await fetch(path, opt);
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+  } catch (e) {
+    if (e && e.name === "AbortError") { const x = new Error(`no answer in ${(ms / 1000).toFixed(0)} s`); x.timedOut = true; throw x; }
+    throw e;
+  } finally { if (timer) clearTimeout(timer); }
 }
 // (e24, finding 1: every message was written under the Pi health card, below the screen) a toast above the bottom
 // bar, where it is seen at any scroll position on a laptop and a phone; an error stays 12 s, anything else 6 s; a
@@ -226,10 +252,11 @@ function flash(t, bad) {
 // (e24, finding 1) Mission Control not answering: after 2 missed polls of /api/start (4 s: the page asks every 2 s) a
 // red band says so, since when, and that what is shown is old. No DOE: two is the fewest that is not one lost request
 let missed = 0, lastOk = Date.now(), POLL_MISS_N = 2;
+const PI_STOP_WORDS = "To stop the robots from the Pi: in PowerShell, ssh to the Pi, then type  cd ~/alvik-fleet-capstone  and then  ./run-fleet-pi.sh stopall";
 function deadCheck() {
   const dead = missed >= POLL_MISS_N, b = $("deadband");
   b.className = dead ? "on" : "";
-  if (dead) b.textContent = `Mission Control is not answering since ${new Date(lastOk).toLocaleTimeString()}: what you see below is old. STOP from this page may not have reached the robots. On the Pi, type: ./run-fleet-pi.sh stopall   (then ./run-fleet-pi.sh mc to start Mission Control again).`;
+  if (dead) b.textContent = `Mission Control is not answering since ${new Date(lastOk).toLocaleTimeString()}: what you see below is old. STOP from this page may not have reached the robots. ${PI_STOP_WORDS}   (then ./run-fleet-pi.sh mc to start Mission Control again).`;
 }
 const isTags = () => !!(S && S.site && S.site.tracking === "tags");
 let dismissed = null;      // "New run" after a run: its card is put away on this page (the server keeps it)
@@ -492,7 +519,10 @@ function camTrustHTML() {
 function runbarHTML() {
   const s = st(), b = (T && T.buttons) || [];
   if (s.stopping) return `<b style="color:var(--amber)">Stopping…</b><span class="small">${(s.stop.robots || []).map(r => `<span class="pill ${r.state === "confirmed" ? "ok" : "warn"}">${esc(r.name)}: ${esc(r.state)}</span>`).join(" ")}</span><span class="small muted">${esc(s.stop.words)}</span>${(s.stop.robots || []).filter(r => r.state !== "confirmed" && r.words).length ? `<span class="small" style="color:var(--amber);flex-basis:100%">${(s.stop.robots || []).filter(r => r.state !== "confirmed" && r.words).map(r => `${esc(r.name)}: ${esc(r.words)}`).join(" · ")}</span>` : ""}<span class="grow"></span>${s.stop.can_go_on ? `<button class="ghost" id="goon" title="Only if the robots that have not answered are switched off, asleep or away">Carry on without them</button>` : ""}<button class="stop" id="stopbar">STOP again</button>`;
-  if (s.running && stopPressed && Date.now() - stopPressed < 10000) return `<b style="color:var(--amber)">Stopping…</b><span class="small muted">STOP sent to every robot: waiting for each to confirm.</span><span class="grow"></span><button class="stop" id="stopbar">STOP again</button>`;   // (e24, finding 12) no flip back to the running view while the stop is being confirmed
+  // (e24b, audit finding 1) "STOP sent" is said only once Mission Control has answered the STOP request
+  if (stopState === "unknown") return `<b style="color:var(--red)" id="stopunknown">STOP may NOT have reached the robots</b><span class="small" style="color:var(--red);flex:1 1 300px">Mission Control did not answer the STOP (${esc(stopWhy)}). ${esc(PI_STOP_WORDS)}</span><span class="grow"></span><button class="stop" id="stopbar">STOP again</button>`;
+  if (stopState === "asking") return `<b style="color:var(--amber)">Stopping…</b><span class="small muted" id="stopasking">Asking Mission Control to stop every robot: no answer yet.</span><span class="grow"></span><button class="stop" id="stopbar">STOP again</button>`;
+  if (s.running && stopPressed && Date.now() - stopPressed < 10000) return `<b style="color:var(--amber)">Stopping…</b><span class="small muted" id="stopsent">STOP sent to every robot: waiting for each to confirm.</span><span class="grow"></span><button class="stop" id="stopbar">STOP again</button>`;   // (e24, finding 12) no flip back to the running view while the stop is being confirmed
   if (s.running) { const pg = s.progress || (LIVE && LIVE.visit), pts = pg && pg.asked ? ` · <b>${pg.reached} of ${pg.asked} points</b>` : (s.points != null && s.kind !== "visit" ? ` · ${s.points} points` : "");
     // (e24, finding 8) a plain phase line; only a warning interrupts it (the raw program output stays in the Log)
     return `<b class="hide-s">${esc(s.title)}${s.practice ? " (practice)" : ""}</b><span class="small">${fmt(s.elapsed_s)}${pts}</span><span class="upl">${uploadPill(s.upload)}</span><span class="small phase" id="phase">${esc(String(s.phase || "Starting").replace(/^Driving: \d+ of \d+ points reached/, "Driving"))}</span><span class="small hide-s" style="color:var(--amber);flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.warning_line || "")}">${esc(s.warning_line || "")}</span><span class="grow"></span><button class="ghost" id="logbtn">Log</button><button class="stop" id="stopbar">STOP<span class="hide-s"> every robot</span></button>`; }
@@ -520,7 +550,7 @@ function wireRunbar() {
   if ($("undo")) $("undo").onclick = () => { order.pop(); saveLists(); render(); };
   if ($("clear")) $("clear").onclick = () => { order = []; saveLists(); render(); };
   if ($("kindsel")) $("kindsel").onchange = () => { kind = $("kindsel").value; store("mc_kind", kind); render(); };
-  if ($("sheetbtn")) $("sheetbtn").onclick = () => { sheetOpen = !sheetOpen; $("runbarbox").classList.toggle("sheet", sheetOpen); render(); };
+  if ($("sheetbtn")) $("sheetbtn").onclick = () => { sheetOpen = !sheetOpen; $("runbarbox").classList.toggle("sheet", sheetOpen); document.body.classList.toggle("sheetopen", sheetOpen); render(); };
   document.querySelectorAll("[data-rm]").forEach(x => x.onclick = () => { order.splice(+x.dataset.rm, 1); saveLists(); render(); });      // (e24) click a chip to take it out
   document.querySelectorAll("[data-rmr]").forEach(x => x.onclick = () => { (lists[x.dataset.rmr] || []).splice(+x.dataset.rmi, 1); saveLists(); render(); });
   if ($("vpshared")) $("vpshared").onchange = () => { vpEach = false; store("mc_vp_each", "off"); render(); };
@@ -570,6 +600,14 @@ function startPanel(title, again) {
 }
 async function startRun(again) {
   if (!kind) return;
+  // (e24b, the audit: an order typed with one unknown sticker was refused whole, "nothing chosen" stayed, and Start
+  // then shared all 40 points out with the typed text still in the box) text in the box is the order: it is used, or
+  // the Start is refused with the reason. It never falls back to sharing every point out
+  if (!again && kind === "visit" && $("vptype") && $("vptype").value.trim()) {
+    const w = vpTyped($("vptype").value);
+    if (w) { flash(`Not started: the order typed in the box cannot be used. ${w} Correct it, or empty the box to choose points on the map.`, true); $("vptype").focus(); return; }
+    $("vptype").value = ""; if ($("planextra")) $("planextra").dataset.h = ""; render();
+  }
   const pr = T.practice; let attended = false;
   const title = ((T.buttons || []).find(x => x.kind === kind) || {}).title || kind;
   let askedNow = null, clearPanel = null;
@@ -593,13 +631,15 @@ async function startRun(again) {
   if (again) body.again = true;        // the server runs its last order again (nothing from this page's memory needed)
   else if (kind === "visit" && vpEach && vpCount()) { body.order = vpSpec(); body.keep_unreadable = keepUnreadable; }   // (2026-11-16) a list per robot
   else if (kind === "visit" && !vpEach && order.length) { body.order = order.join(","); body.keep_unreadable = keepUnreadable; }
-  dismissed = null; stopPressed = 0; LOG = null; sheetOpen = false; $("runbarbox").classList.remove("sheet");
+  dismissed = null; stopPressed = 0; stopState = ""; LOG = null; sheetOpen = false; $("runbarbox").classList.remove("sheet"); document.body.classList.remove("sheetopen");
   try { await api("/api/start/run", body); flash(pr ? "Practice started (the simulator)" : "Started"); LIVE = null; await startLoad(); } catch (e) { flash("Not started: " + e.message, true); }
 }
+let stopState = "", stopWhy = "";      // "" | "asking" (no answer yet) | "unknown" (no answer: it may not have got through)
 async function stopAll() {
-  stopPressed = Date.now(); render();
-  try { const r = await api("/api/start/stop", {}); flash("STOP sent: " + r.stopped.join(", ")); await startLoad(); }
-  catch (e) { missed = Math.max(missed, POLL_MISS_N); deadCheck(); flash("STOP did NOT reach Mission Control (" + e.message + "). On the Pi, type: ./run-fleet-pi.sh stopall", true); } }
+  stopPressed = Date.now(); stopState = timeoutsOn() ? "asking" : ""; stopWhy = ""; render();
+  try { const r = await api("/api/start/stop", {}, POLL_MISS_N * POLL_MS); stopState = ""; flash("STOP sent: " + r.stopped.join(", ")); await startLoad(); render(); }
+  catch (e) { stopState = "unknown"; stopWhy = e.message; missed = Math.max(missed, POLL_MISS_N); deadCheck(); render();
+    flash("STOP may NOT have reached the robots (" + e.message + "). " + PI_STOP_WORDS, true); } }
 $("stoptop").onclick = stopAll;
 
 // ------------------------------------------------------------------ settings drawer
@@ -706,14 +746,15 @@ function render() {
 }
 async function stateLoad() { try { S = await api("/api/state"); } catch (e) { /* the red band (deadCheck) says it */ } }
 async function startLoad() {
-  try { T = await api("/api/start"); missed = 0; lastOk = Date.now(); if (stopPressed && !(T.status || {}).running) stopPressed = 0; }
+  try { T = await api("/api/start", undefined, REQ_TIMEOUT_MS); missed = 0; lastOk = Date.now(); if (stopPressed && !(T.status || {}).running) stopPressed = 0;
+    if (stopState === "unknown" && (!(T.status || {}).running || (T.status || {}).stopping)) stopState = ""; }      // it answers again and the run is stopping or over
   catch (e) { missed++; deadCheck(); return; }      // (e24, finding 1: the failure was swallowed and stale numbers stayed)
   deadCheck(); render(); }
 async function logLoad() { if (!logOpen) return; try { LOG = await api("/api/start/log"); } catch (e) { return; } render(); }
-async function liveLoad() { try { LIVE = await api("/api/live"); } catch (e) { return; } render(); }
+async function liveLoad() { try { LIVE = await api("/api/live", undefined, REQ_TIMEOUT_MS); } catch (e) { return; } render(); }
 async function healthLoad() { try { PH = await api("/api/pi_health"); } catch (e) { return; } render(); }
 async function camTrustLoad() { try { CTR = await api("/api/camera_trust"); } catch (e) { return; } render(); }
-async function placeLoad() { try { const r = await fetch("/api/place"); if (r.ok) PLACE = await r.json(); } catch (e) { return; } render(); }
+async function placeLoad() { try { PLACE = await api("/api/place", undefined, REQ_TIMEOUT_MS); } catch (e) { return; } render(); }
 (async () => {
   kind = store("mc_kind"); vpEach = store("mc_vp_each") === "on"; loadLists(); await stateLoad(); await startLoad();
   if (!kind || !(T.buttons || []).some(b => b.kind === kind && b.ok)) kind = ((T.buttons || []).find(b => b.ok) || {}).kind || null;
@@ -721,7 +762,7 @@ async function placeLoad() { try { const r = await fetch("/api/place"); if (r.ok
   await liveLoad(); healthLoad(); placeLoad(); camTrustLoad();
   setInterval(camTrustLoad, 10000); setInterval(logLoad, 3000);
   window.addEventListener("resize", () => render());
-  setInterval(startLoad, 2000); setInterval(liveLoad, 1000); setInterval(healthLoad, 4000); setInterval(placeLoad, 2000); setInterval(stateLoad, 10000);
+  setInterval(startLoad, POLL_MS); setInterval(liveLoad, 1000); setInterval(healthLoad, 4000); setInterval(placeLoad, 2000); setInterval(stateLoad, 10000);
 })();
 </script>
 </body>

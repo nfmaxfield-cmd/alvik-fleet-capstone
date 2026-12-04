@@ -504,6 +504,13 @@ SWITCHES = [
      "time keeps the robot's own heading: an old picture read in a turn no longer resets its heading (23 Nov run "
      "12: 46.6 deg wrong for 4 s; 30 Nov: 9 resets on heading alone, up to 80.9 deg wrong afterwards). compare: "
      "heading is compared at any time, as before e24b", "e24b"),
+    ("MIRLT_BLIND_KEEPOUT", "count", "edges", "M",
+     "A driving robot the camera has lost: the room its doubt has left is measured to the site's keep-outs and "
+     "plates and to held robots' outlines as well as to the edges (it turns back or stops when its doubt, half its "
+     "body and its stopping distance could reach one); its stopping room uses the speed it has now, not its "
+     "average since it was lost; and the slow speed is sent again at each new step while it is still unseen (the "
+     "robot's own program puts the speed back to full at every step). edges: the table's edges only, the average "
+     "speed, slowed once per loss, as e24", "e24b"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

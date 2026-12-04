@@ -68,6 +68,7 @@ EDGE_SLOW_END = SG.flag("MIRLT_EDGE_SLOW_END")                 # the last part o
 VEER_AT_POINT_STAND = SG.value("MIRLT_VEER_AT_POINT") != "recover"   # (e23) no early turn-back for a robot standing in its dwell
 VEER_REACH = SG.value("MIRLT_VEER_RULE") != "ahead"            # (e24, Nick D1) a driving robot turns back only when its doubt could reach the edge; slow till then
 BLIND_STANDING_STAY = SG.value("MIRLT_BLIND_STANDING") != "act"   # (e24, Nick D2) a standing robot stays put on a picture stall, anywhere
+BLIND_KEEPOUT = SG.value("MIRLT_BLIND_KEEPOUT") != "edges"         # (e24b, audit 4) keep-outs in the blind room, the slow speed kept at each new step, the speed it has now
 HEAD_MEASURED = SG.value("MIRLT_HEAD_BOUND") != "jump"              # (e24b, audit 3) the heading check's bound, tolerance and margin from the measured disagreements
 GUARD_TURN_WAIT = SG.value("MIRLT_GUARD_IN_TURN") != "compare"       # (e24b) the camera guard does not judge heading while the robot turns
 STOP_CUT_REDO = SG.value("MIRLT_STOP_CUT") != "credit"             # (e24b, N11) a stop cut short by a hold is made again, never credited
@@ -4562,10 +4563,65 @@ class Coordinator:
             j -= 1
         return j if j >= 0 and steps[j]["type"] == "turn" else None
 
+    @staticmethod
+    def _poly_room(x, y, pts):
+        """Signed distance (cm) from (x, y) to a polygon's outline: negative inside."""
+        inside, best = False, float("inf")
+        for k in range(len(pts)):
+            (ax, ay), (bx, by) = pts[k][:2], pts[(k + 1) % len(pts)][:2]
+            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / ((by - ay) or 1e-9) + ax:
+                inside = not inside
+            L2 = (bx - ax) ** 2 + (by - ay) ** 2
+            u = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2))
+            best = min(best, math.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)))
+        return -best if inside else best
+
+    def fixed_room(self, x, y, skip=None):
+        """(e24b, audit finding 4) (room cm, name) from a robot's middle at (x, y) to the nearest FIXED thing on the
+        table: a site keep-out or plate (its measured outline when the map has it, else the outline the paths use,
+        which is wider) or an obstacle on the map (a held robot's outline; `skip` leaves one id out). (inf, None)
+        when there is none. e24's rules looked at the map's obstacles only: the site's plates are its keep-outs."""
+        best, name = float("inf"), None
+        for k in self.m.get("keepouts", []) or []:
+            pts = k.get("measured_polygon") or k.get("polygon") or []
+            if len(pts) < 3:
+                continue
+            try:
+                r = self._poly_room(x, y, pts)
+            except (TypeError, ValueError, IndexError):
+                continue
+            if not k.get("measured_polygon"):
+                # an older map: only the outline grown for the paths. Its note says by how much; that is given back
+                mt = __import__("re").search(r"paths keep ([0-9.]+) cm more", str(k.get("note") or ""))
+                if mt:
+                    r += float(mt.group(1))
+            if r < best:
+                best, name = r, str(k.get("name") or "keep-out")
+        for o in self.m.get("obstacles", []) or []:
+            if skip is not None and o.get("id") == skip:
+                continue
+            try:
+                if o.get("shape") == "circle" or (o.get("center") is not None and o.get("radius") is not None):
+                    r = math.hypot(x - o["center"][0], y - o["center"][1]) - float(o["radius"])
+                else:
+                    pts = o.get("points") or []
+                    if len(pts) < 2:
+                        continue
+                    r = self._poly_room(x, y, pts)
+            except (TypeError, ValueError, KeyError, IndexError):
+                continue
+            if r < best:
+                best, name = r, str(o.get("id") or "obstacle")
+        return best, name
+
     def _room_at(self, x, y):
-        """Room (cm) from a robot's middle at (x, y) to the nearest open edge or keep-out outline (negative inside)."""
+        """Room (cm) from a robot's middle at (x, y) to the nearest open edge, keep-out or obstacle outline (negative
+        inside). (e24b) the site's keep-outs (plates) count: e24 read the map's obstacles only, so the heading check
+        never saw a plate on a real map (MIRLT_HEAD_BOUND=jump: as e24)."""
         f = self.m["floor"]
         r = min(x - f["x_min"], f["x_max"] - x, y - f["y_min"], f["y_max"] - y)
+        if HEAD_MEASURED:
+            return min(r, self.fixed_room(x, y)[0])
         for o in self.m.get("obstacles", []) or []:
             try:
                 if o.get("shape") == "circle" or (o.get("center") is not None and o.get("radius") is not None):
@@ -4574,15 +4630,7 @@ class Coordinator:
                 pts = o.get("points") or []
                 if len(pts) < 2:
                     continue
-                inside, best = False, float("inf")
-                for k in range(len(pts)):
-                    (ax, ay), (bx, by) = pts[k][:2], pts[(k + 1) % len(pts)][:2]
-                    if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / ((by - ay) or 1e-9) + ax:
-                        inside = not inside
-                    L2 = (bx - ax) ** 2 + (by - ay) ** 2
-                    u = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2))
-                    best = min(best, math.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)))
-                r = min(r, -best if inside else best)
+                r = min(r, self._poly_room(x, y, pts))
             except (TypeError, ValueError, KeyError, IndexError):
                 continue
         return r
@@ -5474,27 +5522,79 @@ class Coordinator:
                     return False          # a leg has begun (it is about to move): the driving rules
         return True
 
+    def speed_now(self, b, t, window=0.6):
+        """(e24b) The robot's speed now (cm/s) from its own pose over the last `window` s (the 23 Nov report's
+        "moving" window); None when it has fewer than two rows there."""
+        ph = [q for q in (getattr(b, "pose_hist", None) or []) if q[0] >= t - window]
+        if len(ph) < 2 or ph[-1][0] - ph[0][0] < 0.05:
+            return None
+        d = sum(math.hypot(ph[k + 1][1] - ph[k][1], ph[k + 1][2] - ph[k][2]) for k in range(len(ph) - 1))
+        return d / (ph[-1][0] - ph[0][0])
+
     def blind_slow(self, b, bl, room, v_s):
         """A driving robot the camera has lost, whose doubt cannot reach the edge yet: slowed (fspd, the running drive's
         speed) when the room left is less than it would cover before pictures usually return, so it keeps going toward
-        its point instead of turning back. Speed back to planned when it is seen again (blind_end)."""
+        its point instead of turning back. Speed back to planned when it is seen again (blind_end).
+        (e24b, audit finding 4) the firmware puts the speed back to full at every new step (follow.h: gSpeedScale = 1):
+        while it is still blind the slow speed is sent again when its next step starts, worked out from that step's
+        own speed (MIRLT_BLIND_KEEPOUT=edges: once per loss, as e24)."""
         import safety_rules as SRv_
+        cur, v_step = None, None
+        if BLIND_KEEPOUT:
+            try:
+                steps = self.steps(b.name)
+                cur = next((k for k, st in enumerate(b.stat) if st["status"] == "started" and k < len(steps) and
+                            steps[k].get("type") in ("drive", "arc", "approach")), None)
+                if cur is not None:
+                    v_step = b.stat[cur].get("speed_sent") or steps[cur].get("speed")
+            except Exception:  # noqa: BLE001
+                cur = None
+            if bl.get("slowed") and cur is not None and bl.get("slow_step") != cur and v_step:
+                bl["slow_step"] = cur
+                scale = max(0.1, min(1.0, SRv_.slow_end_cms() / max(float(v_step), 0.1)))
+                if scale < 0.95:
+                    self.send(b.name, "fspd %.2f" % scale)
+                    self.log("blind_slow", robot=b.name, again=True, step=cur, scale=round(scale, 2),
+                             room_cm=round(room, 1), v_cms=round(v_s, 1), own=list(b.pose))
+                    self.__dict__["blind_slow_resends"] = self.__dict__.get("blind_slow_resends", 0) + 1
+                return
         if v_s <= SRv_.NOPIC_STILL_CMS or bl.get("slowed"):
             return
         reach = v_s * self.blind_back_s()
         if room >= reach:
             return
         # the slowest speed its stopping distance was measured at (5 cm/s), never faster than it was going
-        scale = max(0.1, min(1.0, SRv_.slow_end_cms() / max(v_s, 0.1)))
+        scale = max(0.1, min(1.0, SRv_.slow_end_cms() / max(float(v_step) if v_step else v_s, 0.1)))
         if scale >= 0.95:
             return
         bl["slowed"] = now()
+        bl["slow_step"] = cur
         self.send(b.name, "fspd %.2f" % scale)
         self.log("blind_slow", robot=b.name, room_cm=round(room, 1), reach_cm=round(reach, 1), v_cms=round(v_s, 1),
                  scale=round(scale, 2), back_s=round(self.blind_back_s(), 2), own=list(b.pose))
         self.__dict__["blind_slows"] = self.__dict__.get("blind_slows", 0) + 1
         self.say("%s: no camera sees it and %.0f cm of room is left for its doubt: it keeps going slowly (%.0f %% "
                  "speed) until pictures return" % (b.name, room, 100 * scale))
+
+    BODY_HALF_CM = 4.75       # half the body's width (9.5 cm square): what passes a plate when it drives straight
+
+    def keepout_room(self, b, reach, stop):
+        """(e24b, audit finding 4) The room a blind, DRIVING robot has to the nearest keep-out, plate or obstacle
+        (not its own held outline): the least, at where it is and at where it would stand after its stopping
+        distance along its heading, of (distance from its middle to the thing) - the reach of its doubt - half its
+        body's width. (room cm, name). The planner keeps the body + 4.1 cm from a plate, so a robot on its planned
+        path beside a plate has room; one whose doubt has grown, or that heads for a plate, does not."""
+        x, y = b.pose[0], b.pose[1]
+        th = math.radians(b.pose[2]) if len(b.pose) > 2 and b.pose[2] is not None else None
+        pts = [(x, y)]
+        if th is not None and stop > 0:
+            pts.append((x + stop * math.cos(th), y + stop * math.sin(th)))
+        best, name = float("inf"), None
+        for px, py in pts:
+            r, nm = self.fixed_room(px, py, skip="out-%s" % b.name)
+            if r < best:
+                best, name = r, nm
+        return best - reach - self.BODY_HALF_CM, name
 
     def blind_watch(self):
         """A robot no camera sees drives on on its own wheels and gyro (the firmware does). Capped: BLIND_MAX_CM driven
@@ -5568,8 +5668,19 @@ class Coordinator:
                              % 360.0 - 180.0) if len(b.pose) > 2 else 0.0, step_ < 0.3)
                 bl["th_prev"] = b.pose[2] if len(b.pose) > 2 else None
                 v_s = bl["dist"] / max(0.2, t - bl["t0"])
-                room = ES_.rect_margin(rect, b.pose[0], b.pose[1], *sh.ellipse()) - SRs_.HALF_DIAG_CM - \
-                    SRs_.stop_cm(v_s if v_s > 0.3 else None)
+                if BLIND_KEEPOUT:
+                    # (e24b, audit finding 4) the speed it has NOW, not its average since the camera lost it: after
+                    # standing or driving slowly the average is too low and its stopping room was under-counted
+                    v_now = self.speed_now(b, t)
+                    v_s = v_now if v_now is not None else v_s
+                stop_ = SRs_.stop_cm(v_s if v_s > 0.3 else None)
+                room = ES_.rect_margin(rect, b.pose[0], b.pose[1], *sh.ellipse()) - SRs_.HALF_DIAG_CM - stop_
+                bl["room_at"] = None
+                if BLIND_KEEPOUT:
+                    # ... and the site's keep-outs and plates count as the edges do
+                    k_room, k_name = self.keepout_room(b, sh.extent(), stop_)
+                    if k_room < room:
+                        room, bl["room_at"] = k_room, k_name
                 bl["room"] = room
                 if room >= 0 and VEER_REACH and SG.value("MIRLT_STAGES") == "four":
                     # (e24, Nick 24 Nov D1) no early turn-back while its doubt cannot reach the edge: it keeps going,
@@ -5607,7 +5718,9 @@ class Coordinator:
             elif bl.get("shape") is not None and __import__("safety_group").value("MIRLT_BLIND_RULE") != "cap":
                 if bl["room"] < 0:             # (e21) its error shape's reach toward the nearest edge, body and stop
                     why = ("with no camera seeing it, its possible error (its error shape: %s, body and stop) could "
-                           "reach an edge (%.1f cm short)" % (bl["shape"].summary()["extent"], -bl["room"]))
+                           "reach %s (%.1f cm short)" % (bl["shape"].summary()["extent"],
+                                                         "the keep-out %s" % bl["room_at"] if bl.get("room_at")
+                                                         else "an edge", -bl["room"]))
             elif __import__("safety_group").value("MIRLT_BLIND_RULE") != "cap":
                 # (e13, Nick 12:51 "never give up", CLAUDE.md) no blind-distance cap: it drives on while its whole
                 # possible error (the blind error + half the body's diagonal + its stop at its blind speed, measured)

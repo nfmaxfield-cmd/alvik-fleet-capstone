@@ -5,6 +5,10 @@ docs/data-formats.md ("Fleet map").
 Also works out each board's dock pose (where the robot stops, facing the
 board, front face `gap_cm` from its surface) and pre-dock point (where the
 slow, straight final approach starts).
+
+Changelog
+  2026-12-04e24b  normalize keeps a keep-out's "measured_polygon" (its outline before production.widen_keepouts grew
+                  it for the paths), for the blind rule and the heading check (run_plan.fixed_room).
 """
 import copy
 import datetime as dt
@@ -163,6 +167,13 @@ def normalize(m):
         for extra in ("source", "note", "frame"):
             if extra in k:
                 ko[extra] = k[extra]
+        if k.get("measured_polygon"):
+            # (e24b) the outline as measured, before production.widen_keepouts grew it for the paths: the blind rule
+            # and the heading check measure a robot's room to the thing itself
+            try:
+                ko["measured_polygon"] = [[float(p[0]), float(p[1])] for p in k["measured_polygon"]]
+            except (TypeError, ValueError, IndexError):
+                pass
         if k.get("solid"):
             ko["solid"] = True        # a thing standing there (a felt object): the front sensors see it
         out["keepouts"].append(ko)
