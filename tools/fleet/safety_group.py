@@ -129,6 +129,15 @@ SWITCHES = [
      "(Nick 4 Dec) Touching or ambiguous robots with no identity light: the one with the most room drives straight "
      "away slowly, never further than the room every sighting leaves to an edge, while the other stands; the sighting "
      "that moves is that robot. 0: e22 (turns on the spot only)", "e25"),
+    ("MIRLT_PLAN_MEMO", "1", "0", "F",
+     "(home 4 Dec: the planner's pass took 1.34 s, the robots' watchdog cut 352 moves) A standing robot for which no "
+     "curve fits does not search all its candidate curves again every tick: the search is repeated when its pose, its "
+     "lost state, the other robots or the keep-outs changed, or after one ladder wait. 0: e22 (every tick)", "e25"),
+    ("MIRLT_WD_STRETCH", "1", "0", "F",
+     "(home 4 Dec: 352 of 3,673 moves cut by the robots' 1.5 s watchdog while the planner's pass took 1.3-4 s) While "
+     "the planner's own pass is slower than the watchdog allows, the watchdog is stretched to the measured pass (its "
+     "slowest 1 in 20 x 1.3, at most 6 s) and every drive is sent that much slower, so a robot covers no more ground "
+     "unsteered than before. 0: always 1.5 s", "e25"),
     ("MIRLT_ASK_UNATTENDED", "0", "1", "F",
      "1: keeps asking a person when nobody answers; 0: decides by itself after 30 s", "e16"),
     # -- telling robots apart, trusting the camera -------------------------------------------------------------------

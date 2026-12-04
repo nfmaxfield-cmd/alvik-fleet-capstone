@@ -490,6 +490,10 @@ class Sim:
         verb = parts[0]
         if getattr(b, "mute", False):
             return
+        if verb == "set" and len(parts) >= 3 and parts[1] == "follow_wd_ms":
+            if b.new_fw:
+                b.wd_ms = float(parts[2])       # (e25) the Pi stretches the watchdog while its pass is slow
+            return
         if verb == "set" and len(parts) >= 3 and parts[1] == "tilt_stop_deg":
             self.tilt_lim[name] = float(parts[2])
             return
@@ -625,7 +629,7 @@ class Sim:
                 b.report(self, b.cur["id"], "failed", "motors off (battery)")
                 b.cur, b.state = None, "idle"
             return
-        if b.new_fw and b.cur and self.t - b.last_rx > FC.WD_MS / 1000.0:
+        if b.new_fw and b.cur and self.t - b.last_rx > getattr(b, "wd_ms", FC.WD_MS) / 1000.0:
             b.report(self, b.cur["id"], "failed", "watchdog")
             for s in b.q:
                 b.report(self, s["id"], "dropped", "an earlier step failed")
@@ -639,7 +643,7 @@ class Sim:
             if not b.q:
                 b.state = "idle"
                 return
-            if b.new_fw and self.t - b.last_rx > FC.WD_MS / 1000.0:
+            if b.new_fw and self.t - b.last_rx > getattr(b, "wd_ms", FC.WD_MS) / 1000.0:
                 return
             rolling = b.coast is not None and b.q[0]["type"] == "R"
             nx = b.q[0]
@@ -1107,7 +1111,7 @@ class Sim:
         """follow.h coast: on round the last curve at its speed until the next R piece; stops after arc_coast_ms, for
         the watchdog, or with something 4 cm ahead. True while it coasts."""
         c = b.coast
-        if b.q or (b.new_fw and self.t - b.last_rx > FC.WD_MS / 1000.0) or self.t - c["t"] > FC.COAST_S or \
+        if b.q or (b.new_fw and self.t - b.last_rx > getattr(b, "wd_ms", FC.WD_MS) / 1000.0) or self.t - c["t"] > FC.COAST_S or \
                 self.front_cm(b) < 4.0:
             b.coast, b.v, b.state = None, 0.0, "idle"
             return False

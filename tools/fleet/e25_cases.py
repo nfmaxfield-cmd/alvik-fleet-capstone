@@ -202,6 +202,14 @@ def sample(s):
         L, Rr = s.bots["Left"], s.bots["Right"]
         # put them back touching (they roamed for t_ev s), wheels standing, then both lost with own poses 1 cm apart
         x, y = sp["pair_at"]
+        Cn = s.bots["Center"]
+        if math.hypot(Cn.x - (x + 6.8), Cn.y - y) < 40.0:
+            # the third robot has roamed near the spot: the pair is put where it is not (bodies never overlap)
+            for cx, cy in ((35.0, 88.0), (85.0, 88.0), (85.0, 35.0), (35.0, 35.0)):
+                if math.hypot(Cn.x - (cx + 6.8), Cn.y - cy) >= 40.0:
+                    x, y = cx, cy
+                    break
+            sp["pair_at"] = (x, y)
         for b, px in ((L, x), (Rr, x + 13.6)):
             b.x, b.y, b.v = px, y, 0.0
             b.q, b.cur, b.state, b.coast = [], None, "idle", None
@@ -220,8 +228,16 @@ def sample(s):
                 c.start_lost(r, "sim: touching, own poses 1 cm apart")
         m["p_ev"] = {n: (s.bots[n].x, s.bots[n].y) for n in ("Left", "Right")}
         if sp.get("hand_t"):
-            s.hand = [("Left", sp["hand_t"], max(20.0, x - 45.0), min(100.0, y + 28.0), None, "carry"),
-                      ("Right", sp["hand_t"], x + 13.6 + 13.0, y - 5.0, None, "slide")]
+            # the 06:44 hand move: Left carried about 50 cm, Right slid about 14 cm, neither onto the third robot
+            cands = [(x - 45.0, y + 22.0), (x - 45.0, y - 22.0), (x + 13.6 + 45.0, y + 22.0), (x + 6.8, y + 48.0),
+                     (x + 6.8, y - 48.0)]
+            lc = next((q for q in cands if s.FC.edge_dist(s.board, *q) >= 20.0 and
+                       math.hypot(q[0] - Cn.x, q[1] - Cn.y) >= 35.0), (61.0, 61.0))
+            rs = next((q for q in ((x + 13.6 + 13.0, y - 5.0), (x + 13.6, y - 14.0), (x + 13.6, y + 14.0))
+                       if s.FC.edge_dist(s.board, *q) >= 15.0 and math.hypot(q[0] - Cn.x, q[1] - Cn.y) >= 30.0 and
+                       math.hypot(q[0] - lc[0], q[1] - lc[1]) >= 30.0), (x + 13.6 + 13.0, y - 5.0))
+            s.hand = [("Left", sp["hand_t"], lc[0], lc[1], None, "carry"), ("Right", sp["hand_t"], rs[0], rs[1], None,
+                                                                             "slide")]
     if sp.get("post") in ("carried", "slid") and "hand" not in m["ev"] and s.t >= sp["t_ev"]:
         n = sp["focus"]
         b = s.bots[n]

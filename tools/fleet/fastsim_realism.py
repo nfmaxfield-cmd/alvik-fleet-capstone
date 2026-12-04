@@ -66,10 +66,12 @@ _AN = os.path.join(os.path.dirname(HERE), "analysis")
 if _AN not in sys.path:
     sys.path.insert(0, _AN)
 
-VERSION = "fastsim-realism-2026-11-13e22"   # e22: bumps at the MEASURED rate and size in every profile (bump_rate.json: 1.66 a robot-hour, the real "felt a robot" jumps; MIRLT_SIM_MEASURED_BUMPS=0: as e21), drawn from their own random stream so every other draw of a seed is unchanged; a bump that puts the middle over the edge is a fall at once, one that puts a wheel over hangs it (the edge checked). Before: "fastsim-realism-2026-11-12e21"   # e21: two faults (Nick 12 Nov, decision 5): "bumps" (the robot is pushed: its body moves, its wheels do not) and "slips" (stuck wheels: spells of turning wheels and a still body), both in harsh; the simulated robot's own filter is freeroam_fastsim's firmware filter (the ratchet). Before: "fastsim-realism-2026-11-12e20"   # e20: cameras named on every sighting; cams=[...] and cam_swap (the simulator breaks the camera guesses). Before: "fastsim-realism-2026-11-12e19"   # e19: the restart model calls the runner's new restart hooks (on_restart, follow_again). Before: "fastsim-realism-2026-11-12a"
+VERSION = "fastsim-realism-2026-12-04e25"   # e25: a slip during a turn no longer turns the robot's own (gyro) heading without its body (MIRLT_SIM_SLIP_HEADING=wheels: before). Before: "fastsim-realism-2026-11-13e22"
+VERSION_E22 = "fastsim-realism-2026-11-13e22"   # e22: bumps at the MEASURED rate and size in every profile (bump_rate.json: 1.66 a robot-hour, the real "felt a robot" jumps; MIRLT_SIM_MEASURED_BUMPS=0: as e21), drawn from their own random stream so every other draw of a seed is unchanged; a bump that puts the middle over the edge is a fall at once, one that puts a wheel over hangs it (the edge checked). Before: "fastsim-realism-2026-11-12e21"   # e21: two faults (Nick 12 Nov, decision 5): "bumps" (the robot is pushed: its body moves, its wheels do not) and "slips" (stuck wheels: spells of turning wheels and a still body), both in harsh; the simulated robot's own filter is freeroam_fastsim's firmware filter (the ratchet). Before: "fastsim-realism-2026-11-12e20"   # e20: cameras named on every sighting; cams=[...] and cam_swap (the simulator breaks the camera guesses). Before: "fastsim-realism-2026-11-12e19"   # e19: the restart model calls the runner's new restart hooks (on_restart, follow_again). Before: "fastsim-realism-2026-11-12a"
 PROFILE_DIR = os.path.join(HERE, "sim_profiles")
 DEFAULT_MEASURED = "measured-home-2026-11-11-0858.json"
 PROFILES = ("easy", "measured", "harsh")
+SLIP_HEADING_GYRO = os.environ.get("MIRLT_SIM_SLIP_HEADING", "gyro") != "wheels"   # (e25) see _slips
 HARSH_FAULTS = ("latency2", "bursts", "hung", "calib5", "dark", "skew", "restart", "wrong_names", "missing_cam", "bumps",
                 "slips")       # (e21) bumps and slips added
 MERGE_GAP_CM = 3.0          # fastsim_sources.MERGE_GAP_CM (CHOSEN there)
@@ -569,7 +571,14 @@ def make_class(F):
                 for a, e, f in self.slip[n]:
                     if a <= self.t < e:
                         b.x, b.y = prev[0] + f * (b.x - prev[0]), prev[1] + f * (b.y - prev[1])
-                        b.th = F.wrap180(prev[2] + f * F.wrap180(b.th - prev[2]))
+                        dth_ = F.wrap180(b.th - prev[2])
+                        b.th = F.wrap180(prev[2] + f * dth_)
+                        if SLIP_HEADING_GYRO:
+                            # (e25) its own heading is its GYRO's (the firmware turns by the gyro): a body that did not
+                            # turn did not turn the gyro either. Before, a slip during a turn on the spot left its own
+                            # heading up to 60 deg off the truth (the turn "done" by the wheels alone), which no real
+                            # robot's gyro does (1.6 deg per 90 deg, the DOE turn checks)
+                            b.oth = F.wrap180(b.oth - (1.0 - f) * dth_)
                         self._prev[n] = (b.x, b.y, b.th)
                         self.m_slip_s[n] = self.m_slip_s.get(n, 0.0) + F.DT
                         break

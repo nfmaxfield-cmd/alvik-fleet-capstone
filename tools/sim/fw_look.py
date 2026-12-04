@@ -10,6 +10,9 @@ ZONE_HALF = 5.5
 SEEN_HALF = 24.0
 NOTHING = 999.0
 ZONE_DEG = (22.0, 11.0, 0.0, -11.0, -22.0)
+NK = 20                  # (2026-12-04e25) near readings counted in KCM steps out to 40 cm
+KCM = 2.0
+REP_W = 2
 MAXCAP = 8
 CAP_HALF = 22.5
 DEG2RAD = math.pi / 180.0
@@ -37,6 +40,9 @@ class Look:
         self.rb = rb
         self.min_r = [0.0] * NB
         self.seen = [False] * NB
+        self.near_n = [[0] * NK for _ in range(NB)]     # (e25) look.h nearN / allN / farMin
+        self.all_n = [0] * NB
+        self.far_min = [0.0] * NB
         self.h0 = 0.0
         self.active = False
         self.near_now = 0.0
@@ -45,16 +51,21 @@ class Look:
     def reset(self):
         self.min_r = [0.0] * NB
         self.seen = [False] * NB
+        self.near_n = [[0] * NK for _ in range(NB)]
+        self.all_n = [0] * NB
+        self.far_min = [0.0] * NB
         self.h0 = self.rb.heading()
         self.near_now = 0.0
 
-    def add_point(self, rel, z, d):
+    def add_point(self, rel, z, d, top=False):
         x = -ZONE_HALF
         while x <= ZONE_HALF + 0.01:
             self.seen[bin_of(rel + z + x)] = True
             x += BIN
         self.seen[bin_of(rel + z + ZONE_HALF)] = True
         if d <= 0 or d < self.rb.P("tof_min_cm"):
+            if not top:
+                self.all_n[bin_of(rel + z)] = min(255, self.all_n[bin_of(rel + z)] + 1)
             return
         s = self.rb.P("tof_ahead_cm")
         zr = z * DEG2RAD
@@ -65,6 +76,31 @@ class Look:
             self.min_r[b] = r
         if self.near_now == 0 or r < self.near_now:
             self.near_now = r
+        self.all_n[b] = min(255, self.all_n[b] + 1)
+        k = int(r / KCM)
+        if k < NK:
+            self.near_n[b][k] = min(255, self.near_n[b][k] + 1)
+        elif self.far_min[b] == 0 or r < self.far_min[b]:
+            self.far_min[b] = r
+
+    def rep_r(self, b, share):
+        """look.h repR (2026-12-04e25): the range direction b is blocked at by REPEATED readings (share 0: the
+        nearest single reading, the rule before)."""
+        if share <= 0:
+            return self.min_r[b]
+        al = sum(self.all_n[(b + w) % NB] for w in range(-REP_W, REP_W + 1))
+        if al == 0:
+            return 0.0
+        cum = own = 0
+        for k in range(NK):
+            cum += sum(self.near_n[(b + w) % NB][k] for w in range(-REP_W, REP_W + 1))
+            own += self.near_n[b][k]
+            if own > 0 and cum >= share * al:
+                return max(k * KCM, self.min_r[b])
+        return self.far_min[b]
+
+    def share_at(self, h):
+        return self.rb.P("calib_look_share_cam") if self.cap_at(h) >= 0 else self.rb.P("calib_look_share")
 
     def sample(self):
         rb = self.rb
@@ -72,16 +108,18 @@ class Look:
         rel = wrap180(rb.heading() - self.h0)
         for k in range(5):
             self.add_point(rel, ZONE_DEG[k], d[k])
-        self.add_point(rel, 0.0, rb.tof_top())
+        self.add_point(rel, 0.0, rb.tof_top(), True)
 
     def tick_hook(self):
         if self.active:
             self.sample()
 
-    def room_at(self, h):
+    def room_at(self, h, share=-1.0):
         half, s, best = self.rb.P("path_half_cm"), self.rb.P("tof_ahead_cm"), NOTHING
+        if share < 0:
+            share = self.share_at(h)
         for b in range(NB):
-            r = self.min_r[b]
+            r = self.rep_r(b, share)
             if r <= 0:
                 continue
             a = (b * BIN - h) * DEG2RAD
@@ -169,6 +207,28 @@ class Look:
         return ";".join("%.0f:%.1f" % c for c in self.caps)
 
 
+def rep_value(vals, share):
+    """look.h Rep::value (2026-12-04e25): the nearest range at or inside which `share` of the readings lie (share 0:
+    the nearest one), 0 = nothing near."""
+    pos = [f for f in vals if f > 0]
+    if share <= 0:
+        return min(pos) if pos else 0.0
+    h = [0] * NK
+    far = 0.0
+    for f in pos:
+        k = int(f / KCM)
+        if k < NK:
+            h[k] = min(255, h[k] + 1)
+        elif far == 0 or f < far:
+            far = f
+    cum = 0
+    for k in range(NK):
+        cum += h[k]
+        if h[k] > 0 and cum >= share * len(vals):
+            return max(k * KCM, min(pos))
+    return far
+
+
 def calib_steps(rb, lk):
     """home_lab.ino calibSteps(). Returns nothing; rb.abort_reason / rb.fail say why it stopped."""
     P = rb.P
@@ -254,13 +314,14 @@ def _turn_and_roll(rb, lk, st, ch, room, cap, roll, roll_min, still):
         if abs(st["turn"]) > P("turn_tol_deg") and not rb.imu_turn_to(st["target"]):
             return
     t0 = rb.millis()
+    live_rep = []
     while rb.millis() - t0 < still:
         if rb.should_abort():
             return
         f = rb.front_in_path()
-        if f > 0 and (st["live"] == 0 or f < st["live"]):
-            st["live"] = f
+        live_rep.append(f)            # (2026-12-04e25) look.h Rep: repeated readings
         rb.loop_delay(5)
+    st["live"] = rep_value(live_rep, lk.share_at(ch))
     if roll and st["live"] > 0:
         fit = st["live"] - P("safe_front_cm") - P("calib_margin_cm")
         if fit < st["L"]:

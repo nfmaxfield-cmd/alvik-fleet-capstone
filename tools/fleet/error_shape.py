@@ -58,7 +58,8 @@ import json
 import math
 import os
 
-VERSION = "error-shape-e22-2026-11-13a"   # e22: fit cached per tick (EPOCH), refit off the loop (async_fit), solver warm. Before: "error-shape-e21-2026-11-12a"
+VERSION = "error-shape-e25-2026-12-04a"   # e25 (fix 6): the odometry fit and the calibration factor are read once a tick (EPOCH), not once per path sample (the planner's pass with two robots lost: 8.5 million reads in 100 s of run). Before: "error-shape-e22-2026-11-13a"
+VERSION_E22 = "error-shape-e22-2026-11-13a"   # e22: fit cached per tick (EPOCH), refit off the loop (async_fit), solver warm. Before: "error-shape-e21-2026-11-12a"
 EPOCH = [0]      # (e22) bumped by the controller each tick: AxesFit.get() checks the record's size once per tick
 try:             # (e22) warm the solver at load, never inside a tick
     from scipy.optimize import linprog as _warm_linprog  # noqa: F401
@@ -298,10 +299,28 @@ class Shape:
 
     # -- reading ---------------------------------------------------------------------------------------------------------
     def k_cal(self):
+        c = self.__dict__.get("_kc")
+        if c is not None and c[0] == EPOCH[0]:
+            return c[1]                     # (e25, fix 6) read once a tick
         try:
-            return max(1.0, float(self.trust.k_cal))
+            v = max(1.0, float(self.trust.k_cal))
         except Exception:  # noqa: BLE001
-            return 1.0
+            v = 1.0
+        self._kc = (EPOCH[0], v)
+        return v
+
+    def _ps_pc(self):
+        """(e25, fix 6) The odometry record's heading-doubt slopes (deg per deg turned: on the spot, in a curve), read
+        once a tick: trust.fit() pooled the fleet's record on every call, and along_path called it per path sample."""
+        c = self.__dict__.get("_pp")
+        if c is not None and c[0] == EPOCH[0]:
+            return c[1], c[2]
+        try:
+            _, _, ps, pc, _ = self.trust.fit()
+        except Exception:  # noqa: BLE001
+            ps = pc = 0.04
+        self._pp = (EPOCH[0], ps, pc)
+        return ps, pc
 
     def head_doubt_rad(self, ts=None, tc=None, ws=None, wc=None):
         """The sideways reach of its heading doubt, as odo_trust's lateral term (deg x cm -> cm)."""
@@ -310,10 +329,7 @@ class Shape:
         tc = self.tc if tc is None else tc
         ws = (s * ts - self.ms) if ws is None else ws
         wc = (s * tc - self.mc) if wc is None else wc
-        try:
-            _, _, ps, pc, _ = self.trust.fit()
-        except Exception:  # noqa: BLE001
-            ps = pc = 0.04
+        ps, pc = self._ps_pc()
         return (ps * ws + pc * wc) * math.pi / 180.0
 
     def axes_at(self, s, lat):
