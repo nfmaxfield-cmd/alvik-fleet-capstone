@@ -652,3 +652,31 @@ def test_each_robots_tilt_from_its_own_standing_pitch_is_recorded_and_nothing_ac
         r = subprocess.run(["git", "diff", "--quiet", "453e81c", "--", "firmware", "tools/fleet/observe.py",
                             "tools/fleet/safety_rules.py"], cwd=REPO, capture_output=True)
         assert r.returncode == 0, "the firmware, observe.py or safety_rules.py changed: the tilt limit must not"
+
+
+def test_a_stop_carried_over_from_the_plan_before_is_still_listed_and_a_long_halt_in_a_stop_makes_it_whole_again():
+    """Simulator, 4 Dec (30 s stops, a robot restarting): (1) Alpha stood in its stop at P02 when a new plan came in:
+    the stop was carried over as a step, P02 was not in the new visit order, and the ledger called it "in no robot's
+    list" 10 s before it was credited. (2) Bravo was halted in its stop for 90 s while Alpha was checked again: the
+    0.1 s left was a cut stop, made again only at the end of the list."""
+    c = T._ledger_coord({"Alpha": ["P01", "P02", "P03"], "Bravo": ["P21"]})
+    T._done(c, "Alpha", "point P02", credit=["P01"])
+    e = c.plan["robots"]["Alpha"]
+    # the new plan: the stop at P02 carried over as its first step (task number from before), the list from P03 on
+    e["steps"] = [{"type": "wait", "label": "at point P02", "task": 3, "phase": "pause"}] + \
+        [dict(s_, task=k) for k, s_ in enumerate(st for st in e["steps"] if "P03" in st["label"] or st["label"] == "home")]
+    e["visit_order"] = [v for v in e["visit_order"] if "P03" in v["label"] or v["label"] == "home"]
+    e["task_offset"] = 4
+    c.bots["Alpha"].stat = [dict(status="started", t_sent=0.0, text="", info="", sends=1)] + \
+        [dict(status="unsent", t_sent=0.0, text="", info="", sends=0) for _ in e["steps"][1:]]
+    assert "point P02" in RP.Coordinator.listed_labels(c, "Alpha")
+    T._watch(c, times=4)
+    assert not [1 for ev, _ in c.logged if ev == "point_dropped"]
+    # (2) halted in its stop for longer than a stop is kept as one: the whole stop again, now
+    c2, b, i, stp, t = _in_its_stop(since_s=2.9)
+    asked = RP.Coordinator.asked_stop_s(c2, stp["label"][3:])
+    b.stat[i].update(status="failed", info="halted")
+    b.dwell["t0"] = t - RP.Coordinator.DWELL_KEEP_S - 30.0
+    assert c2.states()["Alpha"]["dwell_left_s"] == asked
+    b.dwell["t0"] = t - 2.9                        # a short halt, it did not move: kept as one stop (e12), the rest
+    assert c2.states()["Alpha"]["dwell_left_s"] < 1.0

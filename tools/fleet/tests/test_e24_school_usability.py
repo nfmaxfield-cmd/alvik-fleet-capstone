@@ -200,8 +200,10 @@ def test_a_run_program_started_from_a_shell_that_ignores_ctrl_c_still_takes_it(t
     for f in ("run_plan.py", "mission_run.py", "tag_bridge.py", "cam_bridge.py", "mission_control.py",
               os.path.join("sweeps", "rp_shim.py"), os.path.join("sweeps", "sim_shim.py")):
         assert "_SD.restore()" in open(os.path.join(FLEET, f)).read(), f
-    assert "preexec_fn=SDF.preexec()" in open(os.path.join(FLEET, "mission_control.py")).read()
-    assert "preexec_fn=SDF.preexec()" in open(os.path.join(FLEET, "start_job.py")).read()
+    # (e24b, the audit: preexec_fn is not safe from a threaded server) the children are started through
+    # sigint_default.wrap instead; test_e24b_audit_fixes.py checks that they still take Ctrl+C
+    assert "SDF.wrap(cmd)" in open(os.path.join(FLEET, "mission_control.py")).read()
+    assert "SDF.wrap(cmd)" in open(os.path.join(FLEET, "start_job.py")).read()
 
 
 # ================================================================== D1 / D2. picture stalls: slow, or stay put

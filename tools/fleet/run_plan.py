@@ -1731,6 +1731,16 @@ class Coordinator:
                     full = self.asked_stop_s(cut["point"])
                     if full:
                         dwell_left = float(full)         # (e24b, N11) the cut stop is made again in full
+                elif STOP_CUT_REDO and lab_.startswith("at point ") and st["status"] == "failed":
+                    # (e24b) halted in its stop (everyone held for another robot's re-check, a re-plan) and the stop
+                    # will not be kept as one (it moved, or the halt outlasted DWELL_KEEP_S): the few tenths that
+                    # were left would be a cut stop: the whole stop is made again here and now
+                    d_ = getattr(b, "dwell", None)
+                    kept = bool(DWELL_KEEP and d_ and d_["point"] == lab_[3:] and t - d_["t0"] < self.DWELL_KEEP_S
+                                and self.dwell_still(b, d_))
+                    full = self.asked_stop_s(lab_[3:])
+                    if not kept and full:
+                        dwell_left = float(full)
             pose = b.pose or tuple(FM.pose_out(FM.pose_in(self.plan["robots"][n]["start"])))
             ended = None
             if prog and i < len(b.stat) and b.stat[i]["status"] == "failed" and \
@@ -3970,6 +3980,13 @@ class Coordinator:
         off = int(entry.get("task_offset") or 0)
         by_task = {}                           # (visit order index, the step's label) -> [done?, ...]
         for st, stp in zip(stat, steps):
+            lab_ = str(stp.get("label") or "")
+            if st["status"] != "done" and lab_.startswith(("point ", "at point ")):
+                # a step of a point that is not done, whatever the visit order says: a stop carried over from the
+                # plan before (the robot stands in it while a new plan comes in) is in the steps and not in the new
+                # plan's visit order (simulator, 4 Dec: P02 was called "in no robot's list" 10 s before its 30 s
+                # stop ended and was credited)
+                out.add(lab_ if lab_.startswith("point ") else lab_[3:])
             if stp.get("task") is not None and stp.get("label"):
                 by_task.setdefault((max(int(stp["task"]), off) - off, str(stp["label"])), []).append(
                     st["status"] == "done")
@@ -4545,6 +4562,10 @@ class Coordinator:
             return False                           # the turn first (the drive is not queued behind it)
         t_done = tj.get("t_done") or t
         key = (self.plan_no, i)
+        if getattr(b, "tpause_passed", None) == (key, t_done):
+            return True                            # (e24b) passed already: while the heading check after it still
+            #                                        waits, this gate was passed and written again on every loop
+            #                                        (229 "pauses" for 4 points in a simulator run)
         pz = getattr(b, "tpause", None)
         if pz is None or pz["key"] != key:
             pz = b.tpause = dict(key=key, t_block=t, t_done=t_done, waited=False)
@@ -4586,6 +4607,7 @@ class Coordinator:
                      "before the pause" % (b.name, self.TURN_PAUSE_TOL_CM, self.TURN_PAUSE_MAX_S, rec["how"],
                                            "no fix" if d is None else "%.1f cm apart" % d))
         b.tpause = None
+        b.tpause_passed = (key, t_done)
         return True
 
     # -- (e24, school 23 Nov N1; Nick's default Q-a) the heading check after a turn ---------------------------------------
@@ -4663,30 +4685,37 @@ class Coordinator:
         return j if j >= 0 and steps[j]["type"] == "turn" else None
 
     @staticmethod
-    def _poly_room(x, y, pts):
-        """Signed distance (cm) from (x, y) to a polygon's outline: negative inside."""
-        inside, best = False, float("inf")
+    def _poly_room(x, y, pts, near=None):
+        """Signed distance (cm) from (x, y) to a polygon's outline: negative inside. `near` (a list): the outline's
+        nearest point is put in it."""
+        inside, best, at = False, float("inf"), None
         for k in range(len(pts)):
             (ax, ay), (bx, by) = pts[k][:2], pts[(k + 1) % len(pts)][:2]
             if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / ((by - ay) or 1e-9) + ax:
                 inside = not inside
             L2 = (bx - ax) ** 2 + (by - ay) ** 2
             u = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2))
-            best = min(best, math.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)))
+            d = math.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay))
+            if d < best:
+                best, at = d, (ax + u * (bx - ax), ay + u * (by - ay))
+        if near is not None and at is not None:
+            near[:] = [at[0], at[1]]
         return -best if inside else best
 
-    def fixed_room(self, x, y, skip=None):
+    def fixed_room(self, x, y, skip=None, near=None):
         """(e24b, audit finding 4) (room cm, name) from a robot's middle at (x, y) to the nearest FIXED thing on the
         table: a site keep-out or plate (its measured outline when the map has it, else the outline the paths use,
         which is wider) or an obstacle on the map (a held robot's outline; `skip` leaves one id out). (inf, None)
-        when there is none. e24's rules looked at the map's obstacles only: the site's plates are its keep-outs."""
+        when there is none. `near` (a list): the nearest point of that thing is put in it. e24's rules looked at the
+        map's obstacles only: the site's plates are its keep-outs."""
         best, name = float("inf"), None
+        pt = []
         for k in self.m.get("keepouts", []) or []:
             pts = k.get("measured_polygon") or k.get("polygon") or []
             if len(pts) < 3:
                 continue
             try:
-                r = self._poly_room(x, y, pts)
+                r = self._poly_room(x, y, pts, pt)
             except (TypeError, ValueError, IndexError):
                 continue
             if not k.get("measured_polygon"):
@@ -4696,21 +4725,26 @@ class Coordinator:
                     r += float(mt.group(1))
             if r < best:
                 best, name = r, str(k.get("name") or "keep-out")
+                if near is not None:
+                    near[:] = pt
         for o in self.m.get("obstacles", []) or []:
             if skip is not None and o.get("id") == skip:
                 continue
             try:
                 if o.get("shape") == "circle" or (o.get("center") is not None and o.get("radius") is not None):
                     r = math.hypot(x - o["center"][0], y - o["center"][1]) - float(o["radius"])
+                    pt = [float(o["center"][0]), float(o["center"][1])]
                 else:
                     pts = o.get("points") or []
                     if len(pts) < 2:
                         continue
-                    r = self._poly_room(x, y, pts)
+                    r = self._poly_room(x, y, pts, pt)
             except (TypeError, ValueError, KeyError, IndexError):
                 continue
             if r < best:
                 best, name = r, str(o.get("id") or "obstacle")
+                if near is not None:
+                    near[:] = pt
         return best, name
 
     def _room_at(self, x, y):
@@ -5680,8 +5714,10 @@ class Coordinator:
     def keepout_room(self, b, reach, stop):
         """(e24b, audit finding 4) The room a blind, DRIVING robot has to the nearest keep-out, plate or obstacle
         (not its own held outline): the least, at where it is and at where it would stand after its stopping
-        distance along its heading, of (distance from its middle to the thing) - the reach of its doubt - half its
-        body's width. (room cm, name). The planner keeps the body + 4.1 cm from a plate, so a robot on its planned
+        distance along its heading, of (distance from its middle to the thing) - the reach of its doubt TOWARD that
+        thing - half its body's width. `reach`: a number, or a function (nx, ny) -> cm (its error shape's reach in
+        that direction: the shape is long along its own track and narrow across it, and a plate is usually beside
+        the track). (room cm, name). The planner keeps the body + 4.1 cm from a plate, so a robot on its planned
         path beside a plate has room; one whose doubt has grown, or that heads for a plate, does not."""
         x, y = b.pose[0], b.pose[1]
         th = math.radians(b.pose[2]) if len(b.pose) > 2 and b.pose[2] is not None else None
@@ -5690,10 +5726,17 @@ class Coordinator:
             pts.append((x + stop * math.cos(th), y + stop * math.sin(th)))
         best, name = float("inf"), None
         for px, py in pts:
-            r, nm = self.fixed_room(px, py, skip="out-%s" % b.name)
-            if r < best:
-                best, name = r, nm
-        return best - reach - self.BODY_HALF_CM, name
+            near = []
+            r, nm = self.fixed_room(px, py, skip="out-%s" % b.name, near=near)
+            if nm is None:
+                continue
+            rc = reach
+            if callable(reach):
+                d = math.hypot(near[0] - px, near[1] - py) if near else 0.0
+                rc = reach((near[0] - px) / d, (near[1] - py) / d) if d > 1e-6 else reach(1.0, 0.0)
+            if r - rc < best:
+                best, name = r - rc, nm
+        return best - self.BODY_HALF_CM, name
 
     def blind_watch(self):
         """A robot no camera sees drives on on its own wheels and gyro (the firmware does). Capped: BLIND_MAX_CM driven
@@ -5777,7 +5820,7 @@ class Coordinator:
                 bl["room_at"] = None
                 if BLIND_KEEPOUT:
                     # ... and the site's keep-outs and plates count as the edges do
-                    k_room, k_name = self.keepout_room(b, sh.extent(), stop_)
+                    k_room, k_name = self.keepout_room(b, lambda nx, ny, sh=sh: sh.support(nx, ny), stop_)
                     if k_room < room:
                         room, bl["room_at"] = k_room, k_name
                 bl["room"] = room
