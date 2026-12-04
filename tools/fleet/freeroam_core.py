@@ -2535,10 +2535,7 @@ class Controller:
         except Exception:  # noqa: BLE001
             return None, "the steady sightings could not be read"
         noise = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0)
-        for o in self.R.values():
-            if o in U or o.mode in ("out", "gone") or o.cam is None or not self.fresh(o):
-                continue
-            S = [q for q in S if math.hypot(q[0] - o.cam[1], q[1] - o.cam[2]) > HALF + noise]
+        S = self.spots_unclaimed(S, U, noise)
         if len(U) == 1:
             # the only unresolved robot: any steady sighting nobody else stands on may be it (its check drive shows
             # which: Nick 4 Dec, D1's fallback where there is no identity light)
@@ -2546,6 +2543,28 @@ class Controller:
         if len(S) != len(U):
             return None, "%d unresolved robots, %d steady sightings nobody else stands on" % (len(U), len(S))
         return (U, S), ""
+
+    def spots_unclaimed(self, S, U, noise):
+        """The steady sightings that no resolved robot stands on: not within a body of a resolved robot's fresh camera
+        spot, of its own pose, or of a spot another robot's identity was proven for in the last 10 s (the steady
+        sightings are 1.5 s of pictures: a robot named a moment ago is still in them; the hand-move case gave the
+        second robot the first one's sighting that way)."""
+        out = list(S)
+        for o in self.R.values():
+            if o.mode in ("out", "gone"):
+                continue
+            pts = []
+            if o not in U:
+                if o.cam is not None and self.fresh(o):
+                    pts.append((o.cam[1], o.cam[2]))
+                if o.own is not None and o.lost is None:
+                    pts.append((o.own[1], o.own[2]))
+            pr = o.__dict__.get("id_proof")
+            if pr is not None and self.t - pr[0] <= 10.0 and o.lost is None:
+                pts.append((pr[1], pr[2]))
+            for q0 in pts:
+                out = [q for q in out if math.hypot(q[0] - q0[0], q[1] - q0[1]) > BODY + noise]
+        return out
 
     def joint_step(self, r):
         """(e25, fix 2 and D2) One step of the joint resolution, the ladder's first rung for an unresolved robot:
@@ -2690,7 +2709,7 @@ class Controller:
         self.pump(u)
         dur = L / 3.0 + 1.0 + 2.0 * self.fix_delay(u)
         self.pair_job = dict(mover=u.name, names=[o.name for o in U], S0=list(S), L=L, d=(ux, uy), t0=self.t,
-                             until=self.t + dur, rev=rev)
+                             until=self.t + dur, rev=rev, hd=hd_)
         for o in U:
             o.id_hold_until = max(o.__dict__.get("id_hold_until", -1e9), self.t + dur)     # the others stand, watched
             o.rescue_still = None
@@ -2738,11 +2757,18 @@ class Controller:
             S1 = []
         noise = 2.45 * max(0.3, self.trust[u.name].cam_sd or 1.0)
         tol = max(noise * math.sqrt(2.0), ID_TOL_SHARE * J["L"])
+        # the robots that were resolved all along roam meanwhile: their sightings are not the pair's
+        S1 = self.spots_unclaimed(S1, [self.R[n] for n in J["names"]], noise)
         near = noise * math.sqrt(2.0) + 1.0
         gone = [s0 for s0 in J["S0"] if not any(math.dist(s0, s1) <= near for s1 in S1)]     # left its spot
         new_ = [s1 for s1 in S1 if not any(math.dist(s0, s1) <= near for s0 in J["S0"])]     # a spot not there before
+        # it moved about as far as the drive, and along the drive (within its heading's doubt): a sighting that went
+        # another way was something else moving
+        cos_min = math.cos(min(math.pi / 2.0, J.get("hd", math.radians(RESCUE_WIGGLE_DEG)) + math.atan2(
+            noise * math.sqrt(2.0), max(1.0, J["L"]))))
         moved = [(s0, s1) for s0 in gone for s1 in new_
-                 if max(ID_MOVE_CM, 0.5 * J["L"]) <= math.dist(s0, s1) <= J["L"] + tol]
+                 if max(ID_MOVE_CM, 0.5 * J["L"]) <= math.dist(s0, s1) <= J["L"] + tol and
+                 ((s1[0] - s0[0]) * J["d"][0] + (s1[1] - s0[1]) * J["d"][1]) >= cos_min * math.dist(s0, s1)]
         if len(moved) != 1 or len(gone) != 1:
             self.counts["pair_part_unclear"] = self.counts.get("pair_part_unclear", 0) + 1
             self.log("identity", dict(t=round(self.t, 2), robot=u.name, what="pair part: not told apart",
