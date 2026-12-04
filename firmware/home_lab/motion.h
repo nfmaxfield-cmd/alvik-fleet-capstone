@@ -26,6 +26,9 @@ String gFail = "";   // why a run failed without being stopped (a timeout, a fai
 void (*gTickHook)() = nullptr;
 float gFrontLimitCm = -1;
 bool gFrontSoft = false;
+int gTiltDrive = 0;         // (2026-12-04e25) a straight drive is running: +1 forward, -1 backward, 0 none (a turn, a
+                            // curve): while it is tilted the tilt stops that drive unless tilt::driveAllowed() says it
+                            // is the drive away from its low end (shouldAbort below)
 bool gTiltBackOK = false;   // (2026-11-05d) a reverse drive is running: a tilt does not stop it (backing off the
                             // edge it hangs on is the way out; forward driving and turning stay stopped)
 bool gEdgeSoft = false;   // follow: an edge-guard trip ends only the current step (gStepStop = "edge"), not the
@@ -72,12 +75,36 @@ float pitch0 = 0, roll0 = 0;
 bool haveLevel = false;
 unsigned long overSince = 0;
 float last = 0;            // the latest deviation, deg
+float dPitch = 0, dRoll = 0;   // (2026-12-04e25) the latest pitch and roll from its level, signed, deg
 
 float now() {
   float r, p, y;
   alvik.get_orientation(r, p, y);
-  last = fmaxf(fabsf(p - pitch0), fabsf(r - roll0));
+  dPitch = p - pitch0;
+  dRoll = r - roll0;
+  last = fmaxf(fabsf(dPitch), fabsf(dRoll));
   return last;
+}
+// (2026-12-04e25; home 4 Dec 06:40: Center hung TAIL-out at 11.3 deg and the "only a backward drive" rule below kept
+// it there for 4 min 11 s: backward was off the board) Which END is low, from its own pitch: +1 the nose, -1 the tail,
+// 0 neither clearly (level, or low mostly to one side: pitch carries under tilt_recover_share of the tilt).
+// tilt_pitch_sign: the sign of pitch a RAISED NOSE reads (-1: inferred from the 4 Dec run's data, not yet from a bench
+// test; the bench check in the e25 report settles it, and `set tilt_pitch_sign 1` is the other answer).
+// Call after now().
+int lowEnd() {
+  float noseUp = P("tilt_pitch_sign") * dPitch;
+  float mag = sqrtf(dPitch * dPitch + dRoll * dRoll);
+  if (mag < 0.001f || fabsf(noseUp) < P("tilt_recover_share") * mag) return 0;
+  return noseUp > 0 ? -1 : 1;
+}
+// May a straight drive (rev: backward) start, and keep running, while it is tilted over its stop?
+//   tilt_recover 0 (firmware up to 2026-11-13e22, kept): only a backward drive, whatever end is low.
+//   tilt_recover 1: the drive AWAY from its low end: the tail low -> forward only (a backward drive is refused: it
+//   would go further over); the nose low, or a side -> backward, as before.
+bool driveAllowed(bool rev) {
+  if (P("tilt_recover") <= 0) return rev;
+  if (lowEnd() < 0) return !rev;
+  return rev;
 }
 void level() {             // standing still on the board: this is level
   float r, p, y, sr = 0, sp = 0;
@@ -91,7 +118,10 @@ bool over() {
   if (lim <= 0) return false;
   if (now() <= lim) { overSince = 0; return false; }
   if (!overSince) overSince = millis() | 1;
-  return millis() - overSince >= (unsigned long)P("tilt_ms");
+  // (2026-12-04e25, found by tools/fwcheck/tilt_test) signed: "| 1" can put overSince 1 ms AHEAD of millis(), and the
+  // unsigned difference then read as 49 days: the first reading over the limit tripped the stop at once on every even
+  // millisecond, so tilt_ms was not waited for half the time
+  return (long)(millis() - overSince) >= (long)P("tilt_ms");
 }
 }  // namespace tilt
 
@@ -104,7 +134,9 @@ bool shouldAbort() {
   if (gAbortReason.length()) return true;
   if (alvik.get_touch_cancel()) { gAbortReason = "cancel button"; }
   else if (P("safe_lift") > 0 && alvik.get_lifted()) { gAbortReason = "robot lifted"; }
-  else if (!gTiltBackOK && tilt::over()) {
+  else if (tilt::over() && !(gTiltDrive != 0 ? tilt::driveAllowed(gTiltDrive < 0) : gTiltBackOK)) {
+    // (2026-12-04e25) a straight drive: stopped unless it is the drive away from the low end NOW (tilt_recover 0:
+    // exactly the 11-05d rule, a backward drive is never stopped); anything else: as before (gTiltBackOK)
     // (2026-11-05d) in a follow run (gEdgeSoft) a tilt ends the step, not the run, so the laptop can back it away;
     // the step's report says "tilted"; every later forward step or turn is refused while the tilt lasts (follow.h)
     if (gEdgeSoft) gStepStop = String("tilted ") + String(tilt::last, 1) + " deg";

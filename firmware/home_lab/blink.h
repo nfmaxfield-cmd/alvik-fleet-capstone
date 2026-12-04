@@ -27,6 +27,7 @@ int code = 0;
 bool lit = false;
 unsigned long t0 = 0;
 const unsigned long SLOT_MS = 100;
+unsigned long steadyUntil = 0;   // (2026-12-04e25) `idl`: both lights steady white until then (0 = no identity light)
 
 int codeFor(const char* name) {
   int c = (int)P("blink_code");
@@ -59,7 +60,21 @@ void start() {
   set(false);
 }
 
+// (2026-12-04e25, Nick 4 Dec: an identity blink) `idl <ms>` during a run: both top lights steady white for ms, in place
+// of the blink code. The camera finds the one spot that stopped blinking: that robot, with no movement.
+void steady(unsigned long ms) {
+  steadyUntil = (millis() + ms) | 1;
+  lit = false;   // force the set() to send
+  set(true);
+}
+
 void tick() {
+  if (steadyUntil) {
+    if ((long)(millis() - steadyUntil) < 0) return;   // steady: the code waits
+    steadyUntil = 0;
+    lit = true;
+    set(false);
+  }
   if (!on) return;
   unsigned long slot = (millis() - t0) / SLOT_MS;
   if (slot < 3) { set(false); return; }   // 300 ms dark first, so the start flash stands alone
@@ -69,7 +84,7 @@ void tick() {
 
 // Before a call that blocks for a while: go dark, so the pulse can't stretch.
 void hold() {
-  if (on) set(false);
+  if (on && !steadyUntil) set(false);   // (e25) the identity light stays lit across a blocking call
 }
 
 void stop() {

@@ -42,7 +42,22 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-11-13e22"
+#define FW_VERSION "2026-12-04e25"
+// 2026-12-04e25 (the home free roam of 4 Dec, Nick's decisions D1-D3; code and host tests only, not flashed yet):
+//              (1) tilt recovery by the LOW END (motion.h tilt::lowEnd / driveAllowed, follow.h): while tilted over its
+//              stop, the straight drive away from its low end may start and is not stopped by the tilt: the tail low
+//              -> forward (a backward drive is refused: Center hung tail-out for 4 min 11 s because only backward was
+//              allowed); the nose or a side low -> backward, as before. Its own pitch decides, no camera needed.
+//              Params tilt_recover (1; 0 = the 11-05d rule exactly), tilt_pitch_sign (-1: inferred, the bench check
+//              settles it), tilt_recover_share (0.5). The refusal names pitch, roll and the low end. `tilt` prints them.
+//              (2) the identity light: `idl <ms>` holds both top lights steady white for ms DURING a run (blink.h
+//              steady(); `led` is still refused in a run), so the Pi can ask one robot which spot it is with no move.
+//              (3) the calibration look (look.h): a direction is blocked by the front sensor only where the near
+//              readings REPEAT (calib_look_share of the readings that way, calib_look_share_cam where the Pi's
+//              camera cap vouches for that heading); one floor reading no longer vetoes the roll the camera cleared
+//              (4 Dec: all three robots skipped their roll on floor readings of 10-16 cm). calib_look_share 0 = the
+//              nearest single reading, as before. An M line gives the rooms by the old nearest-reading rule beside it.
+//              The Pi detects this version (E25_FW) and uses the old paths on older firmware.
 // 2026-11-13e22 (Nick 13 Nov, the e21 report's question 3): fix_escape_n is 0 by default for the first flash, so the
 //              robot never escapes the ratchet by itself: the Pi's consistency escape (which checks who the camera saw:
 //              shape exclusivity, motion signature, a camera trusted there) is the only one. Set fix_escape_n 5 for
@@ -184,6 +199,7 @@ void printHelp() {
   net::sendLine("M,during run follow: fs <id> <T|D|A|W|C|Z> ...  fix <t_ms> <x> <y> <th> <sigma>  fpose <x> <y> <th>  hold [id]  halt  (tools/fleet/run_plan.py sends these)");
   net::sendLine("M,E02: fix <x> <y> <heading|-> <t_wall> (camera fix: idle or K replaces, KC blends e02_fix_k)  go <cm> [id]  turn <deg> [id] (idle, or in run e02 with e02_mode 1)  mark|e02 start|far|end [id]");
   net::sendLine("M,sleep <min> (deep sleep, checks in every <min>; 0 = until reset)  wake  border [clear] (the virtual border)");
+  net::sendLine("M,idl [ms] (identity light: both lights steady white, also during a run)  tilt (pitch / roll from level and which end is low)");
   net::sendLine("M,before calibrate: set calib_dir_limits <deg> <cm> ... caps its roll per direction (deg from where it faces, left +; next calibration only; off = none)");
 }
 
@@ -237,6 +253,35 @@ bool handleCommand(const String& raw, bool running) {
     String old = String(net::name);
     net::saveName(rest);   // empty name = back to the MAC-based one
     net::logf("M,%s is now called %s (kept after power-off)", old.c_str(), net::name);
+    return false;
+  }
+  if (verb == "idl") {
+    // idl [ms] (2026-12-04e25, Nick 4 Dec): the identity light: both top lights steady white for ms (default 1500,
+    // 50..20000). Unlike `led` it is allowed DURING a run: there it replaces the blink code for that long
+    // (blink::steady), so the Pi can ask one robot "which spot are you?" and the camera sees the one spot that
+    // stopped blinking, with no movement. Idle: the same as `led 1 1 1 <ms>`. Does not block.
+    long ms = 1500;
+    sscanf(raw.c_str(), "%*s %ld", &ms);
+    ms = constrain(ms, 50L, 20000L);
+    if (running) {
+      blink::steady((unsigned long)ms);
+    } else {
+      alvik.left_led.set_color(1, 1, 1);
+      alvik.right_led.set_color(1, 1, 1);
+      gLedUntil = millis() + (unsigned long)ms;
+    }
+    net::logf("M,%s: idl %ld ms", net::name, ms);
+    return false;
+  }
+  if (verb == "tilt") {
+    // tilt (2026-12-04e25): its pitch and roll from its level now, and which end it calls low (the bench check of
+    // tilt_pitch_sign: hold its nose up by hand and send `tilt`: it must answer "its tail low")
+    float dev = tilt::now();
+    int le = tilt::lowEnd();
+    net::logf("M,%s: tilt %.1f deg, pitch %.1f roll %.1f from its level%s: %s (tilt_pitch_sign %.0f, tilt_recover %.0f)",
+              net::name, dev, tilt::dPitch, tilt::dRoll, tilt::haveLevel ? "" : " (no level taken yet: raw readings)",
+              dev < 2.0f ? "level" : le < 0 ? "its tail low" : le > 0 ? "its nose low" : "a side low",
+              P("tilt_pitch_sign"), P("tilt_recover"));
     return false;
   }
   if (verb == "led") {
@@ -559,12 +604,15 @@ void calibSteps() {
   }
   look::active = false;
   look::Choice c = look::choose();
+  net::logf("M,%s: calibration look: room by repeated readings %s cm; by the nearest single reading (before e25) %s cm "
+            "(every 45 deg from where it faced)", net::name, look::roomSummary().c_str(), look::roomSummary(true).c_str());
   float rollMin = fmaxf(1.0f, P("calib_roll_min_cm"));
   bool roll = c.roll >= rollMin;
   float target = wrap180(look::h0 + c.heading), turn = 0;
   float live = 0, L = roll ? c.roll : 0;
   const char* result = !roll ? "no_room" : c.full ? "roll" : "short";
   // turn, look again, roll: every way out of it (an abort included) ends with the one CALIB_LOOK record
+  look::Rep liveRep;
   auto turnAndRoll = [&]() {
     rawlog::step = 8;
     if (roll) {
@@ -576,9 +624,10 @@ void calibSteps() {
     while (millis() - t0 < still) {
       if (shouldAbort()) return;
       float f = frontInPath();
-      if (f > 0 && (live == 0 || f < live)) live = f;
+      liveRep.add(f);          // (2026-12-04e25) repeated readings: one floor reading no longer vetoes the roll
       delay(5);
     }
+    live = liveRep.value(look::shareAt(c.heading));
     if (roll && live > 0) {
       float fit = live - P("safe_front_cm") - P("calib_margin_cm");
       if (fit < L) {

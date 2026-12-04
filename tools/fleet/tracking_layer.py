@@ -53,7 +53,8 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import safety_group as SG     # noqa: E402  (e18: the safety switches' defaults in one place)
 
-VERSION = "tracking-layer-2026-11-12e21"   # e21 (e20's open problem): the whole-camera verdict is made per camera (MIRLT_CAMERA_VERDICT per_camera): each named camera's sightings are watched on their own, and only the camera(s) the evidence implicates are refused (their sightings left out before assignment, so another camera's sighting of the robot is used); the run's searched robots widen their gate to their error shape (set_focus) and ask the detector. Before: "tracking-layer-2026-11-12e20"   # e20 (camera trust): every sighting carries its camera; each camera is checked against the robots' own motion, other cameras (a consensus) and the whole picture (camera_trust.TrustBook); a camera is refused where its own evidence says it is wrong; e19's whole-camera verdict still stands for a camera-wide fault, also counted as evidence, and a wrong-way sighting lying on another robot no longer counts toward it (its false alarm at 181 s, 11 Nov profile seed 1); a close pair that both stand apart is parted (MIRLT_PAIR_STAND_PART). MIRLT_CAMERA_TRUST=e19: the e19 layer. Before: "tracking-layer-2026-11-12e19"   # e19 (the Fable audit): the whole-camera watch (MIRLT_WHOLE_CAMERA_WATCH: most sightings outside every gate for a window -> the camera not trusted, said); an elimination beyond the robot's stated doubt needs motion proof (proof_fn, MIRLT_MOTION_PROOF). Before: "tracking-layer-2026-11-12e18b"   # e18b (the coordinator's replay of all 10 home runs, 5 Nov 14:55): the elimination counts robots in an unresolved close pass as unaccounted and refuses a spot on another robot's own pose (MIRLT_ELIM_PAIR_GUARD). e18 (Nick 12 Nov, decision 1): when two or more robots are unaccounted and a wiggle cannot tell their candidate sightings apart (none turned, both turned, or no turn on the spot is safe there), ONE robot at a time makes a short slow straight out-and-back (its length from the candidates' measured camera noise, 2-4 cm; its speed from the picture rate): the sighting that went out and came back is it (MIRLT_OUTBACK_ID=0: wiggles only, as e17). The e17 switches read through the Safety group. Before: "tracking-layer-2026-11-12e17"   # e17 (home 11 Nov: Left held 84 min 48 cm from where the camera saw it standing): observe, then trust. (a) a STEADY sighting no other robot can claim, with exactly one standing robot unaccounted for, is that robot however far from its own pose (assigned by elimination, flagged how="elimination", then on probation: revoked if it stays when the robot drives); (b) two or more unaccounted, or two unclaimed steady sightings: a wiggle of one robot, the sighting that turns (spin flag, heading change or scatter past its own standing noise) is it; (c) the gate grows with each robot's MEASURED own-vs-camera record (drift per cm, recent correction sizes; the board caps it), the e09 numbers stay as the starting guess; (4) the ML detector on demand (off: no model yet). Switches MIRLT_ELIMINATE, MIRLT_GATE_RECORD, MIRLT_ML_ON_DEMAND
+VERSION = "tracking-layer-2026-12-04e25"   # e25 (home 4 Dec): an elimination is revoked only on distance its WHEELS drove (a pose re-set while it stood is not a drive: Right's true correction was revoked 1 s after it, 07:55:14; MIRLT_REVOKE_WHEELS); two robots that START within the close distance no longer crash the close-pass check. Before: "tracking-layer-2026-11-12e21"
+VERSION_E21 = "tracking-layer-2026-11-12e21"   # e21 (e20's open problem): the whole-camera verdict is made per camera (MIRLT_CAMERA_VERDICT per_camera): each named camera's sightings are watched on their own, and only the camera(s) the evidence implicates are refused (their sightings left out before assignment, so another camera's sighting of the robot is used); the run's searched robots widen their gate to their error shape (set_focus) and ask the detector. Before: "tracking-layer-2026-11-12e20"   # e20 (camera trust): every sighting carries its camera; each camera is checked against the robots' own motion, other cameras (a consensus) and the whole picture (camera_trust.TrustBook); a camera is refused where its own evidence says it is wrong; e19's whole-camera verdict still stands for a camera-wide fault, also counted as evidence, and a wrong-way sighting lying on another robot no longer counts toward it (its false alarm at 181 s, 11 Nov profile seed 1); a close pair that both stand apart is parted (MIRLT_PAIR_STAND_PART). MIRLT_CAMERA_TRUST=e19: the e19 layer. Before: "tracking-layer-2026-11-12e19"   # e19 (the Fable audit): the whole-camera watch (MIRLT_WHOLE_CAMERA_WATCH: most sightings outside every gate for a window -> the camera not trusted, said); an elimination beyond the robot's stated doubt needs motion proof (proof_fn, MIRLT_MOTION_PROOF). Before: "tracking-layer-2026-11-12e18b"   # e18b (the coordinator's replay of all 10 home runs, 5 Nov 14:55): the elimination counts robots in an unresolved close pass as unaccounted and refuses a spot on another robot's own pose (MIRLT_ELIM_PAIR_GUARD). e18 (Nick 12 Nov, decision 1): when two or more robots are unaccounted and a wiggle cannot tell their candidate sightings apart (none turned, both turned, or no turn on the spot is safe there), ONE robot at a time makes a short slow straight out-and-back (its length from the candidates' measured camera noise, 2-4 cm; its speed from the picture rate): the sighting that went out and came back is it (MIRLT_OUTBACK_ID=0: wiggles only, as e17). The e17 switches read through the Safety group. Before: "tracking-layer-2026-11-12e17"   # e17 (home 11 Nov: Left held 84 min 48 cm from where the camera saw it standing): observe, then trust. (a) a STEADY sighting no other robot can claim, with exactly one standing robot unaccounted for, is that robot however far from its own pose (assigned by elimination, flagged how="elimination", then on probation: revoked if it stays when the robot drives); (b) two or more unaccounted, or two unclaimed steady sightings: a wiggle of one robot, the sighting that turns (spin flag, heading change or scatter past its own standing noise) is it; (c) the gate grows with each robot's MEASURED own-vs-camera record (drift per cm, recent correction sizes; the board caps it), the e09 numbers stay as the starting guess; (4) the ML detector on demand (off: no model yet). Switches MIRLT_ELIMINATE, MIRLT_GATE_RECORD, MIRLT_ML_ON_DEMAND
 VERSION_D = "tracking-layer-2026-11-07d"   # d (Nick 7 Nov): the camera watch ON by default (e10 method: 0 false alarms in 48 rehearsal runs); MIRLT_CAMERA_WATCH=0 turns it off
 VERSION_C = "tracking-layer-2026-11-07c"   # c (e10): camera watch rebuilt (averaged checkpoints, noise-aware votes)
 # b: camera watch off by default (Nick 7 Nov: off until its false alarms are understood)
@@ -63,6 +64,7 @@ SOURCES_BY_TRACKING = {"lights": ("motion", "lock", "lights"), "tags": ("tags", 
 OLD_SOURCES = {"lights": ("motion", "lights"), "tags": ("tags",), "none": ()}     # before e09 (the switch)
 ML_DETECTOR = os.environ.get("MIRLT_ML_DETECTOR", "0") == "1"     # the ML slot: OFF until measured
 IDENTITY = SG.value("MIRLT_IDENTITY")              # "wiggle" (e09) | "predict" (before)
+REVOKE_WHEELS = SG.flag("MIRLT_REVOKE_WHEELS")   # (e25, fix 7) "the spot stayed while it drove" counts wheel travel only
 CAMERA_WATCH = SG.flag("MIRLT_CAMERA_WATCH")    # the camera watch (turn directions); ON by default (Nick 7 Nov, after e10's fix: 0 false alarms in 48 runs); 0: off (e09b had it off)
 
 GATE_CM = 6.0            # as e02_multitrack.GATE_CM: a sighting this near a prediction can be that robot ...
@@ -476,6 +478,48 @@ class TrackingLayer:
             self.counts["seeds"] += 1
             self.lock_seed_fn(name, t, x, y)
 
+    def steady_spots(self, t=None, win=1.5, min_share=0.35, r_cm=None):
+        """(e25) The steady sightings of the last `win` seconds, whoever they were named: [(x, y, n)], each the mean of
+        the sightings within r_cm (half a body) of one another, seen in at least min_share of the pictures of the window
+        (and 3 of them). The run's joint assignment (freeroam_core.joint_step) reads these. min_share is CHOSEN (a
+        standing robot's lights are found in 85 % of pictures, its outline in 19 %); DOE: no (a filter against one-off
+        sightings; the assignment needs as many spots as robots anyway)."""
+        rec_ = self.__dict__.get("recent") or []
+        if not rec_:
+            return []
+        t1 = rec_[-1][0] if t is None else t
+        pts = [q for q in rec_ if q[0] >= t1 - win]
+        frames = len({round(q[0], 3) for q in pts}) or 1
+        r_cm = 4.75 if r_cm is None else r_cm
+        groups = []
+        for q in pts:
+            g = next((g for g in groups if math.hypot(q[1] - g[0] / g[2], q[2] - g[1] / g[2]) <= r_cm), None)
+            if g is None:
+                groups.append([q[1], q[2], 1, {round(q[0], 3)}])
+            else:
+                g[0] += q[1]
+                g[1] += q[2]
+                g[2] += 1
+                g[3].add(round(q[0], 3))
+        return [(g[0] / g[2], g[1] / g[2], len(g[3])) for g in groups if len(g[3]) >= max(3, min_share * frames)]
+
+    def proven(self, name, t, x, y, why="identity light"):
+        """(e25) The run proved who stands at (x, y) (its identity light, the joint assignment, a parted pair): the
+        robot's track starts there, sure; an unresolved close pass or wiggle with its name is closed (it is proven,
+        whatever the pass looked like), its elimination's probation dropped, and the lock-on seeded where it may."""
+        tr = self.T.get(name)
+        if tr is None:
+            return
+        tr.unsure = None
+        tr.elim = None
+        self.flags.pop(name, None)
+        for k in [k for k, st in self.pairs.items() if name in k and st.get("state") != "done"]:
+            self.pairs[k]["state"] = "done"
+        self.counts["proven"] = self.counts.get("proven", 0) + 1
+        self.log("tracking", dict(t=round(t, 2), robot=name, what="named by proof", x=round(float(x), 1),
+                                  y=round(float(y), 1), why=why))
+        self.seed(name, t, x, y, why)
+
     def _close_to_other(self, name, x, y, d=CLOSE_CM):
         for n, o in self.T.items():
             if n != name and o.sure is not None and math.hypot(o.sure[1] - x, o.sure[2] - y) < d:
@@ -540,6 +584,12 @@ class TrackingLayer:
         if PER_CAMERA and self.cam_bad:
             # (e21) a camera the verdict implicates is left out before assignment: another camera's sighting is used
             free = [d for d in free if d.cam not in self.cam_bad]
+        # (e25) every sighting of this picture (tags apart), kept 2 s: the run's joint assignment reads the steady ones
+        rec_ = self.__dict__.setdefault("recent", [])
+        rec_.extend((t, d.x, d.y) for d in all_dets if d.src != "tags")
+        rec_.extend((t, d.x, d.y) for d in all_dets if d.src == "tags" and d.name not in self.T)
+        if rec_ and rec_[0][0] < t - 2.0:
+            self.recent = [q for q in rec_ if q[0] >= t - 2.0]
         want = [n for n in self.names if n not in named and preds.get(n) is not None]
         claimed = set()
         if want and free:
@@ -1462,6 +1512,12 @@ class TrackingLayer:
             if o is None:
                 continue
             od = math.hypot(o[1] - e["own0"][0], o[2] - e["own0"][1])
+            if REVOKE_WHEELS:
+                # (e25, fix 7; 4 Dec 07:55:13-14: Right's correction, true, was revoked 1 s later: its pose had been SET
+                # 12.7 cm to the camera's while it stood, and that jump was read as a drive the spot did not follow)
+                # only what its wheels drove counts: its own pose's steps while it was not standing, none faster than a
+                # robot drives
+                od = self._wheel_drive(tr, e["t"], t)
             if od < ELIM_VERIFY_CM:
                 continue
             cams = [c for c in tr.cam if c[0] > e["t"] + 0.05]
@@ -1484,6 +1540,25 @@ class TrackingLayer:
             self.log("tracking", dict(t=round(t, 2), robot=n, what="elimination revoked",
                                       why="the spot at %.1f, %.1f moved %.1f cm while its own wheels drove %.1f cm: "
                                           "not it" % (e["x"], e["y"], moved, od)))
+
+    def _wheel_drive(self, tr, t0, t1):
+        """(e25, fix 7) How far its own WHEELS carried it between t0 and t1 (cm, the net displacement of the steps of
+        its own pose made while it was not standing, each no faster than a robot drives): a pose set from outside
+        (fpose) while it stands is not a drive."""
+        dx = dy = 0.0
+        prev = None
+        for q in tr.own:
+            if q[0] < t0:
+                prev = q
+                continue
+            if q[0] > t1:
+                break
+            if prev is not None and not (q[4] and prev[4]):
+                sx, sy = q[1] - prev[1], q[2] - prev[2]
+                if math.hypot(sx, sy) <= OWN_MAX_CMS * max(1e-3, q[0] - prev[0]) + 0.5:
+                    dx, dy = dx + sx, dy + sy
+            prev = q
+        return math.hypot(dx, dy)
 
     def take_revoked(self):
         o = self.revoked
@@ -1820,7 +1895,9 @@ class TrackingLayer:
             cam = [c for c in tr.cam if c[0] >= st["parted_t"] - 0.3]
             o0, o1 = self._own_at(tr, t0), self._own_at(tr, t)
             c0 = st["cam0"].get(n)
-            if not cam or o0 is None or o1 is None or c0 is None:
+            if not cam or o0 is None or o1 is None or c0 is None or (st.get("own0") or {}).get(n) is None:
+                # (e25) own0 None: the pair was already close when the run began (before its first own pose): on
+                # 66813d8 that raised a TypeError here and ended the run
                 return "unknown", "no motion to compare"
             res[n] = dict(cam=(cam[-1][1] - c0[1], cam[-1][2] - c0[2]), own=(o1[1] - st["own0"][n][1],
                                                                              o1[2] - st["own0"][n][2]))

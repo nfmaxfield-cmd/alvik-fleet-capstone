@@ -551,9 +551,17 @@ void run() {
     border::reset();           // the border's reference starts again with every step (a re-plan may drive it back in)
     report(s.id, "started", "");
     bool ok;
-    if (P("tilt_stop_deg") > 0 && tilt::now() > P("tilt_stop_deg") && !(s.type == 'D' && s.rev)) {
-      // (2026-11-05d) tilted (hung at an edge): no forward drive and no turn starts; only a straight backward drive
-      gStepStop = String("tilted ") + String(tilt::last, 1) + " deg: only a backward drive is allowed";
+    if (P("tilt_stop_deg") > 0 && tilt::now() > P("tilt_stop_deg") && !(s.type == 'D' && tilt::driveAllowed(s.rev))) {
+      // (2026-11-05d) tilted (hung at an edge): no forward drive and no turn starts; only a straight backward drive.
+      // (2026-12-04e25) with tilt_recover 1: only the straight drive away from its LOW end (tilt::driveAllowed)
+      if (P("tilt_recover") > 0) {
+        int le = tilt::lowEnd();
+        gStepStop = String("tilted ") + String(tilt::last, 1) + " deg (pitch " + String(tilt::dPitch, 1) + " roll " +
+                    String(tilt::dRoll, 1) + ", its " + (le < 0 ? "tail" : le > 0 ? "nose" : "side") +
+                    " low): only a straight drive away from its low end is allowed";
+      } else {
+        gStepStop = String("tilted ") + String(tilt::last, 1) + " deg: only a backward drive is allowed";
+      }
       ok = false;
     } else {
       ok = runStep(s);

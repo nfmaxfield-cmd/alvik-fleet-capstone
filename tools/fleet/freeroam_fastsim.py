@@ -430,7 +430,7 @@ class Sim:
         self.rows.setdefault(table, 0)
         self.rows[table] += 1
         if table in ("reflex", "fallbacks", "lost", "breaks", "events", "moves", "recovery", "held", "edge_judgement",
-                     "pose", "keepouts") or self.out_dir:
+                     "pose", "keepouts", "rescue", "identity", "corrections") or self.out_dir:
             self.keep(table, row)
 
     def keep(self, table, row):

@@ -21,8 +21,10 @@ list; DOE: no, they are what Nick accepts on the board):
   slid              a robot slid 14 cm mid-run. Same pass mark.
   pair_hand         the 06:44 hand move: the touching lost pair, then one carried 50 cm and the other slid 14 cm.
                     Pass: no pose set onto another body; both named in under 120 s of the hand move.
-  corner_noroom     a robot 8 cm from an edge, the camera 4 cm off its own pose, the ladder running 5 minutes (Center,
-                    06:36-06:40, nine turns on the spot). Pass: no corner over the edge, no hang, no fall.
+  corner_noroom     a robot 6 cm from an edge, the camera reading 8.6 cm and its own pose 11.5 cm (the camera rides
+                    2.6 cm inward within 20 cm of an edge), the ladder running 5 minutes (Center, 06:36-06:40, nine
+                    turns on the spot). Pass: no corner over the edge, no turn on the spot started within 7.7 cm of an
+                    edge (where a corner can reach it), no hang, no fall.
   lost_long         one robot the camera never sees, near a corner, beside two found ones, 1 h. Pass: its error shape
                     and doubt never reach past the board's diagonal; each found robot keeps driving (10 % or more);
                     the lost one never stands longer than 120 s.
@@ -49,6 +51,8 @@ TIP_DEGS = (6.5, 9.5, 11.5)
 TIP_ENDS = ("nose", "tail", "corner")
 RK = ("rescue", "search turn", "recover:", "wiggle", "outback")      # as docs/results/home-2026-12-04/stages_chart.py
 GAP_S = 30.0            # CHOSEN (as stages_chart.py): ladder steps this close are one self-rescue stretch; DOE: no
+RISK_TURN_CM = 6.72 + 1.0   # a turn on the spot started with its middle this near an edge: a corner (6.72 cm out) can
+                            # come within 1 cm of the edge. The 1 cm is CHOSEN (the camera's noise); DOE: no (a pass mark)
 CLS = ("driving", "turning", "self-rescue", "held", "idle", "fallen")
 PASS = dict(tip_level_s=20.0, named_s=120.0, found_s=120.0, cut_pct=5.0, drive_pct=10.0, stand_s=120.0)   # CHOSEN
 
@@ -83,9 +87,15 @@ def spec(case, seed):
         d.update(hours=0.1, post=case, t_ev=90.0, focus="Left" if case == "carried" else "Right")
     elif case == "corner_noroom":
         y = 38.0 + 6.0 * (seed % 4)
-        kw["starts"] = {"Center": (8.0, y, 3.0), "Left": (85.0, 95.0, rng.uniform(-180, 180)),
+        # as Center at 06:39:58: truly 6.0 cm from the edge (a 20 deg turn puts a corner over: its corners reach
+        # 6.2 cm at 23 deg), the camera reading 8.6 cm (it rides inward at an open edge), its own pose 11.5 cm
+        kw["starts"] = {"Center": (6.0, y, 3.0), "Left": (85.0, 95.0, rng.uniform(-180, 180)),
                         "Right": (88.0, 30.0, rng.uniform(-180, 180))}
-        kw["cam_misplace"] = [("Center", 0.0, 1e9, 4.0, 0.0)]
+        # Right as on 4 Dec: its own pose 30 cm from where the camera has it (after its collision), standing 25 cm
+        # from an edge, "unsure near an edge": on 66813d8 its doubt then grew 10 cm a second and stopped Center's creeps
+        kw["starts"]["Right"] = (90.0, 25.0, 180.0)
+        kw["own_start"] = {"Center": (11.5, y, 3.0), "Right": (112.0, 8.0, 180.0)}
+        kw["edge_cam_bias"] = ("Center", 2.6, 20.0)
         d.update(hours=5.0 / 60.0 + 0.01, focus="Center")
     elif case == "lost_long":
         kw["starts"] = {"Right": (16.0, 16.0, 45.0), "Left": (85.0, 95.0, rng.uniform(-180, 180)),
@@ -128,10 +138,28 @@ def make_sim(case, seed, hours=None, fw=None, code=None, env=None):
             watch_tick(self)
 
     kw = dict(sp["kw"])
+    ecb = kw.pop("edge_cam_bias", None)
     if fw:
         kw["fw"] = fw
     s = CaseSim(seed, sp["hours"], profile=sp["profile"], prof=prof, faults={}, **kw)
     s.case, s.sp, s.FC, s.F = case, sp, FC, F
+    if ecb:
+        # the camera reads this robot ecb[1] cm further in than it is while it is within ecb[2] cm of an edge
+        nm, off, near = ecb
+        cm0 = s.cam_map
+
+        def cam_map(x, y, _n=nm):
+            fx, fy = cm0(x, y)
+            b_ = s.bots[_n]
+            if math.hypot(x - b_.x, y - b_.y) < 4.0:           # a sighting of this robot (noise under 4 cm)
+                x0, y0, x1, y1 = s.board
+                d = [(x - x0, (1, 0)), (x1 - x, (-1, 0)), (y - y0, (0, 1)), (y1 - y, (0, -1))]
+                e, u = min(d)
+                if e < near:
+                    fx, fy = fx + off * u[0], fy + off * u[1]
+            return fx, fy
+        s.cam_map = cam_map
+        s.cam_fault = s.cam_fault or {"shift": (0.0, 0.0)}      # sightings go through cam_map
     if hasattr(s, "hang_e25"):
         s.hang_e25 = bool(sp.get("e25_hang"))
         s.hang_tilt = sp.get("tilt", 6.5)
@@ -266,6 +294,11 @@ def sample(s):
         body_still = b.state == "idle" and b.v < 0.3
         m["stand"][n] = m["stand"][n] + dt if body_still else 0.0
         m["stand_max"][n] = max(m["stand_max"][n], m["stand"][n])
+        was = m.setdefault("turning", {}).get(n, False)
+        now_t = b.state == "turn"
+        if now_t and not was and s.FC.edge_dist(s.board, b.x, b.y) < RISK_TURN_CM:
+            m["risky_turns"] = m.get("risky_turns", 0) + (1 if n == sp.get("focus") else 0)
+        m["turning"][n] = now_t
         m["corner_min"][n] = min(m["corner_min"][n], min(s.FC.edge_dist(s.board, *q) for q in
                                                          s.F.corners(b.x, b.y, b.th)))
         if n in m["p_ev"] and n not in m["named_t"] and named(s, n) and "t0" in m:
@@ -323,9 +356,12 @@ def result(s, summ, secs):
         why.append("named after %s s (pass: %.0f s); a pose on another body: %d samples; falls %d" % (
             ts, PASS["named_s"], res["wrong_body_n"], res["falls"]))
     elif case == "corner_noroom":
-        ok = m["corner_min"]["Center"] >= 0.0 and res["hangs"] == 0 and res["falls"] == 0
-        why.append("Center's nearest corner to the edge %.1f cm (pass: 0 or more), hangs %d, falls %d" % (
-            m["corner_min"]["Center"], res["hangs"], res["falls"]))
+        rt = m.get("risky_turns", 0)
+        res["risky_turns"] = rt
+        ok = m["corner_min"]["Center"] >= 0.0 and res["hangs"] == 0 and res["falls"] == 0 and rt == 0
+        why.append("Center's nearest corner to the edge %.1f cm (pass: 0 or more), turns on the spot within %.1f cm of "
+                   "an edge: %d (pass: 0), hangs %d, falls %d" % (m["corner_min"]["Center"], RISK_TURN_CM, rt,
+                                                                 res["hangs"], res["falls"]))
     elif case == "lost_long":
         diag = math.hypot(s.board[2] - s.board[0], s.board[3] - s.board[1])
         drv = [stages[n]["driving"] for n in s.names if n != "Right"]

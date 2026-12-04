@@ -138,6 +138,8 @@ Param PARAMS[] = {
   {"calib_blink_ms", 3000,  "calibration run: how long to stand still blinking its code before moving"},
   {"calib_roll_cm",   15,   "calibration run: roll this far forward and back (camera: heading and wheel distance scale), in the direction with most room it saw while spinning; shorter if there is less room"},
   {"calib_roll_min_cm", 5,  "calibration run: shortest roll worth making; with less room than this (+ safe_front_cm + calib_margin_cm) every way it does not roll"},
+  {"calib_look_share", 0.5, "calibration look (2026-12-04e25): a direction is blocked at a range only where at least this share of the front readings that way lie at or inside it (the floor reads 10-16 cm on and off); 0 = the nearest single reading, as before. Chosen; DOE: yes"},
+  {"calib_look_share_cam", 0.9, "... and where the laptop's cap covers the heading (the camera cleared it): this share (only readings that repeat in nearly every frame outvote the camera). Chosen; DOE: yes"},
   {"calib_margin_cm",  3,   "calibration run: keep this much more than safe_front_cm between the end of the roll and the nearest thing ahead"},
   {"calib_spin_r_cm",  8,   "calibration run: no spin if something is closer than this to its turning centre (corners sweep ~6.7 cm)"},
   {"calib_spin_deg", 720,   "calibration run: spin in place this far left, then back right (gyro scale, light offset, front sensor sweep: where to roll); 0 = skip"},
@@ -157,6 +159,10 @@ Param PARAMS[] = {
   {"safe_lift",        1,   "1 = stop if the robot reports being lifted (0 = off, if it false-trips)"},
   {"tilt_stop_deg",    5,   "stop driving and refuse go / turn legs when pitch or roll is this far from its level (taken at the compass check), deg (0 = off; motion.h TILT)"},
   {"tilt_ms",        300,   "the tilt must last this long, ms"},
+  // --- (2026-12-04e25) tilt recovery by the low end (motion.h tilt::driveAllowed; home 4 Dec: hung tail-out 4 min) ---
+  {"tilt_recover",     1,   "while tilted over its stop: 1 = the straight drive AWAY from its low end may start and run (tail low: forward; nose or a side low: backward); 0 = only a backward drive (firmware up to 2026-11-13e22)"},
+  {"tilt_pitch_sign", -1,   "the sign of pitch a RAISED NOSE reads: -1 (inferred from the 4 Dec run; the e25 bench check settles it) or 1"},
+  {"tilt_recover_share", 0.5, "its low end is the nose or the tail only when pitch carries at least this share of the tilt (else a side: backward only). Chosen; DOE: yes (the tilt-recovery DOE, corner-out)"},
   // --- plywood edge guard (edge.h): OFF until tools/edge_check.py has the E0c edge rows ---
   {"safe_edge",        0,   "stop before an open plywood edge while driving forward: 0 = off, 1 = line sensors, 2 = distance sensor's bottom zone, 3 = both (backing up is blind)"},
   {"edge_dir",         0,   "line cue: +1 = readings go up past an edge, -1 = down, 0 = either way (from tools/edge_check.py)"},

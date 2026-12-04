@@ -355,6 +355,28 @@ FW_E21 = "2026-11-12e21"   # (e21, 6) firmware with the derived filter (variance
 # ------------------------------------------------------------------------------------------------- e22 (Nick 13 Nov 07:03)
 SELF_RESCUE = SG.value("MIRLT_SELF_RESCUE") == "ladder"   # (e22, 1) robots never wait for a person: the recovery ladder
                         # (rescue_step); "ask": the questions, NEEDS A HAND and click requests that held a robot (e13-e21)
+# (e25, home 4 Dec: Center hung tail-out at 11.3 deg for 4 min 11 s, 166 refused rounds) the e25 switches
+TILT_LOW_END = SG.flag("MIRLT_TILT_LOW_END")     # a tilted robot first drives straight AWAY from its low end (its own pitch)
+TILT_RAISE_MEASURED = SG.value("MIRLT_TILT_RAISE") == "measured"   # the tilt stop raised to the measured hang; cap9: e08's 9 deg
+PITCH_NOSE_UP = float(SG.value("MIRLT_PITCH_SIGN"))   # a raised nose reads this sign of pitch (-1: inferred on 4 Dec; the bench check settles it)
+ROLL_LEFT_LOW = float(SG.value("MIRLT_ROLL_SIGN"))    # its LEFT side low reads this sign of roll (+1: CHOSEN, not yet observed; the bench check)
+TILT_PITCH_SHARE = 0.5   # CHOSEN: the low-end drive only when pitch carries at least this share of the tilt (a robot low
+                         # mostly to one SIDE is not freed by a straight drive). DOE: yes (the tilt-recovery DOE, corner-out)
+POSE_SET_GUARD = SG.flag("MIRLT_POSE_SET_GUARD")   # (e25, fix 1) every pose set goes through the identity guard
+ID_LIGHT = SG.flag("MIRLT_ID_LIGHT")               # (e25, D1/D2) a robot proves who it is by its lights (firmware e25: idl)
+JOINT_ID = SG.flag("MIRLT_JOINT_ID")               # (e25, fix 2) one picture's sightings assigned to the unresolved robots together
+PAIR_PART = SG.flag("MIRLT_PAIR_PART")             # (e25, D2) touching / ambiguous robots: one backs straight away, the other stands
+ID_LIGHT_MS = 1500       # CHOSEN (e25): the identity light stays on this long: about 10 pictures at the bridge's 7 a second,
+                         # over the slowest blink code's 0.5 s period three times. DOE: yes (0.5 / 1 / 1.5 / 2.5 s against
+                         # the share of asks that find the robot, on the home board, lamp on and window light)
+PUSH_MAX_CM = ES.EVENT_CM.get("felt a robot", 8.1)   # MEASURED (e21/e22: 95 % of the real runs' "felt a robot" jumps): a
+                         # parked robot moved further than another robot's bump moves one was moved by a hand
+EDGE_NO_SPOT_TURN = SG.flag("MIRLT_EDGE_NO_SPOT_TURN")   # (e25, fix 4) no turn on the spot where a corner can reach the edge
+DOUBT_BOUND = SG.value("MIRLT_DOUBT_BOUND") == "wheels"  # (e25, fix 5) doubt, shapes and ladder waits bounded (age: e24b)
+RESCUE_FAIR = SG.flag("MIRLT_RESCUE_FAIR")               # (e25, fix 5) lost robots take turns at the ladder's identity moves
+RESCUE_NUDGE_CM = 2.0    # CHOSEN (e25): the ladder's straight nudge where it may not turn: the firmware's shortest drive
+                         # (GAIN_L_CM's first). DOE: no (never-still's smallest move; the camera sees 3 sigmas of it)
+E25_FW = "2026-12-04e25"   # firmware with the low-end tilt rule, the identity light (idl) and the calibration look's repeats
 ID_GUARD = SG.flag("MIRLT_ID_GUARD")      # (e22, 2) a correction only from a sighting that is the robot's (id_check)
 FW_ESCAPE_ROBOT = SG.value("MIRLT_FW_ESCAPE") == "robot"   # (e22, 4) "pi": the robots' own escape off (fix_escape_n 0)
 import tracking_layer as _TL   # noqa: E402  (e22: the whole watch's own window, move and tolerance, reused)
@@ -944,13 +966,61 @@ class Controller:
         for n_, r_ in self.R.items():        # (e21, 1) ONE error shape per robot (error_shape), fed here, read by all
             r_.shape = ES.Shape(n_, self.trust[n_])
             r_.stage, r_.stage_t = "run", None
+        # (e25) identity proofs: the runner / simulator sets light_fn(name, seconds) -> True when the camera side will
+        # look for the spot whose lights went steady (it answers through on_light_id), spots_fn() -> the steady
+        # sightings of the last pictures [(x, y, n)], seed_fn(name, t, x, y, why): the tracking layer told a proven name
+        self.light_fn = None
+        self.spots_fn = None
+        self.seed_fn = None
+        self.light_busy_until = -1e9
+        self.pair_job = None
         self.stage_s = {}                    # (e21, 2) {stage: seconds}, all robots
         self.search_focus = {}               # (e21, 2) {robot: (x, y, reach cm)}: where the cameras and detector look
 
     # -- I/O ---------------------------------------------------------------------------------------------------
     def out(self, r, text):
+        if POSE_SET_GUARD and text.startswith("fpose ") and not self.pose_set_ok(r, text):
+            return False
         r.last_sent = self.t
         self.out_fn(r.name, text)
+        return True
+
+    def pose_set_ok(self, r, text):
+        """(e25, fix 1, Nick 4 Dec D1: EVERY pose set goes through the identity guard) The last gate before an fpose
+        leaves: a pose that moves the robot's own position by more than the camera's noise needs the spot to be this
+        robot's: named by an identity proof in the last 3 s (the guard's own yes, its light, a joint assignment, its
+        move seen, a person's click), or at least not on another robot's body. On 66813d8 fourteen places sent fpose
+        directly; one of them ("moved while parked") put Left on Right's body at 06:45:23. A refused set is logged
+        (identity.csv) and the robot's identity is proven first (id_prove)."""
+        try:
+            q = text.split()
+            x, y = float(q[1]), float(q[2])
+        except (IndexError, ValueError):
+            return True
+        if r.own is None:
+            return True
+        d = math.hypot(x - r.own[1], y - r.own[2])
+        noise = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0) * math.sqrt(2.0)
+        if d <= noise + 1.0:
+            return True
+        pr = r.__dict__.get("id_proof")
+        if pr is not None and self.t - pr[0] <= 3.0 and math.hypot(x - pr[1], y - pr[2]) <= noise + V_MAX * 3.0:
+            return True
+        for o in self.R.values():
+            if o is r or o.mode == "gone":
+                continue
+            for q2 in ((o.cam[1], o.cam[2]) if (o.cam is not None and o.lost is None and self.fresh(o)) else None,
+                       (o.own[1], o.own[2]) if (o.own is not None and o.lost is None) else None):
+                if q2 is not None and math.hypot(x - q2[0], y - q2[1]) < BODY:
+                    self.counts["pose_set_refused"] = self.counts.get("pose_set_refused", 0) + 1
+                    self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="a pose set %.0f cm away" % d,
+                                              why="refused: the spot (%.0f, %.0f) is on %s's body, and nothing has "
+                                                  "proven it is %s" % (x, y, o.name, r.name)))
+                    self.event(r, "pose set refused", "a pose set to %.0f, %.0f (%.0f cm away) is on %s's body: not "
+                               "sent; its identity is proven first" % (x, y, d, o.name))
+                    self.id_prove(r, "a pose set onto %s's body was refused" % o.name, (x, y))
+                    return False
+        return True
 
     def event(self, r, kind, text):
         self.log("events", dict(t=round(self.t, 2), robot=r.name if r else "-", kind=kind, text=text))
@@ -1251,7 +1321,13 @@ class Controller:
             if d_ > 15.0 and t - prev[0] < 0.5:
                 r.shape.anchor(t, x, y, th, r.shape.iso(), "its pose was set")    # an fpose, not motion
             else:
-                r.shape.drive(x, y, th, d_, abs(wrap180(th - prev[3])), d_ / max(1e-3, t - prev[0]) < OT.SPOT_V)
+                spot_ = d_ / max(1e-3, t - prev[0]) < OT.SPOT_V
+                if DOUBT_BOUND and spot_ and (state in ("turn", "idle") or d_ < 0.05):
+                    # (e25, fix 5; 4 Dec: Left's shape grew 0.24 cm a wiggle, 21 to 149 cm over 538 wiggles) a turn on
+                    # the spot or a standing robot's pose jitter is not distance driven: the turn's degrees count
+                    # (heading doubt), its millimetres do not
+                    d_ = 0.0
+                r.shape.drive(x, y, th, d_, abs(wrap180(th - prev[3])), spot_)
         else:
             r.shape.anchor(t, x, y, th, r.shape.base, "first pose")
         if self.blind_allow:
@@ -1536,6 +1612,8 @@ class Controller:
     def grow_bubble(self, r):
         if SHAPE and self.blind_allow and not self.ekf_live(r) and r.lost is not None:
             r.bubble = r.shape.extent()           # (e21, 1) the one shape's largest reach (circle users read this)
+            if DOUBT_BOUND:
+                r.bubble = min(r.bubble, self.board_reach(r))    # (e25, fix 5) never past the board's far corner
             return
         if self.ekf_live(r):
             # (e09, B2) the filter's own uncertainty, grown by its wheels and gyro since the camera last saw it
@@ -2175,6 +2253,7 @@ class Controller:
                 self.unc(o)
             q = self.pos(o)
             if d_ <= reach + noise or (q is not None and math.hypot(x - q[0], y - q[1]) <= 2.0 * noise + 1.0):
+                r.amb = (self.t, o.name)            # (e25, fix 2) the pair is resolved jointly (joint_step)
                 self.counts["id_refused_other"] = self.counts.get("id_refused_other", 0) + 1
                 return False, "the sighting lies inside %s's error shape too (%.0f cm from its own pose): ambiguous" % (
                     o.name, d_)
@@ -2250,6 +2329,7 @@ class Controller:
                 return False, "%.0f cm from its own pose while it stands, from a camera not trusted there: a move of " \
                     "its own must show it first" % d_own
         if inside:
+            r.id_proof = (self.t, x, y, "guard")
             return True, "inside its own error shape and no other robot's; its sightings %s" % (
                 "moved as its wheels did" if sig == "agree" else "stood as it stood")
         if sig != "agree":
@@ -2263,8 +2343,339 @@ class Controller:
                     return False, "outside its own error shape and the camera is distrusted there"
             except Exception:  # noqa: BLE001
                 return False, "outside its own error shape (the camera's trust unknown)"
+        r.id_proof = (self.t, x, y, "guard")
         return True, "outside its own error shape (%.0f cm), but its joined-up sightings moved as its own wheels did " \
             "(a shape that missed a push), on nobody else's track, from a camera not distrusted there" % d_own
+
+    # -- (e25, Nick 4 Dec, D1 / D2) identity proofs: its light, the joint assignment, parting a touching pair --------------
+    def id_prove(self, r, why, cand=None):
+        """(e25, D1) r's pose is not believed until it has proven who it is: it is treated as lost where it believes it
+        is (nobody plans on that pose, the layer looks for its sighting), and the proof starts at once: its identity
+        light where its firmware has one (about 2 s, no movement), else the ladder's check drive (the camera sees which
+        sighting moves with its wheels)."""
+        if r.mode in ("out", "gone"):
+            return
+        r.id_unproven = dict(t=self.t, why=why, cand=cand)
+        self.counts["id_prove"] = self.counts.get("id_prove", 0) + 1
+        if r.move is not None:
+            self.halt(r, "its identity is checked first")
+            self.end_move(r)
+        if r.lost is None:
+            self.start_lost(r, "%s: who it is has to be proven first" % why)
+        if not self.light_ask(r, why):
+            r.rescue_still = (self.t - self.rescue_dwell(r), r.own[1], r.own[2], r.own[3]) if r.own is not None else \
+                None                                   # the ladder's check drive next tick, not a dwell later
+
+    def light_can(self, r):
+        """Its identity light can be asked: the switch, a camera side that looks (light_fn), firmware 2026-12-04e25 or
+        newer (older firmware refuses `led` during a run and does not know `idl`: the old path, a check drive)."""
+        return bool(ID_LIGHT and self.light_fn is not None and (r.fw or "") >= E25_FW and not r.silent and
+                    r.mode not in ("out", "gone", "start"))
+
+    def light_ask(self, r, why):
+        """(e25, D1) Ask r for its identity light: both top lights steady white for ID_LIGHT_MS (`idl`, in place of its
+        blink code), while the camera side finds the one spot whose lights stopped blinking (on_light_id answers). One
+        robot at a time; it stands meanwhile (a pause for the camera, not a hold). Returns True when asked."""
+        if not self.light_can(r) or self.t < self.light_busy_until or r.__dict__.get("light_wait") is not None:
+            return False
+        if r.move is not None:
+            return False
+        win = ID_LIGHT_MS / 1000.0 + self.fix_delay(r) + 0.5
+        try:
+            if not self.light_fn(r.name, ID_LIGHT_MS / 1000.0):
+                return False
+        except Exception:  # noqa: BLE001
+            return False
+        self.out(r, "idl %d" % ID_LIGHT_MS)
+        self.light_busy_until = self.t + win
+        r.light_wait = dict(t=self.t, until=self.t + win + 1.0, why=why)
+        r.light_last = self.t
+        r.id_hold_until = max(r.__dict__.get("id_hold_until", -1e9), self.t + win)
+        self.counts["light_asked"] = self.counts.get("light_asked", 0) + 1
+        self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="identity light asked",
+                                  why="%s: its lights go steady for %.1f s, the camera finds the spot" % (
+                                      why, ID_LIGHT_MS / 1000.0)))
+        self.why_zero(r, "its identity light")
+        return True
+
+    def on_light_id(self, name, t_pic, spot, words=""):
+        """(e25, D1) The camera side's answer to light_ask: spot (x, y) where one spot's lights went steady, or None
+        (no spot did: out of view, glare, the command lost). A found spot IS that robot (no other robot's lights were
+        asked): its pose is set from it, the layer told. A robot the run believed stood on that very spot is the one
+        whose pose was wrong: it proves itself next."""
+        r = self.R.get(name)
+        if r is None:
+            return
+        r.light_wait = None
+        if spot is None:
+            self.counts["light_none"] = self.counts.get("light_none", 0) + 1
+            self.log("identity", dict(t=round(self.t, 2), robot=name, what="identity light not seen",
+                                      why=words or "no spot's lights went steady"))
+            return
+        x, y = float(spot[0]), float(spot[1])
+        self.counts["light_named"] = self.counts.get("light_named", 0) + 1
+        for o in self.R.values():
+            q = self.pos(o)
+            if o is not r and o.lost is None and q is not None and math.hypot(x - q[0], y - q[1]) < HALF and \
+                    o.mode not in ("out", "gone"):
+                self.event(o, "not its sighting", "%s's identity light is lit at %.0f, %.0f, where the run had %s: %s's "
+                           "pose was wrong" % (name, x, y, o.name, o.name))
+                self.id_prove(o, "%s's light is lit where it was believed to stand" % name)
+        self.id_proven(r, t_pic, x, y, "identity light")
+
+    def id_proven(self, r, t_pic, x, y, how):
+        """(e25) r's identity is proven for the spot (x, y): the layer is told (its track and lock start there), its pose
+        is set from the camera as a correction, and it is no longer lost."""
+        r.id_unproven = None
+        r.amb = None
+        r.id_proof = (self.t, x, y, how)
+        if self.seed_fn is not None:
+            try:
+                self.seed_fn(r.name, t_pic, x, y, how)
+            except Exception:  # noqa: BLE001
+                pass
+        self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="identity proven", why="%s at %.0f, %.0f" % (
+            how, x, y)))
+        self.correct_from_camera(r, t_pic, x, y, None, self.t, how)
+
+    def light_watch(self, r):
+        """Every tick: an identity light that was never answered is closed (the camera side did not look)."""
+        lw = r.__dict__.get("light_wait")
+        if lw is not None and self.t > lw["until"]:
+            r.light_wait = None
+            self.counts["light_none"] = self.counts.get("light_none", 0) + 1
+            self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="identity light not answered",
+                                      why="the camera side did not answer in %.1f s" % (lw["until"] - lw["t"])))
+
+    def unresolved(self, r):
+        """(e25) The run does not know who r is: lost, its identity to be proven, or its sightings refused as
+        ambiguous in the last 5 s."""
+        if r.mode in ("out", "gone", "start") or r.own is None:
+            return False
+        a = r.__dict__.get("amb")
+        return r.lost is not None or r.__dict__.get("id_unproven") is not None or (a is not None and
+                                                                                    self.t - a[0] <= 5.0)
+
+    def joint_group(self, r):
+        """(e25, fix 2; e22's open item) The unresolved robots and the steady sightings no resolved robot stands on.
+        Returns (robots, spots) when r is one of two or more unresolved robots and there are exactly as many unclaimed
+        steady sightings as unresolved robots; else (None, why)."""
+        if self.spots_fn is None:
+            return None, "no steady sightings are handed to the run"
+        U = [o for o in self.R.values() if self.unresolved(o)]
+        if r not in U:
+            return None, "it is not unresolved"
+        try:
+            S = [(float(q[0]), float(q[1])) for q in self.spots_fn()]
+        except Exception:  # noqa: BLE001
+            return None, "the steady sightings could not be read"
+        noise = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0)
+        for o in self.R.values():
+            if o in U or o.mode in ("out", "gone") or o.cam is None or not self.fresh(o):
+                continue
+            S = [q for q in S if math.hypot(q[0] - o.cam[1], q[1] - o.cam[2]) > HALF + noise]
+        if len(U) < 2 and not (len(U) == 1 and len(S) == 1 and r.__dict__.get("joint_left")):
+            return None, "it is the only unresolved robot"
+        if len(S) != len(U):
+            return None, "%d unresolved robots, %d steady sightings nobody else stands on" % (len(U), len(S))
+        return (U, S), ""
+
+    def joint_step(self, r):
+        """(e25, fix 2 and D2) One step of the joint resolution, the ladder's first rung for an unresolved robot:
+          1. the assignment of the sightings to the robots' own poses that is shortest in total; when it beats every
+             other assignment by a body width (BODY), every robot is given its sighting;
+          2. else its identity light (firmware e25): the lit spot is that robot, no motion; the last robot left takes
+             the last sighting;
+          3. else (older firmware, or the light not seen) the pair is parted: pair_part.
+        Returns the rung's words, or None (nothing to do jointly: the ladder's own rungs)."""
+        g, why = self.joint_group(r)
+        if g is None:
+            if r.__dict__.get("joint_why") != why:
+                r.joint_why = why
+                if self.unresolved(r) and "only" not in why and "not unresolved" not in why:
+                    self.rescue_skip(r, "no joint assignment: " + why)
+            return None
+        U, S = g
+        if len(U) == 1:
+            r.joint_left = None
+            self.counts["joint_last"] = self.counts.get("joint_last", 0) + 1
+            self.id_proven(r, self.t - self.fix_delay(r), S[0][0], S[0][1], "joint assignment (the last robot and the "
+                           "last sighting)")
+            return "j: the last unresolved robot takes the last steady sighting"
+        import itertools as _it
+        costs = []
+        for perm in _it.permutations(range(len(S))):
+            costs.append((sum(math.hypot(S[k][0] - u.own[1], S[k][1] - u.own[2]) for u, k in zip(U, perm)), perm))
+        costs.sort()
+        if costs[1][0] - costs[0][0] >= BODY:
+            self.counts["joint_assigned"] = self.counts.get("joint_assigned", 0) + 1
+            for u, k in zip(U, costs[0][1]):
+                self.id_proven(u, self.t - self.fix_delay(u), S[k][0], S[k][1], "joint assignment")
+            return "j: %d sightings assigned to %s together (clear by %.0f cm, a body is %.1f)" % (
+                len(S), ", ".join(u.name for u in U), costs[1][0] - costs[0][0], BODY)
+        # unclear: a physical proof. The light first (no motion)
+        for u in [r] + [o for o in U if o is not r]:
+            if self.light_can(u) and self.t - u.__dict__.get("light_last", -1e9) > 2.0 * self.rescue_dwell(u) + 3.0:
+                if self.light_ask(u, "the joint assignment is not clear by a body width (%.0f cm)" % (
+                        costs[1][0] - costs[0][0])):
+                    for o in U:
+                        o.joint_left = True
+                    return "j: %s's identity light asked (the assignment is not clear by a body width)" % u.name
+        if PAIR_PART:
+            return self.pair_part(r, U, S)
+        return None
+
+    def pair_part(self, r, U, S):
+        """(e25, Nick 4 Dec, D2) Touching or ambiguous robots with no light to ask: ONE robot drives straight away,
+        slowly, and the others stand; the sighting that moves as its wheels did is that robot, and with two robots the
+        other sighting is the other robot. Who moves and which way: nobody knows which sighting is which robot, so each
+        robot's straight drive (forward, or backward) is tried from EVERY sighting, and the one with the most room in
+        its worst case goes: room to the edge (less half a body, the camera's noise and its stop) and never toward
+        another sighting's body. Its length: what parts two bodies for the camera (PART_CM between middles), never more
+        than that worst-case room, and at least what the camera can see move (ID_MOVE_CM)."""
+        if self.pair_job is not None:
+            return None
+        noise = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0)
+        dmin = min(math.dist(a, b) for i, a in enumerate(S) for b in S[i + 1:])
+        want = max(ID_MOVE_CM + 1.0, _TL.PART_CM + 2.0 - dmin)
+        best = None
+        tried = self.__dict__.setdefault("pair_tried", {})
+        for u in U:
+            if u.move is not None or u.silent or u.own is None:
+                continue
+            h = self.heading(u)
+            fr = u.__dict__.get("front_now")
+            hd_ = math.radians(min(60.0, max(RESCUE_WIGGLE_DEG, 2.0 * self.head_sd(u))))
+            tan_hd = math.tan(hd_)
+            for rev in (False, True):
+                sg = -1.0 if rev else 1.0
+                ux, uy = sg * math.cos(math.radians(h)), sg * math.sin(math.radians(h))
+                room = 1e9
+                # the other robot, by its OWN front sensor: something right ahead (within the pair's distance) is the
+                # robot it touches, so backward is away from it; nothing ahead: forward is free as far as it reads
+                ahead = fr is not None and fr < dmin
+                for s_ in S:
+                    room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
+                    if rev and ahead:
+                        continue
+                    if not rev and fr is not None:
+                        continue
+                    for o_ in S:
+                        if o_ is s_:
+                            continue
+                        ax, ay = o_[0] - s_[0], o_[1] - s_[1]
+                        along = ax * ux + ay * uy
+                        across = abs(-ax * uy + ay * ux)
+                        # no front reading to go by: its own heading may be off (2 of its heading's sds, at least the
+                        # wiggle's 20 deg): the drive's cone, not its line, must miss every other sighting's body
+                        if along > 0 and across - along * tan_hd < BODY + noise:
+                            room = min(room, (along - BODY - noise) * math.cos(hd_))
+                        elif along <= 0 and math.hypot(ax, ay) < BODY + noise + 2.0 and -along < math.hypot(ax, ay) * \
+                                math.sin(hd_):
+                            room = min(room, 0.0)
+                if not rev and fr is not None:
+                    room = min(room, fr - 8.0)                          # its own front sensor: free this far ahead
+                L = min(want, room)
+                if L < ID_MOVE_CM:
+                    continue
+                n_tr = tried.get((u.name, rev), 0)
+                key = (-n_tr, room, 0 if rev else 1)
+                if best is None or key > best[0]:
+                    best = (key, u, rev, L, ux, uy, h, room)
+        if best is None:
+            self.rescue_skip(r, "the pair cannot be parted yet: no straight drive of %.0f cm has room from every "
+                             "sighting" % ID_MOVE_CM)
+            return None
+        _, u, rev, L, ux, uy, h, room = best
+        tried[(u.name, rev)] = tried.get((u.name, rev), 0) + 1
+        x, y = u.own[1], u.own[2]
+        ex, ey = x + L * ux, y + L * uy
+        mv = dict(kind="rescue pair part", cell=None, turn=0.0, L=L, v=3.0, t0=self.t, p0=(x, y), h0=h, h1=h,
+                  end=(ex, ey), phase="turn", n=u.n_moves + 1, drive_id=None, turn_id=None, t_drive=None, adj_scale=1.0,
+                  rev=rev)
+        mv["drive_id"] = self.send_step(u, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f %d -" % (x, y, ex, ey, h, 3.0,
+                                                                                      1 if rev else 0))
+        u.move, u.mode, u.queue = mv, "move", []
+        u.traj = Traj.stand(self.t, x, y, m=self.margin0(u) + L)
+        u.n_moves += 1
+        self.pump(u)
+        dur = L / 3.0 + 1.0 + 2.0 * self.fix_delay(u)
+        self.pair_job = dict(mover=u.name, names=[o.name for o in U], S0=list(S), L=L, d=(ux, uy), t0=self.t,
+                             until=self.t + dur, rev=rev)
+        for o in U:
+            o.id_hold_until = max(o.__dict__.get("id_hold_until", -1e9), self.t + dur)     # the others stand, watched
+            o.rescue_still = None
+        self.id_watch_until = max(self.__dict__.get("id_watch_until", -1e9), self.t + dur)
+        self.counts["pair_parts"] = self.counts.get("pair_parts", 0) + 1
+        self.event(u, "pair parted", "%s cannot be told apart by the camera: %s drives straight %s %.1f cm at 3 cm/s "
+                   "(room %.0f cm from every sighting), the other%s stand%s; the sighting that moves is %s" % (
+                       " and ".join(o.name for o in U), u.name, "backward" if rev else "forward", L, room,
+                       "s" if len(U) > 2 else "", "" if len(U) > 2 else "s", u.name))
+        return "p: %s drives straight %s %.1f cm so the camera sees which sighting it is" % (
+            u.name, "backward" if rev else "forward", L)
+
+    def ray_room(self, p, ux, uy):
+        """How far a point at p can go along (ux, uy) before the board's edge (cm)."""
+        x0, y0, x1, y1 = self.rect[:4]
+        best = 1e9
+        if ux > 1e-9:
+            best = min(best, (x1 - p[0]) / ux)
+        elif ux < -1e-9:
+            best = min(best, (x0 - p[0]) / ux)
+        if uy > 1e-9:
+            best = min(best, (y1 - p[1]) / uy)
+        elif uy < -1e-9:
+            best = min(best, (y0 - p[1]) / uy)
+        return max(0.0, best)
+
+    def pair_watch(self):
+        """(e25, D2) Every tick while a pair is being parted: once the mover's drive is over and the camera has
+        answered, the sighting that moved along its drive (at least ID_MOVE_CM and half the length driven, within the
+        motion signature's tolerance of its direction) is the mover; with two robots the sighting that stayed is the
+        other one. Nothing moved (its wheels slipped, it was blocked): said, and the next try takes another drive."""
+        J = self.pair_job
+        if J is None or self.t < J["until"]:
+            return
+        self.pair_job = None
+        u = self.R[J["mover"]]
+        try:
+            S1 = [(float(q[0]), float(q[1])) for q in self.spots_fn()]
+        except Exception:  # noqa: BLE001
+            S1 = []
+        noise = 2.45 * max(0.3, self.trust[u.name].cam_sd or 1.0)
+        tol = max(noise * math.sqrt(2.0), ID_TOL_SHARE * J["L"])
+        near = noise * math.sqrt(2.0) + 1.0
+        gone = [s0 for s0 in J["S0"] if not any(math.dist(s0, s1) <= near for s1 in S1)]     # left its spot
+        new_ = [s1 for s1 in S1 if not any(math.dist(s0, s1) <= near for s0 in J["S0"])]     # a spot not there before
+        moved = [(s0, s1) for s0 in gone for s1 in new_
+                 if max(ID_MOVE_CM, 0.5 * J["L"]) <= math.dist(s0, s1) <= J["L"] + tol]
+        if len(moved) != 1 or len(gone) != 1:
+            self.counts["pair_part_unclear"] = self.counts.get("pair_part_unclear", 0) + 1
+            self.log("identity", dict(t=round(self.t, 2), robot=u.name, what="pair part: not told apart",
+                                      why="%d sightings left their spot and %d fit its %.1f cm drive (one of each "
+                                          "needed): another drive next" % (len(gone), len(moved), J["L"])))
+            return
+        s0, s1 = moved[0]
+        self.counts["pair_part_named"] = self.counts.get("pair_part_named", 0) + 1
+        rest = [self.R[n] for n in J["names"] if n != u.name]
+        left = [q for q in J["S0"] if q is not s0 and any(math.dist(q, z) <= near for z in S1)]
+        self.id_proven(u, self.t - self.fix_delay(u), s1[0], s1[1], "pair parted (the sighting that moved with its "
+                       "wheels)")
+        # the line it drove IS its heading (the camera saw it): its own heading set from it, where it stands
+        h_cam = math.degrees(math.atan2(s1[1] - s0[1], s1[0] - s0[0])) + (180.0 if J["rev"] else 0.0)
+        if u.own is not None and math.dist(s0, s1) >= ID_MOVE_CM:
+            self.event(u, "heading from its drive", "the camera saw it drive along %.0f deg; its own heading was %.0f"
+                       % (wrap180(h_cam), self.heading(u)))
+            self.out(u, "fpose %.2f %.2f %.2f 1.0 %.1f" % (u.own[1], u.own[2], wrap180(h_cam), 2.0 * math.degrees(
+                math.atan2(noise * math.sqrt(2.0), math.dist(s0, s1)))))
+            u.head_unknown = None
+            u.turn_since_head = 0.0
+        if len(rest) == 1 and len(left) == 1:
+            self.id_proven(rest[0], self.t - self.fix_delay(rest[0]), left[0][0], left[0][1],
+                           "pair parted (the sighting that stood while %s drove)" % u.name)
+        else:
+            for o in rest:
+                o.joint_left = True
 
     def id_refused(self, r, why, words):
         """(e22, 2) A correction the identity guard held back: logged (identity.csv), said at most every 10 s."""
@@ -2366,7 +2777,18 @@ class Controller:
         plus the time it takes to be called lost (lost_after: measured gaps). A robot being identified (unaccounted):
         the identity steps first (the id pause: the layer's steady time, one wiggle watched and the fix delay:
         id_pause_s). Derived; DOE: no."""
-        d = 2.0 * self.fix_delay(r) + self.lost_after(r)
+        fd, la = self.fix_delay(r), self.lost_after(r)
+        if DOUBT_BOUND:
+            # (e25, fix 5; 4 Dec: Right, with the fewest fixes, waited 138 s between rungs while the others waited 8 s)
+            # the camera answers every robot at the same speed: the wait is the FLEET's quickest measured answer, not a
+            # lost robot's own long gaps (its gaps are long because it is lost)
+            fds = [self.fix_delay(o) for o in self.R.values() if len(o.__dict__.get("fix_ages", [])) >= 5 and
+                   o.mode not in ("out", "gone")]
+            las = [self.lost_after(o) for o in self.R.values() if o.lost is None and o.cam is not None and
+                   self.fresh(o) and o.mode not in ("out", "gone")]
+            fd = min([fd] + fds)
+            la = min([la] + las)
+        d = 2.0 * fd + la
         if self.unaccounted_why(r):
             d = max(d, self.id_pause_s(r))
         return d
@@ -2386,11 +2808,32 @@ class Controller:
         if self.t < r.__dict__.get("id_hold_until", -1e9) or self.t < (r.__dict__.get("search_hold_until") or -1e9):
             return False
         if self.unaccounted_why(r) and self.t < self.__dict__.get("id_watch_until", -1e9):
+            if RESCUE_FAIR:
+                # (e25, fix 5; 4 Dec: Left's rung every 8-14 s kept the watch open, so Right took ONE rung in its last
+                # 2 h 12 min) it queues: the robots ahead of it in the queue step first, then it does
+                q = self.__dict__.setdefault("id_queue", [])
+                if r.name not in q:
+                    q.append(r.name)
+                self.rescue_skip(r, "another robot's identity move is being watched (queued, place %d)" % (
+                    q.index(r.name) + 1))
             return False             # another robot's identity move is being watched: a moving sighting would confuse it
         hc = r.__dict__.get("hd_confirm")
         if hc is not None and hc.get("stage") == "measure":
             return False
         return True
+
+    def rescue_skip(self, r, why):
+        """(e25, fix 10) Why the ladder did not move r this tick: one row in rescue.csv when the reason changes, and at
+        most every 30 s while it stays (the 4 Dec run's waits could not be traced: nothing said why)."""
+        last = r.__dict__.get("rescue_skip_last")
+        if last is not None and last[0] == why and self.t - last[1] < 30.0:
+            return
+        r.rescue_skip_last = (why, self.t)
+        self.counts["rescue_skips"] = self.counts.get("rescue_skips", 0) + 1
+        p = self.pos(r)
+        self.log("rescue", dict(t=round(self.t, 2), robot=r.name, why=why, rung="-: not stepped", n="",
+                                x=round(p[0], 1) if p else "", y=round(p[1], 1) if p else "",
+                                lost=int(r.lost is not None), shape_cm="", room_cm=""))
 
     def rescue_watch(self, r):
         """(e22, 1) Every tick: a robot that has stood (idle, no move, its own pose unchanged) for rescue_dwell, for
@@ -2418,6 +2861,15 @@ class Controller:
             return
         if self.t - st[0] < self.rescue_dwell(r) or self.t < r.__dict__.get("rescue_next", -1e9):
             return
+        if RESCUE_FAIR:
+            q = self.__dict__.setdefault("id_queue", [])
+            q[:] = [n for n in q if self.R[n].mode not in ("out", "gone") and (self.R[n].lost is not None or
+                                                                                 self.unaccounted_why(self.R[n]))]
+            if q and q[0] != r.name and self.unaccounted_why(r):
+                self.rescue_skip(r, "%s has waited longer for its identity move: it steps first" % q[0])
+                return
+            if r.name in q:
+                q.remove(r.name)
         self.rescue_step(r, self.edge_stuck_why(r) or self.unaccounted_why(r) or (
             "lost at its blind limit" if r.lost is not None else "stood %.0f s" % (self.t - st[0])))
 
@@ -2456,8 +2908,16 @@ class Controller:
         if r.__dict__.get("unsure") is not None:
             r.busy_until = self.t
         rung = None
+        if JOINT_ID and self.unresolved(r):
+            rung = self.joint_step(r)             # (e25, fix 2) the unresolved robots and their sightings, together
+        if rung is None and r.lost is not None and self.light_can(r) and \
+                self.t - r.__dict__.get("light_last", -1e9) > 2.0 * self.rescue_dwell(r) + 3.0:
+            if self.light_ask(r, why):           # (e25, D1) a lost robot's light: named with no motion, every other rung
+                rung = "l: its identity light asked (the camera finds the spot whose lights go steady)"
         hd_unknown = bool(r.__dict__.get("head_unknown")) or self.heading_doubt(r) is not None
-        if hd_unknown:
+        if rung is not None:
+            pass
+        elif hd_unknown:
             # the layer's inward-only drive found no direction (its heading is the unknown): straight out and back along
             # whatever its heading is, only as far as its shape's room in EVERY direction allows (never worse anywhere),
             # and at least what the camera can see move (ID_MOVE_CM)
@@ -2488,6 +2948,8 @@ class Controller:
             rung = self.rescue_probe(r, p, h)
         if rung is None and BOX_ASK:
             self.ask_way_out(r, p)                     # (e22c) boxed in: the robots in its way out are asked to clear
+        if rung is None and EDGE_NO_SPOT_TURN and self.corner_can_reach(r):
+            rung = self.rescue_nudge(r, p, h, rs)       # (e25, fix 4) straight, never a turn, where a corner can reach
         if rung is None:
             turn_ok = self.can_turn_here(r) or (SHAPE and self.shape_room(r, p, None) >= 0.0)
             deg = 90.0 if turn_ok else RESCUE_WIGGLE_DEG * (1 if rs["n"] % 2 else -1)
@@ -2508,6 +2970,89 @@ class Controller:
         self.why_zero(r, "self-rescue: " + rung)
         self.rescue_note(r, "self-rescue", "%s: %s (self-rescue step %d)" % (why, rung, rs["n"]))
         return rung
+
+    def corner_can_reach(self, r):
+        """(e25, fix 4; 4 Dec 06:39:58: the ninth turn on the spot in 3 minutes, 8.6 cm from the edge by the camera with
+        its own pose 3-8 cm away, put Center's tail over) Could a corner reach the edge if r turned on the spot here?
+        The nearest edge by EVERY position the run holds for it (the camera's last accepted spot, its own pose, the
+        fused one), less the camera's noise (a lost robot: less its error shape's reach), is under the derived turning
+        clearance (half diagonal + the camera's edge bias). Derived; DOE: no."""
+        pts = [self.pos(r)]
+        if r.own is not None:
+            pts.append((r.own[1], r.own[2]))
+        if r.cam is not None:
+            pts.append((r.cam[1], r.cam[2]))
+        pts = [q for q in pts if q is not None]
+        if not pts:
+            return True
+        e = min(edge_dist(self.rect, *q) for q in pts)
+        doubt = 2.45 * (self.trust[r.name].cam_sd or 1.0) if r.lost is None else max(r.bubble, r.shape.extent() if SHAPE
+                                                                                   else 0.0)
+        return e < SR.clearance_cm(doubt, None, self.tracking, False, None)
+
+    def rescue_nudge(self, r, p, h, rs):
+        """(e25, fix 4) The ladder's last rung where a corner can reach the edge: a straight move, never a turn.
+          1. the direction BOTH the camera and its own pose call inward (a lost robot: its own pose alone), forward
+             first (its own edge guard watches the nose), as far as takes its corners clear of the edge, RESCUE_NUDGE_CM
+             at least and never more than GAIN_L_CM's longest;
+          2. neither way is inward by both (it stands along the edge): RESCUE_NUDGE_CM out and back along its heading
+             (its distance from the edge does not change), so the camera still sees it move.
+        Returns the rung's words (None: another robot's body is in the way of both: the old wiggle then)."""
+        own = (r.own[1], r.own[2]) if r.own is not None else None
+        cam = (r.cam[1], r.cam[2]) if (r.cam is not None and r.lost is None and self.fresh(r)) else None
+        hr = math.radians(h)
+        e0 = edge_dist(self.rect, *p)
+        want = SR.clearance_cm(2.45 * (self.trust[r.name].cam_sd or 1.0), None, self.tracking, False, None) - e0 + 1.0
+        L = max(RESCUE_NUDGE_CM, min(max(self.GAIN_L_CM), want))
+        for rev in (False, True):
+            if r.lost is None and cam is not None:
+                ok = self.inward_ok(own, cam, h, rev, r)
+            else:
+                ok = own is not None and SR.inward_agreed(self.rect, own, own, h, reverse=rev)
+            if not ok:
+                continue
+            sg = -1.0 if rev else 1.0
+            Lr = L if r.lost is None else RESCUE_NUDGE_CM       # lost: the shortest step (its pose is a guess)
+            ex, ey = p[0] + sg * Lr * math.cos(hr), p[1] + sg * Lr * math.sin(hr)
+            if edge_dist(self.rect, ex, ey) < e0:
+                continue
+            tr = Traj.move(self.t + 0.2, p, h if not rev else wrap180(h + 180.0), 0.0, Lr, 3.0,
+                           m0=self.margin0(r, iso_only=True))
+            if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+                continue
+            mv = dict(kind="rescue step", cell=None, turn=0.0, L=Lr, v=3.0, t0=self.t, p0=p, h0=h, h1=h, end=(ex, ey),
+                      phase="turn", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None, adj_scale=1.0, rev=rev)
+            mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f %d -" % (
+                p[0], p[1], ex, ey, h, 3.0, 1 if rev else 0))
+            r.move, r.traj, r.mode, r.queue = mv, tr, "move", []
+            r.n_moves += 1
+            self.pump(r)
+            self.counts["rescue_nudges"] = self.counts.get("rescue_nudges", 0) + 1
+            return "e: %.0f cm straight %s, inward by %s (no turn: a corner could reach the edge)" % (
+                Lr, "back" if rev else "forward", "the camera and its own pose" if (r.lost is None and cam is not None)
+                else "its own pose")
+        if any(self.pos(o) is not None and math.dist(self.pos(o), p) < 2 * HALF + RESCUE_NUDGE_CM + REFLEX_GAP
+               for o in self.others(r)):
+            return None
+        Lr = RESCUE_NUDGE_CM
+        ex, ey = p[0] + Lr * math.cos(hr), p[1] + Lr * math.sin(hr)
+        sg = 1.0
+        if edge_dist(self.rect, ex, ey) < e0 - 0.3:
+            sg, ex, ey = -1.0, p[0] - Lr * math.cos(hr), p[1] - Lr * math.sin(hr)     # the end that is not nearer the edge
+        mv = dict(kind="rescue out-and-back", cell=None, turn=0.0, L=0.0, v=3.0, t0=self.t, p0=p, h0=h, h1=h, end=p,
+                  phase="drive", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None, adj_scale=1.0, rev=False,
+                  ob_L=Lr)
+        mv["turn_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f %d -" % (p[0], p[1], ex, ey, h, 3.0,
+                                                                                      0 if sg > 0 else 1))
+        mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f %d -" % (ex, ey, p[0], p[1], h, 3.0,
+                                                                                       1 if sg > 0 else 0))
+        r.move, r.mode = mv, "move"
+        r.traj = Traj.stand(self.t, *p, m=self.margin0(r) + Lr)
+        r.n_moves += 1
+        self.pump(r)
+        self.counts["rescue_nudges"] = self.counts.get("rescue_nudges", 0) + 1
+        return "e: %.0f cm out and back along its heading (no turn: a corner could reach the edge; neither way is " \
+            "inward by both)" % Lr
 
     def rescue_probe(self, r, p, h):
         """(e22, 1a for a known heading) No move gains room or finds better ground: a short out-and-back along the
@@ -2856,7 +3401,10 @@ class Controller:
         if oa is None and r.own is not None:
             oa = r.own[1:4]
         d = math.hypot(x - oa[0], y - oa[1]) if oa else 0.0
-        if ID_GUARD and d > REACQUIRE_CM and not ("wiggle" in str(how) or "out-and-back" in str(how)):
+        proven_ = any(k in str(how) for k in ("wiggle", "out-and-back", "identity light", "joint", "pair parted"))
+        if proven_:
+            r.id_proof = (self.t, x, y, str(how))     # (e25) its identity was proven for this spot: the pose set may go
+        if ID_GUARD and d > REACQUIRE_CM and not proven_:
             ok_, w_ = self.id_check(r, t, x, y, None, "correction (%s)" % how)    # (e22, 2) is it r's sighting?
             if not ok_:
                 self.id_refused(r, "a %.0f cm correction (%s)" % (d, how), w_)
@@ -2864,7 +3412,7 @@ class Controller:
         travel = self.own_path(r, r.__dict__.get("agree_t", t - 60.0), t)
         if r.lost is not None:
             travel = max(travel, r.lost.get("drive", 0.0))
-        proven = "wiggle" in str(how) or "out-and-back" in str(how)
+        proven = proven_
         if MOTION_PROOF and not proven:
             # (e19, H4) not motion-proven: no reverse toward an edge and no gate widening until its own move confirms it
             r.corr_unconf = dict(t=self.t, how=how, d=d, drift=(d, travel, "camera correction (%s)" % how))
@@ -2922,6 +3470,11 @@ class Controller:
                        "the layer has named it all along, beyond its own filter's 6 cm gate" if how == "named far" else
                        "its sightings agreed with each other, not with its own pose: the ratchet broken" if
                        how == "consistent" else
+                       "the spot whose lights went steady when its identity light was asked" if "identity light" in
+                       str(how) else
+                       "the sightings of one picture assigned to the unresolved robots together" if "joint" in str(how)
+                       else "told apart when one of the pair backed away and the other stood" if "pair parted" in
+                       str(how) else
                        "the sighting that turned when it wiggled", d))
 
     def far_named(self, r, t, x, y, oa, src):
@@ -4152,11 +4705,31 @@ class Controller:
             # (e13b kept the fix fresh but this term still grew at 10 cm/s: 2 s without a picture = 20 cm of doubt)
             age = 0.0
         u = OB.uncertainty_cm(PLAN_M0, r.bubble if r.lost else 0.0, age, 10.0, 0.0)
+        if DOUBT_BOUND and age > 0.0 and r.cam is not None and r.lost is None:
+            # (e25, fix 5; 4 Dec: Right "unsure", no fix accepted, 10 cm of doubt a second: 213-468 cm on a 122 cm
+            # board, a whole-board obstacle that stopped Center's creeps 85 cm away) the staleness term is what its own
+            # wheels could have covered since that fix: its own path since, plus its top speed for one fix delay (the
+            # part of the path its FOLLOW rows have not shown yet). A robot whose wheels stood cannot have gone anywhere
+            trav = self.own_path(r, r.cam[0], self.t) + V_MAX * min(age, self.cam_delay_hi)
+            u = min(u, OB.uncertainty_cm(PLAN_M0, 0.0, 0.0, 10.0, 0.0) + trav)
         if self.ekf_live(r):
             u = r.fp.unc_cm(self.t)                 # (e09, B2) the filter's: staleness and blind driving inside it
         pf = r.__dict__.get("pfuse")
         # (e08, A1) its own pose vs the camera: the disagreement widens the uncertainty AT ONCE (no 2 s wait)
-        return u + (pf.unc_extra() if (pf is not None and r.lost is None) else 0.0)
+        u = u + (pf.unc_extra() if (pf is not None and r.lost is None) else 0.0)
+        if DOUBT_BOUND:
+            u = min(u, self.board_reach(r))         # (e25, fix 5) it is on the board: no doubt reaches past its far corner
+        return u
+
+    def board_reach(self, r):
+        """(e25, fix 5) The furthest a robot on the board can be from where r believes it is: the distance from its pose
+        to the board's furthest corner (a pose off the board: the board's diagonal). No doubt or error shape is larger."""
+        x0, y0, x1, y1 = self.rect[:4]
+        p = (r.own[1], r.own[2]) if r.own is not None else ((r.cam[1], r.cam[2]) if r.cam is not None else None)
+        diag = math.hypot(x1 - x0, y1 - y0)
+        if p is None:
+            return diag
+        return min(diag, max(math.hypot(p[0] - cx, p[1] - cy) for cx in (x0, x1) for cy in (y0, y1)))
 
     # -- (e08, A2) the derived edge rule on the whole swept path ----------------------------------------------------
     def need_cm(self, r, speed=None, stops_here=False, unc=None):
@@ -5098,6 +5671,11 @@ class Controller:
         import observe as OB
         w = r.__dict__.setdefault("twatch", OB.TiltWatch())
         ev = w.feed(t, roll, pitch, v_cms)
+        if w.level is not None:
+            # (e25) its signed roll and pitch from its level, the last half second: which END is low (low_end)
+            q = r.__dict__.setdefault("tilt_rp", [])
+            q.append((t, roll - w.level[0], pitch - w.level[1]))
+            del q[:-5]
         if getattr(r, "tilted", False) and w.level is not None and w.last <= w.lim and r.move is None and \
                 r.__dict__.get("recover") is not None and r.recover.get("i", 0) > 0:
             self.recovered(r, "its tilt back to %.1f deg" % w.last)        # (e08, A3)
@@ -5145,6 +5723,11 @@ class Controller:
                 r.fp.start(r.cam[0], r.cam[1], r.cam[2], r.cam[3] if r.cam[3] is not None else self.heading(r),
                            1.0, 10.0 if r.cam[3] is not None else 30.0)
         r.fp.raw(t, v_cms, w_dps, gz_dps, still, ax, front_cm, line)
+        if front_cm is not None:
+            try:
+                r.front_now = float(front_cm)       # (e25, D2) what its front sensor reads now (pair_part)
+            except (TypeError, ValueError):
+                pass
         if r.fp.started and r.fp.gh.th is None and r.own is not None:
             r.fp.gh.set(r.own[3])
         r.pc = None
@@ -5249,6 +5832,38 @@ class Controller:
         if r is None:
             return
         self.counts["parked_moved"] = self.counts.get("parked_moved", 0) + 1
+        if POSE_SET_GUARD:
+            # (e25, fix 1; 06:45:23: this rule put Left on Right's body one second after the guard had refused that very
+            # sighting) the same proof as any sighting: a move no larger than another robot's bump moves one (PUSH_MAX_CM,
+            # measured) to a spot on nobody else's body, shape or track is taken; anything else was a hand (or another
+            # robot's sighting): not believed until the robot has proven who it is (its light, else a check drive)
+            d_ = float(ev.get("d_cm", 0.0))
+            x_, y_ = float(ev["x"]), float(ev["y"])
+            why_ = None
+            noise = 2.45 * max(0.3, self.trust[r.name].cam_sd or 1.0)
+            for o in self.R.values():
+                if o is r or o.mode == "gone" or o.own is None:
+                    continue
+                dd = math.hypot(x_ - o.own[1], y_ - o.own[2])
+                reach = (o.shape.support((x_ - o.own[1]) / dd, (y_ - o.own[2]) / dd) if dd > 1e-6 else
+                         o.shape.extent()) if SHAPE else self.unc(o)
+                q = self.pos(o)
+                if dd <= reach + noise or (q is not None and math.hypot(x_ - q[0], y_ - q[1]) < BODY):
+                    why_ = "the spot is inside %s's error shape too" % o.name
+                    break
+            if why_ is None and d_ > PUSH_MAX_CM + noise:
+                why_ = "%.1f cm is further than a robot's bump moves one (%.1f cm): a hand moved it, or it is another " \
+                    "robot's sighting" % (d_, PUSH_MAX_CM)
+            if why_ is not None:
+                self.counts["parked_moved_unproven"] = self.counts.get("parked_moved_unproven", 0) + 1
+                self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="moved while parked %.1f cm" % d_,
+                                          why="not believed yet: %s" % why_))
+                self.event(r, "moved while parked", "the camera saw a sighting named %s move %.1f cm while its wheels "
+                           "stood: %s. Its pose is NOT set; it proves who it is first" % (r.name, d_, why_))
+                self.id_prove(r, "moved while parked %.1f cm" % d_, (x_, y_))
+                self.want_picture(r, "moved while parked")
+                return
+            r.id_proof = (self.t, x_, y_, "a bump's distance, on nobody else's spot")
         self.event(r, "moved while parked", "the camera saw it move %.1f cm while its wheels stood: its pose is set "
                    "from the camera" % ev.get("d_cm", 0.0))
         h = self.heading(r)
@@ -5664,6 +6279,96 @@ class Controller:
     RECOVER_RETRY_S = 20.0   # a robot that has tried everything holds this long, then tries again from the start (the
                              # camera, its tilt or a person may have changed things). Chosen; no DOE
 
+    def low_end(self, r):
+        """(e25, Nick 4 Dec, D3) Which end of r is LOW, from its own roll and pitch (the mean of its last half second):
+        (ahead, left, deg): a unit vector in its own frame toward its low end, and the tilt. None when it is level (under
+        the standing-tilt limit) or its RAW rows are older than 1 s. The low end is the end over the edge: the drive
+        that frees it goes the other way."""
+        q = [e for e in r.__dict__.get("tilt_rp", []) if self.t - e[0] <= 1.0]
+        if not q:
+            return None
+        roll = sum(e[1] for e in q) / len(q)
+        pitch = sum(e[2] for e in q) / len(q)
+        nose_up, left_low = PITCH_NOSE_UP * pitch, ROLL_LEFT_LOW * roll
+        mag = math.hypot(nose_up, left_low)
+        if mag <= SR.tilt_limits()["stand_tilt_deg"]:
+            return None
+        return (-nose_up / mag, left_low / mag, mag)
+
+    def tilt_raise(self, r):
+        """(e25, D3) The tilt stop for one recovery step: the tilt measured now + RECOVER_TILT_MARGIN_DEG (a worse tilt
+        still stops it), with no fixed cap (MIRLT_TILT_RAISE measured; cap9: never over e08's 9 deg, which refused every
+        try at the 4 Dec hang of 11.3)."""
+        lim = SR.tilt_limits()["tilt_stop_deg"]
+        dev = self.tilt_dev(r)
+        raise_to = (dev if dev is not None else lim) + SR.RECOVER_TILT_MARGIN_DEG
+        if not TILT_RAISE_MEASURED:
+            raise_to = min(SR.RECOVER_TILT_CAP, raise_to)
+        return lim, max(lim, raise_to)
+
+    def recover_keepout_ok(self, r, tr, t_ev=None):
+        """(e25, D3; 4 Dec round 1: the 8 cm forward try ended 1.0-1.4 cm short of clear of the keep-out its own tilt had
+        just placed, and of an edge-guard one) A recovery move and the keep-outs: the ones this same tilt event placed
+        (r's own, since the event began) are not counted, and it may leave any other keep-out it stands in without ending
+        clear of it, as long as it never gets closer."""
+        if not TILT_LOW_END:
+            return self.keepout_ok(r, tr)
+        t0 = (t_ev if t_ev is not None else self.t) - 1.0
+        kos = [q for q in self.keepouts if q.get("owner") != r.name and not (q.get("robot") == r.name and
+                                                                               float(q.get("t", 0.0)) >= t0)]
+        if not kos:
+            return True
+        k = np.array([(q["x"], q["y"], q["r"]) for q in kos])
+        d = np.hypot(tr.x[:, None] - k[None, :, 0], tr.y[:, None] - k[None, :, 1]) - k[None, :, 2] - tr.m[:, None] \
+            - HALF - KEEP_GAP + PLAN_M0
+        return bool(((d >= 0) | (d >= d[0][None, :] - 0.5)).all())
+
+    def recover_low_end(self, r, p, h, sc, since, fm):
+        """(e25, Nick 4 Dec, D3) The first try of every round: a straight drive AWAY from its low end, judged from its
+        own pitch (the tail low: forward; the nose low: backward), with no camera agreement needed. Skipped (said why)
+        only when pitch carries under TILT_PITCH_SHARE of the tilt, when the same try just failed here, when another
+        robot is in the way, or, in a round's first pass, when the camera AND its own pose both say that drive ends
+        nearer the edge (a contradiction is logged; from the second round on the tilt decides alone)."""
+        le = self.low_end(r)
+        if le is None:
+            return None, "its own tilt reading is level or older than 1 s"
+        if abs(le[0]) < TILT_PITCH_SHARE:
+            return None, "its low end is mostly to one side (pitch carries %.0f %% of the tilt)" % (100 * abs(le[0]))
+        fwd = le[0] < 0.0
+        sg = 1.0 if fwd else -1.0
+        hr = math.radians(h)
+        L = self.RECOVER_L * sc
+        ex, ey = p[0] + sg * L * math.cos(hr), p[1] + sg * L * math.sin(hr)
+        rc = r.recover or {}
+        own = (r.own[1], r.own[2]) if r.own is not None else None
+        cam = (r.cam[1], r.cam[2]) if (r.cam is not None and self.fresh(r) and r.lost is None) else None
+        if own is not None and cam is not None and rc.get("n", 1) <= 1:
+            outs = []
+            for q in (own, cam):
+                qe = (q[0] + sg * L * math.cos(hr), q[1] + sg * L * math.sin(hr))
+                outs.append(edge_dist(self.rect, *qe) < edge_dist(self.rect, *q) - 1.0)
+            if all(outs):
+                self.counts["tilt_low_end_contradicted"] = self.counts.get("tilt_low_end_contradicted", 0) + 1
+                return None, "its tilt says drive %s, but the camera and its own pose both say that ends nearer the " \
+                    "edge: the other tries first this round" % ("forward" if fwd else "backward")
+        if fm.same("recover:low_end", 1 if fwd else -1, L, p[0], p[1], since=since):
+            return None, "the same drive just failed here"
+        hd = h if fwd else wrap180(h + 180.0)
+        tr = Traj.move(self.t + 0.2, p, hd, 0.0, L, BACK_V, m0=self.margin0(r))
+        if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+            return None, "another robot is in the way"
+        if not self.recover_keepout_ok(r, tr, rc.get("t_ev")):
+            return None, "it would drive closer to a keep-out"
+        lim, raise_to = self.tilt_raise(r)
+        self.out(r, "set tilt_stop_deg %g" % raise_to)
+        mv = self.recover_send(r, "low_end", p, h, 0.0, L, tr, rev=not fwd, end=(ex, ey))
+        mv["restore_tilt"] = lim
+        self.counts["tilt_low_end"] = self.counts.get("tilt_low_end", 0) + 1
+        self.event(r, "tilt recovery", "its %s is low (pitch %.1f, roll %.1f deg from level): drives straight %s %.0f cm,"
+                   " away from its low end" % ("tail" if fwd else "nose", PITCH_NOSE_UP * le[0] * -le[2],
+                                               ROLL_LEFT_LOW * le[1] * le[2], "forward" if fwd else "backward", L))
+        return True, ""
+
     def tilt_dev(self, r):
         w = r.__dict__.get("twatch")
         return (w.last if (w is not None and w.level is not None) else None)
@@ -5697,8 +6402,11 @@ class Controller:
                 tries_ = SR.tilt_recovery_tries_e19(h, inward, back_in, cause=r.__dict__.get("tilt_cause"))
             else:
                 tries_ = SR.tilt_recovery_tries(h, inward, back_in)
+            if TILT_LOW_END:
+                tries_ = ["low_end"] + list(tries_)       # (e25, D3) away from its low end first, every round
             rc = dict(t0=self.t, tries=tries_, i=0, n=n_, inward=inward, back_in=back_in, trail=trail_ok,
-                      scale=SR.recover_scale(n_) if HANG_GROW else 1.0)
+                      scale=SR.recover_scale(n_) if HANG_GROW else 1.0,
+                      t_ev=(rc or {}).get("t_ev", self.t))
             r.recover = rc
             self.event(r, "tilt recovery", "tilted %s at %.1f, %.1f (%.1f cm from the edge): tries %s (backing goes "
                        "inward: %s, by %s)" % ("%.1f deg" % self.tilt_dev(r) if self.tilt_dev(r) is not None else "",
@@ -5708,12 +6416,15 @@ class Controller:
         while rc["i"] < len(rc["tries"]):
             name = rc["tries"][rc["i"]]
             rc["i"] += 1
+            r.__dict__["recover_why"] = None
             res = self.recover_move(r, name, p, h)
             if res == "hold":
                 break
             if res is None:
-                self.log("recovery", dict(t=round(self.t, 2), robot=r.name, n=rc["n"], attempt=name, result="not "
-                                          "safe from here: skipped", x=round(p[0], 1), y=round(p[1], 1),
+                why_ = r.__dict__.get("recover_why")        # (e25, fix 10) why this try was skipped
+                self.log("recovery", dict(t=round(self.t, 2), robot=r.name, n=rc["n"], attempt=name, result=(
+                    "not safe from here: skipped" + (" (%s)" % why_ if why_ else ""))[:160],
+                    x=round(p[0], 1), y=round(p[1], 1),
                                           tilt=self.tilt_dev(r) if self.tilt_dev(r) is not None else ""))
                 continue
             return
@@ -5739,11 +6450,20 @@ class Controller:
             return "hold"
         sc = float((r.recover or {}).get("scale", 1.0))          # (e19, H6) this round's growth
         since = (r.recover or {}).get("t0") if HANG_GROW else None   # (e19, H6) failures count from this round on
+        def no(why):
+            r.__dict__["recover_why"] = why          # (e25, fix 10) the reason goes into recovery.csv
+            return None
+        if name == "low_end":
+            ok_, why_ = self.recover_low_end(r, p, h, sc, since, fm)
+            return True if ok_ else no(why_)
         if name.startswith("forward"):
             return self.recover_forward(r, name, p, h, sc, since, fm)
         if name.startswith("reverse"):
             if not r.recover.get("back_in"):
-                return None
+                return no("backing does not go inward by the camera and its own pose")
+            le_ = self.low_end(r) if TILT_LOW_END else None
+            if le_ is not None and le_[0] <= -TILT_PITCH_SHARE:
+                return no("its own pitch says its tail is the low end: backing would drive it further over")
             hr = math.radians(h)
             ux, uy = math.cos(hr), math.sin(hr)
             side = {"reverse_left": 1.0, "reverse_right": -1.0}.get(name, 0.0)
@@ -5764,28 +6484,28 @@ class Controller:
                         L, (ex, ey), e1 = self.RECOVER_L + 0.5 * k, q, eq
             # inward only: it ends further in, with its body on the board (not the general room check)
             if e1 < e0 + 1.0 or e1 < HALF + 1.0 + (r.bubble if r.lost else 0.0):
-                return None
+                return no("it would not end further in with its body on the board (%.1f cm from the edge now, %.1f "
+                          "after)" % (e0, e1))
             if fm.same("recover:" + name, -1, L, p[0], p[1], since=since):
-                return None
+                return no("the same drive just failed here")
             tr = Traj.move(self.t + 0.2, p, wrap180(h + 180.0), 0.0, math.dist(p, (ex, ey)), BACK_V,
                            m0=self.margin0(r))
-            if not self.keepout_ok(r, tr) or any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC
-                                                 for o in self.others(r)):
-                return None
+            if not self.recover_keepout_ok(r, tr, r.recover.get("t_ev")):
+                return no("a keep-out is in the way")
+            if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+                return no("another robot is in the way")
             mv = self.recover_send(r, name, p, h, 0.0, math.dist(p, (ex, ey)), tr, rev=True, end=(ex, ey))
             return True
         if name.startswith("pivot"):
             sg = 1.0 if name == "pivot_left" else -1.0
             pdeg = SR.PIVOT_DEG * sc
             if fm.same("recover:" + name, 1, pdeg, p[0], p[1], since=since):
-                return None
+                return no("the same pivot just failed here")
             if any(math.dist(self.pos(o), p) < HARD_CC + 1.0 for o in self.R.values() if o is not r and
                    self.pos(o) is not None):
-                return None
-            lim = SR.tilt_limits()["tilt_stop_deg"]
-            dev = self.tilt_dev(r)
-            raise_to = min(SR.RECOVER_TILT_CAP, (dev if dev is not None else lim) + SR.RECOVER_TILT_MARGIN_DEG)
-            self.out(r, "set tilt_stop_deg %g" % max(lim, raise_to))
+                return no("another robot is within a body of it")
+            lim, raise_to = self.tilt_raise(r)
+            self.out(r, "set tilt_stop_deg %g" % raise_to)
             tr = Traj.move(self.t + 0.2, p, h, sg * pdeg, 0.0, 5.0, m0=self.margin0(r))
             mv = self.recover_send(r, name, p, h, sg * pdeg, 0.0, tr)
             mv["restore_tilt"] = lim
@@ -5804,19 +6524,25 @@ class Controller:
         L = self.RECOVER_L * sc
         ex, ey = p[0] + L * ux - side * SR.ONE_SIDE_CM * sc * uy, p[1] + L * uy + side * SR.ONE_SIDE_CM * sc * ux
         e0, e1 = edge_dist(self.rect, *p), edge_dist(self.rect, ex, ey)
+        def no(why):
+            r.__dict__["recover_why"] = why
+            return None
+        le_ = self.low_end(r) if TILT_LOW_END else None
+        if le_ is not None and le_[0] >= TILT_PITCH_SHARE:
+            return no("its own pitch says its nose is the low end: forward would drive it further over")
         if e1 < e0 + 1.0 or e1 < HALF + 1.0 + (r.bubble if r.lost else 0.0):
-            return None
+            return no("it would not end further in with its body on the board (%.1f cm from the edge now, %.1f after)"
+                      % (e0, e1))
         if fm.same("recover:" + name, 1, L, p[0], p[1], since=since):
-            return None
+            return no("the same drive just failed here")
         hd = math.degrees(math.atan2(ey - p[1], ex - p[0]))
         tr = Traj.move(self.t + 0.2, p, hd, 0.0, math.dist(p, (ex, ey)), BACK_V, m0=self.margin0(r))
-        if not self.keepout_ok(r, tr) or any(
-                clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
-            return None
-        lim = SR.tilt_limits()["tilt_stop_deg"]
-        dev = self.tilt_dev(r)
-        raise_to = min(SR.RECOVER_TILT_CAP, (dev if dev is not None else lim) + SR.RECOVER_TILT_MARGIN_DEG)
-        self.out(r, "set tilt_stop_deg %g" % max(lim, raise_to))
+        if not self.recover_keepout_ok(r, tr, (r.recover or {}).get("t_ev")):
+            return no("a keep-out is in the way")
+        if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+            return no("another robot is in the way")
+        lim, raise_to = self.tilt_raise(r)
+        self.out(r, "set tilt_stop_deg %g" % raise_to)
         mv = self.recover_send(r, name, p, h, 0.0, math.dist(p, (ex, ey)), tr, rev=False, end=(ex, ey))
         mv["restore_tilt"] = lim
         return True
@@ -5862,6 +6588,8 @@ class Controller:
         elif str(mv["kind"]).startswith("recover:forward") and (dev is None or
                                                                  dev <= SR.tilt_limits()["stand_tilt_deg"]):
             self.recovered(r, "drove forward inward (%s)" % mv["kind"][8:])     # (e19, H6)
+        elif mv["kind"] == "recover:low_end" and (dev is None or dev <= SR.tilt_limits()["stand_tilt_deg"]):
+            self.recovered(r, "drove %s, away from its low end" % ("backward" if mv.get("rev") else "forward"))
 
     def recovered(self, r, how):
         r.tilted = False
@@ -7838,6 +8566,8 @@ class Controller:
         self.camera_timing()
         if self.keepouts and int(t * 2) != int((t - 0.05) * 2):
             self.clear_keepouts()
+        if self.pair_job is not None:
+            self.pair_watch()                          # (e25, D2) a pair being parted: who moved
         self.reflex()
         self.adj_watch()
         half = int(t * 2) != int((t - 0.05) * 2)
@@ -7944,6 +8674,7 @@ class Controller:
                 self.search_end(r, "found")            # (a move that gains room ends it too: lost_limit_step)
             if plan_free:
                 self.never_still_watch(r)              # (e17, Nick 12 Nov) held robots creep, never settle at 0
+                self.light_watch(r)                    # (e25) an identity light nobody answered
                 self.rescue_watch(r)                   # (e22, 1) never wait for a person: the ladder, after a dwell
                 self.plan_done(r, pt0)
             if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.silent:
@@ -8143,6 +8874,8 @@ class Controller:
         r.place = dict(t=self.t, x=x, y=y, own=own0, how=ans.get("how", "click"))
         if SHAPE:
             r.shape.anchor(self.t, x, y, h, sig, "placed by a click")      # (e21, 1) the click's own accuracy
+        r.id_proof = (self.t, x, y, "a person's click")      # (e25) a person named this robot's spot
+        r.id_unproven = None
         self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, h, max(1.0, sig), 3.0 if ans.get("heading") is not None
                                                         else 10.0))
         if r.own is not None:

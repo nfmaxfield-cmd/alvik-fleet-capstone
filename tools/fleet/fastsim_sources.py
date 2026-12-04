@@ -82,6 +82,13 @@ class CameraSources:
                 ctl.mh_by_layer = True
                 self.layer.cam_sigma_fn = lambda cam, m: ctl.mheading.sigma_cam(
                     cam if m in ("motion", None) else "%s/%s" % (cam, m))
+        # (e25) the run's identity proofs: the steady sightings, a proven name, and the identity light's answer
+        ctl_ = sim.ctrl
+        if hasattr(ctl_, "spots_fn") and hasattr(self.layer, "steady_spots"):
+            ctl_.spots_fn = lambda: self.layer.steady_spots()
+            ctl_.seed_fn = lambda n, t, x, y, why: self.layer.proven(n, t + sim.cam_clock, x, y, why)
+            ctl_.light_fn = self.light_ask
+        self.light_q = []           # (due, name, asked at)
         self.locks = {}             # name -> dict(body, last_ok)
         self.next_t = 0.0
         self.q = []                 # (due, tf, fixes)
@@ -106,6 +113,35 @@ class CameraSources:
         else:
             self.locks.pop(name, None)
 
+    def light_ask(self, name, win_s):
+        """(e25) The camera side of the identity light: after the light's window and one picture delay, the spot whose
+        lights went steady (the true body of the robot asked, when its firmware lit them: 2026-12-04e25), with the
+        lights source's own chance (85 %; 20 % in glare) and noise; None when no spot did."""
+        s = self.sim
+        self.light_q.append((s.t + win_s + (s.cam_delay if s.cam_delay is not None else 0.3), name, s.t))
+        return True
+
+    def light_answer(self):
+        s = self.sim
+        due = [q for q in self.light_q if q[0] <= s.t]
+        if not due:
+            return
+        self.light_q = [q for q in self.light_q if q[0] > s.t]
+        for _, name, t0 in due:
+            b = s.bots[name]
+            lit = (not b.dead) and getattr(b, "idl_until", -1e9) >= t0 + 0.5 and s.in_cover(b.x, b.y) and \
+                not s.cam_gap(name, s.t)
+            p_ = P["lights_glare"] if _in(self.scene.get("glare"), b.x, b.y) else P["lights"]
+            spot = None
+            if lit and self.rng.random() < 1.0 - (1.0 - p_) ** 3:      # about ten pictures: three independent looks
+                x, y = b.x + self.rng.gauss(0, 0.5), b.y + self.rng.gauss(0, 0.5)
+                if s.cam_fault or s.cam_correct is not None:
+                    x, y = s.cam_map(x, y)
+                spot = (x, y)
+            s.ctrl.on_light_id(name, s.t - 0.2 - s.ctrl.clock, spot,
+                               "" if spot else ("its lights did not change (firmware %s)" % b.fw if not lit else
+                                                "the spot was not found in the pictures"))
+
     def wiggle(self, name, why):
         c = self.sim.ctrl
         r = c.R.get(name)
@@ -121,6 +157,8 @@ class CameraSources:
     def frame(self):
         s = self.sim
         t = s.t
+        if self.light_q:
+            self.light_answer()
         if t < self.next_t:
             self._deliver()
             return

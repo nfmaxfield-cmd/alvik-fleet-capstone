@@ -50,11 +50,13 @@ Changelog
   2026-12-04e24b the audit of e24 and the school runs of 30 Nov: MIRLT_POINT_LISTED, MIRLT_REJOIN_STALL,
                  MIRLT_STOP_CUT, MIRLT_VISIT_LIMIT_FLOOR, MIRLT_HEAD_BOUND, MIRLT_GUARD_IN_TURN, MIRLT_BLIND_KEEPOUT;
                  the words of MIRLT_TURN_HEADING, MIRLT_VEER_RULE and MIRLT_VISIT_TIME_LIMIT say what the code does now.
+  2026-12-04e25  the home free roam of 4 Dec (e25): MIRLT_TILT_LOW_END, MIRLT_TILT_RAISE, MIRLT_PITCH_SIGN,
+                 MIRLT_ROLL_SIGN (tilt recovery by the low end), and the switches listed with "e25" in their row.
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -77,6 +79,56 @@ SWITCHES = [
      "in; turned: the other way), forward tries whenever its nose points inward (the tilt stop raised for that step), and "
      "each new round of tries is longer and wider, one derived pause after the last; a failed try is remembered only "
      "within its round. e08: the fixed reverse / pivot tries, a 20 s hold, failures remembered for ever", "e19 (audit H6)"),
+    ("MIRLT_TILT_LOW_END", "1", "0", "F",
+     "(home 4 Dec: Center hung tail-out for 4 min) A tilted robot first drives straight away from its LOW end, judged "
+     "from its own pitch (tail low: forward; nose low: backward), without waiting for the camera to agree; recovery "
+     "moves do not count the keep-outs this same tilt placed and may leave a keep-out without ending clear of it. 0: "
+     "e19 (the tries need the camera's inward direction and end clear of every keep-out)", "e25"),
+    ("MIRLT_TILT_RAISE", "measured", "cap9", "F",
+     "For one recovery step the robot's tilt stop is raised to the tilt measured now + 2 deg, whatever the hang reads "
+     "(4 Dec: 11.3 deg). cap9: never above 9 deg (e08), which refused every try at a steeper hang", "e25"),
+    ("MIRLT_PITCH_SIGN", "-1", "1", "F",
+     "Which sign of pitch a RAISED NOSE reads on the robots. -1 was inferred from the 4 Dec run; the bench check in "
+     "the e25 report settles it (tip one robot nose-up by hand and read pitch). 1: the opposite", "e25"),
+    ("MIRLT_ROLL_SIGN", "1", "-1", "F",
+     "Which sign of roll a robot's LEFT side low reads. Not yet observed (chosen); the same bench check settles it. It "
+     "only matters for telling a side-low hang from an end-low one", "e25"),
+    ("MIRLT_EDGE_NO_SPOT_TURN", "1", "0", "F",
+     "(home 4 Dec: the ninth turn on the spot in 3 minutes, 8.6 cm from the edge, tipped Center) The self-rescue ladder "
+     "never turns a robot on the spot where a corner could reach the edge (the nearest edge by the camera, its own pose "
+     "and the fused pose, less the camera's noise, under the turning clearance): it drives straight the way both the "
+     "camera and its own pose call inward, or a short out-and-back along its heading. 0: e22's 20 deg wiggle", "e25"),
+    ("MIRLT_DOUBT_BOUND", "wheels", "age", "F",
+     "(home 4 Dec: doubt of 468 cm on a 122 cm board) A robot's doubt while it waits for a fix grows only by what its "
+     "own wheels drove since the last one (not 10 cm a second), no doubt or error shape reaches past the board's far "
+     "corner, a turn on the spot or a standing robot adds no driven distance to its shape, and the ladder's wait uses "
+     "the fleet's quickest measured camera answer. age: e24b (10 cm a second, unbounded; each robot's own gaps)", "e25"),
+    ("MIRLT_RESCUE_FAIR", "1", "0", "F",
+     "(home 4 Dec: Right took one ladder step in 2 h 12 min while Left stepped every 8-14 s) Lost robots take turns: "
+     "one that was held back because another robot's identity move was being watched is queued and steps before that "
+     "robot steps again. 0: e22 (whoever is free first)", "e25"),
+    ("MIRLT_REVOKE_WHEELS", "1", "0", "T",
+     "(home 4 Dec 07:55: Right's true correction was revoked one second later) 'The camera spot stayed while it drove' "
+     "counts only what the robot's wheels drove: a pose set from the camera while it stood is not a drive. 0: e17 (any "
+     "change of its own pose counts)", "e25"),
+    ("MIRLT_POSE_SET_GUARD", "1", "0", "F",
+     "(home 4 Dec 06:45:23: 'moved while parked' put Left on Right's body) Every pose set goes through the identity "
+     "guard: a parked robot the camera saw move further than another robot's bump moves one (8.1 cm, measured), or to "
+     "a spot another robot could be on, is not believed until it has proven who it is (its identity light, else a "
+     "check drive); no pose is ever set onto another robot's body. 0: e09-e24b (the camera's spot taken at once)", "e25"),
+    ("MIRLT_ID_LIGHT", "1", "0", "F",
+     "(Nick 4 Dec) A robot proves who it is by its lights: the Pi asks one robot to hold its top lights steady for 1.5 s "
+     "(firmware 2026-12-04e25, `idl`) and the camera finds the one spot that stopped blinking. No movement, about 2 s. "
+     "Robots on older firmware are found by a check drive instead. 0: never asked", "e25"),
+    ("MIRLT_JOINT_ID", "1", "0", "F",
+     "(home 4 Dec: 1,218 sightings refused as ambiguous, two robots touching for 13 min) Unresolved robots and the "
+     "steady sightings nobody else stands on are assigned together: when one assignment is shorter than every other "
+     "by a body width each robot takes its sighting; when it is not, a robot's identity light is asked, and the last "
+     "robot takes the last sighting. 0: e22 (each sighting judged alone, refused when it fits two shapes)", "e25"),
+    ("MIRLT_PAIR_PART", "1", "0", "F",
+     "(Nick 4 Dec) Touching or ambiguous robots with no identity light: the one with the most room drives straight "
+     "away slowly, never further than the room every sighting leaves to an edge, while the other stands; the sighting "
+     "that moves is that robot. 0: e22 (turns on the spot only)", "e25"),
     ("MIRLT_ASK_UNATTENDED", "0", "1", "F",
      "1: keeps asking a person when nobody answers; 0: decides by itself after 30 s", "e16"),
     # -- telling robots apart, trusting the camera -------------------------------------------------------------------
