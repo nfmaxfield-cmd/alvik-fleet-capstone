@@ -1,0 +1,71 @@
+Auto-merging tools/fleet/mission_control.html
+Auto-merging tools/fleet/sites/school-conference.json
+=== the mirror before the update (compare pi-mirror/pi-git-30nov.txt) ===
+Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration
+Merge remote-tracking branch 'origin/main'
+Jay-Sun: Visit points card can show the side camera (camera 2); log camera 2 port move
+ M tools/fleet/sites/school-conference.json
+?? tools/fleet/mission_control.html.bak-1118b
+?? tools/fleet/sites/school-conference.json.bak-1123
+
+=== step: git fetch origin ===
+(done)
+=== step: git show origin/main:tools/pi/update_pi.py > ~/update_pi.py ===
+(done)
+=== step: python3 ~/update_pi.py, cut off right after its stash ===
+UPDATE: bringing this Pi to GitHub's newest code.
+1. Closing Mission Control (it is started again at the end) ...
+   it was not open.
+2. Getting GitHub's newest code ...
+   GitHub's newest: b72030b e24b 8: page evidence (frozen server, before and after), the e24b case runner, the update rehearsal on a mirror of the school Pi (script and the Pi's own state), screenshots (index lines follow)
+   This Pi: 90bcd93 Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration; 3 commits made on this Pi; 1 changed file not committed
+3. Backing up everything that is only on this Pi ...
+   branch pi-backup-20261204-004049; folder ~/mirlt-backups/20261204-004049
+4. Putting the code on GitHub's newest ...
+   (the window closes here: the update is cut off)
+exit 129
+state after the cut: HEAD old: yes; stashes 1; site file edit in the working tree: 0
+=== step: python3 ~/update_pi.py again ===
+UPDATE: bringing this Pi to GitHub's newest code.
+1. Closing Mission Control (it is started again at the end) ...
+   it was not open.
+2. Getting GitHub's newest code ...
+   GitHub's newest: b72030b e24b 8: page evidence (frozen server, before and after), the e24b case runner, the update rehearsal on a mirror of the school Pi (script and the Pi's own state), screenshots (index lines follow)
+   This Pi: 90bcd93 Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration; 3 commits made on this Pi
+   An earlier update (20261204-004049) was interrupted before it finished: this Pi's uncommitted choices in tools/fleet/sites/school-conference.json are in its stash and are carried now.
+3. Backing up everything that is only on this Pi ...
+   branch pi-backup-20261204-004049-2; folder ~/mirlt-backups/20261204-004049
+4. Putting the code on GitHub's newest ...
+   now at: b72030b e24b 8: page evidence (frozen server, before and after), the e24b case runner, the update rehearsal on a mirror of the school Pi (script and the Pi's own state), screenshots (index lines follow)
+5. Carrying this Pi's own choices out of the edited site file (into the Pi's own file) ...
+   kept on this Pi: capture.fps = 15 (~/.config/mirlt/sites/school-conference/site_local.json)
+   (the capture rate is now set by hand on this Pi. For the rate that follows the Pi's measured load instead: ./run-fleet-pi.sh local unset capture.fps)
+   cameras.side.use: GitHub's file now says the same as this Pi did: nothing to keep
+6. Checking the result ...
+   the site file loads: ok
+   the programs compile: ok
+   the Safety group reads: ok
+   the launcher script is whole: ok
+
+PASS: this Pi is on GitHub's newest code (b72030b e24b 8: page evidence (frozen server, before and after), the e24b case runner, the update rehearsal on a mirror of the school Pi (script and the Pi's own state), screenshots (index lines follow)).
+3 commits made on this Pi are not on GitHub; they are kept on the branch pi-backup-20261204-004049-2:
+  90bcd93 Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration (Jay-Sun)
+  762c656 Jay-Sun: Visit points card can show the side camera (camera 2); log camera 2 port move (Jay-Sun)
+  3ea4ed8 Jay-Sun: turn camera 2 (side) back on at the school site for two-camera tracking (Jay-Sun)
+  kept: the Pi's commits: branch pi-backup-20261204-004049-2 (look: git log pi-backup-20261204-004049-2)
+  kept: copies and patches: ~/mirlt-backups/20261204-004049
+  kept: this Pi's own choices: ~/.config/mirlt/sites/school-conference/site_local.json
+  left where they were (not part of the code): tools/fleet/mission_control.html.bak-1118b, tools/fleet/sites/school-conference.json.bak-1123
+Nothing was deleted. To put the Pi back as it was before this update: git reset --hard pi-backup-20261204-004049-2
+exit 0
+=== checks ===
+HEAD == GitHub's newest: yes
+HEAD == the Pi's old HEAD: no
+backup branch pi-backup-20261204-004049 holds the Pi's old HEAD: yes; Jay-Sun's commits on it: 3
+stashes: 1   tracked changes in the working tree: []
+the edited site file, byte-identical in the backup folder: yes
+loose .bak files in place and unchanged: yes
+the Pi's camera names file untouched: yes
+site_local.json: {"capture.fps":15}
+  capture.fps = 15.0
+Camera 2 (side): ON. Capture rate: 15 a second (set by hand on this Pi (site_local.json)).

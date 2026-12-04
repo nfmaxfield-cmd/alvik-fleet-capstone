@@ -1,0 +1,27 @@
+Auto-merging tools/fleet/mission_control.html
+Auto-merging tools/fleet/sites/school-conference.json
+=== the mirror before the update (compare pi-mirror/pi-git-30nov.txt) ===
+Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration
+Merge remote-tracking branch 'origin/main'
+Jay-Sun: Visit points card can show the side camera (camera 2); log camera 2 port move
+ M tools/fleet/sites/school-conference.json
+?? tools/fleet/mission_control.html.bak-1118b
+?? tools/fleet/sites/school-conference.json.bak-1123
+
+=== step: git fetch origin ===
+(done)
+=== step: git show origin/main:tools/pi/update_pi.py > ~/update_pi.py ===
+(done)
+=== step: python3 ~/update_pi.py with Mission Control's port open and nothing answering ===
+UPDATE: bringing this Pi to GitHub's newest code.
+
+FAIL: Mission Control is open but did not answer in 3 tries, so it cannot be told whether a run is going. Nothing was changed.
+What to do: if a run is going, stop it (the red STOP button in Mission Control, or type ./run-fleet-pi.sh stopall) or wait for it to end; then type python3 ~/update_pi.py again.
+exit 1
+=== checks ===
+HEAD == GitHub's newest: NO
+HEAD == the Pi's old HEAD: yes
+stashes: 0   tracked changes in the working tree: [ M tools/fleet/sites/school-conference.json;]
+loose .bak files in place and unchanged: yes
+the Pi's camera names file untouched: yes
+site_local.json: 

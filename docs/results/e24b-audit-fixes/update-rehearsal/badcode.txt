@@ -1,0 +1,52 @@
+Auto-merging tools/fleet/mission_control.html
+Auto-merging tools/fleet/sites/school-conference.json
+=== the mirror before the update (compare pi-mirror/pi-git-30nov.txt) ===
+Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration
+Merge remote-tracking branch 'origin/main'
+Jay-Sun: Visit points card can show the side camera (camera 2); log camera 2 port move
+ M tools/fleet/sites/school-conference.json
+?? tools/fleet/mission_control.html.bak-1118b
+?? tools/fleet/sites/school-conference.json.bak-1123
+
+=== step: git fetch origin ===
+(done)
+=== step: git show origin/main:tools/pi/update_pi.py > ~/update_pi.py ===
+(done)
+=== step: python3 ~/update_pi.py when GitHub's newest code does not compile ===
+UPDATE: bringing this Pi to GitHub's newest code.
+1. Closing Mission Control (it is started again at the end) ...
+   it was not open.
+2. Getting GitHub's newest code ...
+   GitHub's newest: bf016bc a commit that does not compile
+   This Pi: 07fe735 Jay-Sun: school site capture 15 -> 10 fps; log Alvik 4 recalibration; 3 commits made on this Pi; 1 changed file not committed
+3. Backing up everything that is only on this Pi ...
+   branch pi-backup-20261204-004116; folder ~/mirlt-backups/20261204-004116
+4. Putting the code on GitHub's newest ...
+   now at: bf016bc a commit that does not compile
+5. Carrying this Pi's own choices out of the edited site file (into the Pi's own file) ...
+   (tools/fleet/sites/school-conference.json: its edits could not be read as choices (invalid syntax (sites.py, line 662)); the file itself is in the backup)
+6. Checking the result ...
+   the site file loads: NOT OK (File "/home/claude/work/e24b/upd/badcode/pi/tools/fleet/sites.py", line 662
+    def broken(:
+               ^
+SyntaxError: invalid syntax)
+   the programs compile: NOT OK (SyntaxError: invalid syntax)
+   the Safety group reads: ok
+   the launcher script is whole: ok
+
+FAIL: the new code did not pass its checks (the site file loads, the programs compile). The Pi was put back exactly as it was before the update.
+What to do: send Nick the lines above; the Pi runs as before meanwhile.
+  kept: the Pi's commits: branch pi-backup-20261204-004116 (look: git log pi-backup-20261204-004116)
+  kept: copies and patches: ~/mirlt-backups/20261204-004116
+  kept: the uncommitted changes are back in their files (the stash was put back)
+exit 1
+=== checks ===
+HEAD == GitHub's newest: NO
+HEAD == the Pi's old HEAD: yes
+backup branch pi-backup-20261204-004116 holds the Pi's old HEAD: yes; Jay-Sun's commits on it: 3
+stashes: 0   tracked changes in the working tree: [ M tools/fleet/sites/school-conference.json;]
+the edited site file, byte-identical in the backup folder: yes
+loose .bak files in place and unchanged: yes
+the Pi's camera names file untouched: yes
+site_local.json: 
+the uncommitted edit is back in its file: yes
