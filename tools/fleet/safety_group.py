@@ -482,6 +482,13 @@ SWITCHES = [
      "less than its asked time is written as cut (stops.csv cut = 1, a line in the end card) and made again at the "
      "end of the list. credit: what was left of the stop is credited, as before e24b (30 Nov run 5: six 30 s stops "
      "credited on 0.1 s records after the robot had crept up to 6 cm while held)", "e24b"),
+    ("MIRLT_VISIT_LIMIT_FLOOR", "typed", "plan", "M",
+     "A Visit points run's time limit is the larger of the plan's own (4 times its first plan) and the limit asked "
+     "for (900 s from Mission Control), and past it the run goes on while points can still be reached and the "
+     "robots are getting on (a point reached or a step finished within 4 times the plan's time per point); the "
+     "line said about it names what ends the run, not a time that later plans move (30 Nov run 4 said 1320 s at "
+     "most and ended at 1668 s). plan: 4 times the plan alone, as e24 (a 4 + 4 list had 348 s where it had 900 s "
+     "before)", "e24b"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

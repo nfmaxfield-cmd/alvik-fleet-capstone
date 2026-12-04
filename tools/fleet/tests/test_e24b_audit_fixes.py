@@ -249,3 +249,49 @@ def test_a_stop_that_lasted_a_tenth_of_a_second_is_written_as_cut_and_not_counte
 def json_line(d):
     import json
     return json.dumps(d) + "\n"
+
+
+# ============================================================ N12 and audit finding 5: the time limit
+def test_the_visit_points_limit_is_the_larger_of_the_plans_and_the_one_asked_for_and_never_cuts_a_run_that_gets_on():
+    """Audit: e24 gave a 4 + 4 list (87 s plan) 348 s where it had 900 s before. 30 Nov run 4 said "goes on to 1320 s
+    at most" and ended at 1668 s."""
+    assert SG.DEFAULT["MIRLT_VISIT_LIMIT_FLOOR"] == "typed" and SG.OLD["MIRLT_VISIT_LIMIT_FLOOR"] == "plan"
+    c = T._ledger_coord({"Alpha": ["P01", "P02"], "Bravo": ["P21", "P22"]})
+    c.first_makespan = 87.0
+    c.t_run = RP.now() - 1000.0                                  # 1000 s in: past both limits
+    lim, quiet = RP.Coordinator.visit_limit_s(c)
+    assert lim == 348.0 and quiet == 87.0
+    # nothing has moved on since the start: the limit is the typed 900 s, not 348 s
+    assert RP.Coordinator.deadline(c, 900.0) == c.t_run + 900.0
+    said = [w for w in c.said if "time limit for this run" in w]
+    assert len(said) == 1 and "900 s" in said[0] and "larger" in said[0] and "at most" not in said[0]
+    # a step finished 10 s ago and points are left: the run goes on (until nothing has moved on for `quiet`)
+    c.bots["Alpha"].stat[0].update(status="done", t_done=RP.now() - 10.0)
+    d = RP.Coordinator.deadline(c, 900.0)
+    assert RP.now() + quiet - 11.0 < d < RP.now() + quiet - 9.0
+    over = [w for w in c.said if "is passed" in w]
+    assert len(over) == 1 and "ends when nothing has moved on for 87 s" in over[0] and "at most" not in over[0]
+    assert [k["points_left"] for ev, k in c.logged if ev == "visit_time_limit_passed"] == [4]
+    # every point reached: nothing left to wait for
+    for n, pts in (("Alpha", ["P01", "P02"]), ("Bravo", ["P21", "P22"])):
+        T._done(c, n, credit=pts)
+    assert RP.Coordinator.visit_points_left(c) == []
+    assert RP.Coordinator.deadline(c, 900.0) == c.t_run + 900.0
+
+
+def test_the_at_most_line_of_a_run_without_a_points_list_is_said_again_when_a_new_plan_moves_it():
+    from test_keep_going import coord, production_plan
+    mm, plan = production_plan()
+    c = coord(mm, plan)
+    c.ledger = {}
+    c.t_run = RP.now() - 150.0
+    c.plan_start = c.t_run + 90.0
+    c.plan["summary"]["makespan_s"] = 60.0
+    d1 = c.deadline(100.0)
+    c.plan["summary"]["makespan_s"] = 75.0                        # a new plan ends 15 s later
+    d2 = c.deadline(100.0)
+    c.deadline(100.0)
+    lines = [w for w in c.said if "goes on to" in w]             # (carry_on says its line too)
+    assert d2 == d1 + 15.0 and len(lines) == 2
+    assert "270 s for now" in lines[0] and "285 s for now" in lines[1] and all("never past 300 s" in w for w in lines)
+    assert [k["to_s"] for ev, k in c.logged if ev == "time_limit_moved"] == [285.0]

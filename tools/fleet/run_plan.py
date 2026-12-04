@@ -3526,30 +3526,78 @@ class Coordinator:
             return None
         return self.VISIT_LIMIT_X * first, self.VISIT_LIMIT_X * first / asked
 
+    def visit_progress_t(self):
+        """(e24b) When this run last made progress: a point reached, or a step finished by a robot that is running."""
+        ts = [float(r.get("t_abs") or 0.0) for r in self.__dict__.get("points", [])] + [self.t_run]
+        ts += [float(st.get("t_done") or 0.0) for n in self.names for st in self.bots[n].stat]
+        return max(ts)
+
+    def visit_points_left(self):
+        """(e24b) Points not reached that a robot can still get: in a running or held robot's list, or waiting for
+        their one retry."""
+        try:
+            L = self.__dict__.get("ledger") or {}
+            return [lab for lab, w in self.ledger_open().items()
+                    if w != "gone" or (POINT_RETRY and L[lab]["tries"] < self.POINT_RETRIES)]
+        except Exception:  # noqa: BLE001
+            return []
+
     def deadline(self, timeout_s):
         vl = self.visit_limit_s()
         if vl is not None:
-            # the limit follows the plan (4 x its length, not a typed 900 s), and while points are still being reached
-            # it does not end the run: past the limit the run ends only after as long without a newly reached point as
-            # 4 x the plan's own time per point
             lim, quiet = vl
-            last_pt = max([float(r.get("t_abs") or 0.0) for r in self.__dict__.get("points", [])] + [self.t_run])
-            d = max(self.t_run + lim, last_pt + quiet)
+            floor_on = SG.value("MIRLT_VISIT_LIMIT_FLOOR") != "plan"
+            if floor_on:
+                # (e24b; the audit's finding 5 and 30 Nov N12; Claude's default until Nick answers) the limit is the
+                # LARGER of the plan's (4 x its length) and the typed one (900 s from Mission Control: e24 gave a
+                # 4 + 4 list 348 s where it had 900 s before), and past it the run never ends while points can still
+                # be reached and the robots are getting on (a point reached or a step finished within `quiet`)
+                lim = max(lim, float(timeout_s or 0.0))
+                last = self.visit_progress_t()
+                d = max(self.t_run + lim, last + quiet) if self.visit_points_left() else self.t_run + lim
+                words = "time limit for this run: %.0f s (the larger of %.0f times the plan's %.0f s and the %.0f s " \
+                        "asked for). Past it the run goes on while points are still being reached or steps " \
+                        "finished, and ends once nothing has moved on for %.0f s" % (
+                            lim, self.VISIT_LIMIT_X, vl[0] / self.VISIT_LIMIT_X, float(timeout_s or 0.0), quiet)
+            else:
+                # e24 (MIRLT_VISIT_LIMIT_FLOOR=plan): 4 x the plan; past it, ends after `quiet` with no new point
+                last_pt = max([float(r.get("t_abs") or 0.0) for r in self.__dict__.get("points", [])] + [self.t_run])
+                d = max(self.t_run + lim, last_pt + quiet)
+                words = "time limit for this run: %.0f s (%.0f times the plan's %.0f s); after that it ends once no " \
+                        "new point has been reached for %.0f s" % (lim, self.VISIT_LIMIT_X, lim / self.VISIT_LIMIT_X,
+                                                                     quiet)
             if not getattr(self, "_vlimit_said", False):
                 self._vlimit_said = True
-                self.log("visit_time_limit", limit_s=round(lim, 1), quiet_s=round(quiet, 1), asked_timeout_s=timeout_s)
-                self.say("time limit for this run: %.0f s (%.0f times the plan's %.0f s); after that it ends once no "
-                         "new point has been reached for %.0f s" % (lim, self.VISIT_LIMIT_X, lim / self.VISIT_LIMIT_X,
-                                                                     quiet))
+                self.log("visit_time_limit", limit_s=round(lim, 1), quiet_s=round(quiet, 1), asked_timeout_s=timeout_s,
+                         rule="larger of plan and asked" if floor_on else "plan")
+                self.say(words)
+            if floor_on and now() > self.t_run + lim and d > now() and not getattr(self, "_vlimit_over_said", False):
+                # (N12) said when the limit is passed, and it says what will end the run: no fixed "at most" time
+                self._vlimit_over_said = True
+                self.log("visit_time_limit_passed", limit_s=round(lim, 1), quiet_s=round(quiet, 1),
+                         points_left=len(self.visit_points_left()))
+                self.say("the time limit (%.0f s) is passed with %d point(s) still to reach and the robots getting "
+                         "on: the run goes on, and ends when nothing has moved on for %.0f s (or when you press "
+                         "Stop)" % (lim, len(self.visit_points_left()), quiet))
             return d
         if not self.keep_going():
             return self.t_run + timeout_s
         end = (self.plan_start or self.t_run) + float(self.plan.get("summary", {}).get("makespan_s") or 0.0)
         d = min(self.t_run + self.DEADLINE_MAX_X * timeout_s, max(self.t_run + timeout_s, end + self.DEADLINE_TAIL_S))
-        if d > self.t_run + timeout_s and not getattr(self, "_deadline_said", False) and now() > self.t_run + timeout_s:
-            self._deadline_said = True
-            self.carry_on("time_limit", None, "the time limit (%.0f s) is reached but the newest plan ends later: "
-                          "the run goes on to %.0f s at most" % (timeout_s, d - self.t_run))
+        if d > self.t_run + timeout_s and now() > self.t_run + timeout_s and \
+                abs(d - getattr(self, "_deadline_said_d", -1e9)) > 1.0:
+            # (e24b, N12; 30 Nov run 4 said "goes on to 1320 s at most" once and ended at 1668 s) every later plan
+            # moves this end: it is said again each time it moves, with the one number that really is the most
+            first = not getattr(self, "_deadline_said", False)
+            self._deadline_said, self._deadline_said_d = True, d
+            words = "the time limit (%.0f s) is reached but the newest plan ends later: the run goes on to %.0f s " \
+                    "for now (the newest plan's end + %.0f s; each new plan moves it), and never past %.0f s" % (
+                        timeout_s, d - self.t_run, self.DEADLINE_TAIL_S, self.DEADLINE_MAX_X * timeout_s)
+            if first:
+                self.carry_on("time_limit", None, words)
+            else:
+                self.log("time_limit_moved", to_s=round(d - self.t_run, 1))
+                self.say(words)
         return d
 
     def gap_fix_on(self):
@@ -6306,7 +6354,15 @@ class Coordinator:
                 self.write_live(final=True)
                 break
             if now() > self.deadline(timeout_s):
-                self.say("timed out; stopping everyone")
+                vl_ = self.visit_limit_s()
+                if vl_ is not None and SG.value("MIRLT_VISIT_LIMIT_FLOOR") != "plan":
+                    left_ = self.visit_points_left()
+                    self.say("timed out; stopping everyone (the time limit is passed and %s)" % (
+                        "nothing has moved on for %.0f s, with %d point(s) not reached" % (
+                            now() - self.visit_progress_t(), len(left_)) if left_ else "no point is left that a "
+                        "robot can still reach"))
+                else:
+                    self.say("timed out; stopping everyone")
                 self.halt_all()
                 self.abort = "timeout"
                 break
