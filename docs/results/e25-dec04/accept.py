@@ -178,7 +178,10 @@ def main():
     fig.savefig(os.path.join(HERE, "cases_recover.png"), dpi=120)
     plt.close(fig)
     # 3. the 4 h stand-in, before / after
-    ro = {k: (data[k].get("roam") or [None])[0] for k in ("before", "after-fw1105d")}
+    ro = {"before": (data["before"].get("roam") or [None])[0]}
+    hb = ro["before"]["hours"] if ro["before"] else None     # the after roam of the same length as the before one
+    ro["after-fw1105d"] = next((r for r in data["after-fw1105d"].get("roam", []) if hb and abs(r["hours"] - hb) < 0.01),
+                               None)
     if all(ro.values()):
         fig, axs = plt.subplots(2, 1, figsize=(11, 5.2), sharex=True, gridspec_kw={"hspace": 0.45})
         for a, (k, t) in zip(axs, (("before", "Before (66813d8)"), ("after-fw1105d", "After (e25)"))):
