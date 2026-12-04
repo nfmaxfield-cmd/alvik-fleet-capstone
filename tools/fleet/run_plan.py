@@ -68,6 +68,7 @@ EDGE_SLOW_END = SG.flag("MIRLT_EDGE_SLOW_END")                 # the last part o
 VEER_AT_POINT_STAND = SG.value("MIRLT_VEER_AT_POINT") != "recover"   # (e23) no early turn-back for a robot standing in its dwell
 VEER_REACH = SG.value("MIRLT_VEER_RULE") != "ahead"            # (e24, Nick D1) a driving robot turns back only when its doubt could reach the edge; slow till then
 BLIND_STANDING_STAY = SG.value("MIRLT_BLIND_STANDING") != "act"   # (e24, Nick D2) a standing robot stays put on a picture stall, anywhere
+POINT_LISTED_UNDONE = SG.value("MIRLT_POINT_LISTED") != "order"   # (e24b, audit 2) a point is "listed" only while its steps are not done
 POINT_RETRY = SG.value("MIRLT_POINT_RETRY") != "off"           # (e24, Nick D3) a missed point is tried once more at the end of the list
 HELD_POINTS_WAIT = SG.value("MIRLT_HELD_POINTS") != "reassign"  # (e24, Q-c) with a list per robot, a held robot's points wait for it
 REJOIN_NO_CAP = SG.value("MIRLT_REJOIN_CAP") != "ten"          # (e24) never give up on a robot: no cap on its rejoins
@@ -3570,12 +3571,43 @@ class Coordinator:
         return getattr(self.args, "dedupe_points", "on") != "off"
 
     def listed_labels(self, n):
-        """The production point labels in robot n's plan (its visit order and its pending work)."""
+        """The production point labels robot n still has to drive: in its visit order with steps not done yet (or not
+        planned yet), in its pending work, or beyond the plan ("later").
+        (e24b, audit finding 2) A point whose steps are all done is no longer "listed": before, a stop that was NOT
+        REACHED stayed in the visit order and so counted as listed until a re-plan happened to rewrite the list: it
+        got no line and no retry (23 Nov run 16 P26, 30 Nov P26 and P04). MIRLT_POINT_LISTED=order: as e24."""
         entry = self.plan["robots"].get(n) or {}
-        return {str(v.get("label")) for v in (entry.get("visit_order") or []) + list((entry.get("pending") or {})
-                                                                                   .get("visits") or []) +
-                list(entry.get("later") or [])
-                if isinstance(v, dict) and str(v.get("label", "")).startswith("point ")}
+        rest = list((entry.get("pending") or {}).get("visits") or []) + list(entry.get("later") or [])
+        out = {str(v.get("label")) for v in rest
+               if isinstance(v, dict) and str(v.get("label", "")).startswith("point ")}
+        vo = [v for v in entry.get("visit_order") or [] if v != "park"]
+        b = getattr(self, "bots", {}).get(n)
+        stat = list(getattr(b, "stat", None) or [])
+        try:
+            steps = list(self.steps(n))
+        except Exception:  # noqa: BLE001
+            steps = list(entry.get("steps") or [])
+        if not POINT_LISTED_UNDONE or not steps or len(stat) != len(steps):
+            # the old way; also a list whose steps are not installed yet (a plan being switched): everything counts
+            return out | {str(v.get("label")) for v in vo
+                          if isinstance(v, dict) and str(v.get("label", "")).startswith("point ")}
+        off = int(entry.get("task_offset") or 0)
+        by_task = {}                           # (visit order index, the step's label) -> [done?, ...]
+        for st, stp in zip(stat, steps):
+            if stp.get("task") is not None and stp.get("label"):
+                by_task.setdefault((max(int(stp["task"]), off) - off, str(stp["label"])), []).append(
+                    st["status"] == "done")
+        for j, v in enumerate(vo):
+            if not isinstance(v, dict):
+                continue
+            lab = str(v.get("label", ""))
+            pt = lab if lab.startswith("point ") else lab[3:] if lab.startswith("at point ") else None
+            if pt is None:
+                continue
+            flags = by_task.get((j, lab))
+            if flags is None or not all(flags):
+                out.add(pt)                    # not planned into steps yet (just inserted), or its step is not done
+        return out
 
     def insert_visits(self, n, items):
         """Production items into robot n's list, before its trip home (a finished robot gets them as pending work)."""

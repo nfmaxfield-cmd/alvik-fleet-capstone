@@ -463,6 +463,12 @@ SWITCHES = [
      "and the two answers are averaged before one is used and remembered. 0: the first answer is used as measured, "
      "as before e24 (a simulator run on the school stand-in took +67 deg for a tag at +90 and missed three "
      "points).", "e24"),
+    # -- e24b (the audit of e24 and the 30 Nov school runs) ----------------------------------------------------------
+    ("MIRLT_POINT_LISTED", "undone", "order", "M",
+     "Visit points: a point counts as still in a robot's list only while its steps are not done. A stop that was "
+     "driven and not counted (the robot stood too far from the point) therefore gets its line and its one retry at "
+     "the end of the list even when no new plan was made afterwards (23 Nov run 16 P26, 30 Nov P26 and P04). "
+     "order: every point in the visit order counts, driven or not, as e24 (such a point got no line and no retry)", "e24b"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
