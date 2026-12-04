@@ -71,9 +71,68 @@ The page with the server frozen and STOP pressed: the red band and the bar both 
 Before = e24 (`453e81c`), after = this build (`2dcb259`, the code as acceptance started), on the school stand-in
 (`school23`), two robots, 10 cm/s, one simulator run at a time.
 
-*(The acceptance runs are still going as this version is pushed; the table comes with the next push.)*
+| Case | Seed | Code | Points reached of asked | Last line | Run time (s) | Re-plans | Times held out | Held again for "nothing moved on" | Stops not at the point / tried again | Short stops credited | Heading checks: waited / corrected | Nearest keep-out / edge (cm) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 + 4 points, a list per robot | 5 | before | 8 of 8 | done | 88 | 0 | 0 | 0 | 0 / 0 | 0 | 11: 0 / 0 | 12.7 / 13.5 |
+| 4 + 4 points, a list per robot | 5 | after | 8 of 8 | done | 89 | 0 | 0 | 0 | 0 / 0 | 0 | 12: 3 / 0 | 12.8 / 13.4 |
+| 20 + 20 points, a list per robot | 5 | before | 40 of 40 | done | 322 | 0 | 0 | 0 | 0 / 0 | 0 | 41: 3 / 0 | 12.0 / 13.4 |
+| 20 + 20 points, a list per robot | 5 | after | 40 of 40 | done | 353 | 17 | 1 | 0 | 0 / 0 | 0 | 43: 8 / 0 | 11.9 / 13.4 |
+| 20 + 20 points, a list per robot | 41 | before | 40 of 40 | done | 317 | 0 | 0 | 0 | 0 / 0 | 0 | 40: 3 / 0 | 11.3 / 14.1 |
+| 20 + 20 points, a list per robot | 41 | after | 40 of 40 | done | 328 | 0 | 0 | 0 | 0 / 0 | 0 | 43: 11 / 0 | 11.3 / 14.1 |
+| 20 + 20, each list in the other robot's half | 32 | before | 40 of 40 | done | 335 | 0 | 0 | 0 | 0 / 0 | 0 | 43: 2 / 0 | 11.6 / 13.4 |
+| 20 + 20, each list in the other robot's half | 32 | after | 40 of 40 | done | 341 | 0 | 0 | 0 | 0 / 0 | 0 | 47: 6 / 0 | 11.6 / 13.5 |
+| 20 + 20, each list in the other robot's half | 42 | before | 40 of 40 | done | 332 | 0 | 0 | 0 | 0 / 0 | 0 | 42: 5 / 0 | 11.6 / 13.4 |
+| 20 + 20, each list in the other robot's half | 42 | after | 40 of 40 | done | 396 | 5 | 2 | 0 | 0 / 0 | 0 | 46: 10 / 0 | 11.6 / 13.4 |
+| 4 + 4, stops pushed 9 cm off their points (not reached), no re-plan after | 41 | before | 8 of 8 | done | 92 | 5 | 0 | 0 | 1 / 1 | 0 | 11: 0 / 0 | 11.9 / 14.6 |
+| 4 + 4, stops pushed 9 cm off their points (not reached), no re-plan after | 41 | after | 8 of 8 | done | 100 | 5 | 0 | 0 | 1 / 1 | 0 | 14: 3 / 0 | 12.0 / 14.1 |
+| 4 + 4, stops pushed 9 cm off their points (not reached), no re-plan after | 42 | before | 8 of 8 | done | 100 | 8 | 0 | 0 | 0 / 0 | 0 | 10: 0 / 0 | 9.0 / 13.4 |
+| 4 + 4, stops pushed 9 cm off their points (not reached), no re-plan after | 42 | after | 8 of 8 | done | 101 | 8 | 0 | 0 | 0 / 0 | 0 | 13: 3 / 0 | 7.8 / 13.4 |
+| Alpha restarts 30 s in, then drives 150 to 350 cm legs (the 30 Nov pattern) | 41 | before | 6 of 6 | done | 418 | 19 | 4 | 3 | 0 / 2 | 1 | 20: 2 / 0 | 11.4 / 17.7 |
+| Alpha restarts 30 s in, then drives 150 to 350 cm legs (the 30 Nov pattern) | 41 | after | 6 of 6 | done | 333 | 6 | 2 | 0 | 0 / 1 | 0 | 14: 4 / 0 | 11.3 / 18.3 |
+| Alpha restarts 30 s in, then drives 150 to 350 cm legs (the 30 Nov pattern) | 42 | before | 2 of 6 | Ended: 2 of 6 points reached | 156 | 12 | 2 | 1 | 1 / 1 | 0 | 5: 1 / 0 | 16.3 / 30.7 |
+| Alpha restarts 30 s in, then drives 150 to 350 cm legs (the 30 Nov pattern) | 42 | after | 6 of 6 | done | 304 | 3 | 1 | 0 | 0 / 0 | 0 | 15: 4 / 1 | 11.4 / 17.4 |
+| 3 + 3 with 30 s stops, Alpha restarts 30 s in (a hold in the middle of stops) | 41 | before | 5 of 6 | Ended: 5 of 6 points reached | 230 | 6 | 2 | 1 | 0 / 0 | 1 | 8: 0 / 0 | 12.3 / 18.4 |
+| 3 + 3 with 30 s stops, Alpha restarts 30 s in (a hold in the middle of stops) | 41 | after | 6 of 6 | done | 269 | 5 | 1 | 0 | 0 / 1 | 0 | 13: 2 / 0 | 11.7 / 18.8 |
+| 3 + 3 with 30 s stops, Alpha restarts 30 s in (a hold in the middle of stops) | 42 | before | 5 of 6 | Ended: 5 of 6 points reached | 428 | 19 | 5 | 4 | 0 / 1 | 1 | 13: 1 / 1 | 11.9 / 17.8 |
+| 3 + 3 with 30 s stops, Alpha restarts 30 s in (a hold in the middle of stops) | 42 | after | 6 of 6 | done | 275 | 5 | 1 | 0 | 0 / 1 | 0 | 14: 3 / 2 | 11.8 / 17.8 |
+| 4 + 4, a 25 degree gyro jump at Alpha's turn (40 s in) | 5 | before | 8 of 8 | done | 89 | 0 | 0 | 0 | 0 / 0 | 0 | 11: 0 / 1 | 12.7 / 13.4 |
+| 4 + 4, a 25 degree gyro jump at Alpha's turn (40 s in) | 5 | after | 8 of 8 | done | 90 | 0 | 0 | 0 | 0 / 0 | 0 | 14: 2 / 2 | 12.7 / 13.4 |
+| 4 + 4, a 25 degree gyro jump at Alpha's turn (40 s in) | 41 | before | 8 of 8 | done | 89 | 0 | 0 | 0 | 0 / 0 | 0 | 11: 1 / 1 | 12.3 / 14.0 |
+| 4 + 4, a 25 degree gyro jump at Alpha's turn (40 s in) | 41 | after | 8 of 8 | done | 89 | 0 | 0 | 0 | 0 / 0 | 0 | 13: 3 / 1 | 12.3 / 14.1 |
 
+![Every acceptance run, before and after](../results/e24b-audit-fixes/acceptance_runs.png)
 
+Each mark is one simulator run (orange triangle: e24, blue circle: e24b), points reached above and run time below: the two versions differ in the two restart cases, where e24 was held again for "nothing moved on", credited short stops and missed points.
+
+<sub>26 runs: 7 cases, 2 seeds each (41 and 42 are new; 5 and 32 were used by e24 and the audit), except 4 + 4
+with one seed. Cut from the plan: the second 4 + 4 seed, because the server restart cost four hours and the plain
+list is the least informative case. "Points reached" counts points a robot truly stopped at, by the simulator's own
+positions. Two runs per case say what happened in those runs; they are not a prediction.</sub>
+
+What the rows show, case by case:
+
+- **Restart, then long legs (N9):** e24 was held again for "nothing moved on" 3 times and once, took 19 and 12
+  re-plans, credited one short stop, and one run ended with 2 of 6 points. e24b: never held for it, 6 of 6 twice.
+- **30 s stops with a restart (N9 and N11):** e24 was held again 1 and 4 times, credited one 0.1 s stop in each
+  run and ended with 5 of 6 twice. e24b: no short stop credited (the cut stop is written as cut and made again),
+  6 of 6 twice.
+- **Gyro jump:** both versions find and correct the jump (e24 already did). e24b made one extra correction in one
+  run (7.1 degrees, straight after the first one's re-turn) and two in the 30 s-stop run of seed 42: the remaining
+  false corrections of section 5, seen in the simulator too.
+- **Stops pushed off their points:** this case did not separate the versions. The push also made new plans (5
+  and 8 re-plans), and e24 retries a missed point when a new plan follows; the plain case (no new plan) did not
+  come up in these four runs. It did in a trial run on e24b before the queue (P21 stood 9.1 cm off with no new plan
+  after: line at once, retried at the end, 8 of 8) and in the audit's own run on e24 (two points lost, "done").
+  The evidence that e24 fails the plain case is the unit test and the audit's run, not this table.
+- **4 + 4, 20 + 20, crossed:** every point reached on both. e24b waits for heading pictures at 6 to 11 of about
+  45 turns (e24: 2 to 5) and its two clean long runs took 6 and 11 s longer (2 to 3 %).
+- **Two e24b long runs were not clean** (20 + 20 seed 5: a turn-back, 17 re-plans, 31 s longer; crossed seed 42:
+  two holds, 64 s longer). Both came from the older blind rule ("its possible-locations circle"), with a learned
+  doubt of 33 cm and 98.6 cm after about 8 and 5 cm driven unseen; in the second run a camera fix 20 cm from the
+  robot had been taken into its odometry record 21 s earlier. That rule and that record are unchanged since e24,
+  and e24's four long runs did not meet it. *My reading, not checked:* this is the stand-in's chance (where a
+  loss or a wrong fix falls), but 2 of 4 against 0 of 4 does not rule out that e24b makes it more likely. It is in
+  Sweep 1 and the questions.
 
 ### 4. N9 on the real logs
 
@@ -139,7 +198,19 @@ edited, not how.</sub>
 
 ### 7. Tests
 
-*(The full suites run after the acceptance queue; results come with the next push.)*
+| Suite | Result on this build |
+|---|---|
+| Fleet (`tools/fleet/tests`) | 1261 passed, 11 skipped, 2 passed that are marked as expected to fail, 1 failed, in 35 min 30 s. The one failure was `test_e12`'s check that `interrupted` is the last column of `stops.csv`; this build appends two columns after it. The check was corrected (commit `e24b 14`) and the test passes alone; the whole suite was not run a second time |
+| Pi (`tools/pi/tests`) | 143 passed |
+| Analysis (`tools/analysis`) | 16 passed |
+| Simulator (`tools/sim/tests`) | 122 passed, 2 failed: the two in `test_follow.py` that failed before e24 |
+
+New tests: 23 in `tools/fleet/tests/test_e24b_audit_fixes.py` and 3 in `tools/pi/tests/test_update_pi.py`. Run
+against e24 (`453e81c`): 23 of 23 and 3 of 3 fail. Three older tests were changed because the behaviour they
+pinned changed on purpose: e24's "turn driven again" test gets its pair of pictures (the wider bound makes that leg
+wait), e23's "dwell finished at the point" test uses a whole stop (a 0.1 s stop is a cut stop now), and e24's
+launch test looks for the wrapper instead of `preexec_fn`. `test_e22_no_standing`'s 31 cm test (flaky 2 to 3 times
+in 12 on both versions, by the audit) passed in this run.
 
 ## Conclusion
 
@@ -149,7 +220,9 @@ edited, not how.</sub>
   and the camera guard's heading reset in a turn (9 of 9).
 - The heading check on real turns makes fewer than half the wrong corrections it did (13 against 31), and still
   about 1 turn in 50 would be corrected when its heading was right.
-- The simulator acceptance is not finished in this version of the report.
+- In the simulator the two restart cases went from 18 of 24 points on e24 (held again 9 times, 3 short stops
+  credited) to 24 of 24 on e24b; the other cases reached every point on both. Two of e24b's four long runs had a
+  turn-back or holds from an older rule that I could not tie to this build or clear it of.
 - *My own conclusions, not the team's:* (1) the 80.9 degree bound makes almost every leg wait for its heading
   pictures after a turn (about 1 s a turn in the replay); it is the right default only until the guard fix is
   seen to hold on the table. (2) The "false" heading corrections are small (5.4 to 7.0 degrees) and cost one
@@ -159,12 +232,22 @@ edited, not how.</sub>
 
 **Not done, and why**
 
-- The acceptance runs and the full suites, still going (this version was pushed so the Pi steps are there on Friday).
+- **The plain not-reached case was not shown against e24 in the acceptance table** (the simulator case made new
+  plans); the unit test, a trial run and the audit's run carry it.
+- **Acceptance was cut** from the plan by one case-seed (4 + 4, second seed) after the server restart.
+- **The fleet suite was not run a second time** after the one test correction; that test passes alone.
+- **The two unclean long runs were not traced to the end** (why the odometry record's doubt reached 98.6 cm);
+  no change was made to that rule or record.
+- **The audit's remaining small items not touched:** the start crawl's second 3 cm in a direction not yet known,
+  the card scan at every real start, and `MIRLT_MOVE_NESTED` read outside the safety group (the audit itself
+  called these minor or arguable).
+- **The home Pi's update was not rehearsed on the home Pi's own state** (not known here); the school Pi's was.
+- No firmware change was needed, so none was made. The tilt limit is unchanged on purpose.
 
 ## What's next
 
 1. Today: update the home Pi (steps below) and start the 4-hour free roam.
-2. Update the school Pi (steps below) before Jay-Sun's next session; then one one-robot mixed list and one
+2. Update the school Pi (steps below) before Jay-Sun's next session (see question 10 first); then one one-robot mixed list and one
    two-robot 20 + 20. First things to read afterwards: holds after a rejoin, `turn_heading` in the summary (waits
    and corrections), any `cut` rows in `stops.csv`, and `tilt_record.json` for AL-EB54.
 3. Nick's answers to the questions below.
@@ -427,7 +510,10 @@ Firmware: nothing changed, nothing to flash.
 8. What is the uncommitted edit to the school site file on the school Pi? The update keeps it either way; knowing
    it tells which capture rate step 7 should show.
 9. e24's still-open questions (Q-c, Q-e, Q-f, New 1 to New 5) are unchanged by this build.
-10. Should the "false" heading corrections that remain (about 1 turn in 50, each one extra turn) be reduced
+10. Two of e24b's four long simulator runs had a turn-back or holds because a robot's learned odometry doubt
+    jumped to 33 and 98.6 cm (an older rule, unchanged). Do you want that traced before the school Pi is updated,
+    or is one school session on e24b the quicker test?
+11. Should the "false" heading corrections that remain (about 1 turn in 50, each one extra turn) be reduced
     further by waiting for a third picture, at about 0.2 s more per checked turn? (DOE: yes, pictures 2 / 3 / 4
     against false and missed corrections, on the recorded turns.)
 
@@ -439,6 +525,9 @@ Firmware: nothing changed, nothing to flash.
   shows the same band and STOP wording.
 - **Heading check waits on the Pi:** `turn_heading` in the summary: how many turns waited and for how long with
   the 93 degree bound, against the replay's 1.0 s median.
+- **The older blind rule and the odometry record:** a simulator test that puts one camera fix 20 cm off into a
+  robot's record on both versions and then loses the camera for a second: does the doubt jump to tens of cm, and
+  does e24b differ from e24? (Two of e24b's four long acceptance runs met this; none of e24's.)
 - **The blind rule beside a plate:** a robot passing a plate at the planned clearance while the camera loses it,
   in the simulator with the school's loss lengths (the stand-in has losses, but no run here put one beside a
   plate on purpose).
@@ -463,7 +552,7 @@ Firmware: nothing changed, nothing to flash.
   read at a slant) counts as truth.
 - **The mirror's uncommitted edit is a guess** (capture 10 to 15).
 - **The simulator stand-in is 23 Nov's two-robot day**; one-robot runs lose the camera far less often.
-- **Two seeds per acceptance case.** They say what happened in those runs.
+- **Two seeds per acceptance case** (one for 4 + 4). They say what happened in those runs.
 - **The page was run in practice mode** in a desktop Chromium at 1366 x 768 and 390 x 844, not on a phone.
 - **The 4 hours the server was down** split this build in two sittings; the acceptance "after" code is the commit
   the queue started on (`2dcb259`), and only documents, charts and scripts changed after it.
@@ -477,7 +566,7 @@ Numbers in this build, each marked in the code:
 | Motion looked for over / counts from | 3 s / 1 cm or 3 degrees | STALL_WINDOW_S, STALL_MOVE_CM, STALL_MOVE_DEG | chosen | No: the robots held by mistake moved 24 cm or more in such a window |
 | A stop is whole when short by at most | 0.3 s | STOP_SHORT_S | chosen from data (whole stops were 0.01 s short at most, cut ones lasted 0.1 s) | No |
 | Heading error a turn may hide | 80.9 degrees x 1.15 | HEAD_ERR_MEASURED_DEG, HEAD_ERR_MARGIN_X | measured x chosen margin | No for the margin; the bound itself is question 4 |
-| Heading tolerance | 3 x 1.78 = 5.3 degrees | TURN_HEAD_SIGMA_MEAS_DEG | measured (659 real turns) | No; pictures per check: **yes** (question 10) |
+| Heading tolerance | 3 x 1.78 = 5.3 degrees | TURN_HEAD_SIGMA_MEAS_DEG | measured (659 real turns) | No; pictures per check: **yes** (question 11) |
 | Picture age used in the comparison | 0.34 s | TURN_HEAD_AGE_S | measured (65,204 pictures) | No |
 | A picture can be "old" for / wait for a heading picture | 4.1 s | TURN_HEAD_OLDEST_S | measured (the oldest picture read) | No |
 | Margin on a leg's room | 1.7 cm | `safety_rules.TRACK_P95_CM` | measured (5 Nov home run) | No: measure per site |

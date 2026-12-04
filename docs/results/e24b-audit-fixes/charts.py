@@ -36,7 +36,7 @@ plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.rig
 
 def src(fig, text):
     import textwrap
-    w = int(fig.get_figwidth() * 21)
+    w = int(fig.get_figwidth() * 18)
     text = "\n".join("\n".join(textwrap.wrap(part, w)) for part in text.split("\n"))
     fig.text(0.01, 0.01, text, fontsize=7.5, color=MUTED, ha="left", va="bottom")
 
@@ -119,8 +119,9 @@ try:
                 for r in [q for q in rows if q["case"] == case and q["seed"] == seed and q["code"] == code]:
                     share = 100.0 * (r["reached"] or 0) / max(1, r["asked"] or 1)
                     axs[0].scatter([x + dx], [share], s=64, marker=mk, color=col, edgecolors="white", linewidths=0.8, zorder=3)
-                    axs[0].annotate("%s/%s" % (r["reached"], r["asked"]), (x + dx, share), textcoords="offset points",
-                                    xytext=(0, -13 if share > 60 else 7), ha="center", fontsize=7, color=MUTED)
+                    if share < 99.9:
+                        axs[0].annotate("%s of %s" % (r["reached"], r["asked"]), (x + dx, share), textcoords="offset points",
+                                        xytext=(0, -13 if share > 60 else 7), ha="center", fontsize=7.5, color=MUTED)
                     axs[1].scatter([x + dx], [r["duration_s"] or 0], s=64, marker=mk, color=col, edgecolors="white", linewidths=0.8, zorder=3)
                     n_h = r.get("held_again_nothing_moved_on") or 0
                     n_s = r.get("short_stops_credited") or 0
@@ -137,7 +138,7 @@ try:
     axs[1].set_ylabel("run time (s)"); axs[1].set_ylim(0, max([r["duration_s"] or 0 for r in rows] + [100]) * 1.35)
     axs[1].set_xticks(xt); axs[1].set_xticklabels(xl, fontsize=8.5, color=INK)
     axs[0].scatter([], [], s=64, marker="^", color=ORANGE, label="before (e24, 453e81c)")
-    axs[0].scatter([], [], s=64, marker="o", color=BLUE, label="after (e24b)")
+    axs[0].scatter([], [], s=64, marker="o", color=BLUE, label="after (e24b); every mark at 100 % reached all its points")
     axs[0].legend(frameon=False, fontsize=8.5, loc="lower right", ncol=2)
     axs[0].set_title("Every acceptance run: points reached and run time, before and after (one pair of marks per seed)", loc="left", fontsize=12, color=INK)
     src(fig, "Measured: points a robot truly stopped at (the simulator's own positions) of the points asked, and the run's length. Source: %d simulator runs on the school stand-in, acceptance/runs.jsonl (run_case.py, acceptance_table.py)." % len(rows))
