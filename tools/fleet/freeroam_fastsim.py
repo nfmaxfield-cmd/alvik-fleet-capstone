@@ -46,7 +46,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+VERSION = "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -62,6 +62,8 @@ FW_PARAMS_E21 = dict(FW_PARAMS_OLD, fix_max_age_ms=1500.0, hist_ms=3840.0, pose_
 HANG_FWD_FREES = os.environ.get("MIRLT_SIM_HANG_MODEL", "e19") != "e08"   # (e19, the audit: "the hang model cannot free a
                     # robot that backed over: only a reverse frees") a drive EITHER way that works the wheel still on the
                     # board frees it (the e08 reverse rule, made symmetric); "e08": only a reverse frees, as before
+E25_FW = "2026-12-04e25"   # (e25) firmware with the low-end tilt rule, the identity light and the calibration look's repeats
+CASTER_CM = 3.5     # (e25 model, CHOSEN) the front and rear ball casters sit this far from the middle; DOE: no (a simulator model)
 HUNG_TILT = 6.5     # (e08 model) a robot hung with a wheel over the edge reads this tilt (6 Nov: 6.1 deg stop, 4.5 standing)
 
 
@@ -143,8 +145,13 @@ class Bot:
         self.hist = []                              # (t, ox, oy): the firmware fuses a fix against its pose THEN
         # (e21, 5) the firmware's own filter (pose.h): variances, the last pose counted, refusals by reason, the escape
         self.fwp = dict(FW_PARAMS_E21 if SIM_FW_FILTER == "e21" else FW_PARAMS_OLD)
-        if SIM_FW_FILTER == "e21":
+        if SIM_FW_FILTER == "e21" and self.fw < "2026-11-12e21":
             self.fw = "2026-11-12e21"
+        if self.fw >= "2026-11-12e21" and SIM_FW_FILTER == "firmware":
+            self.fwp = dict(FW_PARAMS_E21, fix_escape_n=0.0)     # (e25) a robot flashed with e21 or newer: its filter
+        self.e21f = self.fw >= "2026-11-12e21" and SIM_FW_FILTER != "blend"
+        self.tilt_recover = 1.0 if self.fw >= E25_FW else 0.0   # (e25) params.h tilt_recover (0: only a reverse)
+        self.idl_until = -1e9                       # (e25) its identity light: steady white until then
         self.var, self.var_th = 1.0, 4.0
         self.vlast = (x, y, th)
         self.rej = {}
@@ -264,6 +271,17 @@ class Sim:
         self.misplace = list(cam_misplace)      # (name, t0, t1, dx, dy)
         self.phantoms = float(phantoms)
         self.tilt_lim = {n: 5.0 for n in names}
+        # (e25, home 4 Dec) the hang model "e25" (hang_e25: set by the e25 cases or MIRLT_SIM_HANG_MODEL=e25): which END
+        # is over (four support points: the wheels and the two casters), the tilt it reads (hang_tilt), pitch / roll
+        # with the low end, freed only by a drive toward the board; pitch_sign: a raised nose reads this sign (4 Dec:
+        # -1, inferred; the bench check settles it); hand: (name, t, x, y, th or None, "carry" | "slide") a person
+        # moves a robot; pass_s: the planner's pass takes this long (a number, or a function of t; None: every TICK)
+        self.hang_e25 = os.environ.get("MIRLT_SIM_HANG_MODEL", "") == "e25"
+        self.hang_tilt = HUNG_TILT
+        self.pitch_sign = -1.0
+        self.hand = []
+        self.pass_s = None
+        self.e25log = []
         for n, st in (own_start or {}).items():  # its own pose starts off the truth (a mis-placed start)
             b = self.bots[n]
             b.ox, b.oy, b.oth = st
@@ -480,8 +498,20 @@ class Sim:
         elif verb == "fix":
             pass
         elif verb == "set" and len(parts) >= 3 and parts[1] in getattr(b, "fwp", {}):
-            if SIM_FW_FILTER == "e21":
+            if getattr(b, "e21f", SIM_FW_FILTER == "e21"):
                 b.fwp[parts[1]] = float(parts[2])       # (e21, 6) the Pi's derived filter settings (new firmware)
+            return
+        elif verb == "set" and len(parts) >= 3 and parts[1] == "tilt_recover":
+            if b.fw >= E25_FW:
+                b.tilt_recover = float(parts[2])
+            return
+        elif verb == "idl":
+            # (e25) firmware 2026-12-04e25: both top lights steady white for <ms> (also during a run); older firmware
+            # does not know the word ("unknown command": nothing changes, nothing is answered that the Pi counts)
+            if b.fw >= E25_FW:
+                ms = float(parts[1]) if len(parts) > 1 else 1500.0
+                b.idl_until = self.t + max(0.05, min(20.0, ms / 1000.0))
+                self.up(b, "idl", ms)
             return
         elif verb == "fpose":
             b.ox, b.oy, b.oth = float(parts[1]), float(parts[2]), float(parts[3])
@@ -613,11 +643,14 @@ class Sim:
                 return
             rolling = b.coast is not None and b.q[0]["type"] == "R"
             nx = b.q[0]
-            if getattr(b, "hung", False) and HUNG_TILT > self.tilt_lim[b.name] and not (nx["type"] == "D" and
-                                                                                   nx.get("rev")):
+            ht_ = self.hang_tilt if self.hang_e25 else HUNG_TILT
+            if getattr(b, "hung", False) and ht_ > self.tilt_lim[b.name] and not (
+                    self.fw_tilt_allows(b, nx) if self.hang_e25 else (nx["type"] == "D" and nx.get("rev"))):
                 # firmware 2026-11-05d follow.h: tilted: only a straight backward drive starts
                 b.q.pop(0)
-                b.report(self, nx["id"], "failed", "tilted %.1f deg: only a backward drive is allowed" % HUNG_TILT)
+                b.report(self, nx["id"], "failed", "tilted %.1f deg: only a backward drive is allowed" % ht_ if not (
+                    self.hang_e25 and b.fw >= E25_FW and b.tilt_recover > 0) else
+                    "tilted %.1f deg: only a straight drive away from its low end is allowed" % ht_)
                 for q in b.q:
                     b.report(self, q["id"], "dropped", "an earlier step failed")
                 b.q, b.state = [], "idle"
@@ -700,7 +733,7 @@ class Sim:
         if getattr(b, "hung", False):
             # (e08 model) hung with a wheel over the edge: the wheels turn (its own pose counts them) but the body
             # stays, unless the reverse line works the wheel still on the board (its end offset towards that side)
-            frees = (s.get("rev") or HANG_FWD_FREES) and self.frees(b, s)
+            frees = self.frees_e25(b, s) if self.hang_e25 else ((s.get("rev") or HANG_FWD_FREES) and self.frees(b, s))
             if not frees:
                 sg_ = -1.0 if s.get("rev") else 1.0
                 b.v = min(s["v"], b.v + 20.0 * DT + 0.5)
@@ -765,9 +798,52 @@ class Sim:
         left_on = FC.edge_dist(self.board, *self.wheels(b)[0]) > 0.0
         return (side > 0.8 and left_on) or (side < -0.8 and not left_on)
 
+    def supports(self, b):
+        """(e25 model) The four points it stands on, each with its place in the body's frame (ahead, left)."""
+        c, sn = math.cos(math.radians(b.th)), math.sin(math.radians(b.th))
+        out = []
+        for fx, fy in ((0.0, FC.HALF_TRACK), (0.0, -FC.HALF_TRACK), (CASTER_CM, 0.0), (-CASTER_CM, 0.0)):
+            out.append(((b.x + c * fx - sn * fy, b.y + sn * fx + c * fy), (fx, fy)))
+        return out
+
+    def low_end(self, b):
+        """(e25 model) The body-frame direction (ahead, left; a unit vector) of its low end: toward the support points
+        that are over the edge. None when it stands level."""
+        ov = [f for q, f in self.supports(b) if FC.edge_dist(self.board, *q) < 0.0]
+        if not ov:
+            return None
+        lx, ly = sum(f[0] for f in ov), sum(f[1] for f in ov)
+        L = math.hypot(lx, ly)
+        return (lx / L, ly / L) if L > 1e-6 else None
+
+    def tilt_rp(self, b):
+        """(e25 model) (roll, pitch) it reads while hung: the hang tilt shared between pitch (a raised nose reads
+        pitch_sign) and roll (its low LEFT side reads + : CHOSEN, the bench check settles the real sign)."""
+        le = self.low_end(b)
+        if le is None:
+            return 0.0, 0.0
+        return self.hang_tilt * le[1], self.pitch_sign * self.hang_tilt * (-le[0])
+
+    def fw_tilt_allows(self, b, step):
+        """(e25) May this step START while it is tilted over its stop? Firmware up to e22: only a straight reverse.
+        Firmware 2026-12-04e25 with tilt_recover 1: also the straight drive AWAY from its low end by its own pitch (the
+        tail low: forward; the nose low: reverse), when pitch carries at least half of the tilt (params.h
+        tilt_recover_share 0.5); turns never."""
+        if step["type"] == "D" and step.get("rev"):
+            if not (self.hang_e25 and b.fw >= E25_FW and b.tilt_recover > 0):
+                return True
+            le = self.low_end(b)
+            return le is None or le[0] >= -0.5          # e25: a reverse is refused when its own pitch says the TAIL is low
+        if step["type"] != "D" or not self.hang_e25 or b.fw < E25_FW or b.tilt_recover <= 0:
+            return False
+        le = self.low_end(b)
+        return le is not None and le[0] <= -0.5
+
     def edge_check(self, b):
         if not self.edge_physics or b.dead:
             return
+        if self.hang_e25:
+            return self.edge_check_e25(b)
         if FC.edge_dist(self.board, b.x, b.y) < 0.0:
             self.stats["falls"] += 1
             b.dead, b.v, b.state = True, 0.0, "idle"
@@ -811,6 +887,53 @@ class Sim:
                     b.report(self, q["id"], "dropped", "an earlier step failed")
                 b.q, b.cur, b.state, b.coast = [], None, "idle", None
 
+    def edge_check_e25(self, b):
+        """(e25 model) A fall: its middle over the edge. Hung: a wheel or a caster over it (the step off plywood at
+        home, the table's edge at school): it reads hang_tilt with its low end over the edge, the step running ends
+        "tilted" unless the firmware lets that drive run while tilted, and the body moves again only with a drive
+        toward the board."""
+        if FC.edge_dist(self.board, b.x, b.y) < 0.0:
+            self.stats["falls"] += 1
+            b.dead, b.v, b.state = True, 0.0, "idle"
+            self.ctrl.event(self.ctrl.R[b.name], "fell (sim)", "its middle went over the edge")
+            return
+        le = self.low_end(b)
+        if le is not None and not getattr(b, "hung", False):
+            b.hung = True
+            b.hung_t0 = self.t
+            self.stats["hangs"] += 1
+            self.e25log.append(dict(t=round(self.t, 2), robot=b.name, what="hung", x=round(b.x, 1), y=round(b.y, 1),
+                                    th=round(b.th, 1), low=(round(le[0], 2), round(le[1], 2)),
+                                    kind=(b.cur or {}).get("type"), rev=bool((b.cur or {}).get("rev"))))
+            b.v = 0.0
+            if b.cur is not None and self.hang_tilt > self.tilt_lim[b.name] and not self.fw_tilt_allows(b, b.cur):
+                b.report(self, b.cur["id"], "failed", "tilted %.1f deg" % self.hang_tilt)
+                for q in b.q:
+                    b.report(self, q["id"], "dropped", "an earlier step failed")
+                b.q, b.cur, b.state, b.coast = [], None, "idle", None
+        elif le is None and getattr(b, "hung", False):
+            b.hung = False
+            self.e25log.append(dict(t=round(self.t, 2), robot=b.name, what="level", x=round(b.x, 1), y=round(b.y, 1),
+                                    hung_s=round(self.t - getattr(b, "hung_t0", self.t), 1)))
+        if b.cur is not None and b.cur["type"] in ("D", "R") and not b.cur.get("rev") and not getattr(b, "hung", False):
+            c, sn = math.cos(math.radians(b.th)), math.sin(math.radians(b.th))
+            if FC.edge_dist(self.board, b.x + 4.0 * c, b.y + 4.0 * sn) < -0.5:
+                self.stats["edge_trips"] += 1
+                b.v = 0.0
+                b.report(self, b.cur["id"], "failed", "plywood edge at %.1f %.1f %.1f line" % (b.ox, b.oy, b.oth))
+                for q in b.q:
+                    b.report(self, q["id"], "dropped", "an earlier step failed")
+                b.q, b.cur, b.state, b.coast = [], None, "idle", None
+
+    def frees_e25(self, b, s):
+        """(e25 model) A hung robot's body moves only when the drive goes toward the board: the direction it drives has
+        a part pointing away from its low end (CHOSEN: at least 0.3 of it)."""
+        le = self.low_end(b)
+        if le is None:
+            return True
+        sg = -1.0 if s.get("rev") else 1.0
+        return -le[0] * sg > 0.3
+
     def raw(self):
         """RAW rows to the controller (roll / pitch / speed), 10 a second: hung = 6.5 deg."""
         for n, b in self.bots.items():
@@ -818,7 +941,11 @@ class Sim:
                 continue
             self.next_raw[n] = self.t + 0.1
             tilt = HUNG_TILT if getattr(b, "hung", False) else 0.0
-            self.up(b, "raw", tilt + b.rng.gauss(0, 0.15), b.rng.gauss(0, 0.15), b.v)
+            if self.hang_e25:
+                rr, pp = self.tilt_rp(b) if getattr(b, "hung", False) else (0.0, 0.0)
+                self.up(b, "raw", rr + b.rng.gauss(0, 0.15), pp + b.rng.gauss(0, 0.15), b.v)
+            else:
+                self.up(b, "raw", tilt + b.rng.gauss(0, 0.15), b.rng.gauss(0, 0.15), b.v)
             if self.sensors:
                 # (e09) the filter's inputs, in true units (as fused_pose.raw_true gives from a real RAW row): the
                 # wheels' speed and turn (they read what the robot's own pose does; the wheels turn 2.5 % more than the
@@ -860,7 +987,7 @@ class Sim:
         if self.walls != self.board and nx < x0 + 4.75:
             self.stats["wall_hits"] += 1
             nx = x0 + 4.75
-        if getattr(b, "hung", False):
+        if getattr(b, "hung", False) and not (self.hang_e25 and v > 0 and self.frees_e25(b, {})):
             return                       # (e08 model) hung: the wheels turn, the body stays
         b.x, b.y = nx, ny
         self.edge_check(b)
@@ -1137,7 +1264,7 @@ class Sim:
                     if hasattr(self.ctrl, "on_fw_state"):     # (e21) its FOLLOW row's sd and refusals by reason
                         self.ctrl.on_fw_state(n, math.sqrt(b.var), dict(
                             old=b.rej.get("old", 0), far=b.rej.get("far", 0), hist=b.rej.get("history", 0),
-                            future=0, escapes=self.stats.get("fw_escapes", 0)) if SIM_FW_FILTER == "e21" else
+                            future=0, escapes=self.stats.get("fw_escapes", 0)) if getattr(b, "e21f", SIM_FW_FILTER == "e21") else
                             dict(total=sum(b.rej.values())))
                 b.hist.append((self.t, b.ox, b.oy))
                 if len(b.hist) > 40:
@@ -1391,7 +1518,11 @@ class Sim:
             r_.mode, r_.out_why = "out", "not seen by the camera at the start (out of its view)"
             r_.traj = FC.Traj.stand(self.t, self.bots[n].ox, self.bots[n].oy, m=FC.PLAN_M0 + 1.0)
         for b in self.bots.values():           # (e08) a robot placed hung at the start (rehearsal b)
-            if self.edge_physics and any(FC.edge_dist(self.board, *w) < 0.0 for w in self.wheels(b)):
+            if self.edge_physics and self.hang_e25:
+                if self.low_end(b) is not None:
+                    b.hung, b.hung_t0 = True, self.t
+                    self.stats["hangs"] += 1
+            elif self.edge_physics and any(FC.edge_dist(self.board, *w) < 0.0 for w in self.wheels(b)):
                 b.hung = True
                 self.stats["hangs"] += 1
         next_tick = 0.0
@@ -1433,6 +1564,17 @@ class Sim:
                     b = self.bots[nm]
                     b.x, b.y = b.x + dx, b.y + dy
                     self.ctrl.event(self.ctrl.R[nm], "pushed (sim)", "%.1f, %.1f cm" % (dx, dy))
+            for hv in self.hand:                           # (e25) a person carries or slides a robot (truth only)
+                if hv[1] <= self.t < hv[1] + DT:
+                    b = self.bots[hv[0]]
+                    b.x, b.y = float(hv[2]), float(hv[3])
+                    if hv[4] is not None:
+                        b.th = float(hv[4])
+                    b.hung = False
+                    self.e25log.append(dict(t=round(self.t, 2), robot=b.name, what=hv[5] if len(hv) > 5 else "carry",
+                                            x=round(b.x, 1), y=round(b.y, 1)))
+                    self.ctrl.event(self.ctrl.R[b.name], "%s (sim)" % ("carried" if (len(hv) < 6 or hv[5] == "carry")
+                                                                      else "slid"), "to %.1f, %.1f" % (b.x, b.y))
             for b in self.bots.values():
                 self.bot_step(b)
             self.raw()
@@ -1443,9 +1585,12 @@ class Sim:
             for _, fn, args in self.upn.due(self.t):
                 fn(*args)
             if self.t >= next_tick:
-                next_tick = self.t + TICK
+                ps_ = self.pass_s(self.t) if callable(self.pass_s) else self.pass_s
+                next_tick = self.t + max(TICK, ps_ or 0.0)    # (e25) a slow planner pass: the next one that much later
                 if self.t >= self.frozen_until:
                     c.tick(self.t)
+                    if hasattr(self, "after_tick"):
+                        self.after_tick()
             self.truth()
             self.visit()
             if c.all_out():
