@@ -1,0 +1,92 @@
+{
+ "version": "stall-replay-2026-12-04e24b",
+ "run_plan": "2026-11-24e24",
+ "old_holds": 5,
+ "new_holds": 1,
+ "by_run": {
+  "20261123-140510-visit-robots": {
+   "old_holds": 2,
+   "new_holds": 1
+  },
+  "20261123-151925-visit-robots": {
+   "old_holds": 2,
+   "new_holds": 0
+  },
+  "20261123-175440-visit-robots": {
+   "old_holds": 1,
+   "new_holds": 0
+  }
+ },
+ "rows": [
+  {
+   "run": "20261123-140510-visit-robots",
+   "robot": "Bravo",
+   "old_why": "nothing moved on for 33 s after it rejoined",
+   "s_after_rejoin": 33.0,
+   "step_in_progress": null,
+   "step_planned_s": null,
+   "step_going_s": null,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": true,
+   "new_rule_said": [
+    "rejoin_undone"
+   ],
+   "new_rule_hold_at_s_after_rejoin": 19.0,
+   "new_rule_overdue": []
+  },
+  {
+   "run": "20261123-140510-visit-robots",
+   "robot": "Bravo",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 104.0,
+   "step_in_progress": null,
+   "step_planned_s": null,
+   "step_going_s": null,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261123-151925-visit-robots",
+   "robot": "Bravo",
+   "old_why": "nothing moved on for 34 s after it rejoined",
+   "s_after_rejoin": 33.7,
+   "step_in_progress": null,
+   "step_planned_s": null,
+   "step_going_s": null,
+   "own_speed_cm_s": 0.1,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261123-151925-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 20.0,
+   "step_in_progress": "drive",
+   "step_planned_s": 3.1,
+   "step_going_s": 0.5,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": []
+  },
+  {
+   "run": "20261123-175440-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 23 s after it rejoined",
+   "s_after_rejoin": 23.2,
+   "step_in_progress": null,
+   "step_planned_s": null,
+   "step_going_s": null,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  }
+ ]
+}

@@ -68,6 +68,7 @@ EDGE_SLOW_END = SG.flag("MIRLT_EDGE_SLOW_END")                 # the last part o
 VEER_AT_POINT_STAND = SG.value("MIRLT_VEER_AT_POINT") != "recover"   # (e23) no early turn-back for a robot standing in its dwell
 VEER_REACH = SG.value("MIRLT_VEER_RULE") != "ahead"            # (e24, Nick D1) a driving robot turns back only when its doubt could reach the edge; slow till then
 BLIND_STANDING_STAY = SG.value("MIRLT_BLIND_STANDING") != "act"   # (e24, Nick D2) a standing robot stays put on a picture stall, anywhere
+REJOIN_STALL_STEP = SG.value("MIRLT_REJOIN_STALL") != "fixed"      # (e24b, N9) "stuck after a rejoin" judged from the step in progress
 POINT_LISTED_UNDONE = SG.value("MIRLT_POINT_LISTED") != "order"   # (e24b, audit 2) a point is "listed" only while its steps are not done
 POINT_RETRY = SG.value("MIRLT_POINT_RETRY") != "off"           # (e24, Nick D3) a missed point is tried once more at the end of the list
 HELD_POINTS_WAIT = SG.value("MIRLT_HELD_POINTS") != "reassign"  # (e24, Q-c) with a list per robot, a held robot's points wait for it
@@ -896,6 +897,8 @@ class Coordinator:
                 st["info"] = info
                 self.mirror_arrived(b, i, t)
                 stp = self.steps(b.name)[i]
+                if st.get("t_started") is not None:
+                    self.note_step_time(stp, t - st["t_started"])       # (e24b, N9) the run's own step-time record
                 if stp.get("phase") == "confirm" and stp["type"] == "drive":
                     self.confirm_check(b, i, (x, y, th))
                 if stp["type"] == "home":
@@ -2399,7 +2402,8 @@ class Coordinator:
     REJOIN_BOOT_WAIT_S = 4.0  # its boot ID (status, CLOCK, RUNINFO) not heard in this long: it is checked as restarted
     REJOIN_TRIAL_S = 30.0  # chosen: for this long after a rejoin, a re-plan that leaves robots without a route undoes it
                            # (the returning robot becomes a fixed obstacle again). No DOE: a guard against a deadlock
-    REJOIN_STALL_S = 20.0  # chosen: after a rejoin, no step done by anyone this long undoes it (a stuck joint plan).
+    REJOIN_STALL_S = 20.0  # [chosen] (only with MIRLT_REJOIN_STALL=fixed since e24b: the rule now follows the step in
+                           # progress, rejoin_stall) after a rejoin, no step done by anyone this long undoes it.
                            # Monday's steps finish every 1-3 s. No DOE: a guard against a deadlock
     REJOIN_WAIT_S = 90.0   # chosen: when everyone else is done (or every robot is held), the run waits this long for a
                            # held robot before it ends. No DOE: a policy (the run's length against a robot left behind)
@@ -2500,13 +2504,135 @@ class Coordinator:
                 b.back_said = True
                 self.say("%s is talking again (%s); it stays out of this run, as a fixed obstacle" % (b.name, b.out))
 
+    # -- (e24b, school 30 Nov N9) is the plan stuck after a rejoin? ---------------------------------------------------
+    # e24 and before: "no step finished by anyone for 20 s" (REJOIN_STALL_S, chosen). On 30 Nov that held a robot 20
+    # times, 12 of them while it was driving a 164 to 276 cm leg (16 to 28 s at 10 cm/s) and 7 in a 30 s stop. Now the
+    # wait comes from the step in progress: its own planned time (distance / speed + turn time + stop time, the plan's
+    # t_end - t_start), stretched by how much longer real steps took than planned (measured: 2156 steps of the 23 and
+    # 30 Nov school runs, docs/results/e24b-audit-fixes/step_times.json; and this run's own steps when they ran
+    # longer), and a robot that is seen moving toward its target (camera track, else its wheels) is never stuck.
+    # MIRLT_REJOIN_STALL=fixed: the 20 s rule.
+    STEP_TIME_RATIO = 1.57     # measured: 99 of 100 real steps of 1 s or more took at most this many times their plan
+    STEP_TIME_OVER_S = 6.2     # measured: the largest time any real step ran past its plan (s)
+    STEP_START_WAIT_S = 18.7   # measured: 99 of 100 real steps started within this of being sent (s). Used only when
+                               # NO robot has a step in progress (a joint plan with nobody moving)
+    STALL_WINDOW_S = 3.0       # [chosen] motion is looked for over this long. DOE: no (the robots held by mistake on
+                               # 30 Nov drove 24 cm or more in such a window; the line below is 1 cm)
+    STALL_MOVE_CM = 1.0        # [chosen] closer to its target by this much in the window = moving. DOE: no (see above)
+    STALL_MOVE_DEG = 3.0       # [chosen] the same for a turn. DOE: no (turns run at 60 deg/s)
+
+    def note_step_time(self, stp, actual_s):
+        try:
+            planned = float(stp["t_end"]) - float(stp["t_start"])
+        except (KeyError, TypeError, ValueError):
+            return
+        q = self.__dict__.setdefault("step_over", [])
+        q.append(round(float(actual_s) - planned, 2))
+        del q[:-400]
+
+    def step_allowed_s(self, stp):
+        """How long this step may take before it counts as overdue: its planned time x the measured stretch + the
+        largest overrun measured (this run's own largest when that is more)."""
+        try:
+            planned = max(0.0, float(stp["t_end"]) - float(stp["t_start"]))
+        except (KeyError, TypeError, ValueError):
+            planned = 0.0
+        own = sorted(self.__dict__.get("step_over", []))
+        # this run's own record counts once it has 30 steps: the overrun 99 of 100 of them stayed under (one step
+        # stretched by a pause does not set the wait for the rest of the run)
+        over = max(self.STEP_TIME_OVER_S, own[min(len(own) - 1, int(0.99 * len(own)))] if len(own) >= 30 else 0.0)
+        return round(planned * self.STEP_TIME_RATIO + over, 2), round(planned, 2)
+
+    def stall_motion(self, b, stp, t):
+        """Evidence that b is moving toward its step's target over the last STALL_WINDOW_S: (source, gain) or None.
+        The camera's track decides when it has pictures across the window; else its own pose (wheels and gyro). When
+        both are there and disagree (wheels turning, the camera sees it standing), the camera wins."""
+        if stp.get("type") not in ("drive", "turn", "home", "approach") or not stp.get("to"):
+            return None
+        to = stp["to"]
+        w0 = t - self.STALL_WINDOW_S
+
+        def gain(p0, p1):
+            if stp.get("type") == "turn":
+                if p0[2] is None or p1[2] is None or len(to) < 3:
+                    return None
+                e0 = abs((p0[2] - to[2] + 180.0) % 360.0 - 180.0)
+                e1 = abs((p1[2] - to[2] + 180.0) % 360.0 - 180.0)
+                return (e0 - e1) / self.STALL_MOVE_DEG
+            return (math.hypot(p0[0] - to[0], p0[1] - to[1]) - math.hypot(p1[0] - to[0], p1[1] - to[1])) \
+                / self.STALL_MOVE_CM
+        cam = [(q[1], q[2], q[3], q[5] if len(q) > 5 else None) for q in (getattr(b, "cam_hist", None) or [])
+               if q[1] >= w0]
+        own = [(q[0], q[1], q[2], q[3]) for q in (getattr(b, "pose_hist", None) or []) if q[0] >= w0]
+        res = {}
+        for name, h in (("camera", cam), ("own pose", own)):
+            if len(h) >= 2 and h[-1][0] - h[0][0] >= 0.5 * self.STALL_WINDOW_S:
+                g = gain(h[0][1:], h[-1][1:])
+                if g is not None:
+                    res[name] = g
+        if "camera" in res:
+            return ("camera", round(res["camera"], 1)) if res["camera"] >= 1.0 else None
+        if res.get("own pose", 0.0) >= 1.0:
+            return ("own pose", round(res["own pose"], 1))
+        return None
+
     def rejoin_stall(self, t):
-        """After a rejoin: no step finished by anyone for REJOIN_STALL_S (and no re-plan running) = the joint plan is
-        stuck (dry run 70 x 130: Left waited for Right, which had finished and was dancing): the returning robot
-        becomes a fixed obstacle again and the others re-plan, as before rejoining existed."""
+        """After a rejoin: is the joint plan stuck (dry run 70 x 130: Left waited for Right, which had finished and was
+        dancing)? Then the returning robot becomes a fixed obstacle again and the others re-plan. (e24b) Judged from
+        the steps in progress, not a fixed 20 s: see the note above."""
         rj = getattr(self, "rejoined", None)
         if not rj or rj not in self.names or self.planning is not None:
+            if rj and self.planning is not None:
+                self._stall_mark = t
             return
+        if not REJOIN_STALL_STEP:
+            return self.rejoin_stall_fixed(t)
+        if getattr(self, "paused", False) or self.pending_replan is not None:
+            self._stall_mark = t               # nobody is meant to move: a plan is due, or a person paused the run
+            return
+        rb = self.bots[rj]
+        t0 = getattr(self, "rejoined_t", 0.0)
+        if any((st.get("t_done") or 0.0) > t0 and (st.get("t_started") or 0.0) >= t0 for st in rb.stat):
+            # it has finished a step of its own since it rejoined: the plan with it in works; the watch ends
+            self.log("rejoin_settled", robot=rj, after_s=round(t - t0, 1))
+            self.rejoined = None
+            return
+        last = max([st.get("t_done") or 0.0 for b in self.bots.values() for st in b.stat] +
+                   [t0, getattr(self, "_stall_mark", 0.0)])
+        overdue = []
+        for n in self.names:
+            b = self.bots[n]
+            steps = self.steps(n) if n in self.plan["robots"] else []
+            i = next((k for k, st in enumerate(b.stat) if st["status"] == "started"), None)
+            if i is None or i >= len(steps):
+                continue                       # nothing in progress for this robot: it waits (judged by "last")
+            allowed, planned = self.step_allowed_s(steps[i])
+            took = t - (b.stat[i].get("t_started") or t)
+            if took <= allowed:
+                return                         # a step is in progress and inside its own time
+            ev = self.stall_motion(b, steps[i], t)
+            if ev is not None:
+                if b.stat[i].get("stall_moving_said") is None:
+                    b.stat[i]["stall_moving_said"] = round(t - self.t_run, 2) if getattr(self, "t_run", None) else 0.0
+                    self.log("rejoin_stall_moving", robot=n, i=i, type=steps[i].get("type"), planned_s=planned,
+                             allowed_s=allowed, took_s=round(took, 1), by=ev[0], gain=ev[1])
+                return                         # past its time but seen moving toward its target: never stuck
+            overdue.append("%s's %s (planned %.1f s, allowed %.1f s, going for %.1f s, not seen moving)" % (
+                n, steps[i].get("type"), planned, allowed, took))
+        if t - last < self.STEP_START_WAIT_S:
+            return
+        self.rejoined = None
+        why = "nothing moved on for %.0f s after it rejoined" % (t - last)
+        self.log("rejoin_undone", robot=rj, why=why, rule="step", overdue=overdue,
+                 start_wait_s=self.STEP_START_WAIT_S)
+        self.say("%s: %s (%s): it is held where it is, as a fixed obstacle; the others carry on" % (
+            rj, why, "; ".join(overdue) if overdue else "no robot has a step in progress"))
+        self.retire(rb, "heard again, but %s" % why, kind="restarted")
+        self.retry_later(rb, why)
+
+    def rejoin_stall_fixed(self, t):
+        """(before e24b; MIRLT_REJOIN_STALL=fixed) no step finished by anyone for REJOIN_STALL_S = stuck."""
+        rj = self.rejoined
         last = max([st.get("t_done") or 0.0 for b in self.bots.values() for st in b.stat] +
                    [getattr(self, "rejoined_t", 0.0)])
         if t - last < self.REJOIN_STALL_S:

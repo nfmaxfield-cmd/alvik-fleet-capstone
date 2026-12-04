@@ -469,6 +469,13 @@ SWITCHES = [
      "driven and not counted (the robot stood too far from the point) therefore gets its line and its one retry at "
      "the end of the list even when no new plan was made afterwards (23 Nov run 16 P26, 30 Nov P26 and P04). "
      "order: every point in the visit order counts, driven or not, as e24 (such a point got no line and no retry)", "e24b"),
+    ("MIRLT_REJOIN_STALL", "step", "fixed", "M",
+     "After a robot rejoins, the plan counts as stuck (and the robot is held again) only when no step in progress "
+     "is inside its own time (the plan's time for that step x 1.57 + 6.2 s: how much longer real steps took on 23 "
+     "and 30 Nov) and no robot is seen moving toward its target by the camera or its wheels; with no step in "
+     "progress at all, after 18.7 s (99 of 100 real steps had started by then). The watch ends once the rejoined "
+     "robot finishes a step. fixed: no step finished by anyone for 20 s, as before e24b (30 Nov: it held a robot "
+     "20 times, 12 while driving a long leg and 7 in a 30 s stop)", "e24b"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

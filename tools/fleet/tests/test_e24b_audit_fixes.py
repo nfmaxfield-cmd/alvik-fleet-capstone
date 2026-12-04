@@ -67,3 +67,108 @@ def test_the_old_way_of_listing_stays_behind_its_switch(monkeypatch):
     c = T._ledger_coord({"Alpha": ["P01", "P13"], "Bravo": ["P21"]})
     T._done(c, "Alpha", credit=["P01"])
     assert RP.Coordinator.listed_labels(c, "Alpha") == {"point P01", "point P13"}
+
+
+# ============================================================ N9 (30 Nov): the rejoin stall rule follows the step
+def _stall_coord(step, started_ago, moving_cm_s=0.0, cam=True, cam_moving=None):
+    """Alpha rejoined 40 s ago (its re-plan done 25 s ago) and has ONE step in progress, started `started_ago` s ago."""
+    c = RP.Coordinator.__new__(RP.Coordinator)
+    c.logged, c.said, c.retired = [], [], []
+    c.log = lambda ev, **k: c.logged.append((ev, k))
+    c.say = c.said.append
+    c.retire = lambda b, why, kind=None: c.retired.append((b.name, why))
+    c.retry_later = lambda b, why: None
+    t = RP.now()
+    c.t_run = t - 400.0
+    c.planning, c.pending_replan, c.paused = None, None, False
+    c.rejoined, c.rejoined_t = "Alpha", t - max(40.0, started_ago + 15.0)
+    b = RP.Bot("Alpha")
+    b.out = None
+    b.stat = [dict(status="started", t_sent=t - started_ago - 0.1, t_started=t - started_ago, text="", info="", sends=1)]
+    c.plan = {"robots": {"Alpha": {"steps": [step]}}}
+    c.steps = lambda n: c.plan["robots"][n]["steps"]
+    to = step.get("to") or [0.0, 0.0, 0.0]
+    cm = moving_cm_s if cam_moving is None else cam_moving
+    # history: it comes toward its target along x at the given speed, a row every 0.2 s
+    b.pose_hist = [(t - 4.0 + 0.2 * k, to[0] - 100.0 + moving_cm_s * 0.2 * k, to[1], 0.0, 0) for k in range(21)]
+    b.cam_hist = [(t - 4.3 + 0.2 * k, t - 4.0 + 0.2 * k, to[0] - 100.0 + cm * 0.2 * k, to[1], "both", 0.0)
+                  for k in range(21)] if cam else []
+    c.bots, c.names = {"Alpha": b}, ["Alpha"]
+    return c, t
+
+
+_LEG = {"type": "drive", "from": [20.0, 80.0, 0.0], "to": [296.0, 80.0, 0.0], "t_start": 100.0, "t_end": 127.9,
+        "speed": 10.0}                                  # 276 cm at 10 cm/s: the longest 30 Nov leg that was held
+
+
+def test_a_rejoined_robot_driving_a_long_leg_is_not_held_again_for_no_step_finished():
+    """30 Nov runs 3 and 4: 8 holds fired on legs of 164 to 276 cm (16 to 28 s of driving) because no step had
+    finished for 20 s."""
+    assert RP.REJOIN_STALL_STEP and SG.DEFAULT["MIRLT_REJOIN_STALL"] == "step" and SG.OLD["MIRLT_REJOIN_STALL"] == "fixed"
+    c, t = _stall_coord(_LEG, started_ago=24.0, moving_cm_s=9.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert not c.retired and c.rejoined == "Alpha"
+    allowed, planned = RP.Coordinator.step_allowed_s(c, _LEG)
+    assert planned == 27.9 and allowed == round(27.9 * RP.Coordinator.STEP_TIME_RATIO + RP.Coordinator.STEP_TIME_OVER_S, 2)
+
+
+def test_a_rejoined_robot_in_a_thirty_second_stop_is_not_held_again():
+    """30 Nov run 5: seven 30 s stops were cut at 20 s."""
+    stop = {"type": "wait", "phase": "pause", "from": [50.0, 50.0, 0.0], "to": [50.0, 50.0, 0.0], "t_start": 10.0,
+            "t_end": 40.0, "label": "at point P05"}
+    c, t = _stall_coord(stop, started_ago=29.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert not c.retired
+
+
+def test_past_its_time_but_seen_moving_toward_its_target_is_never_stuck_and_standing_past_its_time_is():
+    over = RP.Coordinator.STEP_TIME_RATIO * 27.9 + RP.Coordinator.STEP_TIME_OVER_S + 5.0
+    # past its allowed time, the camera sees it coming closer: not stuck, said once in the log
+    c, t = _stall_coord(_LEG, started_ago=over, moving_cm_s=4.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert not c.retired
+    mv = [k for ev, k in c.logged if ev == "rejoin_stall_moving"]
+    assert len(mv) == 1 and mv[0]["by"] == "camera" and mv[0]["gain"] >= 1.0
+    # no camera pictures: its own wheels count
+    c, t = _stall_coord(_LEG, started_ago=over, moving_cm_s=4.0, cam=False)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert not c.retired and [k["by"] for ev, k in c.logged if ev == "rejoin_stall_moving"] == ["own pose"]
+    # wheels turning but the camera sees it standing (stuck against something): the camera wins: held
+    c, t = _stall_coord(_LEG, started_ago=over, moving_cm_s=4.0, cam_moving=0.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert c.retired and "nothing moved on" in c.retired[0][1]
+    und = [k for ev, k in c.logged if ev == "rejoin_undone"]
+    assert und[0]["rule"] == "step" and "not seen moving" in und[0]["overdue"][0]
+    # past its time and standing: held, as the old rule meant
+    c, t = _stall_coord(_LEG, started_ago=over, moving_cm_s=0.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert c.retired
+
+
+def test_nobody_with_a_step_in_progress_is_stuck_after_the_measured_start_wait_and_a_plan_in_the_making_restarts_it():
+    c, t = _stall_coord(_LEG, started_ago=5.0)
+    c.bots["Alpha"].stat[0]["status"] = "acked"                 # sent, never started (the dry run's deadlock)
+    c.rejoined_t = t - RP.Coordinator.STEP_START_WAIT_S + 1.0
+    RP.Coordinator.rejoin_stall(c, t)
+    assert not c.retired
+    c.rejoined_t = t - RP.Coordinator.STEP_START_WAIT_S - 1.0
+    c.planning = object()                                        # a re-plan is being worked out (14 to 16 s on the Pi)
+    RP.Coordinator.rejoin_stall(c, t)
+    c.planning = None
+    RP.Coordinator.rejoin_stall(c, t + 1.0)
+    assert not c.retired                                         # the wait counts from the end of the planning
+    RP.Coordinator.rejoin_stall(c, t + 1.0 + RP.Coordinator.STEP_START_WAIT_S)
+    assert c.retired
+
+
+def test_the_watch_ends_once_the_rejoined_robot_has_finished_a_step_and_the_twenty_seconds_stay_behind_the_switch(monkeypatch):
+    c, t = _stall_coord(_LEG, started_ago=5.0)
+    st = c.bots["Alpha"].stat[0]
+    st.update(status="done", t_done=t - 1.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert c.rejoined is None and [ev for ev, _ in c.logged] == ["rejoin_settled"]
+    monkeypatch.setattr(RP, "REJOIN_STALL_STEP", False)
+    c, t = _stall_coord(_LEG, started_ago=24.0, moving_cm_s=9.0)
+    RP.Coordinator.rejoin_stall(c, t)
+    assert c.retired and "nothing moved on for 40 s" in c.retired[0][1]

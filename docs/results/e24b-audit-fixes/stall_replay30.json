@@ -1,0 +1,294 @@
+{
+ "version": "stall-replay-2026-12-04e24b",
+ "run_plan": "2026-11-24e24",
+ "old_holds": 20,
+ "new_holds": 0,
+ "by_run": {
+  "20261130-150448-visit-robots": {
+   "old_holds": 6,
+   "new_holds": 0
+  },
+  "20261130-152427-visit-robots": {
+   "old_holds": 7,
+   "new_holds": 0
+  },
+  "20261130-161312-visit-robots": {
+   "old_holds": 7,
+   "new_holds": 0
+  }
+ },
+ "rows": [
+  {
+   "run": "20261130-150448-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 87.4,
+   "step_in_progress": "drive",
+   "step_planned_s": 27.9,
+   "step_going_s": 19.1,
+   "own_speed_cm_s": 8.6,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-150448-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 20.0,
+   "step_in_progress": "drive",
+   "step_planned_s": 11.6,
+   "step_going_s": 5.2,
+   "own_speed_cm_s": 7.7,
+   "new_rule_would_hold": false,
+   "new_rule_said": []
+  },
+  {
+   "run": "20261130-150448-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 20.0,
+   "step_in_progress": "drive",
+   "step_planned_s": 8.1,
+   "step_going_s": 4.3,
+   "own_speed_cm_s": 7.5,
+   "new_rule_would_hold": false,
+   "new_rule_said": []
+  },
+  {
+   "run": "20261130-150448-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 20.0,
+   "step_in_progress": "drive",
+   "step_planned_s": 5.5,
+   "step_going_s": 4.6,
+   "own_speed_cm_s": 7.1,
+   "new_rule_would_hold": false,
+   "new_rule_said": []
+  },
+  {
+   "run": "20261130-150448-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 20.0,
+   "step_in_progress": "drive",
+   "step_planned_s": 2.8,
+   "step_going_s": 5.4,
+   "own_speed_cm_s": 7.5,
+   "new_rule_would_hold": false,
+   "new_rule_said": []
+  },
+  {
+   "run": "20261130-150448-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 61.0,
+   "step_in_progress": "drive",
+   "step_planned_s": 23.1,
+   "step_going_s": 6.4,
+   "own_speed_cm_s": 8.7,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 34.6,
+   "step_in_progress": "drive",
+   "step_planned_s": 19.4,
+   "step_going_s": 19.9,
+   "own_speed_cm_s": 8.6,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 65.5,
+   "step_in_progress": "drive",
+   "step_planned_s": 19.2,
+   "step_going_s": 19.3,
+   "own_speed_cm_s": 8.9,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 146.9,
+   "step_in_progress": "wait",
+   "step_planned_s": 5.0,
+   "step_going_s": 72.1,
+   "own_speed_cm_s": 8.7,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 130.1,
+   "step_in_progress": "drive",
+   "step_planned_s": 16.8,
+   "step_going_s": 19.3,
+   "own_speed_cm_s": 8.9,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 64.6,
+   "step_in_progress": "drive",
+   "step_planned_s": 20.0,
+   "step_going_s": 19.3,
+   "own_speed_cm_s": 8.9,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 53 s after it rejoined",
+   "s_after_rejoin": 52.7,
+   "step_in_progress": null,
+   "step_planned_s": null,
+   "step_going_s": null,
+   "own_speed_cm_s": 0.1,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-152427-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 69.9,
+   "step_in_progress": "drive",
+   "step_planned_s": 24.0,
+   "step_going_s": 19.3,
+   "own_speed_cm_s": 8.7,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 46.1,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 32.6,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 42.7,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 51.6,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 47.9,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 45.2,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  },
+  {
+   "run": "20261130-161312-visit-robots",
+   "robot": "Alpha",
+   "old_why": "nothing moved on for 20 s after it rejoined",
+   "s_after_rejoin": 43.6,
+   "step_in_progress": "wait",
+   "step_planned_s": 30.0,
+   "step_going_s": 20.0,
+   "own_speed_cm_s": 0.0,
+   "new_rule_would_hold": false,
+   "new_rule_said": [
+    "rejoin_settled"
+   ]
+  }
+ ]
+}
