@@ -1,0 +1,21 @@
+$ python3 -c "import freeroam as FR; print(*FR.safe_cmds(3), sep=chr(10))"     (what the Pi sends every robot at every run start)
+set safe_edge 3
+set edge_dir 0
+set edge_thr 150
+set edge_n 3
+set edge_bot_cm 11
+set bumper_cm 0
+set tilt_stop_deg 4
+set tilt_ms 300
+set safe_lift 1
+set tilt_pitch_sign -1
+set tilt_recover 1
+
+$ MIRLT_PITCH_SIGN=1 MIRLT_TILT_RECOVER=0 python3 -c "..."     (the bench check said the other sign; the rollback)
+set tilt_stop_deg 4
+set tilt_ms 300
+set tilt_pitch_sign 1
+set tilt_recover 0
+
+Firmware 2026-11-05d (the home robots before the flash) answers: M,no parameter called tilt_pitch_sign (type params)
+and changes nothing (home_lab.ino 18fe4e6: findParam(name) is null -> that line, return false, before any value is set).

@@ -1,0 +1,23 @@
+$ python3 tools/fleet/e25_cases.py run carry_edge --seed 1 --fw 2026-11-05d   (on e25: commit de7c1bf)
+Left was carried at 90 s and put down 12 cm from the x = 0 edge, facing it; the Pi believed it at 58 deg, 66 cm away.
+
+SEND 105.10 fs 52 D 77.57 95.77 81.24 101.73 58.36 3.00 0 -  | tilted=None lost=True mode=move
+LOG events {"t": 105.1, "robot": "Left", "kind": "identity drive", "text": "which of 1 steady camera sightings it is: it drives straight forward 7.0 cm at 3 cm/s (room 21 cm from every one of them); the sighting that moves is Left
+SEND 111.50 fs 53 D 81.23 101.71 84.90 107.67 58.36 3.00 0 -  | tilted=None lost=True mode=move
+LOG events {"t": 111.5, "robot": "Left", "kind": "identity drive", "text": "which of 1 steady camera sightings it is: it drives straight forward 7.0 cm at 3 cm/s (room 21 cm from every one of them); the sighting that moves is Left
+LOG events {"t": 112.05, "robot": "Left", "kind": "tilt stop", "text": "its own tilt stop ended the step (tilted 6.5 deg): kept out at the nearest edge, backs straight away"}
+LOG events {"t": 114.2, "robot": "Left", "kind": "tilt stop", "text": "its own tilt stop ended the step (standing tilt 6.8 deg for 2.1 s (a wheel over an edge?)): kept out at the nearest edge, backs straight away"}
+SEND 117.90 fs 54 D 81.98 102.92 85.65 108.88 58.37 3.00 0 -  | tilted=True lost=True mode=move
+LOG events {"t": 117.9, "robot": "Left", "kind": "identity drive", "text": "which of 1 steady camera sightings it is: it drives straight forward 7.0 cm at 3 cm/s (room 21 cm from every one of them); the sighting that moves is Left
+LOG events {"t": 118.0, "robot": "Left", "kind": "tilt stop", "text": "its own tilt stop ended the step (tilted 6.5 deg: only a backward drive is allowed): kept out at the nearest edge, backs straight away"}
+SEND 124.30 fs 55 D 81.98 102.92 85.65 108.88 58.37 3.00 0 -  | tilted=True lost=True mode=move
+LOG events {"t": 124.3, "robot": "Left", "kind": "identity drive", "text": "which of 1 steady camera sightings it is: it drives straight forward 7.0 cm at 3 cm/s (room 21 cm from every one of them); the sighting that moves is Left
+LOG events {"t": 124.4, "robot": "Left", "kind": "tilt stop", "text": "its own tilt stop ended the step (tilted 6.5 deg: only a backward drive is allowed): kept out at the nearest edge, backs straight away"}
+SEND 131.15 fs 56 D 81.98 102.92 85.65 108.88 58.37 3.00 0 -  | tilted=True lost=True mode=move
+LOG events {"t": 131.15, "robot": "Left", "kind": "identity drive", "text": "which of 1 steady camera sightings it is: it drives straight forward 7.0 cm at 3 cm/s (room 21 cm from every one of them); the sighting that moves is Lef
+LOG events {"t": 131.25, "robot": "Left", "kind": "tilt stop", "text": "its own tilt stop ended the step (tilted 6.5 deg: only a backward drive is allowed): kept out at the nearest edge, backs straight away"}
+SEND 137.80 fs 57 D 81.98 102.92 85.65 108.88 58.37 3.00 0 -  | tilted=True lost=True mode=move
+LOG events {"t": 137.8, "robot": "Left", "kind": "identity drive", "text": "which of 1 steady camera sightings it is: it drives straight forward 7.0 cm at 3 cm/s (room 21 cm from every one of them); the sighting that moves is Left
+LOG events {"t": 137.9, "robot": "Left", "kind": "tilt stop", "text": "its own tilt stop ended the step (tilted 6.5 deg: only a backward drive is allowed): kept out at the nearest edge, backs straight away"}
+
+carry_edge seed 1: FAIL  Left's longest hang 248.0 s (pass: 20 s): hung from 112 s to the end, tilt recovery tries 0
