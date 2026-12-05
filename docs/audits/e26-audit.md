@@ -172,5 +172,7 @@ with Tailscale and SSH, one command per box.
 - **The identical-run check** is one seed of the hard simulator (6 minutes), not the night simulator.
 - **The rerun numbers** are this machine's (2 cores, shared with the suite while running); the CPU model's Pi factor
   (5) and the stop distance (20 cm/s2) are the report's estimates, unchanged.
+- **run.json's Safety-group snapshot** is taken before the old-firmware check, so a fallback run's run.json still lists
+  e26's defaults; the fallback is recorded in events.csv (`old firmware`) and state.json (`e26_planning_fallback`).
 - **The suite's 5 failures** ran while I edited files; 4 passed alone, so they are counted as load or edit effects,
   not proven flaky.

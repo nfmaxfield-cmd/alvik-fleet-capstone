@@ -288,6 +288,7 @@ New files: `tools/fleet/e26_sim.py`, `e26_timing.py`, `e26_gates.sh`, `tracker_s
 
 ## Nick's steps
 
+(Checked against the code and corrected by the independent audit, `docs/audits/e26-audit.md`, 5 Dec.)
 These replace earlier builds' steps. Every box is one command: type it, press Enter, and wait for what "You should
 see" says before the next box. Do them in this order: (a), (b), (c), (d), (e).
 
