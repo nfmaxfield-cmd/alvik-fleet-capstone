@@ -116,13 +116,15 @@ class IdentityAuthority:
         return None
 
     def reset(self, n, t, why):
+        """A hand move, a lift, a restart: the evidence so far no longer counts (score 0). The name is not BLOCKED by a
+        reset alone (the e25b body checks and proofs still name it, as before); it is blocked once its own motion
+        disagrees with its camera track (the score falls to UNPROVE_AT), and proven again by agreeing motion or a
+        physical proof. (e26: blocking every reset name until motion proved it left carried robots unnamed in the
+        simulator: carry_edge 3 / 8, pair_hand 2 / 8, against e25b's 5 / 8 and 6 / 8.)"""
         if n not in self.score:
             return
         self.counts["resets"] += 1
         self.score[n] = 0
-        if self.proven[n]:
-            self.counts["unproven"] += 1
-        self.proven[n] = False
         self.why[n] = "reset: " + why
         self._log(n, t, "name reset to evidence", why)
 

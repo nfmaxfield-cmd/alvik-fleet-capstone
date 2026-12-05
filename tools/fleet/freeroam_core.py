@@ -1356,9 +1356,10 @@ class Controller:
                     any(k in str(pr_[3]) for k in STRONG_PROOFS) and math.hypot(x - pr_[1], y - pr_[2]) <= 6.0:
                 self.idauth.prove(name, t, "a physical proof: %s" % pr_[3])
             if not self.idauth.ok(name):
-                self.counts["id_auth_refused"] = self.counts.get("id_auth_refused", 0) + 1
-                return None
-            if how is None:
+                # the fix still counts (the controller's own identity proofs look at it), but nothing it says is set on
+                # the robot (pose_set_ok) or forwarded to it (fix_gate_ok) until the name is proven
+                self.counts["id_auth_unproven_fixes"] = self.counts.get("id_auth_unproven_fixes", 0) + 1
+            elif how is None:
                 lf = self.leg_fixes.setdefault(name, [])
                 lf.append((t, x, y))
                 del lf[:-40]
