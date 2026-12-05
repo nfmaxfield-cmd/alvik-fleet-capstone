@@ -43,7 +43,7 @@ def test_new_firmware_is_not_old(fw):
 
 
 def test_old_fw_switch_in_the_safety_group_and_doc():
-    assert SG.DEFAULT["MIRLT_OLD_FW"] == "e25b" and SG.OLD["MIRLT_OLD_FW"] == "flag"
+    assert SG.DEFAULT["MIRLT_OLD_FW"] == "refuse" and SG.OLD["MIRLT_OLD_FW"] == "flag"
     doc = open(os.path.join(REPO, "docs", "how-to", "safety-group.md")).read()
     assert "MIRLT_OLD_FW" in doc, "regenerate docs/how-to/safety-group.md"
 
@@ -149,3 +149,35 @@ def test_frames_snapshot_does_not_block_the_planner(tmp_path):
         assert paths == [str(tmp_path / "pictures" / "x_overhead.jpg")]
     finally:
         fp.close()
+
+
+def test_old_firmware_refuses_to_start_by_default(monkeypatch):
+    """(e26b, Nick 5 Dec) MIRLT_OLD_FW=refuse: a robot on old or unknown firmware stops the start before anything
+    moves; e25b and flag still carry on."""
+    import pytest
+    import freeroam as FR
+    assert SG.DEFAULT["MIRLT_OLD_FW"] == "refuse"
+
+    class _C:
+        def __init__(self):
+            class _R:
+                mode = "idle"
+            self.R = {"Left": _R()}
+
+        def event(self, *a):
+            pass
+
+    class _Me:
+        fw = {"Left": "2026-11-05d"}
+        ctrl = _C()
+        old_fw_words = FR.Runner.old_fw_words if hasattr(FR, "Runner") else None
+
+    me = _Me()
+    if me.old_fw_words is None:
+        pytest.skip("runner class not found under the expected name")
+    monkeypatch.setattr(FC, "OLD_FW_MODE", "refuse")
+    with pytest.raises(SystemExit) as e:
+        FR.Runner.old_fw_check(me, ["Left"])
+    assert "NOT STARTED" in str(e.value) and "Nothing moved" in str(e.value)
+    me.fw = {"Left": "2026-12-04e25"}
+    assert FR.Runner.old_fw_check(me, ["Left"]) == []

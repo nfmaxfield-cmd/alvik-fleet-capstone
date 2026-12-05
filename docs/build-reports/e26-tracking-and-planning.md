@@ -514,8 +514,9 @@ You should see `Free roam started in tmux session 'freeroam' (time cap 0.33 h; e
 ```
 
 You should see one line per robot with its battery, its moves and `firmware 2026-12-04e25`, and a line
-`heartbeats from the link process`. **If you see a line starting `!! OLD FIRMWARE`**, a robot missed its flash: the run
-carries on safely in e25b's way, but stop it (step 5 below), flash that robot (b), and start (d) again. Watch the board at `http://100.122.222.75:8000` in
+`heartbeats from the link process`. (e26b, Nick 5 Dec: a robot on old or unknown firmware now stops the start: step 3 then
+ends with `NOT STARTED: <robot> on firmware older than 2026-12-04e25 ...` and nothing moves; flash that robot (b) and
+start (d) again.) Watch the board at `http://100.122.222.75:8000` in
 the laptop's browser. During the 20 minutes the robots should drive most of the time at a walking-snail pace of about
 5 cm/s or more (e25b: about 1.6 cm/s); do not move any robot by hand in this run (hand moves are the open problem).
 
