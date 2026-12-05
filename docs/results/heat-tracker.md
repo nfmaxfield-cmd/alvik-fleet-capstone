@@ -50,8 +50,17 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261130-152427-visit-robots | none known (case cover on) | 82.8 / 84.7 | 30 | 25 / 75 / 0 % | 3.5 / 3.5 / - | - | -0.10 |
 | 20261130-161312-visit-robots | none known (case cover on) | 82.8 / 84.7 | 16 | 9 / 91 / 0 % | 6.0 / 5.5 / - | - | -0.16 |
 | 20261204-060211-freeroam | none (no cover) | 79.9 / 82.3 | 103 | 100 / 0 / 0 % | 25.0 / - / - | 0.09 | 0.28 |
+| 20261204-191242-freeroam | none (no cover) | 78.9 / 81.3 | 10 | 100 / 0 / 0 % | 25.0 / - / - | 0.09 | -0.08 |
 
 ## Readings (newest first)
+- **20261204-191242-freeroam (home free roam, 19:18-23:18, 4 h, three robots, home Pi with no cover, Pi code e25
+  de7c1bf, robots on firmware 2026-11-05d):** 78.9 C median, 81.3 C max, 10 minutes at 80 C or more (the morning run:
+  79.9 / 82.3 C, 103 minutes); never throttled, no soft-limit reading, 25 pictures a second throughout. Slightly cooler
+  than the morning, yet the planner's pass was slower (2.46 s median of its 2-second readings against 1.34 s): heat did
+  not decide this run either. Report: `home-2026-12-04-night/report.md`, section 7.
+  ![Pi temperature and camera speed, 4 Dec night](heat/20261204-191242-freeroam.png)
+  The Pi's temperature and the pictures the camera handled each second over the session; data: the session's cpu.csv
+  and perf.csv.
 - **20261204-060211-freeroam (home free roam, 06:07-10:07, 4 h, three robots, home Pi with no cover, Pi code 670e2ef,
   robots on firmware 2026-11-05d):** 79.9 C median, 82.3 C max, 103 minutes at 80 C or more; the soft temperature limit
   was active in 3 of 6,987 readings and the clock was never throttled, and the camera pictures handled stayed at 25 a
