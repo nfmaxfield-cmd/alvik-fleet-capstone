@@ -12,6 +12,10 @@ to fix before Nick flashes the three home robots on Saturday 5 Dec, and several 
   sign lets a forward drive go nose-first over an edge without the tilt stop.
 - **F3:** the pose-set gate did not need a proof (as the report said), did not check lost robots, and nobody
   honoured its refusals; in the hand-move case, seed 6, 14 of 24 pose sets went onto another robot's body.
+- The overnight home run of 4 Dec (`docs/results/home-2026-12-04-night/report.md`, its "(1) For e25b" list), added
+  during this pass: drop marks saved along a wrong heading (N1), a lifted robot unfound for 593 s in plain view (N2),
+  "its wheels did not move" written while they drove (N3), keep-outs blocking a hung robot's escape (N4), a tilt
+  against another robot treated as an edge (N6), identity drives sent to a hung robot (N7).
 - Minor: the slow-Pi case's pass mark ignored body contacts; the tip cases never exercised the low-end drive (and
   three tilt values were one run three times); the simulator's hand moves never turned a robot.
 
@@ -119,7 +123,7 @@ unknown (commit 1899e51), and the stand is 29 s again.
 | Simulator only: a hung body moves when driven toward its low end; tip cases start with hung RAW rows; hand moves turn | `MIRLT_SIM_HANG_OUTWARD`, `MIRLT_SIM_HANG_ROWS`, `MIRLT_SIM_HAND_TURN` (not safety switches) |
 
 Files: `tools/fleet/freeroam_core.py` (freeroam-2026-12-05e25b), `freeroam.py`, `mission_run.py`, `observe.py`,
-`safety_group.py` (147 switches), `freeroam_fastsim.py`, `e25_cases.py`, tests `tools/fleet/tests/test_e25b_audit_fixes.py`
+`safety_group.py` (152 switches), `freeroam_fastsim.py`, `e25_cases.py`, tests `tools/fleet/tests/test_e25b_audit_fixes.py`
 (each fails on e25's way: the switch at its old value), `tools/pi/tests/test_update_pi.py`; `docs/how-to/safety-group.md`
 regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence, the firmware filter, "then save").
 
@@ -239,8 +243,20 @@ You should see a line whose build name starts with `e25b`.
 python3 tools/fleet/safety_group.py show | tail -1
 ```
 
-You should see `Safety group: every switch on its automatic default (147 switches; tools/fleet/safety_group.py show)`.
+You should see `Safety group: every switch on its automatic default (152 switches; tools/fleet/safety_group.py show)`.
 If it names switches set by hand, send me that line before going on.
+
+**7. ASK NICK FIRST (Claude: do not tell him to type this until he has said yes).** This sets aside the home board's
+saved map of "drop" strips. The overnight run of 4 Dec saved strips along a wrong heading, and runs since believe the
+board's edge is much nearer than it is (a median 14.6 cm against a real 49 cm). The old map is renamed, not deleted.
+In the same PowerShell window:
+
+```
+./run-fleet-pi.sh ws-reset home
+```
+
+You should see `The saved workspace map of site home was set aside as ...` (or `No saved workspace map ...: nothing
+to reset.`, which is fine too). If it says `A run is going`, nothing was changed: stop the run first.
 
 ### (b) Flash the three HOME robots (firmware 2026-12-04e25)
 
@@ -296,8 +312,10 @@ the simulator includes it). If the 20-minute run in (c) shows robots refusing th
 
 ### (b2) The tilt bench check, on ALL THREE robots (about 2 minutes each)
 
-The low-end tilt rule needs every robot to read pitch the same way. A robot that reads it the other way could drive
-nose-first off an edge without its tilt stop catching it. So: all three, one at a time.
+The low-end tilt rule needs every robot to read pitch the same way. The overnight run's line sensors already confirm
+the sign the Pi uses (-1) for these robots; this check is the cross-check on each robot after the flash, because a
+robot that reads it the other way could drive nose-first off an edge without its tilt stop catching it. All three,
+one at a time.
 
 **1.** Switch **Left** on and put it flat on the board, mid-board. Switch Center and Right **off**. In the PowerShell
 window that is logged in to the Pi (if you closed it: Tailscale on the **home** account, then the next two boxes):
