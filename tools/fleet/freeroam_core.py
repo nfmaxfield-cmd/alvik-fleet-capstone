@@ -408,6 +408,7 @@ SMOOTH_CORRECT = SG.value("MIRLT_SMOOTH_CORRECT") == "blend"      # (e26) correc
 CREEP_RESERVED = SG.flag("MIRLT_CREEP_RESERVED")                   # (e26) creeps checked against reservations
 HORIZON = SG.value("MIRLT_PLANNER") == "horizon"                   # (e26) receding horizon: ~H_S committed ahead
 SPEED_RULE = SG.value("MIRLT_SPEED_RULE") == "accuracy"            # (e26) speed = min(curve, accuracy, edge stop)
+ROAM_FAST = SG.value("MIRLT_ROAM_SPEED") == "fastest"             # (e26) the fastest allowed, not the menu's bin
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
 H_S = 3.0                # (e26) committed time kept ahead of every curve robot: the planning audit's H (over the 1.5 s
                          # watchdog plus one slow pass). CHOSEN; DOE: yes (standing after a Pi stall against re-plan freedom)
@@ -8240,6 +8241,10 @@ class Controller:
         lim = min(v_cap(k), V_ACC_CMS, ve)
         if v > lim:
             self.counts["speed_limited"] = self.counts.get("speed_limited", 0) + 1
+        if ROAM_FAST:
+            # (e26, Nick 5 Dec 05:50: "start eliminating slowdowns ... trusting our calibrated commands") the fastest the
+            # limits allow, not the menu's speed bin (the menu still balances curvature and length)
+            return max(CREEP_V_MIN, lim)
         return max(CREEP_V_MIN, min(v, lim))
 
     def committed_s(self, r):

@@ -715,6 +715,11 @@ SWITCHES = [
     ("MIRLT_SPEED_RULE", "accuracy", "menu", "F M",
      "Each piece's speed is the lowest of the curve's limit, the accuracy limit and the speed whose stopping distance "
      "still keeps the edge margin. menu: the menu's speed bins", "e26"),
+    ("MIRLT_ROAM_SPEED", "fastest", "menu", "F",
+     "(Nick 5 Dec 05:50: eliminate slowdowns, trust the calibrated commands) Each free-roam piece runs at the fastest "
+     "speed the speed rule allows (curve, accuracy 10 cm/s, edge stop); the menu still balances curvature and length, "
+     "so the curve calibration loses its spread of speeds (Nick's open question 2). menu: the menu's speed bin, capped",
+     "e26"),
     ("MIRLT_PLAN_ORDER", "held-first", "as-listed", "F",
      "Lost, held and needs-a-hand robots plan first each cycle (the least able to dodge), then the robot with the least "
      "time committed. as-listed: e25b's robot order", "e26"),
