@@ -1,0 +1,61 @@
+{
+ "_what": "4 Dec 2026 overnight home run (20261204-191242-freeroam/workspace.json): the drop marks the run added (each a 12 x 30 cm strip along the run's believed heading; proven_workspace.drop_at). The 594 drop cells loaded from earlier runs' saved workspace are not in the run folder and are not here.",
+ "board": [
+  0.0,
+  0.0,
+  122.0,
+  122.0
+ ],
+ "drops": [
+  {
+   "x": 43.4,
+   "y": 117.9,
+   "heading": -143,
+   "cells": 60
+  },
+  {
+   "x": 42.2,
+   "y": 123.7,
+   "heading": -142,
+   "cells": 26
+  },
+  {
+   "x": 52.7,
+   "y": 131.8,
+   "heading": -141,
+   "cells": 27
+  },
+  {
+   "x": 60.7,
+   "y": 140.7,
+   "heading": -141,
+   "cells": 26
+  },
+  {
+   "x": 64.4,
+   "y": 143.7,
+   "heading": -141,
+   "cells": 3
+  },
+  {
+   "x": 52.2,
+   "y": 134.0,
+   "heading": -140,
+   "cells": 3
+  },
+  {
+   "x": 41.6,
+   "y": 124.8,
+   "heading": -150,
+   "cells": 11
+  },
+  {
+   "x": 40.9,
+   "y": 122.9,
+   "heading": -149,
+   "cells": 2
+  }
+ ],
+ "drop_cm2_total_in_run": 4700,
+ "board_proven_pct": 77.9
+}

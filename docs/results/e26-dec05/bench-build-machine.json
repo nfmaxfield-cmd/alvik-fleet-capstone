@@ -1,0 +1,63 @@
+{
+ "version": "e26-timing-2026-12-05a",
+ "host": "vm",
+ "python": "3.13.18",
+ "loop3m_s": 0.0899,
+ "linprog_ms": {
+  "50": 1.896,
+  "150": 2.826,
+  "450": 8.299
+ },
+ "mwu_ms": 0.4734,
+ "tick_med_ms": 0.259,
+ "tick_p95_ms": 0.53,
+ "ratios": [
+  0.42,
+  0.6,
+  0.61,
+  0.83,
+  0.97,
+  1.35
+ ],
+ "pi_factor": 0.83,
+ "model": {
+  "e25b (one loop)": {
+   "layout": {
+    "tracker": "in-loop",
+    "refit": "every-5-fleet",
+    "frames": "planner"
+   },
+   "factor": 0.83,
+   "saturated": false,
+   "planner_core": {
+    "tick": 0.035,
+    "drain": 0.037,
+    "fixes": 0.036,
+    "refit": 0.12,
+    "frames": 0.045
+   },
+   "planner_total": 0.272,
+   "tracker_core": {}
+  },
+  "e26 (split)": {
+   "layout": {
+    "tracker": "separate",
+    "refit": "own-samples",
+    "frames": "recorder"
+   },
+   "factor": 0.83,
+   "saturated": false,
+   "planner_core": {
+    "tick": 0.035,
+    "drain": 0.018,
+    "fixes": 0.018,
+    "refit": 0.006
+   },
+   "planner_total": 0.077,
+   "tracker_core": {
+    "drain": 0.018,
+    "fixes": 0.018
+   }
+  }
+ }
+}
