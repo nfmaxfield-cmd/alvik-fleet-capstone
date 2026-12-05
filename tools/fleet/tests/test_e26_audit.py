@@ -107,3 +107,32 @@ def test_status_names_old_firmware(tmp_path, capsys):
     FR.status(str(tmp_path))
     o = capsys.readouterr().out
     assert "!! OLD FIRMWARE: Left" in o and "e25b's way" in o
+
+
+def test_link_process_ends_when_the_planner_is_gone_and_ignores_ctrl_c():
+    import multiprocessing as mp
+    import signal
+    import threading
+    import link_process as LP
+    on, alive, q = mp.Value("b", 1), mp.Value("d", 0.0), mp.Queue()
+    old = signal.getsignal(signal.SIGINT)
+    try:
+        th = threading.Thread(target=LP._serve, args=({}, alive, on, q, -12345), daemon=True)
+        th.start()                                     # (a thread: signal.signal is refused there, which is handled)
+        th.join(timeout=3.0)
+        assert not th.is_alive()                       # its "planner" (pid -12345) is not its parent: it ended
+    finally:
+        signal.signal(signal.SIGINT, old)
+    src = open(os.path.join(FLEET, "link_process.py")).read()
+    assert "signal.SIG_IGN" in src and "os.getpid()), daemon=True" in src
+
+
+def test_status_says_where_heartbeats_come_from(tmp_path, capsys):
+    import freeroam as FR
+    st = dict(t0=0.0, now=60.0, ended=None, robots={"Left": dict(mode="move", battery=80, moves=5,
+                                                                  fw="2026-12-04e25")},
+              heartbeats="link process", counts={})
+    (tmp_path / "state.json").write_text(json.dumps(st))
+    FR.status(str(tmp_path))
+    o = capsys.readouterr().out
+    assert "heartbeats from the link process" in o and "OLD FIRMWARE" not in o

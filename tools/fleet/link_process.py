@@ -13,23 +13,34 @@ watchdog brake it (old firmware) exactly as before. ALIVE_S is the committed tim
 
 Version / changelog:
   link-process-2026-12-05e26  first version.
+  link-process-2026-12-05e26a (the e26 audit) Ctrl+C (stopall, freeroam-stop) no longer prints a traceback from this
+                              process (it ignores SIGINT and ends on the planner's stop flag), and it ends by itself
+                              when the planner's process is gone (killed outright: no idle process left behind).
 """
 import multiprocessing as mp
+import os
+import signal
 import socket
 import time
 
-VERSION = "link-process-2026-12-05e26"
+VERSION = "link-process-2026-12-05e26a"
 CMD_PORT = 5006          # alvik_console.CMD_PORT (laptop -> robot)
 HEARTBEAT_S = 0.5        # freeroam_core.HEARTBEAT_S (not chosen anew)
 ALIVE_S = 3.0            # CHOSEN = the planning horizon H (planning audit: 3 s, over the 1.5 s watchdog plus one slow pass);
                          # DOE: yes, with H (standing after a Pi stall against re-plan freedom)
 
 
-def _serve(ips, alive, on, q):
+def _serve(ips, alive, on, q, ppid=None):
+    try:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)   # (e26 audit) the planner ends it (on = 0), not Ctrl+C
+    except (ValueError, OSError):
+        pass
     tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     ips = dict(ips)
     sent = 0
     while on.value:
+        if ppid is not None and os.getppid() != ppid:
+            break                                      # (e26 audit) the planner's process is gone
         t = time.time()
         try:
             while not q.empty():
@@ -52,7 +63,7 @@ class LinkProcess:
         self._alive = ctx.Value("d", time.time())
         self._on = ctx.Value("b", 1)
         self._q = ctx.Queue()
-        self.p = ctx.Process(target=_serve, args=(dict(ips), self._alive, self._on, self._q), daemon=True,
+        self.p = ctx.Process(target=_serve, args=(dict(ips), self._alive, self._on, self._q, os.getpid()), daemon=True,
                              name="link")
         self.p.start()
 

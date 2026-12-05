@@ -1325,6 +1325,7 @@ class Runner:
         try:
             st["old_fw"] = self.old_fw_words()                 # (e26 audit) old or unknown firmware: shown by status
             st["e26_planning_fallback"] = FC.OLD_FW_MODE == "e25b" and bool(getattr(self, "old_fw", None))
+            st["heartbeats"] = "link process" if getattr(self, "linkp", None) is not None else "planner's pass"
         except Exception:  # noqa: BLE001
             pass
         if ep or nh or os.path.exists(os.path.join(self.dir, "edge_parked.json")):
@@ -1679,6 +1680,8 @@ def status(folder):
         say("  " + str(w))                 # (e12) a robot parked at an edge: someone must move it
     for w in st.get("needs_hand") or []:
         say("  !! " + str(w))              # (e13) waiting for a hand now: it rejoins once moved in
+    if st.get("heartbeats"):
+        say("  heartbeats from the %s" % st["heartbeats"])   # (e26 audit) Nick's step: the link process is running
     for w in st.get("old_fw") or []:
         say("  !! OLD FIRMWARE: " + str(w))   # (e26 audit) a missed flash
     if st.get("e26_planning_fallback"):
