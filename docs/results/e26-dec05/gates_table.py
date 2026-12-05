@@ -123,9 +123,9 @@ if "before" in res and "after" in res:
         ax.set_xticks([0, 1]); ax.set_xticklabels(["e25b", "e26"]); ax.set_title(lab, fontsize=9)
         ax.set_xlim(-0.6, 1.6)
         ax.grid(axis="y", color="#eeeeee")
-    fig.suptitle("The night simulator (4 Dec overnight run reproduced), 4 seeds x 30 min each; source: "
-                 "docs/results/e26-dec05/runs", fontsize=8, color="#555555", y=0.02)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.text(0.01, 0.03, "Measured in the night simulator (the 4 Dec overnight run reproduced), 4 seeds x 30 min each; "
+             "source: docs/results/e26-dec05/runs/gates", fontsize=8, color="#555555")
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     fig.savefig(os.path.join(OUT, "night_before_after.png"), dpi=130)
     print("chart: night_before_after.png")
     if res["after"]["zero_why"]:

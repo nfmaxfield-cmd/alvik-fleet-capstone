@@ -63,30 +63,80 @@ driving shares are likely high.
 
 ![night before after](../screenshots/2026-12-05/e26-feature-chart-night-before-after.png)
 
-Each dot is one 30-minute simulated night; e26 drives more of the time, about 2.7 times faster, on fixes 0.4 s old
+Each dot is one 30-minute simulated night; e26 drives more of the time, about 2.8 times faster, on fixes 0.4 s old
 instead of 2 s.
 
 | Measure | e25b | after step 1 (newest fix) | after step 2 (CPU) | **e26** |
 |---|---|---|---|---|
-| Driving share | 29.3 % | 31.0 % | 52.4 % | **47.9 %** |
-| Speed when moving, median | 1.86 cm/s | 2.02 | 5.23 | **5.03 cm/s** |
+| Driving share | 29.3 % | 31.0 % | 52.4 % | **51.6 %** |
+| Speed when moving, median | 1.86 cm/s | 2.02 | 5.23 | **5.15 cm/s** |
 | Planner pass, median (slowest per 2 s) | 1.65 s (2.39) | 1.6 (2.39) | 0.05 (0.5) | **0.05 s (0.51)** |
 | Fix age when forwarded, median / 99 % | 1.96 / 7.9 s | 0.5 / 1.3 | 0.4 / 1.0 | **0.4 / 0.9 s** |
-| Fixes refused by the robots | 93.7 % | 18.2 % | 14.8 % | **16.2 %** (mostly the 3 cm gate) |
+| Fixes refused by the robots | 93.7 % | 18.2 % | 14.8 % | **16.7 %** (mostly the 3 cm gate) |
 | Drives scaled for the watchdog | x 0.27 | x 0.25 | x 1.0 | **x 1.0** |
 | Moves cut by the watchdog | 9.9 % | - | - | **0 %** |
-| Idle (standing, nothing queued) | 34.6 % | 34.8 % | 9.5 % | **8.6 %** |
-| "Late fixes" waits / slow-downs | 393 / 255 | - | - | **87 / 580** |
+| Idle (standing, nothing queued) | 34.6 % | 34.8 % | 9.5 % | **9.1 %** |
+| "Late fixes" waits / slow-downs | 393 / 255 | - | - | **122 / 520** |
 | Body contacts, falls | 0, 0 | 0, 0 | 0, 0 | **0, 0** |
-| Hangs (seconds hung) | 2 | - | - | **9 (one of 615 s, seed 1)** |
+| Hangs; longest stand | 2; 66 s | - | - | **0; 8 s** |
 
 Steps 1 and 2 are each with the later e26 parts switched to their old way (runs in `docs/results/e26-dec05/runs/`).
+The e26 column is the final code (simulated robots on the 11-05 firmware family, as on 4 Dec: menu speeds, see
+section 5). An earlier e26 version with smooth corrections on and the fastest speed on old firmware hung one robot for
+615 s and made more falls in the hand-move cases; both are now off there (section 5).
 The loop fix (step 2: refits 830 -> 69 in the same run, frames in their own process) is where most of the gain is, as
 the planning audit predicted.
 
 ### 3. Every gate, before and after
 
-GATES_TABLE
+"Before" = e25b (8d78abb) and "after" = e26, the same simulator and seeds. Marks are the audits' (chosen; DOE notes
+in the audits). Hand-move cases: 8 seeds each. Runs: `docs/results/e26-dec05/runs/gates`, `gates.json`.
+
+| Gate | Mark | Before (e25b) | After (e26) | Met? |
+|---|---|---|---|---|
+| G1 latency | picture to planner 90 % <= 0.6 s; forwarded fix 99 % <= 0.9 s; refusals <= 5 % | 3.70 s; 7.9 s; 93.7 % | 0.80 s; 0.91 s; 16.7 % | **No** (close on the first two; refusals are the robots' 3 cm gate against a drifting own pose) |
+| G2 seen accuracy | 99 % within 4.75 cm, 10 cm inside open edges | 12.9 cm | 6.8 cm (median 1.35) | **No** |
+| G3 honest bound | 98.5-99.5 % of re-sightings inside the stated bound | 77.6 % | 89.4 % (one seed 61 %) | **No** |
+| G4 swaps | 0 pose sets onto another body | old fw 1 (pair_hand) / new fw 1 | old fw **0** / new fw **4** (pair_hand) | **No** (new firmware) |
+| G5 re-find after a hand move (pair_hand, the later of the two) | new fw median <= 10 s, max <= 30 s; old fw max <= 60 s | new: median 16.9 s, max 28.5, 1 run never; old: max 189 s, 1 never | new: median 19.7 s, max 32.9, 1 never; old: max 276 s, 2 never | **No** |
+| G6 dropouts | 0 "late fixes" waits | 393 | 122 | **No** (down 69 %) |
+| G7 smooth | no planner-pose step over 1 cm a tick; 0 holds from a correction | - | smoothing built, **off** (it caused wrong pose sets) | **No** |
+| G8 heading | 25 deg jump caught within 10 cm, 100 deg within 5 cm | caught at all: 5 of 20 | check off: 16 of 20 (median about 80 cm); check on: 18 of 20 (about 40 cm); none within the mark | **No** |
+| G9 tracking CPU | service <= 60 % of a core | - | the separate service was not built (section 5) | **Not built** |
+| G10 regression | tip 4 / 4; slow-Pi contacts 0 | tip nose / tail / corner 4 / 4 / 3 (e25b report) | 4 / 4 / 3; slow Pi (night simulator) 0 contacts, 1 fall | **Partly** (corner as e25b; a fall) |
+| G11 / P11 validity | e25b reproduces the night | pass 2.39 s, speed 1.86 cm/s pass; driving 29 % (18.6 %) fail | - | **Partly** |
+| P1 CPU | planner core <= 70 % | 164 % (estimate) | 71 % (estimate; Pi bench pending) | **Borderline** |
+| P2 continuous | idle with nothing queued <= 2 % | 34.6 % | 9.1 % | **No** (down 74 %) |
+| P3 never meeting | 0 contacts | night 0 | night 0; horizon executor 0 conflicts in 8 runs (closest centres 26.9 cm against 26.9) | **Yes** in the night; hand cases: 3 contacts in 1 old-firmware run |
+| P4 driving share | home sim >= 80 %; school one robot 38 / 40 points in 15 min | 29 % | free roam 51.6 %; the horizon executor alone 87 %; school one robot 6 and 14 points | **No** |
+| P5 speed | no drive scaled for the watchdog | x 0.27 | x 1.0 | **Yes** |
+| P6 re-plan | local re-plan 99 % <= 0.25 s (Pi) | school runs 7.8 s median | executor cycle 99 % 4-17 ms here (20-85 ms Pi estimate) | **Yes** (simulated executor; not wired into run_plan) |
+| P7 watchdog | 0 moves cut with the slow-Pi passes | 13-18 % cut (night simulator) | 0-0.3 % | **Yes** (0.3 % in one seed) |
+| P8 edges | 0 falls, 0 hangs from planned paths | night 0 falls, 2 hangs | night 0 / 0; but 1 fall in pair_hand and 1 in slow_pi (old firmware) | **No** |
+| P9 never still | no free robot standing past its derived pause | 548 stands over 5 s, longest 66 s | 29, longest 8.1 s | **Mostly** |
+| P10 stops | school stop error median <= 3 cm, 99 % <= 5.5 cm | - | median 1.1-2.5 cm, 99 % 1.3-3.9 cm | **Yes** (executor) |
+
+<sub>"99 %" = 99 of 100 values are at or under it. The hand-move cases are chaotic: changing any one switch changes
+which seeds pass (Sweep 2), so 8 seeds tell a trend, not a verdict.</sub>
+
+**Regression cases (after, one simulator case at a time):**
+
+| Case | Old firmware (2026-11-05d) | New firmware (2026-12-04e25) | e25b (report) |
+|---|---|---|---|
+| pair_hand (8) | 4 / 8, 0 sets onto another body, 1 fall, 3 contacts | **7 / 8**, 4 sets, 0 falls | old 6 / 8 (1 set), new 5 / 8 (1 set, 2 falls) |
+| carry_edge (8) | **2 / 8** (two hangs of 191 and 238 s) | 8 / 8 | old 5 / 8, new 8 / 8 |
+| carried (8) | 7 / 8, 0 falls | 3 / 3 | 3 / 3 |
+| pair_touch, slid, corner_noroom (3 each) | 9 / 9 (fastest-speed build) | 8 / 9 (corner_noroom 2 / 3) | 12 / 12 |
+| tip nose / tail / corner 11.5 deg | 4 / 4, 4 / 4, 3 / 4 | - | 4 / 4, 4 / 4, 3 / 4 |
+| roam 1 h | driving 56.9 %, 0 falls, 3 hangs | 73.2 %, 0 falls | 63 %, 0 falls |
+| lost_long 1 h | fails (found robots drove 1.3 / 7.5 %) | - | fails |
+| slow_pi (night simulator, 4) | 3 / 4 (1 fall); moves cut 0-0.3 % | - | 0 / 4 (13-18 % cut) |
+
+The test suites: the full fleet suite on the e26 code found 13 failures (1,340 passed, 11 skipped); two were real e26
+bugs (the link process's join delayed `stop` at an ending by 1-2 s; a curve move without a side crashed the blind-path
+check), both fixed; the rest tested e25-or-earlier mechanisms that e26 replaced, and now run them on their old switches
+(`tools/fleet/tests/e26_old.py`, each saying so). The eight affected files rerun: 216 passed, 1 xfailed, 1 xpassed.
+`test_e26.py`: 13 passed. The full suite was not rerun end to end after the fixes (38 minutes).
 
 ### 4. What is left of the stops and slow-downs (Nick's answer 2)
 
@@ -95,7 +145,16 @@ GATES_TABLE
 Each bar is how many times a robot's speed fell to zero for that reason in the four simulated nights; e26 makes many
 more, shorter moves, so its counts are higher while its standing time is far lower.
 
-STOPS_TABLE
+| Cause (night simulator, all robots) | e25b | e26 | Its measured reason, and what removes it |
+|---|---|---|---|
+| Stop-turn rung (no curve fits from a stand: reverse, edge turn) | 983 | 3,184 | The night's drop map (phantom edges, N1) leaves too little room for a curve; e26 makes more, shorter moves, so more of them start from a stand. Removed by clearing phantom drops (`ws-reset`, e25b) and by the horizon executor's own search (built, not yet driving the free roam) |
+| Never-still creeps | 168 | 719 | Robots held or unsure creep; each creep stands briefly between steps. Fewer with fewer holds |
+| Reverses / back-offs | 111 | 241 | The front stop and edge trap; measured, needed |
+| Late fixes (waits) | 372 | 164 | The path's predicted error reaches an edge or another robot's doubt; the room counted to other robots is the cautious part (planned reservations already keep them apart) |
+| Self-rescue | 93 | 113 | Lost robots' ladder |
+| Turning on the spot | 7.7 % of time | 23.7 % | The menu's square-up turns before curves from a stand: the largest remaining loss of driving time |
+
+Standing time itself fell: idle 34.6 -> 9.1 %, held 9.8 -> 2.9 %, stands over 5 s 548 -> 29.
 
 ### 5. What changed (each behind a switch; old behaviour one value away)
 
@@ -128,23 +187,104 @@ New files: `tools/fleet/e26_sim.py`, `e26_timing.py`, `e26_gates.sh`, `tracker_s
 
 ## Conclusion
 
-CONCLUSION
+1. **The loop was the brake, and it is off (measured in the simulator).** Fixing the odometry refits and moving frame
+   saving off the planner's core take the planner's pass from about 1.6 s to 0.05 s (estimate for the Pi until the bench);
+   with the newest fix forwarded, fixes reach the robots 0.4 s old instead of 2 s, the watchdog is never stretched, drives
+   run at their own speed (1.9 -> 5.2 cm/s) and robots drive 29 -> 52 % of the time on the night simulator.
+2. **Most of tracking option B is built but off by default, because the simulator showed each part making the
+   hand-move cases worse** (*my conclusion, not the team's*): the identity authority named fewer robots, smoothing made
+   42 pose sets onto another robot's body, the heading check caught jumps late and once re-set a right heading. They are
+   in place behind their switches for the next build; the drift record and the blind path are on (late-fix waits 393 ->
+   122).
+3. **The planner's horizon runs inside today's free-roam controller** (up to 3 s queued, speed by rule, held robots
+   first, reserved creeps); the standalone receding-horizon executor meets the never-meeting, re-plan and stop-accuracy
+   gates (0 conflicts, cycle under 0.1 s, stop error 99 % under 4 cm) but is not yet the free roam's or run_plan's planner.
+4. **Most gates are not met yet** (table in section 3): the ones about loop speed and the watchdog are (P5, P6, P7,
+   P10, P3 in the night), the ones about identity, heading and accuracy are not.
+5. **A risk to flag:** on old firmware (2026-11-05d) the e26 simulator shows a few falls and long carry_edge hangs that
+   e25b's did not (pair_hand 1 fall; slow_pi 1 fall; carry_edge 2 / 8). On firmware 2026-12-04e25 it shows none.
+   *My conclusion:* run e26 at home only once the three home robots are on 2026-12-04e25 (step (b)).
+6. **Nick's answer 1:** the school margin from a 1-in-1,000 fall risk is **11.9 cm** from a robot's middle to a drop
+   edge at 5 cm/s and **14.0 cm** at 10 cm/s (half diagonal 6.7 cm + the measured camera error's one-sided 99.9 % 4.3 cm +
+   the stopping distance), against today's hand-set **13.0 cm** (`edge_in_cm`). Points inside it (P04, P26) are reached at
+   the nearest safe spot and counted with the offset logged, in the executor.
 
 ## What's next
 
-NEXT
+1. Nick's steps below: the Pi bench (the real Pi factor) and a 5-minute dry run, the flash check, then a 20-minute
+   home run on new firmware.
+2. Hand moves (open item 1): the identity authority's evidence rules and smoothing need a design that does not trade
+   naming for swaps; the hand cases need 32+ seeds per variant (they are chaotic at 8).
+3. Drive the free roam with the horizon executor itself (today's menu still searches from a stand: the stop-turn
+   rung and 24 % turning are the largest remaining losses), and wire the executor into run_plan for Visit points
+   (MIRLT_VISIT_EXEC), with the visit goals tuned (6-14 points in 15 min is far under the 38 / 40 mark).
+4. The 3 cm refusal gate on old firmware (G1) and the seen accuracy (G2) point at the firmware filter: the one flash
+   with e21's filter, a tau blend and the yaw-jump guard (not built here) is the next firmware step.
+5. The DOEs: V_ACC (the "full speed" cap, 10 cm/s chosen), H_S, the stop distance per speed, the identity windows.
+6. Not built: the separate tracking process (G9), the firmware tau / yaw guard / lifted flag / lease.
 
 ## Questions for Nick
 
-QUESTIONS
+**Substantive**
+
+1. On old firmware the e26 simulator shows a few falls and long hangs that e25b did not; on firmware 2026-12-04e25 none.
+   May e26 run at home only after the three robots are flashed to 2026-12-04e25 (step (b))?
+2. The identity authority, smoothing and the heading check are built but off because they made the hand-move cases
+   worse in the simulator. Keep them off until a next build redesigns them, or would you rather run one of them on the
+   real board to see?
+3. With your answer 2, free-roam pieces run at the fastest allowed speed (10 cm/s cap, a DOE) on new firmware, which
+   drops the menu's spread of speeds the curve calibration learns from. Is losing that spread fine, or should one piece
+   in N keep the menu's speed?
+4. School: the derived margin is 11.9-14.0 cm (by speed) against today's 13 cm. Use the derived one at school from the
+   next run (it is the default for the executor; run_plan still uses edge_in_cm until the executor is wired in)?
+
+**Other**
+
+5. The separate tracking process was not built (the loop fix took most of the latency out). Fine to leave it until the
+   Pi bench shows whether the planner's core has room?
+6. Free roam's aim (menu balance against least-visited) stays as before: still open from the planning audit.
 
 ## Sweep 1: new tests that may now be needed
 
-SWEEP1
+- Simulator: the hand-move cases at 32 seeds per variant (8 seeds are chaotic: one switch flips which seeds pass).
+- Simulator: the old-firmware falls (pair_hand seed with a fall, slow_pi seed 2, carried seed 2 of an earlier run):
+  a trace of the last moves before each fall.
+- Simulator: the 1-hour roam and lost_long on new firmware with the final code (lost_long new firmware not run).
+- Simulator: the school23 stand-in (run_plan, unchanged by e26) was not rerun; rerun it once to confirm shared modules
+  (odo_trust's refit rule) changed nothing at school.
+- Pi: `e26_timing.py bench` (the factor) and a dry free roam's loop pass (P1 for real).
+- Pi: the link process on real robots: a planner stall of 2-5 s (e.g. Ctrl+Z in the tmux window) must end every robot
+  on its committed move with no watchdog cut, and a stall over 3 s must let the watchdog brake.
+- Bench: stopping distance at 5 / 7.5 / 10 / 12 cm/s (the edge-stop speed limit and the school margin rest on 20 cm/s2).
+- Logs-only: the next real run's speed-zero reasons (zeros.csv) against this simulator's table.
+- Unit: a test that the frames process saves and stops on a full drive (only a stream smoke test was run).
 
 ## Sweep 2: possible inaccuracies
 
-SWEEP2
+- **The Pi factor x 5 is an estimate**; every Pi pass, CPU share and "estimate" rests on it. At a factor of 7 the e26
+  planner core is about 100 % again. DOE: no, measure it (step (a) 7).
+- **The simulator is optimistic by about 11 points of driving** on e25b (29 % against the night's 18.6 %); absolute
+  driving shares in this report are likely high; before/after differences are like for like.
+- **The night's drop map is partly reconstructed**: 8 strips measured, the rest (594 cells from earlier runs) put at
+  random along the sides to the measured 4,700 cm2 (chosen; DOE no).
+- **Drift 0.8 deg per sqrt(cm)** is fitted to one night's camera-against-camera curve (DOE no; learned per robot by
+  odo_trust in the real code).
+- **The 1-in-1,000 school margin** uses the camera's error mixture fitted to two numbers (median 0.6, 99 % 3.9 cm) and
+  a stop distance from the firmware's 20 cm/s2 acceleration (not measured; DOE: measure at the bench).
+- **V_ACC 10 cm/s, H_S 3 s, H_QMAX 4, the identity windows (2 s, 4 cm, 2 matches), KIDNAP_CM 12, LEG_CM 6, SMOOTH_STEP
+  1 cm, the frames process's nice 10, the link's ALIVE_S 3 s, the brief arrival stop 0.5 s, REFIT_FRAC 10 %** are
+  chosen; V_ACC, H_S, the identity windows and SMOOTH_STEP: DOE yes; the rest: no.
+- **The tip and pair_touch / slid / corner_noroom old-firmware rows** ran before the firmware gate on the fastest speed
+  (section 3); they were not rerun on the final code.
+- **The G8 "after" runs** ran with smoothing on (then the default); the heading check does not use the smoothed pose,
+  but it was not rerun.
+- **"Speed-zero moments"** are counts of transitions, not time; e26 makes more, shorter moves, so its counts rise while
+  its standing time falls.
+- **The horizon executor follows its plan perfectly** (tracking error only inside e99); its stop errors are the plan's
+  own, not a robot's.
+- **School throughput (6-14 points in 15 min)** is the executor's untuned goal search; not a measured school result.
+- **Refusals at 16.7 %** are the old firmware's 3 cm gate against its own pose; with the night's drift fitted at 0.8
+  deg per sqrt(cm) the own pose drifts more than the real robots may (the fit includes camera noise twice).
 
 ## Nick's steps
 
@@ -348,8 +488,40 @@ not wired in yet); RFID stays off for Jay-Sun's runs, as before.
 
 ## Appendix A: how to reproduce
 
-APPX_A
+Simulator only; one run at a time. `BEFORE` is a git worktree of e25b (`git worktree add /tmp/e25b 8d78abb`).
+
+```
+python3 tools/fleet/e26_sim.py validate --code /tmp/e25b/tools/fleet --seeds 1-4 --out logs/e26/valid-e25b
+python3 tools/fleet/e26_sim.py run night --seed 1 --out logs/e26/after
+python3 tools/fleet/e26_sim.py run yaw25 --seed 1 --out logs/e26/g8 --env MIRLT_HEADING_LEG_CHECK=1
+python3 tools/fleet/e25_cases.py queue --cases pair_hand,carry_edge --seeds 1-8 --fw 2026-11-05d --out logs/e26/hand
+tools/fleet/e26_gates.sh logs/e26/gates /tmp/e25b/tools/fleet
+python3 tools/fleet/horizon_planner.py --mode visit --robots 2 --minutes 15 --seed 1 --points tools/fleet/sites/school-conference-points.csv --site-margin derived
+python3 -I docs/results/e26-dec05/gates_table.py logs/e26/gates logs/e26/horizon docs/results/e26-dec05
+python3 -m pytest -q tools/fleet/tests/test_e26.py
+```
+
+The runs behind every number: `docs/results/e26-dec05/runs/` (step1-newest, step2-cpu, step3-tracking, valid-e25b,
+before-e25b-hand, gates/, final/, horizon/) and `docs/results/e26-dec05/gates.json`.
 
 ## Appendix B: the CPU model and the Pi factor
 
-APPX_B
+`tools/fleet/e26_timing.py` holds the parts measured by the planning audit on the build machine (share of one core
+over the free roam's wall time: robot rows 4.4 %, fixes 4.3 %, tick 4.2 %, odometry refits 14.4 %, frame threads
+5.4 %), multiplied by the Pi factor (5, an ESTIMATE):
+
+| Planner core (Pi estimate) | e25b | e26 |
+|---|---|---|
+| Tick | 21 % | 21 % |
+| Robot rows | 22 % | 22 % |
+| Fixes (tracking layer) | 22 % | 22 % |
+| Odometry refits | 72 % | 6 % (69 refits against 830, measured in the same run) |
+| Frame threads | 27 % | 0 (own process, recorder's core) |
+| **Total** | **164 % (saturated)** | **71 %** |
+
+A saturated core's pass is not predictable from its parts (it is set by the backlog), so the simulator then uses the
+night's measured pass (the loop's reads: median 1.67 s, 90 % 3.80 s; the Pi monitor's "slowest pass per 2 s" of the
+same night: 2.46 s). An unsaturated core's pass is its tick work over the share of the core left, never under 50 ms,
+with one cycle in 20 running a full curve search (0.10-0.35 s, estimate). The bench on this machine: factor 0.8
+against the audit's build machine (`docs/results/e26-dec05/bench-build-machine.json`). Nick's step (a) 7 measures the
+real factor; at a factor of 7 the e26 core would be at about 100 % again (Sweep 2).
