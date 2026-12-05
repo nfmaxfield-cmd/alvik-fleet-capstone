@@ -2806,16 +2806,16 @@ class Controller:
                 if self.id_drive_refused(u, rev):
                     continue                # (e25b, F15) this very drive was refused for tilt here: not sent again
                 room = 1e9
+                cone_ = 1e9
                 # the other robot, by its OWN front sensor: something right ahead (within the pair's distance) is the
                 # robot it touches, so backward is away from it. Forward: only where every sighting's body is out of
                 # the drive's cone, and no further than its front sensor reads free
                 ahead = fr is not None and fr < dmin
                 for s_ in S:
+                    room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
                     if ID_DRIVE_CONE:
-                        room = min(room, self.cone_room(u, s_, h + (180.0 if rev else 0.0), hd_, noise) - HALF -
-                                   noise - SR.stop_cm(3.0))
-                    else:
-                        room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
+                        cone_ = min(cone_, self.cone_room(u, s_, h + (180.0 if rev else 0.0), hd_, noise) - HALF -
+                                    noise - SR.stop_cm(3.0))
                     if rev and ahead:
                         continue
                     # (forward is never allowed on the front sensor alone: it reads a narrow cone, and a robot beside
@@ -2835,11 +2835,15 @@ class Controller:
                             room = min(room, 0.0)
                 if not rev and fr is not None:
                     room = min(room, fr - 8.0)                          # its own front sensor: free this far ahead
-                L = min(want, room)
+                # (e25b, F15) the edge's room over its whole heading-doubt cone limits the length; the choice among the
+                # drives that have their full length is made as e25 made it (by the room along its heading), so away
+                # from the edges nothing changes (the first version ranked by the cone's room too, and the hand-move
+                # case chose other movers: 1 of 8 seeds passed)
+                L = min(want, room, cone_)
                 if L < ID_MOVE_CM:
                     continue
                 n_tr = tried.get((u.name, rev), 0)
-                key = (-n_tr, room, 0 if rev else 1)
+                key = (-n_tr, L, room, 0 if rev else 1) if ID_DRIVE_CONE else (-n_tr, room, 0 if rev else 1)
                 if best is None or key > best[0]:
                     best = (key, u, rev, L, ux, uy, h, room)
         if best is None:
