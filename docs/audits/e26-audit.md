@@ -10,9 +10,10 @@
    saturated again (the Pi factor is an estimate) and the run should wait.
 3. No hand moves in this run (the report's own condition; hand moves are still the weak case).
 
-**School (step (e), update only): GO for the update; a school run is not cleared by this audit.** e26 changes the
-odometry record's refit rule, which run_plan shares, and a school stand-in run is listed under "What I checked" below.
-The school's derived margin, site margin and Visit executor are **not wired** into any run (see F5).
+**School (step (e), update only): GO for the update.** Visit points still run on run_plan; on the school stand-in
+(`school23`, 2 robots x 4 points, seed 1) e25b and e26 gave the same run (done in 98 / 95 s, the same point P23 not
+reached, closest open edge 8.7 cm, no contact), so the shared odometry refit change showed nothing at school. The
+school's derived margin, site margin and Visit executor are **not wired** into any run (F5): a school run is as e25b's.
 
 Nothing here touched a robot, a Pi or a camera: code reading, the simulators and the test suites only.
 **Measured** = from a run or a test here. **Claude's reading** = my own conclusion, not the team's.
@@ -157,7 +158,7 @@ with Tailscale and SSH, one command per box.
 - The night simulator's never-still measure on old firmware over more seeds (the 40.5 s stand).
 - The closest-gap tail: near-contacts under 1 cm on old firmware (0.02-0.06 cm) traced to their last moves.
 - `slow_pi` in the hard simulator with the link process modelled.
-- The school stand-in (`school23`) before the next school run (shared odometry refit rule).
+- The school stand-in (`school23`) over more seeds and the crossed lists (one seed here).
 
 ## Sweep 2: possible inaccuracies
 
