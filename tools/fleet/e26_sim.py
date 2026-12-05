@@ -8,7 +8,7 @@ measured profile), with the night's numbers on top:
             robot (the bridge's two cameras, 2.3 a second each: camera_track.csv, 4 Dec night), each picture's age when
             the run could read it drawn from the night's (median 0.35 s, 90 % 0.60 s: latency_split.py). The Pi side
             depends on the code's process layout (read from its Safety group, so the same simulator runs e25b and e26):
-              in-loop (e25b, and e26 with MIRLT_TRACKER_SERVICE=in-loop): robot rows AND fixes reach the controller only
+              in-loop (e25b and e26; layout override tracker="separate" models the tracking audit's separate process, not built): robot rows AND fixes reach the controller only
                 between its passes; each pass forwards ONE fix per robot to the firmware, the OLDEST of the batch
                 (freeroam.py:819-835; e26 MIRLT_FIX_FORWARD=newest: the newest), at most FIX_HZ a second;
               separate (e26): the tracking service forwards the newest fix per robot at most every 0.2 s as it arrives;
@@ -84,7 +84,7 @@ YAW_JUMP_DEG = (19.0, 26.0)  # ... their sizes. MEASURED
 HAND_PER_ROBOT_H = 1.0 / 12  # S5: the night, 1 lift in 12 robot-hours. MEASURED (one event: rate very uncertain)
 FIX_HZ_LOOP = 10.0           # freeroam.FIX_HZ (in-loop forwarding at most this often)
 FWD_EVERY_S = 0.2            # (e26) the tracking service forwards at most this often: the tracking audit's design 1
-HB_EVERY_S = 0.2             # (e26) the link process's heartbeats: 5 a second (the planning audit's design 1a)
+HB_EVERY_S = 0.5             # (e26) the link process's heartbeats: link_process.HEARTBEAT_S
 
 
 def lognorm(rng, med, p_hi, z_hi):
@@ -269,6 +269,8 @@ def attach_night(s, layout=None, opts=None):
 
     # heartbeats: the link process (separate) keeps each robot's watchdog fed while the planner is alive
     hb_next = [0.0]
+    if lay["link"] == "separate":
+        s.ctrl.link_separate = True                    # the controller sends no heartbeats of its own
     tb0 = s.truth
 
     def truth():

@@ -60,7 +60,7 @@ Changelog
                  MIRLT_TILT_ROBOT_AWAY, MIRLT_WHEELS_CHECK (the overnight run of 4 Dec, N1-N6); MIRLT_PITCH_SIGN's words
                  say it is sent to the robots too.
   2026-12-05e26  tracking and planning rebuilt (e26): MIRLT_FIX_FORWARD, MIRLT_REFIT, MIRLT_FRAMES_IN,
-                 MIRLT_TRACKER_SERVICE, MIRLT_LINK_PROCESS (MIRLT_WD_STRETCH not applied with it), MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH,
+                 MIRLT_LINK_PROCESS (MIRLT_WD_STRETCH not applied with it), MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH,
                  MIRLT_ID_AUTHORITY, MIRLT_HEADING_LEG_CHECK, MIRLT_SMOOTH_CORRECT, MIRLT_PLANNER, MIRLT_SPEED_RULE,
                  MIRLT_PLAN_ORDER, MIRLT_CREEP_RESERVED, MIRLT_SITE_MARGIN, MIRLT_ROAM_AIM, MIRLT_VISIT_EXEC.
 """
@@ -680,10 +680,6 @@ SWITCHES = [
     ("MIRLT_FRAMES_IN", "recorder", "planner", "F",
      "Saving the camera frames for the run folder is the recorder's job (it already reads the streams), not two threads "
      "on the planner's core. planner: e25b (two MJPEG reader threads inside the free roam)", "e26"),
-    ("MIRLT_TRACKER_SERVICE", "separate", "in-loop", "F",
-     "The tracking service runs in its own process at the camera's rate: each robot's filter, its drift record, the "
-     "identity authority, and the newest fix forwarded to the robot as it arrives (at most every 0.2 s). in-loop: "
-     "e25b (fixes read once per planner pass)", "e26"),
     ("MIRLT_LINK_PROCESS", "separate", "in-loop", "F",
      "Heartbeats to the robots come from a small link process, 5 a second, while the planner is alive and the robots "
      "have committed moves; a slow planner pass no longer stretches the watchdog or slows the drives. in-loop: e25b "

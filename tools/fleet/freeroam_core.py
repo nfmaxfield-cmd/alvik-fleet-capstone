@@ -399,7 +399,16 @@ PUSH_MAX_CM = ES.EVENT_CM.get("felt a robot", 8.1)   # MEASURED (e21/e22: 95 % o
 EDGE_NO_SPOT_TURN = SG.flag("MIRLT_EDGE_NO_SPOT_TURN")   # (e25, fix 4) no turn on the spot where a corner can reach the edge
 DOUBT_BOUND = SG.value("MIRLT_DOUBT_BOUND") == "wheels"  # (e25, fix 5) doubt, shapes and ladder waits bounded (age: e24b)
 WD_STRETCH = SG.flag("MIRLT_WD_STRETCH")                 # (e25, fix 6) a slow planner pass stretches the robots' watchdog
-LINK_SEPARATE = SG.value("MIRLT_LINK_PROCESS") == "separate"   # (e26) the link process feeds the watchdog: no stretch
+LINK_SEPARATE = SG.value("MIRLT_LINK_PROCESS") == "separate"
+ID_AUTHORITY = SG.value("MIRLT_ID_AUTHORITY") == "one"            # (e26) one identity gate (tracker_service)
+DRIFT_RECORD = SG.value("MIRLT_DRIFT_MODEL") == "record"          # (e26) drift from the robot's own odometry record
+BLIND_PATH = SG.value("MIRLT_BLIND_PATH") == "path"               # (e26) the safe blind distance along the path
+HEADING_LEG = SG.flag("MIRLT_HEADING_LEG_CHECK")                  # (e26) heading re-set from the camera's track
+SMOOTH_CORRECT = SG.value("MIRLT_SMOOTH_CORRECT") == "blend"      # (e26) corrections spread, never a jump in the plan
+SMOOTH_STEP_CM = 1.0     # (e26) the planner's pose moves at most this much a tick toward a correction: the tracking audit's
+                         # G7 mark. CHOSEN; DOE: yes (tau: cross-track error against jerk and edge approach)
+SMOOTH_GATE_CM = 6.0     # (e26) a correction larger than this is taken at once (a real jump, not noise): the camera's 99 %
+                         # noise 3.9 cm + 2 cm. DERIVED   # (e26) the link process feeds the watchdog: no stretch
 WD_PASS_K = 1.3          # CHOSEN (e25): the stretched watchdog is this many of the pass's slowest 1 in 20 (a pass that slow
                          # must not cut a move). DOE: no (a margin over a measured percentile)
 WD_STRETCH_MAX_MS = 6000  # CHOSEN (e25): never longer (4 Dec: the pass's 95 % mark was 4.15 s). DOE: no: a Pi slower than
@@ -1009,6 +1018,12 @@ class Controller:
         self.pair_job = None
         self.stage_s = {}                    # (e21, 2) {stage: seconds}, all robots
         self.search_focus = {}               # (e21, 2) {robot: (x, y, reach cm)}: where the cameras and detector look
+        import tracker_service as TSV
+        self.TSV = TSV
+        self.idauth = TSV.IdentityAuthority(list(self.R), log=self._idauth_log,
+                                            seed=lambda n, t, x, y, why: self.seed_fn(n, t, x, y, why)
+                                            if self.seed_fn is not None else None)   # (e26) one identity gate
+        self.leg_fixes = {n: [] for n in self.R}        # (e26) accepted fixes (t, x, y) for the heading check
 
     # -- I/O ---------------------------------------------------------------------------------------------------
     def out(self, r, text):
@@ -1038,6 +1053,16 @@ class Controller:
             return True
         pr = r.__dict__.get("id_proof")
         fresh_pr = pr is not None and self.t - pr[0] <= 3.0 and math.hypot(x - pr[1], y - pr[2]) <= noise + V_MAX * 3.0
+        if ID_AUTHORITY and not self.idauth.ok(r.name):
+            # (e26) the one identity gate: an unproven name sets no pose, unless a physical proof just named it there
+            if fresh_pr and any(k in str(pr[3]) for k in STRONG_PROOFS):
+                self.idauth.prove(r.name, self.t, "a physical proof: %s" % pr[3])
+            else:
+                r.pose_refused_t = self.t
+                self.counts["id_auth_pose_refused"] = self.counts.get("id_auth_pose_refused", 0) + 1
+                self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="a pose set %.0f cm away" % d,
+                                          why="refused: its name is not proven (%s)" % self.idauth.why.get(r.name)))
+                return False
         if POSE_BODY_FIRST:
             return self.pose_bodies_ok(r, x, y, d, pr if fresh_pr else None)
         if fresh_pr:
@@ -1057,6 +1082,26 @@ class Controller:
                     self.id_prove(r, "a pose set onto %s's body was refused" % o.name, (x, y))
                     return False
         return True
+
+    def fix_gate_ok(self, name):
+        """(e26) May a camera fix named `name` be forwarded to that robot? Not while its name is unproven."""
+        return not ID_AUTHORITY or self.idauth.ok(name)
+
+    def _idauth_log(self, n, t, what, why):
+        self.counts["id_auth_" + what.split()[0]] = self.counts.get("id_auth_" + what.split()[0], 0) + 1
+        self.log("identity", dict(t=round(self.t, 2), robot=n, what="identity authority: " + what, why=why))
+        r = self.R.get(n)
+        if r is not None and what != "name proven":
+            self.event(r, "identity authority", "%s: %s" % (what, why))
+
+    def on_kidnap(self, r):
+        """(e26) Moved by a hand (a jump while its wheels stood): its name is evidence again (reset in the authority),
+        its heading unknown (a hand turns what it carries), the lift search's board-wide look when that switch is on."""
+        self.counts["kidnaps"] = self.counts.get("kidnaps", 0) + 1
+        r.head_unknown = self.t
+        r.lifted_t = self.t
+        if LIFT_SEARCH:
+            self.lift_search(r)
 
     def pose_bodies_ok(self, r, x, y, d, pr):
         """(e25b, the audit of e25: F3; pair_hand seed 6 on e25 + firmware 2026-11-05d: 14 of 24 pose sets onto another
@@ -1302,6 +1347,21 @@ class Controller:
                 del self.delays[:100]
         arr = t if arrival is None else arrival
         r.pc = None
+        if ID_AUTHORITY:
+            # (e26) the one identity gate: every fix feeds the evidence; an unproven name's fixes are not this robot's
+            if self.idauth.fix(name, t, x, y) == "kidnap":
+                self.on_kidnap(r)
+            pr_ = r.__dict__.get("id_proof")
+            if not self.idauth.ok(name) and pr_ is not None and self.t - pr_[0] <= 3.0 and \
+                    any(k in str(pr_[3]) for k in STRONG_PROOFS) and math.hypot(x - pr_[1], y - pr_[2]) <= 6.0:
+                self.idauth.prove(name, t, "a physical proof: %s" % pr_[3])
+            if not self.idauth.ok(name):
+                self.counts["id_auth_refused"] = self.counts.get("id_auth_refused", 0) + 1
+                return None
+            if how is None:
+                lf = self.leg_fixes.setdefault(name, [])
+                lf.append((t, x, y))
+                del lf[:-40]
         if ID_GUARD:
             self.id_hist_add(r, t, x, y)                      # (e22, 2) the evidence for who the camera saw
         ages = r.__dict__.setdefault("fix_ages", [])        # (e17, 2) this robot's measured fix age at arrival
@@ -1458,6 +1518,10 @@ class Controller:
         if prev is not None:
             r.turn_since_head = r.__dict__.get("turn_since_head", 0.0) + abs(wrap180(th - prev[3]))
         r.own = (t, x, y, th, state, cur)
+        if ID_AUTHORITY:
+            if prev is not None and math.hypot(x - prev[1], y - prev[2]) > 5.0 and t - prev[0] < 0.5:
+                self.idauth.own[name].clear()  # (e26) a pose set, not motion: its own track starts again
+            self.idauth.own_pose(name, t, x, y)
         if prev is not None:                   # (e21, 1) its own motion carries its shape along its track
             d_ = math.hypot(x - prev[1], y - prev[2])
             if d_ > 15.0 and t - prev[0] < 0.5:
@@ -1626,6 +1690,36 @@ class Controller:
     def pos(self, r):
         if r.pc is not None and r.pc[0] == self.t:
             return r.pc[1]
+        p = self.pos_raw(r)
+        if SMOOTH_CORRECT and p is not None:
+            p = self.pos_smooth(r, p)
+            r.pc = (self.t, p)
+        return p
+
+    def pos_smooth(self, r, p):
+        """(e26, MIRLT_SMOOTH_CORRECT) The planner's position moves toward a correction at most SMOOTH_STEP_CM a tick
+        (plus the robot's own motion), so a re-found robot's plan joins smoothly; what is still to go is added to its
+        uncertainty (unc), so every edge and robot check stays honest. A correction over SMOOTH_GATE_CM is taken at once."""
+        sm = r.__dict__.get("sm")
+        own = (r.own[1], r.own[2]) if r.own is not None else None
+        if sm is None or own is None or sm.get("own") is None or r.lost is not None:
+            r.sm = dict(t=self.t, out=p, own=own, base=p, left=0.0)
+            return p
+        if sm["t"] == self.t:
+            base = sm["base"]
+        else:
+            base = (sm["out"][0] + own[0] - sm["own"][0], sm["out"][1] + own[1] - sm["own"][1])
+        off = math.dist(p, base)
+        if off <= SMOOTH_STEP_CM or off > SMOOTH_GATE_CM:
+            out = p
+        else:
+            f = SMOOTH_STEP_CM / off
+            out = (base[0] + f * (p[0] - base[0]), base[1] + f * (p[1] - base[1]))
+            self.counts["smooth_steps"] = self.counts.get("smooth_steps", 0) + 1
+        r.sm = dict(t=self.t, out=out, own=own, base=base, left=math.dist(p, out))
+        return out
+
+    def pos_raw(self, r):
         p = None
         if self.ekf_live(r):
             q = r.fp.pose(self.t)                   # (e09, B2) the filter's estimate now
@@ -1937,6 +2031,103 @@ class Controller:
                 fn(r.name, self.t, d_cm, travel_cm)
             except Exception:  # noqa: BLE001
                 pass
+
+    def heading_leg_watch(self, r):
+        """(e26, MIRLT_HEADING_LEG_CHECK; N3: 44 cm driven on a heading 100 deg off; school: 19-26 deg gyro yaw jumps) While
+        it drives forward and the camera sees it, the line through the camera's fixes over its last LEG_CM gives the way
+        it really goes; its own heading at those moments is compared with it. Off by more than the line's own noise (3
+        sds, at least HEAD_MIN_DEG) twice in a row: its heading is re-set from the track (an fpose at its own position,
+        so nothing jumps), while it keeps driving. Logged as "heading leg"."""
+        mv = r.move
+        if r.lost is not None or mv.get("phase") not in ("drive", None) or mv.get("rev") or \
+                (mv.get("t_drive") is None and not mv.get("curve")) or r.own is None:
+            return
+        if self.t - r.__dict__.get("hl_t", -1e9) < 0.3 or self.t - (r.__dict__.get("fpose_t") or -1e9) < 1.0:
+            return
+        r.hl_t = self.t
+        fx = [q for q in self.leg_fixes.get(r.name, []) if q[0] >= self.t - 4.0]
+        if len(fx) < 4:
+            return
+        # the fixes over its last LEG_CM of own travel, on one piece (no turn on the spot inside)
+        o1 = self.own_at(r, fx[-1][0])
+        if o1 is None:
+            return
+        pts = []
+        for q in reversed(fx):
+            oa = self.own_at(r, q[0])
+            if oa is None:
+                break
+            pts.append(q)
+            if math.hypot(o1[0] - oa[0], o1[1] - oa[1]) >= self.TSV.LEG_CM:
+                break
+        pts.reverse()
+        if len(pts) < 4:
+            return
+        tm = 0.5 * (pts[0][0] + pts[-1][0])
+        oa, ob = self.own_at(r, pts[0][0]), self.own_at(r, pts[-1][0])
+        om = self.own_at(r, tm)
+        if oa is None or ob is None or om is None or abs(wrap180(ob[2] - oa[2])) > 25.0:
+            return                                   # it turned inside the window: not one leg
+        res = self.TSV.track_heading([(q[1], q[2]) for q in pts])
+        if res is None:
+            return
+        th, sd = res
+        # its own course over the same moments (a curve's chord runs along its heading at the middle)
+        own_course = math.degrees(math.atan2(ob[1] - oa[1], ob[0] - oa[0])) if math.hypot(ob[0] - oa[0], ob[1] - oa[1]) \
+            > 0.5 * self.TSV.LEG_CM else om[2]
+        err = wrap180(th - own_course)
+        lim = max(self.TSV.HEAD_MIN_DEG, 3.0 * sd)
+        if abs(err) <= lim:
+            r.hl_n = 0
+            return
+        r.hl_n = r.__dict__.get("hl_n", 0) + 1
+        if r.hl_n < 2:
+            return
+        r.hl_n = 0
+        h_new = wrap180(r.own[3] + err)
+        self.counts["heading_leg"] = self.counts.get("heading_leg", 0) + 1
+        self.event(r, "heading leg", "the camera's track over its last %.0f cm goes %.0f deg, its own heading %.0f deg "
+                   "(%.0f deg off, the line's noise %.1f deg): heading re-set to %.0f deg, driving on" % (
+                       self.TSV.LEG_CM, th, own_course, err, sd, h_new))
+        self.log("pose", dict(t=round(self.t, 2), robot=r.name, cam=self.cam_name(r), what="heading leg: re-set",
+                              d_cm=round(err, 1), unc_cm=round(sd, 1)))
+        self.out(r, "fpose %.2f %.2f %.2f 1.0 %.1f" % (r.own[1], r.own[2], h_new, max(2.0, sd)))
+        r.fpose_t = self.t
+
+    def blind_path_ok(self, r, d0):
+        """(e26, MIRLT_BLIND_PATH) Its committed path (the running piece's rest and the queued ones), sampled every 2 cm:
+        at each point its record's 99 % error after d0 + the distance along, half its diagonal and its stopping distance
+        keep inside the edge rule's room and away from every other robot's position and doubt."""
+        mv = r.move
+        if mv is not None and mv.get("curve"):
+            segs, _ = self.curve_segs(r)
+        else:
+            p_, end = self.pos(r), (mv or {}).get("end")
+            if p_ is None or end is None:
+                return True
+            L_ = math.dist(p_, end)
+            segs = [(p_[0], p_[1], math.degrees(math.atan2(end[1] - p_[1], end[0] - p_[0])), 0.0, L_,
+                     (mv or {}).get("v", 5.0))] if L_ > 0.2 else []
+        if not segs:
+            return True
+        pts, s_tot = [], 0.0
+        for (x, y, h, k, L, v) in segs:
+            n_ = max(1, int(L / 2.0))
+            for i in range(1, n_ + 1):
+                ex, ey, _ = arc_at(x, y, h, k, L * i / n_)
+                pts.append((float(ex), float(ey), s_tot + L * i / n_))
+            s_tot += L
+        v = max(0.5, max(sg[5] for sg in segs))
+        others = [(self.pos(o), self.unc(o)) for o in self.R.values() if o is not r and o.mode not in ("gone",)]
+
+        def room(x, y):
+            rm = edge_dist(self.rect, x, y)
+            for po, uo in others:
+                if po is not None:
+                    rm = min(rm, math.dist((x, y), po) - HALF - uo - REFLEX_GAP)
+            return rm
+        tr = self.trust[r.name]
+        return self.TSV.path_clear(pts, d0, lambda d: self.TSV.blind_err(tr, d), room, v, HALF)
 
     def drift_rate(self, r):
         """(cm of own-pose error per cm driven at its 90th percentile, corrections used); the measured prior
@@ -3637,6 +3828,8 @@ class Controller:
         rule no longer rates it as good evidence)."""
         p = (r.cam[1], r.cam[2]) if (r.cam is not None and self.fresh(r) and r.lost is None) else self.pos(r)
         r.boot_pose = dict(t=self.t, p=p, h=self.heading(r), due=None)
+        if ID_AUTHORITY:
+            self.idauth.reset(r.name, self.t, "it restarted")                      # (e26)
         if SHAPE:
             r.shape.event(self.t, "restart")       # (e21, 1) a restart widens its shape by the largest measured jump
         r.turn_since_head = 1e3
@@ -3962,6 +4155,19 @@ class Controller:
             if po is not None:
                 room = min(room, math.dist(p, po) - 2 * HALF - REFLEX_GAP)
         err_full = BLIND_BASE + rate * (d_since + v * delay)
+        if DRIFT_RECORD:
+            # (e26, N10) its own measured odometry record, not correction sizes (15-20 x too high on 4 Dec)
+            err_full = self.TSV.blind_err(self.trust[r.name], d_since + v * delay)
+            rate = max(1e-3, (err_full - self.TSV.blind_err(self.trust[r.name], 0.0)) / max(1.0, d_since + v * delay))
+        if BLIND_PATH and self.blind_path_ok(r, d_since):
+            # (e26) the safe blind distance along its path: a late fix changes nothing while its predicted error along
+            # the rest of its committed path keeps clear of every edge and robot
+            if late is not None:
+                r.late = None
+                r.scale = 1.0
+                self.control(r, "fspd 1.00", "fspd")
+                self.counts["late_resumed"] = self.counts.get("late_resumed", 0) + 1
+            return
         if late is None and err_full <= room:
             return
         if late is not None and err_full <= 0.8 * room:
@@ -5100,6 +5306,9 @@ class Controller:
         pf = r.__dict__.get("pfuse")
         # (e08, A1) its own pose vs the camera: the disagreement widens the uncertainty AT ONCE (no 2 s wait)
         u = u + (pf.unc_extra() if (pf is not None and r.lost is None) else 0.0)
+        if SMOOTH_CORRECT:
+            sm = r.__dict__.get("sm")
+            u = u + (sm.get("left", 0.0) if sm else 0.0)   # (e26) a correction not yet blended in is doubt
         if DOUBT_BOUND:
             u = min(u, self.board_reach(r))         # (e25, fix 5) it is on the board: no doubt reaches past its far corner
         return u
@@ -6179,6 +6388,8 @@ class Controller:
             if t - lw <= LIFT_MAX_S and not getattr(r, "tilted", False):
                 r.lifted_t = self.t
                 self.counts["lifts_seen"] = self.counts.get("lifts_seen", 0) + 1
+                if ID_AUTHORITY:
+                    self.idauth.reset(r.name, self.t, "lifted (its line sensors)")     # (e26)
                 self.event(r, "lifted", "its line sensors left the floor for %.1f s while its wheels stood: a person "
                            "lifted it and put it down" % (t - lw))
                 if LIFT_SEARCH:
@@ -9312,6 +9523,8 @@ class Controller:
                 self.light_watch(r)                    # (e25) an identity light nobody answered
                 self.rescue_watch(r)                   # (e22, 1) never wait for a person: the ladder, after a dwell
                 self.plan_done(r, pt0)
+            if HEADING_LEG and r.mode == "move" and r.move is not None and not r.silent:
+                self.heading_leg_watch(r)              # (e26) its heading against the camera's track, while driving
             if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.silent:
                 self.queue_watch(r)                    # (e10, run 2 incident a, c) every tick: still on plan?
             if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.queue and \
@@ -9319,7 +9532,8 @@ class Controller:
                 self.plan_next(r)                      # (11-05d) the next piece queued while this one runs
             if r.mode not in ("gone",):
                 self.pump(r)
-            if r.mode not in ("out", "gone", "start") and t - r.last_sent > HEARTBEAT_S:
+            if r.mode not in ("out", "gone", "start") and t - r.last_sent > HEARTBEAT_S and \
+                    not getattr(self, "link_separate", False):           # (e26) the link process sends them
                 self.out(r, "status")
                 r.last_status = t
             elif r.mode not in ("gone", "start") and t - r.last_status > STATUS_S:
