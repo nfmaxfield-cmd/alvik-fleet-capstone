@@ -48,7 +48,7 @@ for p in (HERE, TOOLS):
 import freeroam_core as FC   # noqa: E402
 
 PY = sys.executable
-VERSION = "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
+VERSION = "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
 VERSION_E16 = "freeroam-runner-2026-11-11e16"   # e16 (home 11 Nov 08:48): each RAW row's accelerometer (ax, ay) and lift flag to the controller (on_raw_motion: a jolt while standing is a contact; a lift is evidence a person moved it). Before: "freeroam-runner-2026-11-10e14b"   # e14b: a dark picture holds every robot until the camera has adjusted. e14 (10 Nov): the battery floor from MIRLT_MIN_BATTERY, else Mission Control's Advanced, else the site file, said at the start
 VERSION_E13 = "freeroam-runner-2026-11-10e13"   # e13 (10 Nov): --readable-map (school: plan only where the camera reads tags; MIRLT_ROAM_READABLE=0 the old whole table)
 VERSION_E12 = "freeroam-runner-2026-11-10e12"   # e12 (10 Nov): the bridge's "camera" messages (no pictures) said and logged; one robot held at an edge parked and shown, the others roam on; orderly shutdown
@@ -975,6 +975,7 @@ class Runner:
                 "stop-turn-drive (%s)" % ("chosen: stopturn" if c.motion_style == "stopturn" else
                                          "its firmware is older than %s: reflash for curves" % FC.ARC_FW)))
             c.event(c.R[n], "firmware", "%s (%s)" % (fw, "fspd/fsteer/watchdog" if new else "halt + resend"))
+        self.old_fw_check(live)                # (e26 audit) a missed flash: flagged, e26's planning back to e25b's
         for attempt in range(3):
             for n in live:
                 if self.run_exp.get(n) != "follow":
@@ -1057,6 +1058,13 @@ class Runner:
         ips_t = 0.0
         while True:
             now = self.AC.now()
+            if self.linkp is not None and not self.linkp.p.is_alive():
+                # (e26 audit) the link process died: the heartbeats come from the planner's pass again at once (e25b's
+                # way, with its watchdog stretch), instead of every robot's watchdog braking every move from now on
+                say("!! The link process stopped (exit code %s): heartbeats from the planner's pass again." %
+                    self.linkp.p.exitcode)
+                c.event(None, "link process", "stopped (exit code %s): in-loop heartbeats" % self.linkp.p.exitcode)
+                self.linkp, c.link_separate = None, False
             if self.linkp is not None:
                 self.linkp.alive()                     # (e26) the planner is alive: heartbeats go on
                 if now - ips_t > 5.0:
@@ -1101,6 +1109,41 @@ class Runner:
         c.event(None, "end", why)
         self.end_save(why)
         return why
+
+    def old_fw_words(self):
+        """(e26 audit) One warning per robot whose firmware is older than 2026-12-04e25 or not known."""
+        out = []
+        for n in sorted(self.fw.keys() | set(getattr(self, "names", []) or [])):
+            r = self.ctrl.R.get(n) if getattr(self, "ctrl", None) is not None else None
+            if r is not None and r.mode == "gone":
+                continue
+            fw = self.fw.get(n)
+            if FC.fw_before_e25(fw):
+                out.append("%s is on firmware %s, older than %s (or not known): e26 was tested on %s. Flash it "
+                           "(the e26 report's step b); to stop now: ./run-fleet-pi.sh stopall" % (
+                               n, fw or "unknown", FC.E25_FW, FC.E25_FW))
+        return out
+
+    def old_fw_check(self, live):
+        """(e26 audit, MIRLT_OLD_FW) At the start: every robot on old or unknown firmware named in a warning (here, in
+        the events, in state.json and in every status); with MIRLT_OLD_FW=e25b (the default) e26's planning parts go
+        back to e25b's way for the whole fleet for this run."""
+        old = [n for n in live if FC.fw_before_e25(self.fw.get(n))]
+        self.old_fw = old
+        if not old:
+            return []
+        for w in self.old_fw_words():
+            say("!! OLD FIRMWARE: " + w)
+        changed = []
+        if FC.OLD_FW_MODE == "e25b":
+            changed = FC.old_fw_fallback()
+            say("!! Because of it, e26's planning runs e25b's way for this whole run (%s back to e25b; "
+                "MIRLT_OLD_FW=flag keeps e26's)." % (", ".join(changed) or "already"))
+        for n in old:
+            self.ctrl.event(self.ctrl.R[n], "old firmware", "%s older than %s or unknown; e26 planning %s" % (
+                self.fw.get(n) or "unknown", FC.E25_FW, "back to e25b's (%s)" % ", ".join(changed) if changed else
+                "unchanged (MIRLT_OLD_FW=%s)" % FC.OLD_FW_MODE))
+        return changed
 
     def _robot_ips(self):
         """(e26) {name: ip} of the robots the link knows (for the link process)."""
@@ -1279,6 +1322,11 @@ class Runner:
         st["edge_parked"] = [q["words"] for q in ep]       # (e12) robots parked at an edge: someone must move them
         nh = c.needs_hand() if hasattr(c, "needs_hand") else []
         st["needs_hand"] = [q["words"] for q in nh]        # (e13) robots waiting for a hand now (they rejoin when moved)
+        try:
+            st["old_fw"] = self.old_fw_words()                 # (e26 audit) old or unknown firmware: shown by status
+            st["e26_planning_fallback"] = FC.OLD_FW_MODE == "e25b" and bool(getattr(self, "old_fw", None))
+        except Exception:  # noqa: BLE001
+            pass
         if ep or nh or os.path.exists(os.path.join(self.dir, "edge_parked.json")):
             write_edge_parked(self.dir, ep, nh)
         tmp = os.path.join(self.dir, "state.json.tmp")
@@ -1631,6 +1679,10 @@ def status(folder):
         say("  " + str(w))                 # (e12) a robot parked at an edge: someone must move it
     for w in st.get("needs_hand") or []:
         say("  !! " + str(w))              # (e13) waiting for a hand now: it rejoins once moved in
+    for w in st.get("old_fw") or []:
+        say("  !! OLD FIRMWARE: " + str(w))   # (e26 audit) a missed flash
+    if st.get("e26_planning_fallback"):
+        say("  !! e26's planning runs e25b's way in this run because of old firmware (MIRLT_OLD_FW)")
     cn = st.get("counts", {})
     say("  reflex events %s; fallbacks %s; full stops (trophy breaks) %s" % (
         cn.get("reflex"), cn.get("fallback"), cn.get("breaks")))
