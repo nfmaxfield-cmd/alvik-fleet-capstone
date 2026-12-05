@@ -291,7 +291,8 @@ New files: `tools/fleet/e26_sim.py`, `e26_timing.py`, `e26_gates.sh`, `tracker_s
 These replace earlier builds' steps. Every box is one command: type it, press Enter, and wait for what "You should
 see" says before the next box. Do them in this order: (a), (b), (c), (d), (e).
 
-**The firmware did not change in e26: there is nothing to flash.** The robots keep whatever firmware they run now.
+**The firmware did not change in e26.** But e26 should run at home only on firmware 2026-12-04e25 (Conclusion 5):
+step (b) checks each robot and flashes it only if it is older.
 
 ### (a) Update the HOME Pi, then a 5-minute dry run and the timing bench (no robots needed)
 
@@ -374,9 +375,70 @@ python3 tools/pi/pi_monitor.py report "$(ls -d logs/*-freeroam-dryrun | tail -1)
 You should see one line starting `| planner loop ms (95 % of passes) |` with three numbers (median, 95 %, max). Copy
 me that line: a median under 250 means the loop fix works on the Pi (e25b on the night: 2456).
 
-### (b) Flash the robots: not needed (the firmware did not change)
+### (b) Check each HOME robot's firmware, and flash 2026-12-04e25 where it is older
 
-### (c) The tilt check (only if any robot was flashed since the last check; otherwise skip to (d))
+**1.** Tailscale on your **home** account. In a **PowerShell** window:
+
+```
+ssh st1maxfini@100.122.222.75
+```
+
+You should see a line ending in `$`.
+
+**2.** In the same PowerShell window:
+
+```
+cd ~/alvik-fleet-capstone
+```
+
+**3.** In the same PowerShell window (so nothing drives the robots meanwhile):
+
+```
+./run-fleet-pi.sh stopall
+```
+
+You should see a line for each thing it stopped, or that nothing was running.
+
+**4.** Switch all three robots on, on the board. In the same PowerShell window:
+
+```
+python3 tools/alvik_console.py
+```
+
+You should see a line for each robot within a few seconds.
+
+**5.** In the same window:
+
+```
+status
+```
+
+You should see one line per robot with `(firmware ...)`. If all three say `firmware 2026-12-04e25`, type `quit`, press
+Enter, and skip to (c). Otherwise note which robots show an older date, then:
+
+```
+quit
+```
+
+You should see the `$` line again.
+
+**6.** For each robot with an older date: in **File Explorer**, copy `secrets.h` from your last flash folder
+(`Desktop\alvik-fleet-capstone-main\firmware\home_lab`) onto the **Desktop**. In the **browser**, open
+`https://github.com/nfmaxfield-cmd/alvik-fleet-capstone`, click the green **Code** button, then **Download ZIP**, and drag
+the `alvik-fleet-capstone-main` folder from the downloaded file to the Desktop (replace the old one if asked). Copy
+`secrets.h` from the Desktop into `Desktop\alvik-fleet-capstone-main\firmware\home_lab\`: you should see it next
+to `home_lab.ino`.
+
+**7.** Plug the robot into the laptop with the USB-C **data** cable and switch it on. In the **Arduino IDE**: **File,
+Open**, `Desktop\alvik-fleet-capstone-main\firmware\home_lab\home_lab.ino`; **Tools, Board**: `Arduino Nano ESP32`;
+**Tools, Port**: the one that appeared. Press **Upload** (the right arrow). You should see `Done uploading` after about
+a minute.
+
+**8.** In the Arduino IDE: **Tools, Serial Monitor**, speed `115200`. You should see `home_lab 2026-12-04e25 ready,
+battery NN%`. Unplug it, and do steps 7 and 8 for the next robot with an older date. All three on 2026-12-04e25, or
+do not do (d).
+
+### (c) The tilt check (only for a robot flashed in (b), or never checked since its flash; otherwise skip to (d))
 
 The e25b report's step (b2) is the check; it is unchanged. Per robot, with only that robot switched on, mid-board:
 
