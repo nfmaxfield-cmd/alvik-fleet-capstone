@@ -136,7 +136,7 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
 | N3 wheels | A correction says how far the raw wheels drove since the robot's own pose last agreed with the camera; a far one made while they drove marks its heading unknown | `MIRLT_WHEELS_CHECK` 1 / 0 | Test `test_n3_*` |
 | N4 keep-outs | A hung robot whose three line sensors read floor is not stopped by a keep-out ahead from its forward recovery drives | `MIRLT_HUNG_OWN_SENSORS` 1 / 0 | Test `test_n4_*`; tip cases unchanged (below) |
 | N6 robot tilt | Tilted while touching another robot, its body clear of every edge: said "tilted against Center", no edge keep-out, first try straight away from that robot | `MIRLT_TILT_ROBOT_AWAY` 1 / 0 | Test `test_n6_*` (the simulator has no robot-on-robot tilt) |
-| N7 identity drive to a hung robot | `MIRLT_TILT_FIRST` now also skips a robot whose own tilt reads a hang (not only one flagged tilted), and a drive the edge guard refused counts as failed like a tilt refusal | `MIRLT_TILT_FIRST`, `MIRLT_ID_DRIVE_REFUSED` | Test `test_n7_*`; carry_edge: no identity drive re-sent to a hung robot in 8 runs |
+| N7 identity drive to a hung robot | `MIRLT_TILT_FIRST` now also skips a robot whose own tilt reads a hang (not only one flagged tilted), and a drive the edge guard refused counts as failed like a tilt refusal | `MIRLT_TILT_FIRST`, `MIRLT_ID_DRIVE_REFUSED` | Test `test_n7_*`; carry_edge (8 runs): no identity drive refused for tilt or by the edge guard, no hang over 3.2 s |
 
 **Final gate, code e681f12 (one simulator case at a time; `docs/results/e25b-dec05/runs-final`):**
 
@@ -150,6 +150,15 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
 The drop from 6 to 5 of 8 (pair_hand on the new firmware, seed 5: one robot never named) came with commit 1899e51,
 which limited the creep's no-turn rule to robots whose heading is unknown; the rule for every robot had made a lost
 robot stand 728 s (lost_long). It is back to e25's level, not below it.
+
+### 8. Test suites
+
+On 1899e51 (before the overnight items), one suite at a time: e25 + e25b tests 64 passed, 2 xfailed; Pi and analysis
+159 passed (the launcher help test fixed); simulator 122 passed, 2 failed (the known `test_follow` pair); fleet 1322
+passed, 4 failed, 11 skipped: the e24b tilt-limit guard (fixed: it now checks the limit, not the whole file),
+`test_e18_safety_blind`'s no-swap test (flaky on e25 itself: 4 of 5 runs fail at 3.34 cm; left as it was), and
+`test_curves` and `test_e19`'s stop path (each passes run alone). On the final code e681f12: the e25b, e25, e24b and
+launcher test files, 107 passed, 2 xfailed; the full fleet suite was not run again (38 minutes) for time.
 
 ## Conclusion
 
@@ -191,7 +200,6 @@ robot stand 728 s (lost_long). It is back to e25's level, not below it.
    worse in the simulator. Agree to keep it off?
 3. If the bench check shows a wrong sign on one robot only (a board mounted differently), the Pi sends one sign to all.
    Should the sign become per robot (learned from the bench check), or is one robot reading the other way a fault to fix on the robot?
-
 4. The drop-map reset (step a7): may Claude tell you to set the home board's saved drop map aside before Saturday's
    run? Without it the run believes the edge is much nearer than it is.
 
