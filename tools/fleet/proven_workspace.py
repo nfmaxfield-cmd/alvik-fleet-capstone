@@ -28,7 +28,7 @@ import os
 
 import numpy as np
 
-VERSION = "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
+VERSION = "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
                                             # only where the camera reads tags); field(raw=True) ignores the limit
 VERSION_A = "proven-workspace-2026-11-07a"
 
@@ -262,6 +262,23 @@ class ProvenWorkspace(tuple):
             self.events.append(("drop", dict(x=round(lx, 1), y=round(ly, 1), heading=round(heading_deg), cells=k)))
         return k
 
+    def clear_drops(self, x, y, radius_cm):
+        """(e25b, the night run's N1) A robot's body stood at (x, y) (its camera track): DROP cells within radius_cm of
+        its middle are table after all (they were marked along a wrong heading); they become FELT. Returns how many."""
+        i0, j0 = self.ij(x - radius_cm, y - radius_cm)
+        i1, j1 = self.ij(x + radius_cm, y + radius_cm)
+        k = 0
+        for i in range(max(0, i0), min(self.nx, i1 + 1)):
+            for j in range(max(0, j0), min(self.ny, j1 + 1)):
+                px, py = self.centre(i, j)
+                if self.g[i, j] == DROP and math.hypot(px - x, py - y) <= radius_cm:
+                    self.g[i, j] = FELT
+                    k += 1
+        if k:
+            self._changed()
+            self.events.append(("drop cleared", dict(x=round(x, 1), y=round(y, 1), cells=k)))
+        return k
+
     def cut_side(self, side, at):
         """A wall or edge found on one of the board's sides (side 0 x_min, 1 y_min, 2 x_max, 3 y_max) at coordinate
         `at`: every cell past it is DROP."""
@@ -445,3 +462,23 @@ class ProvenWorkspace(tuple):
 
 def site_path(conf_dir, site="home"):
     return os.path.join(os.path.expanduser(conf_dir), "workspace", "%s.json" % site)
+
+
+def reset_site(conf_dir, site="home"):
+    """(e25b, N1) The site's saved map set aside (renamed with the time, never deleted): the next run starts from the
+    camera's board and what it feels. Returns the words to say."""
+    p = site_path(conf_dir, site)
+    if not os.path.exists(p):
+        return "No saved workspace map for site %s (%s): nothing to reset." % (site, p)
+    bak = p + ".reset-" + time.strftime("%Y%m%d-%H%M%S")
+    os.replace(p, bak)
+    return "The saved workspace map of site %s was set aside as %s. The next run starts without it." % (site, bak)
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) >= 2 and sys.argv[1] == "reset":
+        print(reset_site(sys.argv[3] if len(sys.argv) > 3 else "~/.config/mirlt", sys.argv[2] if len(sys.argv) > 2
+                         else "home"))
+    else:
+        print("usage: proven_workspace.py reset [site] [conf_dir]")

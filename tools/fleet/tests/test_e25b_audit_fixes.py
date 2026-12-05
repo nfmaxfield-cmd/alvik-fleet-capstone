@@ -9,7 +9,7 @@
        HONOURED); pair_hand seed 6.
   minor: slow_pi counts contacts; the tip cases exercise the low-end drive; hand moves turn the robot.
 
-Changelog: e25b-2026-12-05a first version.
+Changelog: e25b-2026-12-05a first version. e25b-2026-12-05b the overnight run's items (N1-N4, N6, N7).
 """
 import json
 import math
@@ -347,9 +347,163 @@ def test_every_e25b_switch_is_in_the_safety_group_with_its_old_way():
                               ("MIRLT_ID_DRIVE_REFUSED", "1", "0"), ("MIRLT_TILT_RECOVER", "1", "0"),
                               ("MIRLT_TILT_PARAMS_PUSH", "1", "0"), ("MIRLT_POSE_SET_BODY_FIRST", "1", "0"),
                               ("MIRLT_POSE_REFUSAL_HONOURED", "1", "0"), ("MIRLT_HEADING_UNKNOWN_SAFE", "1", "0"),
-                              ("MIRLT_BACKOUT_ON_BOARD", "1", "0"), ("MIRLT_POSE_SET_LOST_BELIEF", "0", "1")):
+                              ("MIRLT_BACKOUT_ON_BOARD", "1", "0"), ("MIRLT_POSE_SET_LOST_BELIEF", "0", "1"),
+                              ("MIRLT_DROP_MARKS", "guarded", "e10"), ("MIRLT_LIFT_SEARCH", "0", "1"),
+                              ("MIRLT_HUNG_OWN_SENSORS", "1", "0"), ("MIRLT_TILT_ROBOT_AWAY", "1", "0"),
+                              ("MIRLT_WHEELS_CHECK", "1", "0")):
         assert env in rows and rows[env][1] == default and rows[env][2] == old and rows[env][5] == "e25b", env
     doc = open(os.path.join(REPO, "docs", "how-to", "safety-group.md")).read()
     for env in rows:
         if rows[env][5] == "e25b":
             assert env in doc, env
+
+
+# ------------------------------------------------- the overnight home run of 4 Dec (night report, "(1) For e25b")
+class _WS:
+    """A stand-in workspace that records drop_at's depth and the cells cleared."""
+    cell = 2.5
+    board = BOARD
+
+    def __init__(self):
+        self.drops, self.cleared = [], []
+
+    def drop_at(self, x, y, h, reach, depth_cm=30.0):
+        self.drops.append(depth_cm)
+        return 3
+
+    def clear_drops(self, x, y, rad):
+        self.cleared.append((x, y))
+        return 0
+
+
+@pytest.mark.parametrize("mode", ["guarded", "e10"])
+def test_n1_drop_marks_need_a_confirmed_heading_and_are_shallow(monkeypatch, mode):
+    monkeypatch.setattr(FC, "DROP_GUARDED", mode == "guarded")
+    c, out, logs = _ctrl()
+    r = _place(c, "A", 60.0, 60.0, 0.0)
+    c.ws = _WS()
+    c.felt(r, "plywood edge at 60 60 0 bottom")
+    r.head_unknown = c.t                                   # a far correction: heading not confirmed
+    c.felt(r, "plywood edge at 60 60 0 bottom")
+    if mode == "guarded":
+        assert len(c.ws.drops) == 1 and c.ws.drops[0] < 10.0, "one shallow mark; none on the unconfirmed heading"
+        assert c.counts.get("drops_unmapped") == 1
+    else:
+        assert c.ws.drops == [30.0, 30.0], "e10: every drop 30 cm deep"
+
+
+def test_n1_a_camera_track_clears_drop_cells_and_the_site_map_can_be_reset(tmp_path):
+    import proven_workspace as PW
+    ws = PW.ProvenWorkspace(BOARD)
+    ws.see(BOARD)
+    k = ws.drop_at(60.0, 60.0, 0.0, 4.0)
+    assert k > 0 and ws.clear_drops(66.0, 60.0, 4.0) > 0
+    p = PW.site_path(str(tmp_path), "home")
+    ws.save(p)
+    words = PW.reset_site(str(tmp_path), "home")
+    assert "set aside" in words and not os.path.exists(p)
+    assert [f for f in os.listdir(os.path.dirname(p)) if f.startswith("home.json.reset-")]
+    assert "nothing to reset" in PW.reset_site(str(tmp_path), "home")
+
+
+def test_n1_the_launcher_has_ws_reset():
+    sh = open(os.path.join(REPO, "run-fleet-pi.sh")).read()
+    assert "  ws-reset)" in sh and "proven_workspace.py reset" in sh
+
+
+def _raw(c, n, t, lv, v=0.0):
+    c.on_raw_full(n, t, v, 0.0, 0.0, abs(v) < 0.05, 0.0, 50.0, lv)
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_n2_a_lift_seen_by_its_line_sensors_starts_a_board_wide_search(monkeypatch, on):
+    monkeypatch.setattr(FC, "LIFT_SEARCH", on)
+    c, out, logs = _ctrl()
+    r = _place(c, "A", 30.0, 30.0, 0.0)
+    for k in range(5):
+        _raw(c, "A", 1.0 + 0.1 * k, (50.0, 55.0, 48.0))
+    for k in range(8):
+        _raw(c, "A", 1.5 + 0.1 * k, (650.0, 654.0, 605.0))       # 4 Dec 21:36:10, Right lifted
+    _raw(c, "A", 2.4, (49.0, 55.0, 60.0))                         # put down
+    assert c.counts.get("lifts_seen") == 1 and r.__dict__.get("lifted_t") is not None
+    if on:
+        assert r.lost is not None and r.head_unknown is not None
+        fx, fy, rad = c.search_focus["A"]
+        assert rad > 80.0, "the whole board, not its old spot"
+    else:
+        assert r.lost is None
+
+
+def test_n2_a_hang_is_not_a_lift():
+    c, out, logs = _ctrl()
+    _place(c, "A", 30.0, 30.0, 0.0)
+    for k in range(5):
+        _raw(c, "A", 1.0 + 0.1 * k, (50.0, 55.0, 48.0), v=3.0)
+    for k in range(8):
+        _raw(c, "A", 1.5 + 0.1 * k, (900.0, 900.0, 900.0), v=3.0)  # driven over the edge: wheels turning
+    _raw(c, "A", 2.4, (49.0, 55.0, 60.0), v=0.0)
+    assert not c.counts.get("lifts_seen")
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_n4_a_keep_out_ahead_of_floor_reading_line_sensors_does_not_block_the_drive(monkeypatch, on):
+    monkeypatch.setattr(FC, "HUNG_OWN_SENSORS", on)
+    c, out, logs = _ctrl()
+    r = _place(c, "A", 60.0, 60.0, 0.0)
+    c.keepouts.append(dict(x=66.0, y=60.0, r=6.72, t=0.0, robot="B", src="tilt", confirmed=True))
+    r.line_now = (c.t, [50.0, 52.0, 49.0])
+    tr = FC.Traj.move(c.t + 0.2, (60.0, 60.0), 0.0, 0.0, 8.0, FC.BACK_V, m0=c.margin0(r))
+    ok = c.recover_keepout_ok(r, tr, c.t, floor_fwd=bool(c.floor_side(r, True)))
+    assert ok is on
+    r.line_now = (c.t, [900.0, 52.0, 49.0])                 # one sensor off the floor: the keep-out counts
+    assert c.recover_keepout_ok(r, tr, c.t, floor_fwd=bool(c.floor_side(r, True))) is False
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_n6_tilted_against_another_robot_it_drives_away_from_that_robot(monkeypatch, on):
+    monkeypatch.setattr(FC, "TILT_ROBOT_AWAY", on)
+    c, out, logs = _ctrl()
+    r = _place(c, "A", 36.0, 61.0, 0.0)
+    _place(c, "B", 45.0, 61.0, 180.0)                      # touching, ahead of A; 36 cm from the nearest edge
+    c.tilt_trip(r, "tilted 6.2 deg")
+    ev = [row["text"] for tb, row in logs if tb == "events" and row["kind"] == "tilt stop"]
+    if on:
+        assert "against B" in ev[-1] and "edge" not in ev[-1].split("(")[1].split(")")[0]
+        assert not [q for q in c.keepouts if q.get("src") == "tilt"], "no edge keep-out"
+        for k in range(40):
+            c.on_raw("A", 0.02 * k, 0.0, 0.0, 0.0)
+        n0 = len(out)
+        c.recover_step(r)
+        sent = [t for n, t in out[n0:] if n == "A" and t.startswith("fs ")]
+        assert sent and sent[-1].split()[-2] == "1", "backward: away from B, which is ahead"
+    else:
+        assert "nearest edge" in ev[-1]
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_n3_a_correction_says_how_far_its_wheels_drove(monkeypatch, on):
+    monkeypatch.setattr(FC, "WHEELS_CHECK", on)
+    monkeypatch.setattr(FC, "ID_GUARD", False)
+    c, out, logs = _ctrl()
+    r = _place(c, "A", 60.0, 60.0, 0.0)
+    r.agree_t = 0.5
+    for k in range(30):                                    # its wheels drove 3 s at 10 cm/s
+        c.t = 1.0 + 0.1 * k
+        _raw(c, "A", 1.0 + 0.1 * k, (50.0, 50.0, 50.0), v=10.0)
+    c.correct_from_camera(r, c.t, 30.0, 30.0, None, c.t, "named far")
+    ev = [row["text"] for tb, row in logs if tb == "events" and row["kind"] == "CORRECTED"]
+    if on:
+        assert ev and "its wheels drove" in ev[-1] and r.head_unknown is not None
+    else:
+        assert ev and "its wheels did not move" in ev[-1]
+
+
+def test_n7_no_identity_drive_is_sent_to_a_robot_reading_a_hang():
+    c, out, logs = _ctrl()
+    r = _place(c, "A", 60.0, 60.0, 0.0, lost=True)
+    for k in range(40):
+        c.on_raw("A", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(6):
+        c.on_raw("A", c.t - 0.5 + 0.1 * k, 0.0, -FC.PITCH_NOSE_UP * 9.0, 0.0)
+    assert c.low_end(r) is not None and not getattr(r, "tilted", False)
+    assert c.pair_part(r, [r], [(70.0, 60.0)]) is None and not [t for n, t in out if t.startswith("fs ")]

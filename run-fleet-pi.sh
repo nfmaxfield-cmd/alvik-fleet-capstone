@@ -162,7 +162,7 @@ The commands used most (type them after ./run-fleet-pi.sh ):
   help all        every command, with its history
 HELP_EOF
 }
-ALL_COMMANDS="timing bench ladder turncheck doe doe-run doe-finish reupload-frames doe-status doe-stop freeroam freeroam-run freeroam-finish freeroam-upload freeroam-status freeroam-stop monday practice mc site jay-bundle camcheck visit mc-stop space clean-uploaded uploads ladder-status ladder-reset setup rec check stopall calib calib-upload selfcheck address settings dance turn calibrate one cross watch brick stop update local help school-setup tape100 umbmark gt-mark gt-upload"
+ALL_COMMANDS="ws-reset timing bench ladder turncheck doe doe-run doe-finish reupload-frames doe-status doe-stop freeroam freeroam-run freeroam-finish freeroam-upload freeroam-status freeroam-stop monday practice mc site jay-bundle camcheck visit mc-stop space clean-uploaded uploads ladder-status ladder-reset setup rec check stopall calib calib-upload selfcheck address settings dance turn calibrate one cross watch brick stop update local help school-setup tape100 umbmark gt-mark gt-upload"
 case "$WHAT0" in
   ""|help|-h|--help)
     if [ "${2:-}" = all ]; then sed -n '2,/^set -u$/p' "$0" | sed '$d'; else short_help; fi
@@ -642,6 +642,10 @@ case "$WHAT" in
     # (2026-11-04) the camera's focus again (autofocus off, focus_absolute 0: both reset at every unplug or restart)
     [ "$DRY" != 1 ] && { python3 tools/pi/camera_focus.py || true; }
     python3 tools/fleet/mission_control.py --site auto --listen 0.0.0.0 $HOSTS ;;
+  ws-reset)        # (e25b, the night run of 4 Dec: drop marks along a wrong heading saved into the site's map) set the site's
+    #                 saved workspace map aside (renamed, never deleted): ./run-fleet-pi.sh ws-reset [site, default home]
+    for s in freeroam doe calib; do tmux has-session -t $s 2>/dev/null && { echo "A run is going in tmux session $s: stop it first (./run-fleet-pi.sh stopall). Nothing was changed."; exit 1; }; done
+    python3 tools/fleet/proven_workspace.py reset "${1:-home}" ;;
   site)            # (2026-11-02) which site: ./run-fleet-pi.sh site (shows it), ./run-fleet-pi.sh site school-conference
     if [ "${1:-}" = auto ]; then python3 -c "import sys; sys.path.insert(0, 'tools/fleet'); import site_detect as SD; SD.set_pin(None)"; echo "Site: found by itself from now on (no site pinned)."
     elif [ "${2:-}" = pin ]; then python3 tools/fleet/sites.py use "$1" && python3 -c "import sys; sys.path.insert(0, 'tools/fleet'); import site_detect as SD; SD.set_pin('$1')" && echo "Pinned: $1 is always used (./run-fleet-pi.sh site auto undoes it)."

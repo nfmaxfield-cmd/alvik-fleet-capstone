@@ -47,8 +47,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 HANG_OUTWARD = os.environ.get("MIRLT_SIM_HANG_OUTWARD", "1") != "0"   # (e25b) a hung body moves outward too; 0: e25
-HANG_ROWS = os.environ.get("MIRLT_SIM_HANG_ROWS", "1") != "0"   # (e25b) a robot hung at the start has sent hung RAW rows
-VERSION = "fastsim-2026-12-05e25b"   # e25b (the audit of e25): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+HANG_ROWS = os.environ.get("MIRLT_SIM_HANG_ROWS", "1") != "0"
+LIFT_LINES = os.environ.get("MIRLT_SIM_LIFT_LINES", "1") != "0"   # (e25b) a carried robot's line sensors read no floor
+                                                                  # for 0.8 s (CHOSEN: a put-down, 4 Dec ~1 s); 0: e25   # (e25b) a robot hung at the start has sent hung RAW rows
+VERSION = "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -981,8 +983,8 @@ class Sim:
                 rev = b.cur is not None and b.cur.get("rev")      # b.v is a speed; a reverse drive goes back
                 v = 0.0 if still else b.v * (-1.0 if rev else 1.0)
                 ww = 0.0 if still else w_own * 1.025 + b.rng.gauss(0, 0.5)
-                line = (900.0, 900.0, 900.0) if (self.edge_physics and getattr(b, "hung", False)) else (50.0, 50.0,
-                                                                                                         50.0)
+                line = (900.0, 900.0, 900.0) if ((self.edge_physics and getattr(b, "hung", False)) or
+                                                 self.t < getattr(b, "lift_until", -1.0)) else (50.0, 50.0, 50.0)
                 ax = (0.5 if getattr(b, "hung", False) and not still else b.rng.gauss(0, 0.02))
                 self.up(b, "rawfull", self.t, v, ww, gz, still, ax, self.front_cm(b), line)
 
@@ -1597,6 +1599,8 @@ class Sim:
                     if hv[4] is not None:
                         b.th = float(hv[4])
                     b.hung = False
+                    if LIFT_LINES and (len(hv) < 6 or hv[5] == "carry"):
+                        b.lift_until = self.t + 0.8   # (e25b) carried: its line sensors read no floor until put down
                     self.e25log.append(dict(t=round(self.t, 2), robot=b.name, what=hv[5] if len(hv) > 5 else "carry",
                                             x=round(b.x, 1), y=round(b.y, 1)))
                     self.ctrl.event(self.ctrl.R[b.name], "%s (sim)" % ("carried" if (len(hv) < 6 or hv[5] == "carry")

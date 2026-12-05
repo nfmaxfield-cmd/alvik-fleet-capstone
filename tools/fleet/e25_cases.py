@@ -421,7 +421,8 @@ def result(s, summ, secs):
                named_t=m["named_t"], level_t=m.get("level_t"), watchdog_stops=wd,
                moves=moves, e25log=getattr(s, "e25log", [])[:60],
                counts={k: v for k, v in c.counts.items() if isinstance(v, (int, float)) and str(k).startswith((
-                   "rescue", "id_", "recover", "tilt", "parked", "light", "pair", "pose_set", "wd_", "joint"))},
+                   "rescue", "id_", "recover", "tilt", "parked", "light", "pair", "pose_set", "wd_", "joint", "lift",
+                   "drop", "corrections_wheels"))},
                env={k: v for k, v in os.environ.items() if k.startswith("MIRLT_")})
     # pass / fail
     case = s.case
