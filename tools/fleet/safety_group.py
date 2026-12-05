@@ -718,7 +718,9 @@ SWITCHES = [
     ("MIRLT_ROAM_SPEED", "fastest", "menu", "F",
      "(Nick 5 Dec 05:50: eliminate slowdowns, trust the calibrated commands) Each free-roam piece runs at the fastest "
      "speed the speed rule allows (curve, accuracy 10 cm/s, edge stop); the menu still balances curvature and length, "
-     "so the curve calibration loses its spread of speeds (Nick's open question 2). menu: the menu's speed bin, capped",
+     "so the curve calibration loses its spread of speeds (Nick's open question 2). Only on robots with firmware "
+     "2026-12-04e25 or newer (the low-end tilt rule): on older firmware the simulator's falls rose with it. menu: the "
+     "menu's speed bin, capped",
      "e26"),
     ("MIRLT_PLAN_ORDER", "held-first", "as-listed", "F",
      "Lost, held and needs-a-hand robots plan first each cycle (the least able to dodge), then the robot with the least "

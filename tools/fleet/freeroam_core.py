@@ -8241,7 +8241,9 @@ class Controller:
         lim = min(v_cap(k), V_ACC_CMS, ve)
         if v > lim:
             self.counts["speed_limited"] = self.counts.get("speed_limited", 0) + 1
-        if ROAM_FAST:
+        if ROAM_FAST and (r.fw or "") >= E25_FW:
+            # (e26) only on firmware with the low-end tilt rule (2026-12-04e25): on 2026-11-05d the simulator's falls
+            # rose with the fastest speed (roam 1 h: 1 fall, menu speeds: 0); older firmware keeps the menu's speed
             # (e26, Nick 5 Dec 05:50: "start eliminating slowdowns ... trusting our calibrated commands") the fastest the
             # limits allow, not the menu's speed bin (the menu still balances curvature and length)
             return max(CREEP_V_MIN, lim)
