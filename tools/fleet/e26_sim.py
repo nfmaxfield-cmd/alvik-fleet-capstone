@@ -329,8 +329,22 @@ def _hb(s, n):
 
 
 def night_step(s):
-    """Every step: the hand moves due, and the validity measures every 0.5 s."""
+    """Every step: the hand moves due, the heading injection (G8), and the validity measures every 0.5 s."""
     N = s.night
+    inj = s.sp.get("inject") if hasattr(s, "sp") else None
+    if inj:
+        b = s.bots[inj[0]]
+        st = N.setdefault("inj", {})
+        if "t" not in st and s.t >= inj[1] and b.state in ("drive", "curve") and b.v > 1.0:
+            st["base"] = s.F.wrap180(b.oth - b.th)
+            b.oth = s.F.wrap180(b.oth + inj[2] * s.nrng.choice((-1, 1)))
+            st.update(t=round(s.t, 2), deg=inj[2], d=0.0, last=(b.x, b.y), caught_cm=None)
+        elif "t" in st and st.get("caught_cm") is None:
+            st["d"] += math.hypot(b.x - st["last"][0], b.y - st["last"][1])
+            st["last"] = (b.x, b.y)
+            if abs(s.F.wrap180(b.oth - b.th - st["base"])) < 8.0:
+                st["caught_cm"] = round(st["d"], 1)
+                st["caught_s"] = round(s.t - st["t"], 2)
     while N["hands"] and N["hands"][0][0] <= s.t:
         t, n = N["hands"].pop(0)
         b = s.bots[n]
@@ -363,6 +377,14 @@ def night_step(s):
             N["trans"] += dt
         if v_own >= 0.3:
             N["own_speed"].append(v_own)
+        # (G2) the planner's position against the truth while a camera sees it (a fix under 0.5 s old), 10 cm or more
+        # inside the open edges
+        r = s.ctrl.R[n]
+        fresh = (s.t - s.m_lastdet[n][0] <= 0.5) if n in s.m_lastdet else False
+        if fresh and r.lost is None and s.FC.edge_dist(s.board, b.x, b.y) >= 10.0 + s.FC.HALF:
+            p = s.ctrl.pos(r)
+            if p is not None:
+                N.setdefault("seen_err", []).append(math.hypot(p[0] - b.x, p[1] - b.y))
 
 
 def measures(s):
@@ -393,7 +415,25 @@ def measures(s):
             t_, w_ = 0.0, []
     slow.sort()
     slow = slow or [0.0]
-    return dict(layout=N["layout"], pass_slowest2s_med_s=q(slow, 0.5), pass_slowest2s_p95_s=q(slow, 0.95),
+    se = sorted(N.get("seen_err") or [0.0])
+    legs = getattr(s, "m_blind_legs", [])
+    br = getattr(s, "m_breach", [])
+    stands = getattr(s, "m_stands", [])
+    kept = getattr(s, "kept", {})
+    moves = s.ctrl.counts.get("moves") or len(kept.get("moves", [])) or 1
+    return dict(seen_err_p99_cm=q(se, 0.99), seen_err_med_cm=q(se, 0.5), seen_n=len(N.get("seen_err") or []),
+                blind_legs=len(legs), blind_inside_pct=round(100.0 * (1 - len(br) / max(1, len(legs))), 1),
+                stands_over_5s=len(stands), longest_stand_s=max([q_[2] for q_ in stands] + [0.0]),
+                stands_free=sum(1 for q_ in stands if not q_[5]),
+                wd_cut_pct=round(100.0 * s.stats.get("watchdog_stops", 0) / moves, 2),
+                late_waited=s.ctrl.counts.get("late_waited", 0), late_slowed=s.ctrl.counts.get("late_slowed", 0),
+                smooth_steps=s.ctrl.counts.get("smooth_steps", 0), heading_leg=s.ctrl.counts.get("heading_leg", 0),
+                speed_limited=s.ctrl.counts.get("speed_limited", 0),
+                creep_reservation_refused=s.ctrl.counts.get("creep_reservation_refused", 0),
+                min_gap_cm=round(s.stats.get("min_gap", 99.0), 2), contacts=s.stats.get("contacts", 0),
+                inject=N.get("inj"),
+                zero_why=_zero_why(s),
+                layout=N["layout"], pass_slowest2s_med_s=q(slow, 0.5), pass_slowest2s_p95_s=q(slow, 0.95),
                 pass_med_s=q(ps, 0.5), pass_p95_s=q(ps, 0.95), passes=len(N["passes"]),
                 driving_pct=drv, translating_pct=round(100.0 * N["trans"] / max(1e-6, N["alive"]), 1),
                 speed_moving_med_cms=q(sp, 0.5), speed_moving_p90_cms=q(sp, 0.9),
@@ -423,6 +463,14 @@ def _patch_cases(EC):
             d["kw"]["workspace"] = True
             d["phantoms"] = case == "night"
             d["hours"] = 0.5
+            return d
+        if case in ("yaw25", "hdg100"):
+            # (G8) the night's set-up without its hand moves; at the first moment after 40 s that Left drives, its own
+            # heading jumps 25 deg (a gyro yaw jump) or 100 deg (N3's wrong heading)
+            d = spec0("roam", seed)
+            d["kw"]["workspace"] = True
+            d["hours"] = 0.04
+            d["inject"] = ("Left", 40.0, 25.0 if case == "yaw25" else 100.0)
             return d
         return spec0(case, seed)
     EC.spec = spec
@@ -460,6 +508,15 @@ def load_drops(s):
         ws.drop_at(x, y, h)
         n += 1
     return n
+
+
+def _zero_why(s):
+    """Speed-zero moments by the controller's own reason (freeroam_fastsim's speed record), all robots."""
+    out = {}
+    for v in getattr(s, "speed", {}).values():
+        for k, n in (v.get("why") or {}).items():
+            out[k] = out.get(k, 0) + n
+    return dict(sorted(out.items(), key=lambda kv: -kv[1])[:25])
 
 
 def run_night(case, seed, out, hours=None, fw=None, code=None, env=None, layout=None, opts=None):

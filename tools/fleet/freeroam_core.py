@@ -1369,10 +1369,10 @@ class Controller:
                 # the fix still counts (the controller's own identity proofs look at it), but nothing it says is set on
                 # the robot (pose_set_ok) or forwarded to it (fix_gate_ok) until the name is proven
                 self.counts["id_auth_unproven_fixes"] = self.counts.get("id_auth_unproven_fixes", 0) + 1
-            elif how is None:
-                lf = self.leg_fixes.setdefault(name, [])
-                lf.append((t, x, y))
-                del lf[:-40]
+        if how is None and HEADING_LEG and (not ID_AUTHORITY or self.idauth.ok(name)):
+            lf = self.leg_fixes.setdefault(name, [])
+            lf.append((t, x, y))
+            del lf[:-40]
         if ID_GUARD:
             self.id_hist_add(r, t, x, y)                      # (e22, 2) the evidence for who the camera saw
         ages = r.__dict__.setdefault("fix_ages", [])        # (e17, 2) this robot's measured fix age at arrival
@@ -2053,10 +2053,11 @@ class Controller:
         if r.lost is not None or mv.get("phase") not in ("drive", None) or mv.get("rev") or \
                 (mv.get("t_drive") is None and not mv.get("curve")) or r.own is None:
             return
-        if self.t - r.__dict__.get("hl_t", -1e9) < 0.3 or self.t - (r.__dict__.get("fpose_t") or -1e9) < 1.0:
+        if self.t - r.__dict__.get("hl_t", -1e9) < 0.3:
             return
         r.hl_t = self.t
-        fx = [q for q in self.leg_fixes.get(r.name, []) if q[0] >= self.t - 4.0]
+        t_set = max(r.__dict__.get("fpose_t") or -1e9, r.__dict__.get("hl_set_t", -1e9))
+        fx = [q for q in self.leg_fixes.get(r.name, []) if q[0] >= max(self.t - 4.0, t_set + 0.4)]
         if len(fx) < 4:
             return
         # the fixes over its last LEG_CM of own travel, on one piece (no turn on the spot inside)
@@ -2083,6 +2084,10 @@ class Controller:
         if res is None:
             return
         th, sd = res
+        span_c = math.dist(pts[0][1:], pts[-1][1:])
+        span_o = math.hypot(ob[0] - oa[0], ob[1] - oa[1])
+        if not self.TSV.IdentityAuthority._agree(span_c, span_o):
+            return                                   # its wheels and the track disagree on how far: not a clean leg
         # its own course over the same moments (a curve's chord runs along its heading at the middle)
         own_course = math.degrees(math.atan2(ob[1] - oa[1], ob[0] - oa[0])) if math.hypot(ob[0] - oa[0], ob[1] - oa[1]) \
             > 0.5 * self.TSV.LEG_CM else om[2]
@@ -2092,8 +2097,8 @@ class Controller:
             r.hl_n = 0
             return
         r.hl_n = r.__dict__.get("hl_n", 0) + 1
-        if r.hl_n < 2:
-            return
+        if r.hl_n < 2 and abs(err) <= 2.0 * lim:
+            return                                   # once is noise unless it is twice the limit
         r.hl_n = 0
         h_new = wrap180(r.own[3] + err)
         self.counts["heading_leg"] = self.counts.get("heading_leg", 0) + 1
@@ -2104,6 +2109,7 @@ class Controller:
                               d_cm=round(err, 1), unc_cm=round(sd, 1)))
         self.out(r, "fpose %.2f %.2f %.2f 1.0 %.1f" % (r.own[1], r.own[2], h_new, max(2.0, sd)))
         r.fpose_t = self.t
+        r.hl_set_t = self.t
 
     def blind_path_ok(self, r, d0):
         """(e26, MIRLT_BLIND_PATH) Its committed path (the running piece's rest and the queued ones), sampled every 2 cm:

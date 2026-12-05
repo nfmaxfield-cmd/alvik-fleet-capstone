@@ -279,9 +279,35 @@ def path_clear(points, d0, err_fn, room_fn, v, half):
     return True
 
 
+# -- the site margin from an accepted fall risk (Nick, 5 Dec 05:50, answer 1) ---------------------------------------
+CAM_MIX = ((0.92, 0.45), (0.08, 1.9))   # the camera's measured error per coordinate as a two-part normal mixture:
+                                        # median 0.6 cm, 99 % 3.9 cm from the true middle (tracking audit; e26_sim S2)
+
+
+def _tail(m, mix=CAM_MIX):
+    """P(the error toward the edge > m cm), one-sided, for the mixture."""
+    return sum(w * 0.5 * math.erfc(m / (sd * math.sqrt(2.0))) for w, sd in mix)
+
+
+def edge_margin_cm(risk=0.001, v=5.0, half=6.72, extra_sd=0.0):
+    """The distance a robot's middle keeps from a drop edge so that, per approach, the chance its true body passes the
+    edge is about `risk`: half its diagonal + the error toward the edge exceeded with probability `risk` (the camera's
+    measured mixture, widened by extra_sd: its blind growth, combined as independent) + its stopping distance at v
+    (stop_cm: an ESTIMATE until the stop bench)."""
+    mix = tuple((w, math.hypot(sd, extra_sd)) for w, sd in CAM_MIX)
+    lo, hi = 0.0, 60.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if _tail(mid, mix) > risk:
+            lo = mid
+        else:
+            hi = mid
+    return half + hi + stop_cm(v)
+
+
 # -- the heading check from the camera's track -----------------------------------------------------------------------
-LEG_CM = 8.0          # the track over the last this many cm of a drive (the tracking audit: "the first 5-10 cm of the
-                      # next leg"). DERIVED from the noise: over 8 cm the line's heading sd is under 4 deg (below)
+LEG_CM = 6.0          # the track over the last this many cm of a drive (the tracking audit: "the first 5-10 cm of the
+                      # next leg"). DERIVED from the noise: over 6 cm, ~5 fixes, the line's heading sd is about 4-5 deg
 HEAD_MIN_DEG = 8.0    # never re-set for less (the gyro's own error after a 90 deg turn is ~1.3 deg, the camera's line
                       # over 8 cm ~3.5 deg sd). CHOSEN as about 2 x the line's sd; DOE: no (a noise floor)
 

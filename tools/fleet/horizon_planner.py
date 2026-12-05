@@ -36,6 +36,9 @@ Changelog:
       re-plan time measured per cycle (P6).
 """
 import argparse
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import csv
 import heapq
 import json
@@ -60,7 +63,8 @@ SPEED_SCALES = (1.0, 0.6, 0.35)
 TURN_DPS = 90.0            # turn on the spot from a stand (the robots do up to 92 deg/s)
 HORIZON_S = 3.0            # committed time kept ahead of every robot (chosen; > watchdog 1.5 s + one slow pass)
 CYCLE_S = 0.25             # how often the planner looks (chosen)
-DWELL_S = 2.0              # visit: stop at each point (school runs use 2-30 s)
+DWELL_S = 0.5              # visit: (e26, Nick 5 Dec: the only deliberate stops are brief ones to mark arrival) CHOSEN;
+                           # DOE: no (the camera's arrival check needs ~2 pictures; was 2 s)
 ARRIVE_CM = 4.0            # visit: no more pieces once the tip is this close; it stops on its reserved tail (chosen)
 MAKE_ROOM_N = 8            # cycles blocked before a side goal (2 s; chosen for the prototype)
 V_ACC = 10.0               # (e26) the accuracy speed cap (freeroam_core.V_ACC_CMS): CHOSEN, DOE yes
@@ -296,12 +300,14 @@ def main():
     ap.add_argument("--points", default="")
     ap.add_argument("--board", default="", help="W,H cm (default home 122.24,121.92; visit: school 396,168)")
     ap.add_argument("--site-margin", default="0", help="cm, or 'derived': the tracker's 99.9 %% bound less its 99 %%")
-    ap.add_argument("--inside", default="skip", choices=("skip", "nearest"))
+    ap.add_argument("--inside", default="nearest", choices=("skip", "nearest"))   # (Nick 5 Dec: nearest, counted)
+    ap.add_argument("--risk", type=float, default=0.001, help="accepted fall risk per edge move (derived margin)")
     ap.add_argument("--stall", default="", help="T0,S: the planner silent for S s from T0 (s)")
     ap.add_argument("--json-out", default="")
     a = ap.parse_args()
     if a.site_margin == "derived":
-        a.margin = a.e99 * (K999 / K99 - 1.0)
+        import tracker_service as TSV_
+        a.margin = max(0.0, TSV_.edge_margin_cm(a.risk, V_ACC) - HALF - a.e99)   # (e26, Nick's answer 1)
     elif float(a.site_margin) > 0:
         a.margin = float(a.site_margin)
     stall = tuple(float(v) for v in a.stall.split(",")) if a.stall else None
@@ -339,6 +345,8 @@ def main():
                     return g
                 if a.inside == "nearest":     # the nearest allowed spot (credited only if Jay-Sun agrees)
                     stats["moved_points"] = stats.get("moved_points", 0) + 1
+                    q_ = (min(W - need, max(need, g[0])), min(H - need, max(need, g[1])))
+                    stats.setdefault("moved_log", []).append((r.name, g, q_, round(math.dist(g, q_), 2)))
                     return (min(W - need, max(need, g[0])), min(H - need, max(need, g[1])))
                 stats["refused_points"] = stats.get("refused_points", 0) + 1     # inside the edge rule: said, skipped
                 r.visit_i += 1
@@ -441,7 +449,7 @@ def main():
         goals_reached=stats["reached"], refused_points=stats.get("refused_points", 0), side_steps=stats.get("side_steps", 0),
         stop_err_cm_median=round(float(np.median(stats["stop_err"])), 2) if stats.get("stop_err") else None, closest_centres_cm=round(min_cc, 2), conflicts=conflicts,
         min_edge_centre_cm=round(min_edge, 2), margin_cm=round(world.margin, 2), inside=a.inside,
-        moved_points=stats.get("moved_points", 0), stall=a.stall, stall_cycles=stats.get("stall_cycles", 0),
+        moved_points=stats.get("moved_points", 0), moved_log=stats.get("moved_log", [])[:20], stall=a.stall, stall_cycles=stats.get("stall_cycles", 0),
         cycle_cpu_ms_p99=round(1000 * cc[int(.99 * (len(cc) - 1))], 2),
         stop_err_cm_p99=round(se[int(.99 * (len(se) - 1))], 2)))
     print(json.dumps(out), flush=True)
