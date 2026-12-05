@@ -3,7 +3,9 @@
 Chain, run automatically one after another (Nick 4 Dec 21:39: "Schedule your rewrite and use your recommendation. Just remember the goal."):
 
 1. e25b: fixes from the e25 audit (running 4 Dec night).
-2. Tracking audit (report only).
+2. Tracking audit (report only). Waits for, and uses, the analysis of the 4 Dec overnight run on e25 Pi code with old firmware
+   (docs/results/home-2026-12-04-night/): its hangs (Right hung over an edge at about 21:30 and was lifted by Nick) and holds
+   are real evidence for both audits and for e26.
 3. Path-planning audit (report only), using the tracking audit's numbers.
 4. e26: build the audits' recommended designs (no waiting for Nick's review), then an independent audit and its fixes.
 5. Nick updates both Pis and flashes the robots once after the e26 audit.
