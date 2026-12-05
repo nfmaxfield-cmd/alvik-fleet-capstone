@@ -138,11 +138,7 @@ def test_two_robots_unaccounted_standing_near_each_other_are_told_apart_by_the_o
     # (e19) 2: Right, then the only one left, was 58 cm from its own pose: beyond its doubt, so it is named by its own
     # out-and-back too (motion proof), not by elimination
     assert R.layer.counts["outback_named"] == (2 if FC.MOTION_PROOF else 1)
-    # each named on its own spot: no swap. (e25b) with MIRLT_HEADING_UNKNOWN_SAFE its heading is unknown after the
-    # 58 cm correction, so the creep that used to refine Left's pose near the edge is not made: it ends 3.3 cm off
-    # (half a body is 4.75 cm; a swap would be tens of cm). With the switch off: under 3 cm, as before
-    lim = 3.0 if not FC.HEADING_UNKNOWN_SAFE else FC.HALF
-    assert R.gap("Left") < lim and R.gap("Right") < 3.0
+    assert R.gap("Left") < 3.0 and R.gap("Right") < 3.0                     # each named on its own spot: no swap
     assert "correction revoked" not in R.kinds()
     out = [s for s in R.sent if s[1] == "Left" and s[2].startswith("fs ") and " D " in s[2]]
     assert len(out) >= 2                                                     # out, and back (reverse)
