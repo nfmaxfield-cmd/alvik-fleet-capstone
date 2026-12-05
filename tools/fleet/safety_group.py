@@ -734,13 +734,13 @@ SWITCHES = [
      "(Nick 5 Dec 05:50: about 1 fall in 1,000 edge moves) The school's edge margin is derived from this accepted risk, "
      "the measured position error and the stopping distance (tracker_service.edge_margin_cm: about 11.9 cm from the "
      "middle at 5 cm/s, 14.0 cm at 10 cm/s). The risk level itself is CHOSEN by Nick; DOE: yes (falls are rare, so the "
-     "DOE measures the error tail and stop distance it rests on). hand: the site file's edge_in_cm (13 cm)", "e26"),
+     "DOE measures the error tail and stop distance it rests on). hand: the site file's edge_in_cm (13 cm). (e26 audit) NOT wired yet: only the simulated executor (horizon_planner.py) uses it; run_plan still keeps edge_in_cm, so changing this does nothing on the robots", "e26"),
     ("MIRLT_SITE_MARGIN", "derived", "0", "F M",
      "A site with a real drop (the school's raised table) keeps a larger edge margin, derived from the tracker's 99.9 % "
-     "bound instead of 99 % plus the stopping distance. 0: the same margin as home", "e26"),
+     "bound instead of 99 % plus the stopping distance. 0: the same margin as home. (e26 audit) NOT wired yet: read by no run (horizon_planner.py has its own --site-margin), so changing this does nothing on the robots", "e26"),
     ("MIRLT_ROAM_AIM", "menu", "least-visited", "F",
      "Free roam's aim: keep the curve menu's balance (it feeds the curve calibration). least-visited: steer toward the "
-     "least-visited reachable ground (coverage); Nick's open question, the menu kept until he decides", "e26"),
+     "least-visited reachable ground (coverage); Nick's open question, the menu kept until he decides. (e26 audit) least-visited is NOT built: the free roam always keeps the menu, so changing this does nothing", "e26"),
     ("MIRLT_VISIT_EXEC", "plan", "horizon", "M",
      "School Visit points: plan = run_plan's planner (whole-list re-plans), as before; horizon = the receding-horizon "
      "executor with local re-plans, brief arrival stops and points inside the margin reached at the nearest safe spot "
