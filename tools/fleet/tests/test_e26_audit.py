@@ -136,3 +136,16 @@ def test_status_says_where_heartbeats_come_from(tmp_path, capsys):
     FR.status(str(tmp_path))
     o = capsys.readouterr().out
     assert "heartbeats from the link process" in o and "OLD FIRMWARE" not in o
+
+
+def test_frames_snapshot_does_not_block_the_planner(tmp_path):
+    import time as _t
+    import frames_proc as FP
+    fp = FP.FramesProxy(str(tmp_path), [("overhead", "http://127.0.0.1:9/none", 1.0)], cores="")
+    try:
+        t0 = _t.time()
+        paths = fp.snapshot(str(tmp_path / "pictures"), "x")
+        assert _t.time() - t0 < 0.2
+        assert paths == [str(tmp_path / "pictures" / "x_overhead.jpg")]
+    finally:
+        fp.close()

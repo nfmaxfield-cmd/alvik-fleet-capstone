@@ -9,13 +9,17 @@ close, stopped); snapshot and words wait for the answer (at most 2 s; a missing 
 
 Version / changelog:
   frames-proc-2026-12-05e26  first version.
+  frames-proc-2026-12-05e26a (the e26 audit) snapshot no longer waits for the answer: the planner's loop was blocked
+                             up to 2 s per picture the controller asked for (unsure near an edge, a parked robot moved),
+                             with the frames process at nice 10 on the recorder's busy core; the paths are the ones the
+                             process writes (<folder>/<name>_<camera>.jpg).
 """
 import multiprocessing as mp
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "frames-proc-2026-12-05e26"
+VERSION = "frames-proc-2026-12-05e26a"
 NICE = 10          # CHOSEN: below the planner and the bridge (both nice 0 / 5); DOE: no (frames may fall behind, the
                    # robots may not)
 
@@ -52,6 +56,8 @@ def _serve(outdir, streams, frames_dir, cores, q_in, q_out):
                 fr.active(*args)
             elif cmd == "snapshot":
                 q_out.put(("snapshot", fr.snapshot(*args)))
+            elif cmd == "snapshot_nowait":
+                fr.snapshot(*args)                    # (e26 audit) nobody waits for this answer
             elif cmd == "words":
                 q_out.put(("words", fr.words()))
             elif cmd == "stopped":
@@ -72,6 +78,7 @@ class FramesProxy:
         self.p.start()
         self.closed = False
         self._words = ""
+        self.cams = [str(st[0]) for st in streams]
 
     def _ask(self, cmd, args=(), timeout=2.0):
         try:
@@ -100,7 +107,13 @@ class FramesProxy:
             pass
 
     def snapshot(self, folder, name):
-        return self._ask("snapshot", (folder, name)) or []
+        """(e26 audit) Asked, never waited for (the planner's loop must not block on a low-priority process): returns
+        the paths the frames process writes, one per camera stream."""
+        try:
+            self.q_in.put(("snapshot_nowait", (folder, name)))
+        except Exception:      # noqa: BLE001
+            return []
+        return [os.path.join(folder, "%s_%s.jpg" % (name, c)) for c in self.cams]
 
     def words(self):
         w = self._ask("words")

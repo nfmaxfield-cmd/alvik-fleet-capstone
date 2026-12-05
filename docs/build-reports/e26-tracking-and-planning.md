@@ -338,19 +338,21 @@ You should see a line whose words start with `e26`.
 python3 tools/fleet/safety_group.py show | tail -1
 ```
 
-You should see `Safety group: every switch on its automatic default (170 switches; tools/fleet/safety_group.py show)`.
+You should see `Safety group: every switch on its automatic default (171 switches; tools/fleet/safety_group.py show)`.
 If it names switches set by hand, send me that line before going on.
 
-**7.** The timing bench (about 2 minutes; nothing moves, no robot needs to be on). In the same PowerShell window:
+**7.** The timing bench (under a minute; nothing moves, no robot needs to be on). In the same PowerShell window:
 
 ```
 python3 tools/fleet/e26_timing.py bench --out ~/e26_pi_bench.json
 ```
 
-You should see `This machine is N x slower than the build machine` (the Pi factor: the reports assumed 5), then one
-line each for `e25b (one loop)` and `e26 (split)` with how busy the planner's core would be. Copy me those lines.
+You should see `This machine is N x slower than the build machine (the Pi factor; the reports assumed 5).`, a line
+`Ratios of the pieces: [...]`, then `e25b (one loop): planner core NN % busy` and `e26 (split): planner core NN % busy`,
+and `Saved: ...`. Copy me those lines.
 
-**8.** The 5-minute dry run (simulated robots, the real cameras; nothing moves). In the same PowerShell window:
+**8.** The 5-minute dry run (simulated robots and a simulated camera; nothing moves, the robots can stay off). In the
+same PowerShell window:
 
 ```
 FLEET_DRY=1 ./run-fleet-pi.sh freeroam 0.08
@@ -483,6 +485,18 @@ You should see a line ending in `$`.
 cd ~/alvik-fleet-capstone
 ```
 
+**2b. ASK NICK FIRST (Claude: do not tell him to type this until he has said yes; skip it if he already did it after
+the e25b report).** This sets aside the home board's saved map of "drop" strips (the 4 Dec night saved strips along a
+wrong heading; the e26 simulator's largest remaining cause of stops is those phantom edges). The old map is renamed,
+not deleted. In the same PowerShell window:
+
+```
+./run-fleet-pi.sh ws-reset home
+```
+
+You should see `The saved workspace map of site home was set aside as ...` (or `No saved workspace map ...: nothing
+to reset.`, which is fine too). If it says `A run is going`, nothing was changed: stop the run first.
+
 **3.** Put the three robots on the board: charged, switched on, 30 cm from every edge and 40 cm from each other,
 nothing else on the board. In the same PowerShell window:
 
@@ -490,8 +504,7 @@ nothing else on the board. In the same PowerShell window:
 ./run-fleet-pi.sh freeroam 0.33
 ```
 
-You should see `Free roam started in tmux session 'freeroam' (time cap 0.33 h; ...)` and a line saying
-`Heartbeats from the link process`.
+You should see `Free roam started in tmux session 'freeroam' (time cap 0.33 h; each robot parks at 10 % battery).`
 
 **4.** Two minutes later, in the same PowerShell window:
 
@@ -499,7 +512,9 @@ You should see `Free roam started in tmux session 'freeroam' (time cap 0.33 h; .
 ./run-fleet-pi.sh freeroam-status
 ```
 
-You should see one line per robot with its battery and its moves. Watch the board at `http://100.122.222.75:8000` in
+You should see one line per robot with its battery, its moves and `firmware 2026-12-04e25`, and a line
+`heartbeats from the link process`. **If you see a line starting `!! OLD FIRMWARE`**, a robot missed its flash: the run
+carries on safely in e25b's way, but stop it (step 5 below), flash that robot (b), and start (d) again. Watch the board at `http://100.122.222.75:8000` in
 the laptop's browser. During the 20 minutes the robots should drive most of the time at a walking-snail pace of about
 5 cm/s or more (e25b: about 1.6 cm/s); do not move any robot by hand in this run (hand moves are the open problem).
 
