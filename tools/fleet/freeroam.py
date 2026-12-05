@@ -46,9 +46,12 @@ for p in (HERE, TOOLS):
         sys.path.insert(0, p)
 
 import freeroam_core as FC   # noqa: E402
+import safety_group as _SG   # noqa: E402
+OBSTACLE_POINTS = _SG.flag("MIRLT_OBSTACLE_POINTS")   # (e26d) the bridge's polygon obstacle message read
+KEPT_OUT_LOUD = _SG.flag("MIRLT_KEPT_OUT_LOUD")       # (e26d) robots kept out named in state.json and the status
 
 PY = sys.executable
-VERSION = "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
+VERSION = "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
 VERSION_E16 = "freeroam-runner-2026-11-11e16"   # e16 (home 11 Nov 08:48): each RAW row's accelerometer (ax, ay) and lift flag to the controller (on_raw_motion: a jolt while standing is a contact; a lift is evidence a person moved it). Before: "freeroam-runner-2026-11-10e14b"   # e14b: a dark picture holds every robot until the camera has adjusted. e14 (10 Nov): the battery floor from MIRLT_MIN_BATTERY, else Mission Control's Advanced, else the site file, said at the start
 VERSION_E13 = "freeroam-runner-2026-11-10e13"   # e13 (10 Nov): --readable-map (school: plan only where the camera reads tags; MIRLT_ROAM_READABLE=0 the old whole table)
 VERSION_E12 = "freeroam-runner-2026-11-10e12"   # e12 (10 Nov): the bridge's "camera" messages (no pictures) said and logged; one robot held at an edge parked and shown, the others roam on; orderly shutdown
@@ -254,6 +257,8 @@ class Runner:
         self.tag_yaw = {}
         self.camera_off = False
         self.held = dict(getattr(a, "_held", None) or {})
+        self.parked = dict(getattr(a, "_parked", None) or {})   # (e26d) kept out at the start, parked on the board
+        self.kept_out = list(getattr(a, "_kept_out_words", None) or [])   # (e26d) said in state.json and the status
         self.ctrl.arc_save_on = not a.no_arc_save
         self.offsets = {n: [] for n in names}
         self.fix_last = {n: 0.0 for n in names}
@@ -758,6 +763,14 @@ class Runner:
                 cx, cy = ev["center"][:2]
                 c.on_obstacle(dict(x=float(cx), y=float(cy), r=float(ev.get("radius") or 6.0),
                                    src="camera: new object (brick watch)"))
+            elif ev.get("type") == "obstacle" and ev.get("points") and OBSTACLE_POINTS:
+                # (e26d; 5 Dec: brickwatch.py sends points and no centre, so no camera object was ever kept out)
+                k = c.obstacle_from_points(ev["points"])
+                if k is not None:
+                    if self.cam_fix is not None:
+                        k = (*self.cam_fix(k[0], k[1]), k[2])
+                    c.on_obstacle(dict(x=k[0], y=k[1], r=k[2], src="camera: new object %s (brick watch, %s cm2)" % (
+                        ev.get("id", "?"), ev.get("area_cm2", "?"))))
         # (e10, C1) the camera as the start's discovery found it: none at all, or through the calibration it chose; a
         # turned roof tag's heading corrected; during the proof drive every named fix also goes to the discovery
         if self.camera_off:
@@ -774,6 +787,9 @@ class Runner:
             if self.disc_drv is not None and ev.get("robot") in c.R:
                 self.disc_drv.on_sighting(ev["robot"], float(ev["t"]) - c.clock, float(ev["x"]), float(ev["y"]),
                                           ev.get("th"), str(ev.get("src") or "camera"))
+        for ev in evs:                                # (e26d) sightings of a parked robot move its keep-out
+            if ev.get("type") == "fix" and ev.get("robot") in self.parked and ev.get("robot") not in c.R:
+                c.on_parked_seen(ev["robot"], float(ev["x"]), float(ev["y"]), ev.get("sigma"))
         # (e09, B1) one picture's fixes through the tracking layer (one batch per picture time)
         batch = {}
         for ev in evs:
@@ -1030,6 +1046,15 @@ class Runner:
             say("  %s joins at %.1f, %.1f (facing %.0f deg)" % (n, q[1], q[2], r.own[3]))
         if not self.joined:
             raise SystemExit("No robot could join.")
+        for n, pk in sorted(self.parked.items()):
+            # (e26d, MIRLT_PARKED_KEEPOUT) a robot the start kept out stands where it was left: everyone keeps out of it
+            if n in c.R:
+                continue
+            c.t = self.AC.now()
+            q = c.on_parked(n, pk["x"], pk["y"], pk.get("why", "kept out"))
+            if q is not None:
+                say("  %s stays parked at %.1f, %.1f (%s): every robot keeps %.1f cm from its middle; the camera "
+                    "follows it" % (n, q["x"], q["y"], pk.get("why", "kept out"), q["r"]))
 
     # -- the roam --------------------------------------------------------------------------------------------------
     def roam(self, hours):
@@ -1050,8 +1075,10 @@ class Runner:
                 import link_process as LP_
                 self.linkp = LP_.LinkProcess(self._robot_ips())
                 c.link_separate = True
-                say("Heartbeats from the link process (every %.1f s while the planner is alive; %s)." % (
-                    LP_.HEARTBEAT_S, LP_.VERSION))
+                say("Heartbeats from the link process (every %.1f s while the planner is alive%s; %s)." % (
+                    LP_.HEARTBEAT_S, ", from its start and through the first pass (up to %.1f s; the planner sent %d "
+                    "while it started)" % (LP_.FIRST_PASS_S, self.linkp.parent_sent) if self.linkp.mode == "start" else "",
+                    LP_.VERSION))
             except Exception as e:      # noqa: BLE001  (in-loop heartbeats as before)
                 say("  (link process not started: %s; heartbeats from the planner's pass)" % e)
                 c.link_separate = False
@@ -1188,6 +1215,12 @@ class Runner:
             return
         self._end_saved = True
         c = self.ctrl
+        try:
+            k = c.end_zeros(why)                 # (e26d, MIRLT_ZEROS_END) the open speed-zero stretches, written first
+            if k:
+                say("(%d speed-zero stretch%s still open at the end: written into zeros.csv)" % (k, "es" if k > 1 else ""))
+        except Exception as e:  # noqa: BLE001
+            say("(the open speed-zero stretches were not written: %s)" % e)
         self.shape_fit_save(why)                 # (e22, 5) the back reach refitted from this run's own record
         try:
             done = c.save_corrections(why)
@@ -1330,6 +1363,9 @@ class Runner:
             st["old_fw"] = self.old_fw_words()                 # (e26 audit) old or unknown firmware: shown by status
             st["e26_planning_fallback"] = FC.OLD_FW_MODE == "e25b" and bool(getattr(self, "old_fw", None))
             st["heartbeats"] = "link process" if getattr(self, "linkp", None) is not None else "planner's pass"
+            if KEPT_OUT_LOUD:
+                st["kept_out"] = list(getattr(self, "kept_out", []) or [])     # (e26d) robots the start kept out
+                st["parked"] = {q["parked"]: [q["x"], q["y"], q["r"]] for q in c.keepouts if q.get("parked")}
         except Exception:  # noqa: BLE001
             pass
         if ep or nh or os.path.exists(os.path.join(self.dir, "edge_parked.json")):
@@ -1589,6 +1625,16 @@ def real_start(a, outdir):
                         "find its heading, then it rejoins." % (n, e))
     names = [n for n in L.active("L1") if L.heading(n) is not None]
     rect = tuple(L.rect)
+    # (e26d) the robots the start kept out: named in state.json and the status, and those still on the board parked
+    # there as keep-outs for everyone, followed by the camera bridge (MIRLT_PARKED_KEEPOUT)
+    a._kept_out_words = L.kept_out_words() if hasattr(L, "kept_out_words") else []
+    a._parked = {}
+    if FC.PARKED_KEEPOUT:
+        for n, why in L.st["kept_out"].items():
+            p = L.pos(n)
+            if n in names or p is None or not (rect[0] <= p[0] <= rect[2] and rect[1] <= p[1] <= rect[3]):
+                continue
+            a._parked[n] = dict(x=float(p[0]), y=float(p[1]), h=L.heading(n), why=why)
     L.drop_bench()
     L.drop_eye()
     m = {"format": "alvik-fleet-map", "version": 1,
@@ -1602,6 +1648,8 @@ def real_start(a, outdir):
     for n in names:
         x, y = L.pos(n)
         bcmd += ["--at", "%s=%.2f,%.2f,%.2f" % (n, x, y, L.heading(n))]
+    for n, pk in sorted(a._parked.items()):           # (e26d) the bridge follows a parked robot too (its body is known)
+        bcmd += ["--at", "%s=%.2f,%.2f,%.2f" % (n, pk["x"], pk["y"], pk["h"] if pk["h"] is not None else 0.0)]
     if L.side_calib:
         bcmd += ["--side-stream", L.side_stream, "--side-calib", L.side_calib]
         kb = L.kept_bias()
@@ -1688,6 +1736,8 @@ def status(folder):
         say("  heartbeats from the %s" % st["heartbeats"])   # (e26 audit) Nick's step: the link process is running
     for w in st.get("old_fw") or []:
         say("  !! OLD FIRMWARE: " + str(w))   # (e26 audit) a missed flash
+    for w in st.get("kept_out") or []:
+        say("  !! KEPT OUT: " + str(w))       # (e26d) a robot the start kept out (and what to do about it)
     if st.get("e26_planning_fallback"):
         say("  !! e26's planning runs e25b's way in this run because of old firmware (MIRLT_OLD_FW)")
     cn = st.get("counts", {})

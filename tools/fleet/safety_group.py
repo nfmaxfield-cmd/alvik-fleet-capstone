@@ -64,13 +64,15 @@ Changelog
                  MIRLT_ID_AUTHORITY, MIRLT_HEADING_LEG_CHECK, MIRLT_SMOOTH_CORRECT, MIRLT_PLANNER, MIRLT_SPEED_RULE,
                  MIRLT_PLAN_ORDER, MIRLT_CREEP_RESERVED, MIRLT_SITE_MARGIN, MIRLT_ROAM_AIM, MIRLT_VISIT_EXEC.
   2026-12-05e26b MIRLT_OLD_FW defaults to refuse: no start on old or unknown firmware (Nick 5 Dec 10:07).
+  2026-12-05e26d home 5 Dec (Center kept out and parked mid-board): MIRLT_PARKED_KEEPOUT, MIRLT_OBSTACLE_POINTS,
+                 MIRLT_ZEROS_END, MIRLT_KEPT_OUT_LOUD, MIRLT_LINK_START, MIRLT_BAD_LEVEL.
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -755,6 +757,32 @@ SWITCHES = [
      "(the horizon, the speed rule, held-first, the blind path, the drift record, reserved creeps) go back to e25b's "
      "way for the whole fleet for that run (on old firmware the e26 simulator's hand-move cases were worse than "
      "e25b's). flag: the warning only, e26's planning stays on", "e26 audit"),
+    # -- e26d (home 5 Dec: Center kept out at calibration and parked mid-board; Right stuck nose to it for 464 s)
+    ("MIRLT_PARKED_KEEPOUT", "camera", "off", "F",
+     "Every robot the start kept out (a failed calibration, no heading) that stands on the board becomes a keep-out "
+     "for everyone at its camera spot (its body's half diagonal plus 2.45 x the camera's doubt), for the whole run; "
+     "the camera bridge follows it, and its keep-out moves when two sightings in a row put it somewhere else. off: "
+     "e26c (nothing planned round it: 5 Dec, Right stuck nose to parked Center for 464 s)", "e26d"),
+    ("MIRLT_OBSTACLE_POINTS", "1", "0", "F",
+     "The free roam takes the camera bridge's real obstacle message (brick watch: {type obstacle, points [...]}, no "
+     "centre): a keep-out round the polygon (its centre, out to its furthest corner). 0: e26c (only a message with a "
+     "centre was read, so no camera object was ever kept out)", "e26d"),
+    ("MIRLT_ZEROS_END", "1", "0", "F",
+     "The run's end writes every speed-zero stretch still open into zeros.csv (why: as it was, plus 'still open at the "
+     "run's end'). 0: e26c (an open stretch was lost: Right's last 467 s on 5 Dec)", "e26d"),
+    ("MIRLT_KEPT_OUT_LOUD", "1", "0", "F C",
+     "A start step that keeps a robot out says so in its verdict ('L1 PASS, 2 of 3 calibrated: Center KEPT OUT (...)'), "
+     "in freeroam-status and in state.json. 0: e26c ('L1 PASS' and one line below it)", "e26d"),
+    ("MIRLT_LINK_START", "start", "first-pass", "F",
+     "The link process feeds the robots' watchdogs from its own start (the planner sends them itself until the process "
+     "is up) and through the planner's first pass, for at most the first pass's allowance; then only while the planner "
+     "stamps passes, as before. A planner that is gone or hung still lets every watchdog brake. first-pass: e26 (no "
+     "heartbeats between the process's start and its first stamp: 2 watchdog cuts at 0.0 and 1.3 s on 5 Dec)", "e26d"),
+    ("MIRLT_BAD_LEVEL", "relevel", "off", "C",
+     "A calibration stopped by 'tilted N deg' while the robot's own accelerometer says it stands level (and its line "
+     "sensors are on the floor): its stored level is wrong. relevel: firmware with a `level` command is told to take "
+     "its level again and is calibrated once more; older firmware: the exact steps to fix it are said in L1, the "
+     "status and state.json. off: e26c (kept out with 'calibration: stopped:tilted ...')", "e26d"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

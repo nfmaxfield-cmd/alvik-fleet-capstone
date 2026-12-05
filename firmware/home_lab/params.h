@@ -159,6 +159,7 @@ Param PARAMS[] = {
   {"safe_lift",        1,   "1 = stop if the robot reports being lifted (0 = off, if it false-trips)"},
   {"tilt_stop_deg",    5,   "stop driving and refuse go / turn legs when pitch or roll is this far from its level (taken at the compass check), deg (0 = off; motion.h TILT)"},
   {"tilt_ms",        300,   "the tilt must last this long, ms"},
+  {"level_max_deg",   20,   "(2026-12-05e26d) a level is taken only when the accelerometer is within this of straight down and near 1 g (still); 0 = no check (e25). Chosen: about 3x the flat board's worst (2.2 deg own offset + 4.1 deg driving); DOE no"},
   // --- (2026-12-04e25) tilt recovery by the low end (motion.h tilt::driveAllowed; home 4 Dec: hung tail-out 4 min) ---
   {"tilt_recover",     1,   "while tilted over its stop: 1 = the straight drive AWAY from its low end may start and run (tail low: forward; nose or a side low: backward); 0 = only a backward drive (firmware up to 2026-11-13e22)"},
   {"tilt_pitch_sign", -1,   "the sign of pitch a RAISED NOSE reads: -1 (inferred from the 4 Dec run; the e25 bench check settles it) or 1"},

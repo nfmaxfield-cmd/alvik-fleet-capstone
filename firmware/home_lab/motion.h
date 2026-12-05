@@ -106,11 +106,45 @@ bool driveAllowed(bool rev) {
   if (lowEnd() < 0) return !rev;
   return rev;
 }
-void level() {             // standing still on the board: this is level
-  float r, p, y, sr = 0, sp = 0;
-  for (int i = 0; i < 5; i++) { alvik.get_orientation(r, p, y); sr += r; sp += p; delay(4); }
+// (2026-12-05e26d; home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, its accelerometer
+// 2.2 deg from straight down: a level taken once while it was tipped had poisoned every later run of that power-on) A
+// level is taken only when the accelerometer says the robot stands still (|a| within 0.85-1.15 g) within level_max_deg
+// of straight down; otherwise it is REFUSED and the level it had stays (none yet: its raw readings, as before its first
+// compass check). levelG / levelWhy say why. level_max_deg 0 = no check (2026-12-04e25 exactly).
+float levelG = 0;          // the accelerometer's angle from straight down when a level was last offered, deg
+float levelA = 1;          // ... and its size, g
+const char* levelWhy = "";
+bool level() {             // standing still on the board: this is level
+  float r, p, y, sr = 0, sp = 0, ax, ay, az, gx, gy, gz, sx = 0, sy = 0, sz = 0;
+  for (int i = 0; i < 5; i++) {
+    alvik.get_orientation(r, p, y);
+    alvik.get_imu(ax, ay, az, gx, gy, gz);
+    sr += r; sp += p; sx += ax; sy += ay; sz += az;
+    delay(4);
+  }
+  sx /= 5; sy /= 5; sz /= 5;
+  levelA = sqrtf(sx * sx + sy * sy + sz * sz);
+  levelG = levelA > 0.01f ? acosf(fminf(1.0f, fabsf(sz) / levelA)) * 57.2958f : 90.0f;
+  float lim = P("level_max_deg");
+  if (lim > 0 && (levelA < 0.85f || levelA > 1.15f || levelG > lim)) {
+    levelWhy = (levelA < 0.85f || levelA > 1.15f) ? "not standing still (the accelerometer is not near 1 g)"
+                                                  : "tipped (the accelerometer is too far from straight down)";
+    return false;
+  }
   roll0 = sr / 5; pitch0 = sp / 5;
   haveLevel = true;
+  levelWhy = "";
+  return true;
+}
+// One M line saying what level() did (the Pi's ladder reads "level taken" / "level refused").
+void sayLevel(bool ok) {
+  if (ok)
+    net::logf("M,%s: level taken: pitch %.1f roll %.1f deg (accelerometer %.1f deg from straight down, %.2f g)",
+              net::name, pitch0, roll0, levelG, levelA);
+  else
+    net::logf("M,%s: level refused: %s: %.1f deg from straight down, %.2f g (limit %.0f deg); it keeps %s", net::name,
+              levelWhy, levelG, levelA, P("level_max_deg"),
+              haveLevel ? "the level it had" : "no level (its raw readings)");
 }
 // True once it has been tilted past the limit for tilt_ms.
 bool over() {
@@ -270,8 +304,9 @@ void tickWait(unsigned long ms) {
 // `calibrate` first, THEN place the robot on its start mark.
 bool calibrateYawSign(bool force = false) {
   if (gYawSign != 0 && !force) return true;
-  tilt::level();                    // standing still before the wiggle: its level for the tilt stop
+  bool lv = tilt::level();          // standing still before the wiggle: its level for the tilt stop
   net::logf("M,level: pitch %.1f roll %.1f deg", tilt::pitch0, tilt::roll0);
+  tilt::sayLevel(lv);               // (2026-12-05e26d) taken or refused, and why
   net::sendLine("M,checking compass direction: small wiggle left and back");
   float y0 = rawYaw(), o0 = rawOdo();
   alvik.set_wheels_speed(-20, 20);  // left wheel back, right forward = turn left

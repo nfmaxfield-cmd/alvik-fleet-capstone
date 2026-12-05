@@ -1,5 +1,7 @@
 // Host test of motion.h's tilt namespace (2026-12-04e25): which end is low, and which straight drive may run while
-// tilted. Stand-ins: P(), millis(), the IMU's orientation.
+// tilted. Stand-ins: P(), millis(), the IMU's orientation and accelerometer, net::logf.
+// Changelog: 2026-12-04e25 first version. 2026-12-05e26d: the level's gravity guard (a level offered while tipped or
+// moving is refused and the old one stays; level_max_deg 0 = no check) and the 5 Dec case (88.7 deg against a bad level).
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -9,15 +11,38 @@ float P(const char* n) { return PV[n]; }
 unsigned long NOW = 1000;
 unsigned long millis() { return NOW; }
 void delay(int ms) { NOW += ms; }
-float ROLL = 0, PITCH = 0;
-struct Alvik { void get_orientation(float& r, float& p, float& y) { r = ROLL; p = PITCH; y = 0; } } alvik;
+float ROLL = 0, PITCH = 0, AX = 0, AY = 0, AZ = -1.0f;
+struct Alvik {
+  void get_orientation(float& r, float& p, float& y) { r = ROLL; p = PITCH; y = 0; }
+  void get_imu(float& ax, float& ay, float& az, float& gx, float& gy, float& gz) { ax = AX; ay = AY; az = AZ; gx = gy = gz = 0; }
+} alvik;
+namespace net { const char* name = "T"; void logf(const char*, ...) {} }
 #include "tilt_only.h"
 int fails = 0;
 void chk(const char* what, bool ok) { printf("%s %s\n", ok ? "ok  " : "FAIL", what); if (!ok) fails++; }
 void at(float roll, float pitch) { ROLL = roll; PITCH = pitch; tilt::now(); }
 int main() {
   PV["tilt_stop_deg"] = 4; PV["tilt_ms"] = 300; PV["tilt_recover"] = 1; PV["tilt_pitch_sign"] = -1;
-  PV["tilt_recover_share"] = 0.5f;
+  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20;
+  // (2026-12-05e26d) the level's guard
+  ROLL = -88.0f; PITCH = 2.0f; AX = 0.0f; AY = 0.99f; AZ = -0.05f;          // on its side: gravity along y
+  chk("e26d: a level offered on its side is refused", !tilt::level() && !tilt::haveLevel);
+  chk("  -> no level yet: its raw readings (pitch0, roll0 stay 0)", tilt::roll0 == 0 && tilt::pitch0 == 0);
+  ROLL = 0.4f; PITCH = -0.6f; AX = 0.037f; AY = -0.008f; AZ = -0.978f;      // flat (Center's own 5 Dec reading)
+  chk("e26d: a level offered flat (2.2 deg from straight down) is taken", tilt::level() && tilt::haveLevel);
+  ROLL = -88.0f; PITCH = 2.0f; AX = 0.0f; AY = 0.99f; AZ = -0.05f;
+  chk("e26d: a later level offered on its side is refused and the good one stays",
+      !tilt::level() && fabsf(tilt::roll0 - 0.4f) < 1e-4f && fabsf(tilt::pitch0 + 0.6f) < 1e-4f);
+  ROLL = 0.4f; PITCH = -0.6f; AX = 0.0f; AY = 0.0f; AZ = -1.4f;              // a jolt: not standing still
+  chk("e26d: a level offered while not still (1.4 g) is refused", !tilt::level());
+  // the 5 Dec case: a level taken on its side (no guard, e25) reads 88 deg standing flat; with the guard it never is
+  PV["level_max_deg"] = 0;
+  ROLL = -88.3f; PITCH = 2.0f; AX = 0.0f; AY = 0.99f; AZ = -0.05f;
+  chk("level_max_deg 0 (e25): the level on its side is taken", tilt::level());
+  ROLL = 0.4f; PITCH = 2.17f; AX = 0.037f; AY = -0.008f; AZ = -0.978f;
+  chk("  -> standing flat it then reads about 88.7 deg (5 Dec, Center)", fabsf(tilt::now() - 88.7f) < 0.2f);
+  PV["level_max_deg"] = 20;
+  chk("  -> with the guard back on, `level` standing flat repairs it", tilt::level() && tilt::now() < 0.01f);
   ROLL = 0.4f; PITCH = -0.6f; tilt::level();
   // the 4 Dec hang: pitch -9.3, roll 5.5 from level (nose UP reads negative): the tail is low
   at(0.4f + 5.5f, -0.6f - 9.3f);

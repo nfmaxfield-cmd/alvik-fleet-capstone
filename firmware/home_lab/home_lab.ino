@@ -42,7 +42,13 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-12-04e25"
+#define FW_VERSION "2026-12-05e26d"
+// 2026-12-05e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while standing level; code and host tests
+//              only, not flashed yet; the Pi handles e25 robots without it): (1) a level is taken only when the
+//              accelerometer says the robot stands still within level_max_deg (20) of straight down; otherwise it is
+//              refused and the level it had stays (motion.h tilt::level; level_max_deg 0 = e25 exactly); (2) the
+//              calibration takes its level again at its start, before step 1's wait checks the tilt; (3) `level`: take
+//              it again on the Pi's word (answers "level taken" or "level refused" and why).
 // 2026-12-04e25 (the home free roam of 4 Dec, Nick's decisions D1-D3; code and host tests only, not flashed yet):
 //              (1) tilt recovery by the LOW END (motion.h tilt::lowEnd / driveAllowed, follow.h): while tilted over its
 //              stop, the straight drive away from its low end may start and is not stopped by the tilt: the tail low
@@ -199,7 +205,7 @@ void printHelp() {
   net::sendLine("M,during run follow: fs <id> <T|D|A|W|C|Z> ...  fix <t_ms> <x> <y> <th> <sigma>  fpose <x> <y> <th>  hold [id]  halt  (tools/fleet/run_plan.py sends these)");
   net::sendLine("M,E02: fix <x> <y> <heading|-> <t_wall> (camera fix: idle or K replaces, KC blends e02_fix_k)  go <cm> [id]  turn <deg> [id] (idle, or in run e02 with e02_mode 1)  mark|e02 start|far|end [id]");
   net::sendLine("M,sleep <min> (deep sleep, checks in every <min>; 0 = until reset)  wake  border [clear] (the virtual border)");
-  net::sendLine("M,idl [ms] (identity light: both lights steady white, also during a run)  tilt (pitch / roll from level and which end is low)");
+  net::sendLine("M,idl [ms] (identity light: both lights steady white, also during a run)  tilt (pitch / roll from level and which end is low)  level (take its level again, standing still)");
   net::sendLine("M,before calibrate: set calib_dir_limits <deg> <cm> ... caps its roll per direction (deg from where it faces, left +; next calibration only; off = none)");
 }
 
@@ -282,6 +288,14 @@ bool handleCommand(const String& raw, bool running) {
               net::name, dev, tilt::dPitch, tilt::dRoll, tilt::haveLevel ? "" : " (no level taken yet: raw readings)",
               dev < 2.0f ? "level" : le < 0 ? "its tail low" : le > 0 ? "its nose low" : "a side low",
               P("tilt_pitch_sign"), P("tilt_recover"));
+    return false;
+  }
+  if (verb == "level") {
+    // level (2026-12-05e26d): take its level again now, standing still on the board (refused unless the accelerometer
+    // says still and within level_max_deg of straight down). The Pi sends it when a calibration stops on a tilt the
+    // robot's own accelerometer contradicts (tools/fleet/ladder.py bad_level).
+    if (running) { net::sendLine("M,busy: send stop first"); return false; }
+    tilt::sayLevel(tilt::level());
     return false;
   }
   if (verb == "led") {
@@ -569,6 +583,10 @@ void calibSteps() {
   net::logf("M,%s calibration: blinking code %d, a small wiggle%s, then a roll of up to %.0f cm forward and back "
             "where it finds room", net::name, blink::codeFor(net::name), spin != 0 ? ", a slow spin each way" : "",
             fmaxf(3.0f, P("calib_roll_cm")));
+  // (2026-12-05e26d; 5 Dec: Center's step-1 wait stopped on "tilted 88.7 deg" against a level from an earlier run,
+  // three seconds before step 2's compass check would have taken a good one) its level is taken again here, standing
+  // still at the start; one more than 20 deg from gravity is refused and the old one stays (motion.h tilt::level)
+  tilt::sayLevel(tilt::level());
   rawlog::step = 1;
   look::reset();
   look::active = true;

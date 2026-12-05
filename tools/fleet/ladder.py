@@ -37,7 +37,7 @@ stops every robot. Everything is kept in logs/<date>-ladder/ (state.json: what p
 folder per step). --dry runs it all against the simulator (tools/sim/fleet_sim.py --persist --serve-live: the
 simulated overhead camera, robots at random spots and headings; --turn-err for a robot whose turns are off).
 """
-VERSION = "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
+VERSION = "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
 import argparse
 import csv
 import datetime as dt
@@ -51,6 +51,10 @@ import sys
 import threading
 import time
 from collections import deque
+
+import safety_group as _SG   # noqa: E402  (same folder)
+KEPT_OUT_LOUD = _SG.flag("MIRLT_KEPT_OUT_LOUD")         # (e26d) a step that keeps a robot out says so in its verdict
+BAD_LEVEL_MODE = _SG.value("MIRLT_BAD_LEVEL")            # (e26d) relevel | off
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -665,6 +669,49 @@ class LightsKeeper(threading.Thread):
 
 
 # ------------------------------------------------------------------------------------------------- the robots
+# (e26d) a bad stored level (MIRLT_BAD_LEVEL)
+LEVEL_FW = "2026-12-05e26d"   # the first firmware with `level` (and the 20 deg guard on its level)
+LEVEL_G_DEG = 6.5    # DERIVED: a robot on the flat board reads its accelerometer within 2.2 deg of straight down (5 Dec,
+                     # first rows: Center 2.2, Left 0.6, Right 2.2: 113832-L0/raw.csv) and within 4.1 deg of its own level driving
+                     # (firmware TILT note, 210,000 rows): 2.2 + 4.1 = 6.3, rounded up. No DOE: a measurement
+BAD_TILT_DEG = 20.0  # CHOSEN: a reported tilt this far past what the accelerometer says (the firmware's guard is the
+                     # same 20 deg). DOE: no; any real tilt the accelerometer would see as well
+G_BAND = (0.85, 1.15)  # CHOSEN: |a| this close to 1 g = standing still (a drive's jolts reach 0.15 g: bump_jolt_g)
+
+
+def _f(d, k):
+    try:
+        v = float(d.get(k))
+        return v if math.isfinite(v) else None
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+def bad_level(result, raw):
+    """(e26d) A calibration's end record and the robot's latest RAW row: a dict(tilt, g_deg, words) when the firmware
+    stopped it for a tilt its own accelerometer contradicts (standing still, near 1 g straight down, its line sensors on
+    the floor, not lifted): its stored level is wrong. None otherwise (a real tilt, no reading, another reason)."""
+    import re
+    m = re.search(r"tilted\s+(-?[0-9.]+)\s*deg", str(result or ""))
+    if not m or not raw:
+        return None
+    tilt = float(m.group(1))
+    ax, ay, az = _f(raw, "ax"), _f(raw, "ay"), _f(raw, "az")
+    if None in (ax, ay, az):
+        return None
+    g = math.sqrt(ax * ax + ay * ay + az * az)
+    if not (G_BAND[0] <= g <= G_BAND[1]):
+        return None
+    g_deg = math.degrees(math.acos(min(1.0, abs(az) / g)))
+    if g_deg > LEVEL_G_DEG or abs(tilt) - g_deg < BAD_TILT_DEG:
+        return None
+    if str(raw.get("lifted", "0")).strip() not in ("0", "", "0.0"):
+        return None
+    return dict(tilt=tilt, g_deg=g_deg, words="its firmware stopped the calibration for a tilt of %.1f deg, but its "
+                "own accelerometer says it stands %.1f deg from level, on the floor: its stored level is wrong (taken "
+                "while it was tipped), not the robot" % (tilt, g_deg))
+
+
 class Bench:
     """The WiFi link (tools/alvik_console.py's Link): commands, and the robots' answers as they come."""
 
@@ -683,6 +730,7 @@ class Bench:
         self.runend = {}        # name -> (exp, result, t)
         self.calib_look = {}
         self.boot = {}          # name -> boot ID from its CLOCK answer (firmware 2026-10-28a: a new one = restarted)
+        self.raw_last = {}      # (e26d) name -> (t, {column: value}): its latest RAW row (accelerometer, line sensors)
         self.msgs = deque(maxlen=400)
         self.link.session.listeners.append(self._listen)
 
@@ -720,6 +768,10 @@ class Bench:
                 self.calib_look[name] = lk
             elif rtype == "CLOCK" and len(vals) >= 3 and vals[2].strip():
                 self.boot[name] = vals[2].strip()
+            elif rtype == "RAW":
+                cols = self.link.session.headers.get("RAW") if hasattr(self.link, "session") else None
+                if cols and len(cols) == len(vals):
+                    self.raw_last[name] = (t, dict(zip(cols, vals)))
 
     def robots(self):
         return self.link.robots()
@@ -1086,6 +1138,11 @@ class Ladder:
     def keep_out(self, n, why):
         self.st["kept_out"][n] = why
         self.save()
+
+    def kept_out_words(self):
+        """(e26d) One line per robot kept out: "Center kept out (tilted 88.7 deg while level: switch it off and on flat
+        on the board)"; the free roam writes them into state.json and freeroam-status shows them."""
+        return ["%s kept out (%s)" % (n, why) for n, why in self.st["kept_out"].items()]
 
     def active(self, need=None):
         names = sorted(self.st["robots"], key=lambda n: PREFER.index(n) if n in PREFER else 9)
@@ -1501,7 +1558,8 @@ class Ladder:
             d2, _ = self.calibrate_each(sub, later, force, boots, defer=False)
             done += d2
         kept = [n for n in done if (self.st.get("calib") or {}).get(n, {}).get("how") == "kept"]
-        self.result("L1", bool(done), "calibrated: %s%s" % (", ".join(done) or "none",
+        self.result("L1", bool(done), "%scalibrated: %s%s" % (
+                        "%d of %d " % (len(done), len(names)) if KEPT_OUT_LOUD else "", ", ".join(done) or "none",
                                                              " (kept from earlier today: %s)" % ", ".join(kept)
                                                              if kept else ""),
                     "the CALIB lines in %s; the live picture" % sub,
@@ -1648,7 +1706,23 @@ class Ladder:
         self.find_all(sub)                       # (the drive closed the camera and the robots' link: look again)
         return self.calibrate_one(sub, n, force=True, boot=boot, moved=True)
 
-    def calibrate_one(self, sub, n, force=False, boot=None, moved=False, defer=False):
+    def relevel(self, bench, n, wait_s=3.0):
+        """(e26d) Firmware 2026-12-05e26d: `level` makes the robot take its level again (it refuses unless it stands
+        still within LEVEL_MAX_DEG of gravity). True when it answered "level taken"."""
+        t0 = time.time()
+        bench.send(n, "level")
+
+        def ans():
+            with bench.lock:
+                return [m for (t, nm, m) in bench.msgs if nm == n and t >= t0 and "level " in m and
+                        ("taken" in m or "refused" in m)]
+        bench.wait(lambda: bool(ans()), wait_s)
+        a = ans()
+        if a:
+            say("    %s: %s" % (n, a[-1]))
+        return bool(a) and "taken" in a[-1]
+
+    def calibrate_one(self, sub, n, force=False, boot=None, moved=False, defer=False, relevel_tried=False):
         """One robot: keep today's calibration, or calibrate fully with its roll capped towards open space
         (calib_room.py); a robot without room to spin is driven to open space first (once). True: it is calibrated
         (passed L1:n). Says every step in plain words."""
@@ -1724,6 +1798,22 @@ class Ladder:
                     rolled, hd or 0.0, "" if h is None else ", %s on the board" % CR.compass_words(h + (hd or 0.0))))
             else:
                 say("    its roll: skipped (no direction had room for %.0f cm): calibrated, limited" % CR.ROLL_MIN_CM)
+        if oc == SC.CALIB_FAILED and BAD_LEVEL_MODE == "relevel":
+            # (e26d, MIRLT_BAD_LEVEL; 5 Dec: Center "stopped:tilted 88.7 deg" while its accelerometer read 2 deg)
+            raw = (bench.raw_last.get(n) or (0.0, None))[1]
+            bl = bad_level(le[1] if fin else None, raw)
+            if bl is not None:
+                fwv = (bench.fw.get(n) or ("", 0))[0]
+                say("    %s: %s" % (n, bl["words"]))
+                if fwv >= LEVEL_FW and not relevel_tried:
+                    if self.relevel(bench, n):
+                        say("    %s took its level again: calibrating once more" % n)
+                        return self.calibrate_one(sub, n, force=force, boot=boot, moved=moved, defer=defer,
+                                                  relevel_tried=True)
+                self.keep_out(n, "tilted %.1f deg while level: switch it off and on flat on the board%s" % (
+                    bl["tilt"], "" if fwv >= LEVEL_FW else ", or flash firmware %s (it can take its level again "
+                    "on the Pi's word)" % LEVEL_FW))
+                return False
         if oc == SC.CALIB_FAILED or q is None or edge_dist(self.rect, *q) < CALIB_EDGE_CM:
             self.keep_out(n, "calibration: %s" % (txt if oc == SC.CALIB_FAILED else "camera lost it or it is "
                                                   "now too near an edge"))
@@ -2517,7 +2607,13 @@ class Ladder:
             self.st["passed"][step] = round(time.time())
         self.save()
         say("")
-        say("%s %s: %s" % (step, "PASS" if ok else "FAIL", what))
+        if ok and self.st["kept_out"] and KEPT_OUT_LOUD:
+            # (e26d, MIRLT_KEPT_OUT_LOUD; 5 Dec: "L1 PASS" with Center's exit one line below it)
+            say("%s PASS, %d KEPT OUT: %s" % (step, len(self.st["kept_out"]), what))
+            for w in self.kept_out_words():
+                say("    !! " + w)
+        else:
+            say("%s %s: %s" % (step, "PASS" if ok else "FAIL", what))
         say("    Look at: %s" % look)
         if self.st["kept_out"]:
             say("    Kept out (parked where they are): %s" % "; ".join("%s (%s)" % kv for kv in self.st["kept_out"].items()))
