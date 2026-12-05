@@ -56,8 +56,9 @@ import odo_trust as OT      # noqa: E402  (e18, 5: each robot's measured odometr
 import fused_pose as FP     # noqa: E402  (e09 Phase B: one filter per robot, fed by the tracking layer and RAW)
 import camera_trust as CT   # noqa: E402  (e20: learned camera trust, heading from motion)
 import error_shape as ES    # noqa: E402  (e21: ONE error shape per robot)
+import fall_margin as FMG   # noqa: E402  (e27: ONE edge margin at every site, from an accepted fall risk)
 
-VERSION = "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
+VERSION = "freeroam-2026-12-05e27"   # e27 (one margin at every site): the edge need from an accepted fall risk per edge move, the measured camera, cross-track and stop errors and the site's edge data (need_cm, stop_extend_cm, speed_limit, set_site_edge, edge_ok: each sample's own fall-risk need and never a move e08 refuses; fall_margin.py; MIRLT_FALL_RISK, MIRLT_SITE_MARGIN; =hand: e08's rule; the old-firmware fallback includes it: FALL_MARGIN); free roam's least-visited aim built, off (pick_curve, aim_tick; MIRLT_ROAM_AIM). Before: "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
 VERSION_E22C = "freeroam-2026-11-13e22c"   # e22c (Nick 13 Nov ~10:00, boxed into a corner): a robot with no move that gains room asks every robot in its way out to step aside, nearest first, held or not (ask_way_out, MIRLT_BOX_ASK, off by default: contacts in the 25 runs); a held robot makes room and takes the ladder. Before: "freeroam-2026-11-13e22b"   # e22b: the ladder's clock restarts only when its own pose really moved (MIRLT_RESCUE_STILL), not on moves planned and then refused. Before: "freeroam-2026-11-13e22"   # e22 (Nick 13 Nov 07:03): robots never wait for a person: a never-ending self-rescue ladder after a derived dwell (rescue_step: heading from a short out-and-back, a move that gains room for its shape, else one that keeps its room toward learned camera coverage, else a turn on the spot; questions, NEEDS A HAND and click requests become notes; MIRLT_SELF_RESCUE); a correction, re-seed, "seen again" or escape only from a sighting that is the robot's (id_check: shape exclusivity, motion signature, track continuity; MIRLT_ID_GUARD); the robots' own escape off (MIRLT_FW_ESCAPE); planning paced by its measured cost, the spatial cull, a resumable menu search, the shape fit once a tick (MIRLT_PLAN_BUDGET); a lost robot is no longer held "unsure"; a slip's re-seed not projected by wheel travel that never happened. Before: "freeroam-2026-11-12e21"   # e21 (Nick 12 Nov): ONE error shape per robot (error_shape.Shape: a cone along its own track plus a disc for the error seen and the events it reports; MIRLT_ERROR_SHAPE) read by the plans (reservations carry it: MIRLT_SHAPE_PLAN), the edge rule, the blind stop, corrections and Mission Control; Nick's four stages (run, veer, found, pause and search: MIRLT_STAGES); no creep without the edge rule (MIRLT_LOST_CREEP); the ratchet broken on the Pi (consistency escape, MIRLT_CONSISTENT_ESCAPE) with the heading from its next move; 'inward by both' with two headings (MIRLT_INWARD_TWO_HEADINGS); the firmware filter's settings derived (MIRLT_FW_FILTER_PARAMS). Before: "freeroam-2026-11-12e20"   # e20 (camera trust): every fix says its camera (on_fix cam=); the odometry record learns only from a camera trusted for position there, weighted by that trust (MIRLT_ODO_LEARN_TRUST); heading from motion on every camera (camera_trust.MotionHeading: a camera's straight-drive line with its measured noise across it) as evidence for the cameras, a heading source handed with the next fix, and a heading in doubt settled without a crawl when it is precise enough (MIRLT_MOTION_HEADING). Before: "freeroam-2026-11-12e19"   # e19 (the Fable audit, 12 Nov): 7/10 ONE owner of wheel_scale (MIRLT_WHEEL_OWNER=pool), curves live from this session's fleet estimate (MIRLT_CURVE_LIVE, curve_live). H4 a correction beyond the robot's stated doubt (stated_doubt: its record from calibration-run data, MIRLT_BLIND_BUBBLE=record for every loss) needs motion proof (MIRLT_MOTION_PROOF: named far proves itself by an out-and-back, proof_watch; an unconfirmed correction permits no reverse toward an edge and does not widen the gate until its own move confirms it); after a restart its pose is sent and a heading check asked (on_restart / boot_watch); camera_test_step while the camera is not trusted. H6 a hung robot is never given up on (MIRLT_HANG_RECOVERY): the opposite of what tilted it first (tilt_cause), forward tries with the tilt stop raised when its nose points inward (recover_forward), growing rounds one derived pause apart, the fail memory per round, the tilt keep-out at the nearest edge, no refused creeps while tilted. H5 the creep token stands only while its holder's creep is under way; a stuck robot (tilted, recovering, its last moves did not move: stuck()) never holds or takes it. Before: "freeroam-2026-11-12e18b"   # e18b (the replay of all 10 home runs): a standing robot named all along beyond its 6 cm fix gate is corrected from the camera (MIRLT_FAR_NAMED_CORRECT); a standing re-seed keeps its own heading unless the camera's is better (MIRLT_RESEED_HEADING_KEEP); curve scales logged, not saved, until Nick decides (MIRLT_CURVE_SCALE_SAVE); the trust record pooled for the fleet (odo_trust, MIRLT_TRUST_FLEET). e18 (Nick 12 Nov decisions): (1) the tracking layer's out-and-back identity drive, made only where no body can touch (outback); (3) a creep with its heading in doubt beside a robot the camera has waits for room or goes straight away when no heading can close the gap; beside one it does not have, half steps at the slowest speed away from where it was last believed to be (MIRLT_DOUBT_NEIGHBOUR); (4) a lost / stray / needs-a-hand robot goes first (reflex priority) to the nearest readable point nobody uses, and a standing robot in its way makes room (MIRLT_LOST_PRIORITY); (5) each robot's odometry trust (odo_trust: shadow dead reckoning against the camera, its own record) gives its lost bubble and allows blind legs (curves through unreadable ground, blind_excursion) only where the predicted error keeps every margin with a way back; checked against the error found when seen again (MIRLT_BLIND_ALLOW); (6) every calibration correction (curves, straight drives) saved at any end by the agreement rules (save_corrections, MIRLT_SAVE_CAL_AT_END). Every safety switch read through safety_group. Before: "freeroam-2026-11-12e17"   # e17 (home 11 Nov, the 08:26 and 08:58 runs): (1d) a camera position the tracking layer named by elimination or a wiggle is a CORRECTION: its pose set from the camera at once (fpose, never rejected by its filter), said "CORRECTED", never "moved in" / REJOINED, and a held robot rejoins on it (MIRLT_CAMERA_CORRECT=0: as e16); (1e) a re-seed is projected to now and never lands while the robot turns (the Pi's copy of its heading is ~0.3 s old: 13-15 deg median jump when it landed mid-turn, MIRLT_RESEED_TURN=0: as before); (2) no driving blind on late fixes: each robot's measured fix age and drift against the room its path has (MIRLT_LATE_FIX=0); after an off-plan heading re-set the next move waits for a short crawl the camera confirms (MIRLT_HEADING_CONFIRM=0); (6) each robot's drift per cm measured from its own corrections. Before: "freeroam-2026-11-11e16"
 VERSION_E16 = "freeroam-2026-11-11e16"   # e16 (home free roam 11 Nov 08:45-08:48, commit 4732a48: Right stopped at an edge and stood; then "REJOINED ... moved in" 1 s after NEEDS A HAND with nobody there, and Center pushed it off): (7) an edge stop reverses along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target), checked against the others' reservations, then re-plans; it holds and asks only when the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: as before); (8a) "moved in" needs evidence: a lift or a sustained camera move past its own measured noise, or its own drive out (MIRLT_REJOIN_EVIDENCE=0: as before); (8b) a robot held or stuck at an edge, or rejoined and not yet driven away, is a fixed obstacle with its uncertainty (own pose against the camera) in every plan and the reflex (MIRLT_PINNED_OBSTACLE=0); (8c) contact: a standing robot the camera sees move past its noise, or whose accelerometer jolts, stops the robots near it; a driving robot whose camera progress falls far below its wheels' stops and backs off; contact.csv (MIRLT_CONTACT_WATCH=0); (8d) a question nobody answers (ASK_WAIT_S) makes the run decide by itself, as an unattended run does (MIRLT_ASK_UNATTENDED=1: keeps asking); (9b) a standing robot's doubt no longer grows with its fix's age (home: "cannot tell whether it is clear of the edge" 22 cm in; MIRLT_STAND_UNC=0). Before: "freeroam-2026-11-10e13b"   # e13b (10 Nov, Nick 13:34): a standing robot (its own odometry shows no motion since its last fix) keeps that fix: never lost while it stands, sparse reads confirm it (MIRLT_STAND_TRUST=0: before); the lost threshold grows only for a camera slower than about 2.5 pictures a second (1.5 x the longest recent gap). e13 (10 Nov): never give up blind (BLIND_RULE edge: a lost robot drives on while its bubble + body + stop cannot reach an edge; BUBBLE_CAP behind MIRLT_BLIND_RULE=cap); stray return (a robot outside the readable area comes back along ground it drove); never give up (a robot held at an edge waits, says it needs a hand and rejoins: EDGE_PARK off); risk-based no-pictures limit per robot
 VERSION_E12 = "freeroam-2026-11-10a"   # 11-10a (e12): the curve-fit maths moved into module functions (fit_arc_points, arc_summary, arc_agree) so the calibration's curve phase uses the very same (free roam's own fitting and saving unchanged); a robot held at an edge for EDGE_PARK_S is parked and said loudly, the others roam on (MIRLT_EDGE_PARK=0: before)
@@ -440,7 +441,15 @@ PARKED_FRONT_REACH = max(0.0, FRONT_STOP_CM + BODY / 2.0 - HALF)   # (e26d) DERI
 PARKED_SAME_CM = 3.0     # (e26d) two sightings of a parked robot this close agree: brickwatch.STILL_CM (the camera's ~1 cm
                          # noise on a centre plus settling), not chosen anew
 OLD_FW_MODE = SG.value("MIRLT_OLD_FW")    # (e26 audit) e25b: a robot older than E25_FW puts e26's planning back to e25b's
-E26_PLAN_SWITCHES = ("HORIZON", "SPEED_RULE", "HELD_FIRST", "BLIND_PATH", "DRIFT_RECORD", "CREEP_RESERVED")
+E26_PLAN_SWITCHES = ("HORIZON", "SPEED_RULE", "HELD_FIRST", "BLIND_PATH", "DRIFT_RECORD", "CREEP_RESERVED",
+                     "FALL_MARGIN")
+FALL_MARGIN = True       # (e27) the fall-risk margin in force (MIRLT_FALL_RISK); the old-firmware fallback (MIRLT_OLD_FW=
+                         # e25b) puts it back to e08's rule with e26's planning parts, as e25b ran on that firmware
+ROAM_AIM = SG.value("MIRLT_ROAM_AIM")   # (e27) menu (the curve menu's balance) | least-visited (coverage first; built, off)
+ROAM_AIM_N = 6           # (e27, least-visited) of the first this many menu pieces that fit, the least-visited end is
+                         # taken. CHOSEN (more costs a curve check each; fewer barely changes the menu's pick); DOE: yes
+                         # (coverage over 1 h against planner CPU and the menu's balance), only if Nick picks least-visited
+AIM_CELL_CM = 5.0        # (e27) the visit grid's square: about half the body (9.5 cm). CHOSEN; DOE: no (a resolution)
 
 
 def fw_before_e25(fw):
@@ -995,6 +1004,11 @@ class Controller:
         self.pose_rule = pose_rule or SR.POSE_RULE
         self.keepout_rule = keepout_rule or SR.KEEPOUT_RULE
         self.tracking = tracking
+        # (e27, MIRLT_FALL_RISK) the site's edge data (the runner sets it from the site file: set_site_edge); until
+        # then the fail-safe default (a drop at the base risk). fall_risk None: the e08 rule (MIRLT_FALL_RISK=hand)
+        self.site_edge = FMG.site_edge(None)
+        self.fall_risk = FMG.risk_for(self.site_edge)
+        self.aim_visits, self.aim_t = {}, -1e9   # (e27, MIRLT_ROAM_AIM=least-visited) visits per 5 cm square
         self.attended = bool(attended)
         self.asks = questions            # safety_rules.Questions (attended runs) or None: said and logged only
         self.silent_out = bool(silent_out)
@@ -5387,11 +5401,40 @@ class Controller:
         return min(diag, max(math.hypot(p[0] - cx, p[1] - cy) for cx in (x0, x1) for cy in (y0, y1)))
 
     # -- (e08, A2) the derived edge rule on the whole swept path ----------------------------------------------------
+    def risk_now(self):
+        """(e27) The accepted fall risk in force: None = e08's rule (MIRLT_FALL_RISK=hand, or the old-firmware
+        fallback)."""
+        return self.fall_risk if FALL_MARGIN else None
+
+    def set_site_edge(self, edge):
+        """(e27) The site's edge data (its site file's "edge" block): the accepted fall risk there."""
+        self.site_edge = FMG.site_edge({"edge": edge or {}})
+        self.fall_risk = FMG.risk_for(self.site_edge)
+
     def need_cm(self, r, speed=None, stops_here=False, unc=None):
-        """The derived edge clearance for r now (safety_rules.clearance_cm): half diagonal + its uncertainty + its stop
-        distance where it stops + the camera's edge bias for this tracking."""
-        return SR.clearance_cm(self.unc(r) if unc is None else unc, speed, self.tracking, stops_here,
-                               self.lead_tab.get(r.name))
+        """The derived edge clearance for r now: half diagonal + the camera's edge bias for this tracking + (e27,
+        MIRLT_FALL_RISK) the (1 - risk) quantile of the measured camera, cross-track and (where it stops) stop errors +
+        its live doubt beyond the camera's base (fall_margin.need_cm). MIRLT_FALL_RISK=hand: e08's safety_rules.
+        clearance_cm (half diagonal + its uncertainty + its stop distance where it stops + the edge bias)."""
+        return FMG.need_cm(self.unc(r) if unc is None else unc, speed, self.tracking, stops_here,
+                           self.lead_tab.get(r.name), self.risk_now())
+
+    def fall_delta(self, r, speed, unc):
+        """(e27) The fall-risk margin's excess over e08's for this robot's doubt (path samples, no stop): 0 with
+        MIRLT_FALL_RISK=hand or the old-firmware fallback. Never negative (the floor)."""
+        risk = self.risk_now()
+        if risk is None:
+            return 0.0
+        leads = self.lead_tab.get(r.name)
+        return max(0.0, FMG.need_cm(unc, speed, self.tracking, False, leads, risk) -
+                   FMG.need_cm(unc, speed, self.tracking, False, leads, None))
+
+    def stop_extend_cm(self, r, speed):
+        """(e27) How far a stopping move's path is extended along its own last direction for its overrun: the stop's
+        share of the fall-risk margin (fall_margin.stop_share_cm); MIRLT_FALL_RISK=hand: the measured 95th percentile."""
+        if self.risk_now() is None:
+            return SR.stop_cm(speed, self.lead_tab.get(r.name))
+        return FMG.stop_share_cm(speed, self.risk_now(), self.lead_tab.get(r.name))
 
     def edge_ok(self, r, tr, speed=None, away=False, stops=True):
         """(e08, A2) Every sample of the move (turns on the spot: the body circle covers any heading; a curve's loop disc:
@@ -5411,62 +5454,88 @@ class Controller:
         loop = getattr(tr, "loop_c", None) is not None
         xs, ys, ms = (tr.x[:-1], tr.y[:-1], tr.m[:-1]) if loop else (tr.x, tr.y, tr.m)
         grow = ms - (ms[0] if len(ms) else PLAN_M0)
-        mar = []
         n = len(xs)
         shp = SHAPE and r.lost is not None and not self.ekf_live(r)
-        if shp:
-            # (e21, 1) lost: its error shape's reach toward each edge at every sample (the cone grown along this path),
-            # not a circle of its largest reach
-            along = r.shape.along_path([(float(a), float(b)) for a, b in zip(xs, ys)])
-            if p is not None:
-                mar.append(ES.rect_margin(self.rect, p[0], p[1], *r.shape.ellipse()) -
-                           self.need_cm(r, None, False, PLAN_M0))
-            for k in range(n):
-                need = self.need_cm(r, speed, False, PLAN_M0 + max(0.0, float(grow[k])))
-                mar.append(ES.rect_margin(self.rect, float(xs[k]), float(ys[k]), *along[k]) - need)
-        else:
-            if p is not None:
-                mar.append(edge_dist(self.rect, *p) - self.need_cm(r, None, False, u0))
-            if n and PLAN_BUDGET:
-                # (e22, 6) every sample at once: need_cm is the half body + the camera bias + the doubt, linear in it
-                base = self.need_cm(r, speed, False, 0.0)
-                mar.extend((edge_dist_v(self.rect, xs, ys) - base - np.maximum(0.0, u0 + np.maximum(0.0, grow)))
-                           .tolist())
-            else:
-                for k in range(n):
-                    need = self.need_cm(r, speed, False, u0 + max(0.0, float(grow[k])))
-                    mar.append(edge_dist(self.rect, xs[k], ys[k]) - need)
-        if stops and not loop and n:
-            # its stopping distance: the overrun carries on along the move's last direction (the path is extended by
-            # it, so an inward move's overrun counts as inward and an outward one's as outward)
-            px, py = (xs[-2], ys[-2]) if n >= 2 else (p if p is not None else (xs[-1], ys[-1]))
-            dx, dy = xs[-1] - px, ys[-1] - py
-            L = math.hypot(dx, dy)
-            if L > 1e-6:
-                sc = SR.stop_cm(speed, self.lead_tab.get(r.name)) / L
-                ex, ey = xs[-1] + dx * sc, ys[-1] + dy * sc
-                if shp:
-                    mar.append(ES.rect_margin(self.rect, float(ex), float(ey), *along[-1]) -
-                               self.need_cm(r, speed, False, PLAN_M0 + max(0.0, float(grow[-1]))))
-                else:
-                    mar.append(edge_dist(self.rect, ex, ey) - self.need_cm(r, speed, False,
-                                                                           u0 + max(0.0, float(grow[-1]))))
-        if loop:
-            c = tr.loop_c        # the loop disc's rim: where it may coast and brake, any direction: the stop added
+        risk = self.risk_now()
+        leads = self.lead_tab.get(r.name)
+        along = r.shape.along_path([(float(a), float(b)) for a, b in zip(xs, ys)]) if shp else None
+
+        def need_a(sp_, st_, un_):
+            # (e27, MIRLT_FALL_RISK) each sample's own need: the fall-risk margin for its doubt, floored at e08's
+            # (risk None: e08's rule itself)
+            return FMG.need_cm(un_, sp_, self.tracking, st_, leads, risk)
+        def need_e08(sp_, st_, un_):
+            return FMG.need_cm(un_, sp_, self.tracking, st_, leads, None)
+
+        def margins(need_, vec_a):
+            mar = []
             if shp:
-                e_ = along[-1] if n else r.shape.ellipse()
-                need = self.need_cm(r, speed, True, PLAN_M0 + max(0.0, float(tr.m[-1] - LOOP_R - (ms[0] if len(ms)
-                                                                                                    else 0))))
-                mar.append(ES.rect_margin(self.rect, float(c[0]), float(c[1]), *e_) - LOOP_R - need)
+                # (e21, 1) lost: its error shape's reach toward each edge at every sample (the cone grown along this
+                # path), not a circle of its largest reach
+                if p is not None:
+                    mar.append(ES.rect_margin(self.rect, p[0], p[1], *r.shape.ellipse()) -
+                               need_(None, False, PLAN_M0))
+                for k in range(n):
+                    need = need_(speed, False, PLAN_M0 + max(0.0, float(grow[k])))
+                    mar.append(ES.rect_margin(self.rect, float(xs[k]), float(ys[k]), *along[k]) - need)
             else:
-                need = self.need_cm(r, speed, True, u0 + max(0.0, float(tr.m[-1] - LOOP_R - (ms[0] if len(ms) else 0))))
-                mar.append(edge_dist(self.rect, *c) - LOOP_R - need)
-        m0 = mar[0]
-        if not away and m0 >= 0:
-            ok = min(mar) >= 0
-        else:
+                if p is not None:
+                    mar.append(edge_dist(self.rect, *p) - need_(None, False, u0))
+                if n and PLAN_BUDGET:
+                    # (e22, 6) every sample at once: need_cm is the half body + the camera bias + the doubt
+                    ex_ = np.maximum(0.0, u0 + np.maximum(0.0, grow))
+                    if vec_a and risk is not None:
+                        # (e27) the fall-risk need per sample: the camera's quantile and the doubt beyond its base in
+                        # quadrature, floored at e08's line sum
+                        q_ = FMG.margin_cm(risk, speed, self.tracking, False) - HALF - SR.tracking_bias_cm(self.tracking)
+                        e_ = np.maximum(0.0, ex_ - PLAN_M0)
+                        nd = HALF + SR.tracking_bias_cm(self.tracking) + np.sqrt(q_ * q_ + e_ * e_)
+                        if FMG.FLOOR_OLD:
+                            nd = np.maximum(nd, FMG.need_cm(0.0, speed, self.tracking, False, leads, None) + ex_)
+                    else:
+                        nd = need_(speed, False, 0.0) + ex_
+                    mar.extend((edge_dist_v(self.rect, xs, ys) - nd).tolist())
+                else:
+                    for k in range(n):
+                        need = need_(speed, False, u0 + max(0.0, float(grow[k])))
+                        mar.append(edge_dist(self.rect, xs[k], ys[k]) - need)
+            if stops and not loop and n:
+                # its stopping distance: the overrun carries on along the move's last direction (the path is extended
+                # by it, so an inward move's overrun counts as inward and an outward one's as outward)
+                px, py = (xs[-2], ys[-2]) if n >= 2 else (p if p is not None else (xs[-1], ys[-1]))
+                dx, dy = xs[-1] - px, ys[-1] - py
+                L = math.hypot(dx, dy)
+                if L > 1e-6:
+                    sc = self.stop_extend_cm(r, speed) / L       # (e27) the stop's share at the site's fall risk
+                    ex, ey = xs[-1] + dx * sc, ys[-1] + dy * sc
+                    if shp:
+                        mar.append(ES.rect_margin(self.rect, float(ex), float(ey), *along[-1]) -
+                                   need_(speed, False, PLAN_M0 + max(0.0, float(grow[-1]))))
+                    else:
+                        mar.append(edge_dist(self.rect, ex, ey) - need_(speed, False, u0 + max(0.0, float(grow[-1]))))
+            if loop:
+                c = tr.loop_c        # the loop disc's rim: where it may coast and brake, any direction: the stop added
+                gl = max(0.0, float(tr.m[-1] - LOOP_R - (ms[0] if len(ms) else 0)))
+                if shp:
+                    e_ = along[-1] if n else r.shape.ellipse()
+                    mar.append(ES.rect_margin(self.rect, float(c[0]), float(c[1]), *e_) - LOOP_R -
+                               need_(speed, True, PLAN_M0 + gl))
+                else:
+                    mar.append(edge_dist(self.rect, *c) - LOOP_R - need_(speed, True, u0 + gl))
+            return mar
+        mar = margins(need_a, True)
+        def verdict(mar_):
+            m0_ = mar_[0]
+            if not away and m0_ >= 0:
+                return min(mar_) >= 0
             # the shrink rule (observe.path_ok's, with the derived clearance): never worse, and ends better
-            ok = all(m >= min(0.0, m0) - 0.5 for m in mar) and (mar[-1] >= 0 or mar[-1] > m0 + 0.5)
+            return all(m >= min(0.0, m0_) - 0.5 for m in mar_) and (mar_[-1] >= 0 or mar_[-1] > m0_ + 0.5)
+        ok = verdict(mar)
+        if ok and risk is not None:
+            # (e27) never a move e08's rule refuses: with per-sample needs the fall-risk excess shrinks as the doubt
+            # grows, so for a robot already inside the larger margin the shrink rule could pass a move that gets
+            # closer to the edge (test_e08 move 46); e27 only ever adds refusals
+            ok = verdict(margins(need_e08, False))
         if not ok and self.blind_fallback(r, tr, xs, ys, mar, speed):
             ok = True                                   # (e18, 5) a blind leg its own record allows
         if not ok:
@@ -8300,6 +8369,20 @@ class Controller:
                 return False
         return True
 
+    def aim_tick(self):
+        """(e27, least-visited) Count every robot's square at most every 0.5 s of run time (camera or own pose)."""
+        if self.t - self.aim_t < 0.5:
+            return
+        self.aim_t = self.t
+        for r_ in self.R.values():
+            p = self.pos(r_)
+            if p is not None:
+                key = (int(p[0] // AIM_CELL_CM), int(p[1] // AIM_CELL_CM))
+                self.aim_visits[key] = self.aim_visits.get(key, 0) + 1
+
+    def aim_count(self, x, y):
+        return self.aim_visits.get((int(x // AIM_CELL_CM), int(y // AIM_CELL_CM)), 0)
+
     def sides(self, x, y, h):
         """Loop sides, the one whose loop centre is further from the edges first."""
         a, b = loop_centre(x, y, h, 1), loop_centre(x, y, h, -1)
@@ -8328,6 +8411,10 @@ class Controller:
                 return res_v
         if not find_me:
             free = self.rng.random() < FREE_SHARE
+            aim = ROAM_AIM == "least-visited" and not free and r.lost is None
+            if aim:
+                self.aim_tick()
+            fits = []
             for cell in self.cmenu.order(r.name, free=free):
                 k, L, v = self.cmenu.draw(cell)
                 if SPEED_RULE:
@@ -8336,7 +8423,17 @@ class Controller:
                 for side in self.sides(float(ex), float(ey), float(eh)):
                     tr = tr_for(k, L, v, side)
                     if self.curve_ok(r, tr, edge_away=ea):
-                        return ("free" if free else "menu"), cell, k, L, v, side, tr
+                        if not aim:
+                            return ("free" if free else "menu"), cell, k, L, v, side, tr
+                        fits.append((self.aim_count(float(ex), float(ey)), len(fits), cell, k, L, v, side, tr))
+                        break
+                if aim and len(fits) >= ROAM_AIM_N:
+                    break
+            if fits:
+                # (e27, MIRLT_ROAM_AIM=least-visited) the fitting piece that ends on the least-visited ground
+                _, _, cell, k, L, v, side, tr = min(fits, key=lambda q: (q[0], q[1]))
+                self.counts["aim_least_visited"] = self.counts.get("aim_least_visited", 0) + 1
+                return "menu", cell, k, L, v, side, tr
             for L in (14.0, 8.0):
                 ks = [kk * sg for kk in (1 / 40.0, 1 / 20.0, 1 / 12.0) for sg in (1, -1)]
                 self.rng.shuffle(ks)
@@ -8381,7 +8478,16 @@ class Controller:
         d = float(np.min(edge_dist_v(self.rect, np.atleast_1d(xs), np.atleast_1d(ys))))
         room = d - HALF - self.unc(r)
         ve = 0.0
-        if room > 0:
+        if self.risk_now() is not None:
+            # (e27, MIRLT_FALL_RISK) the fastest speed whose fall-risk margin (with this robot's live doubt) fits the
+            # room at the piece's nearest point: the measured stop overrun by speed, not the braking estimate
+            u_ = max(0.0, self.unc(r) - PLAN_M0)
+            for v_ in np.arange(V_MAX, CREEP_V_MIN - 1e-9, -0.5):
+                if FMG.need_cm(u_ + PLAN_M0, float(v_), self.tracking, True, self.lead_tab.get(r.name),
+                               self.risk_now()) <= d:
+                    ve = float(v_)
+                    break
+        elif room > 0:
             a_, b_ = 1.0 / (2.0 * ACCEL), 0.05
             ve = (-b_ + math.sqrt(b_ * b_ + 4.0 * a_ * room)) / (2.0 * a_)
         lim = min(v_cap(k), V_ACC_CMS, ve)

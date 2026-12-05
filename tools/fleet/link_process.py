@@ -25,6 +25,9 @@ Version / changelog:
                               heartbeats); a planner hung in its first pass is cut off after FIRST_PASS_S; a link process
                               that dies hands the heartbeats back to the planner's pass (freeroam.py, the e26 audit).
                               first-pass: e26's way exactly.
+  link-process-2026-12-05e27  (the Pi 5 Dec: "resource_tracker: There appear to be 5 leaked semaphore objects") close()
+                              joins (or terminates) the process, closes the queue and joins its feeder thread, and drops
+                              the shared values, so their semaphores are released before any exit; stop_beats().
 """
 import multiprocessing as mp
 import os
@@ -32,7 +35,7 @@ import signal
 import socket
 import time
 
-VERSION = "link-process-2026-12-05e26d"
+VERSION = "link-process-2026-12-05e27"   # e27: close() releases the shared values and queue (no leaked semaphores). Before: "link-process-2026-12-05e26d"
 CMD_PORT = 5006          # alvik_console.CMD_PORT (laptop -> robot)
 HEARTBEAT_S = 0.5        # freeroam_core.HEARTBEAT_S (not chosen anew)
 ALIVE_S = 3.0            # CHOSEN = the planning horizon H (planning audit: 3 s, over the 1.5 s watchdog plus one slow pass);
@@ -90,6 +93,7 @@ class LinkProcess:
                  port=CMD_PORT):
         """mode: MIRLT_LINK_START (start | first-pass); the times are the module's unless a test shrinks them."""
         self.mode = mode or start_mode()
+        self.p = self._q = self._alive = self._on = self._up = self._passes = None
         ctx = mp.get_context("spawn")
         self._alive = ctx.Value("d", time.time())
         self._on = ctx.Value("b", 1)
@@ -124,11 +128,13 @@ class LinkProcess:
 
     @property
     def up(self):
-        return bool(self._up.value)
+        return bool(self._up is not None and self._up.value)
 
     def alive(self):
         """The planner finished a pass: heartbeats go on for ALIVE_S from now. (e26d) The first call is the start of the
         first pass; from the second on, the first-pass allowance is over."""
+        if self._alive is None:          # (e27) closed
+            return
         self._alive.value = time.time()
         with self._passes.get_lock():
             self._passes.value += 1
@@ -139,9 +145,41 @@ class LinkProcess:
         except Exception:      # noqa: BLE001
             pass
 
-    def close(self):
-        self._on.value = 0
+    def stop_beats(self):
+        """No more heartbeats (the process ends by itself on its next beat); nothing waits."""
         try:
-            self.p.join(timeout=2.0)
+            if self._on is not None:
+                self._on.value = 0
         except Exception:      # noqa: BLE001
             pass
+
+    def close(self):
+        """(e27, the Pi 5 Dec: "5 leaked semaphore objects" at the end) End the process and release everything it shared:
+        the stop flag, a join (terminated if it has not ended in 2 s), the queue closed and its feeder thread joined, and
+        the shared values dropped, so their semaphores are released now, whatever way the program then exits
+        (orderly_exit's os._exit skips the interpreter's own clean-up). Safe to call more than once."""
+        self.stop_beats()
+        p = self.p
+        if p is not None:
+            try:
+                p.join(timeout=2.0)
+                if p.is_alive():
+                    p.terminate()
+                    p.join(timeout=1.0)
+            except Exception:      # noqa: BLE001
+                pass
+        q = self._q
+        if q is not None:
+            try:
+                q.close()
+                q.join_thread()
+            except Exception:      # noqa: BLE001
+                pass
+        try:
+            if p is not None and not p.is_alive():
+                p.close()
+        except Exception:      # noqa: BLE001
+            pass
+        self._q = self._alive = self._on = self._up = self._passes = None
+        import gc
+        gc.collect()

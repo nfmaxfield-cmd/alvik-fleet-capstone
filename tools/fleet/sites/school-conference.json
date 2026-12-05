@@ -1,4 +1,6 @@
 {
+ "_note_edge_e27": "(e27, one margin at every site) the edge's kind and consequence as DATA for free roam's fall-risk margin (tools/fleet/fall_margin.py; MIRLT_FALL_RISK, MIRLT_SITE_MARGIN). kind: drop (a fall off a raised table) or step (a low lip: the robot hangs). drop_cm: its height, measured or confirmed by Nick (null: not yet). risk_scale: the accepted fall risk here is MIRLT_FALL_RISK x this (1.0: the same as every site; Nick decides, e.g. 10 for a step where a hang costs only time). confirmed: Nick has checked these values. Per Pi: ./run-fleet-pi.sh local set edge.drop_cm N, N the height in cm (or edge.risk_scale). School conference table (66 x 156 in): a robot past the edge falls to the floor. The table's height is not measured yet.",
+ "edge": {"kind": "drop", "drop_cm": null, "risk_scale": 1.0, "confirmed": false},
  "title": "School conference table (66 x 156 in), second Pi, two borrowed Alviks",
  "_note": "Robot names and tag ids are Claude's picks (2 Nov 2026): change them here before reflashing if Nick wants others. No WiFi password goes in this file or anywhere in the repo.",
  "card_stop_gb": 0.55,

@@ -26,6 +26,12 @@ A site (tools/fleet/sites/<name>.json) says:
   production    {"zones": {"<robot>": [zones]}, "orders": null | {...}, "dwell_s": 3}: the default production mission
   run_tracking  "tags" | "lights" | "none": how the robots are followed during a run (default: the site's tracking).
                 none = odometry only (each robot placed on its home by hand)
+  (2026-12-05, e27) edge  {"kind": "drop" | "step", "drop_cm": N | null, "risk_scale": 1.0, "confirmed": false}: the
+                edge's kind and consequence, DATA for free roam's one fall-risk margin (fall_margin.py); per Pi:
+                sites.py local set edge.drop_cm N / edge.risk_scale N
+
+Changelog (from e27): 2026-12-05e27 the "edge" block (checked in _type_problems) and edge.drop_cm / edge.risk_scale as
+per-Pi settings.
 
 Which site is used: MIRLT_SITE in the environment, else the one saved by `sites.py use <name>` (the file
 ~/.config/mirlt/site), else home.
@@ -209,6 +215,17 @@ def _type_problems(d):
         probs.append('"points" should be {"use": "typed" or "clicked", "file": ...}')
     if "edge_in_cm" in d:
         num(d["edge_in_cm"], "edge_in_cm")
+    ed = d.get("edge")
+    if ed is not None:          # (e27) the edge's kind and consequence (free roam's fall-risk margin)
+        if not isinstance(ed, dict):
+            probs.append('"edge" should be {"kind": "drop" or "step", "drop_cm": ..., "risk_scale": ...}')
+        else:
+            if ed.get("kind", "drop") not in ("drop", "step"):
+                probs.append('edge.kind should be "drop" or "step", not %s' % json.dumps(ed.get("kind")))
+            if "drop_cm" in ed:
+                num(ed["drop_cm"], "edge.drop_cm", null_ok=True)
+            if "risk_scale" in ed:
+                num(ed["risk_scale"], "edge.risk_scale")
     hm = d.get("homes")
     if hm is not None and (not isinstance(hm, dict) or hm.get("use", "middle") not in ("points", "middle")):
         probs.append('"homes" should be {"use": "points" or "middle", ...}')
@@ -352,7 +369,7 @@ def apply_overrides(d):
 #     ./run-fleet-pi.sh local unset capture.fps             # back to the repo's value / the automatic rate
 LOCAL_FILE = "site_local.json"
 LOCAL_KEYS = {"cameras.overhead.use": bool, "cameras.side.use": bool, "capture.fps": float, "capture.width": int,
-              "capture.height": int}
+              "capture.height": int, "edge.drop_cm": float, "edge.risk_scale": float}   # (e27) the edge's data
 
 
 def local_path(site):

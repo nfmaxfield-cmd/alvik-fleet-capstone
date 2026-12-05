@@ -114,7 +114,9 @@ def test_a_recovery_move_may_leave_a_keep_out_and_does_not_count_its_own_tilt_ev
 
 @pytest.mark.parametrize("end,deg", [("tail", 11.5), ("nose", 9.5), ("corner", 6.5)])
 def test_a_hung_robot_is_level_again_in_under_20_s_on_the_firmware_the_home_robots_run_now(end, deg):
-    r = _case("tip_%s_%s" % (end, deg), 1, "2026-11-05d")
+    # (e27) firmware 2026-11-05d no longer starts with the defaults (MIRLT_OLD_FW=refuse); under its fallback the edge
+    # margin is e08's, as here. The e27 margin on firmware 2026-12-04e25: the gate runs (tip cases, e27 report)
+    r = _case("tip_%s_%s" % (end, deg), 1, "2026-11-05d", env={"MIRLT_FALL_RISK": "hand"})
     assert r["pass"], r["why"]
 
 

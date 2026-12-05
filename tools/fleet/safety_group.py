@@ -5,6 +5,7 @@
     python3 tools/fleet/safety_group.py doc         # the same as a Markdown table (docs/how-to/safety-group.md)
     python3 tools/fleet/safety_group.py env NAME=0  # the export line for one switch (the old way back)
     python3 tools/fleet/safety_group.py exports     # the switches set in this shell, K=V (run-fleet-pi.sh's tmux)
+    python3 tools/fleet/safety_group.py value NAME  # (e27) one switch's value now (for the launchers)
 
 Every switch is decided automatically by default (the value in DEFAULT below) and lives out of a new user's way:
 nothing has to be set for a normal run. Each one keeps its old behaviour behind it (CLAUDE.md "keep features, switch
@@ -66,13 +67,18 @@ Changelog
   2026-12-05e26b MIRLT_OLD_FW defaults to refuse: no start on old or unknown firmware (Nick 5 Dec 10:07).
   2026-12-05e26d home 5 Dec (Center kept out and parked mid-board): MIRLT_PARKED_KEEPOUT, MIRLT_OBSTACLE_POINTS,
                  MIRLT_ZEROS_END, MIRLT_KEPT_OUT_LOUD, MIRLT_LINK_START, MIRLT_BAD_LEVEL.
+  2026-12-05e27  one edge margin at every site (e27): MIRLT_FALL_RISK (numeric; MIRLT_SCHOOL_FALL_RISK kept as its old
+                 name), MIRLT_SITE_MARGIN wired (the site's edge.risk_scale), MIRLT_ROAM_AIM's least-visited built (off),
+                 MIRLT_ROAM_SITE (free roam reads the site in use); MIRLT_FINISHED_SESSION (a finished run's window
+                 does not block ws-reset); `value NAME` on the command line;
+                 NUMERIC: a switch that takes a number in a range besides its two choices.
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-05e27"   # e27: MIRLT_FALL_RISK (one margin at every site), MIRLT_SITE_MARGIN wired, MIRLT_ROAM_AIM built. Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -733,17 +739,38 @@ SWITCHES = [
     ("MIRLT_CREEP_RESERVED", "1", "0", "F",
      "A never-still creep is checked against every other robot's reserved path at the same times before it is sent "
      "(the 21:52 contact on 4 Dec came from an unplanned creep). 0: e25b", "e26"),
-    ("MIRLT_SCHOOL_FALL_RISK", "0.001", "hand", "M",
-     "(Nick 5 Dec 05:50: about 1 fall in 1,000 edge moves) The school's edge margin is derived from this accepted risk, "
-     "the measured position error and the stopping distance (tracker_service.edge_margin_cm: about 11.9 cm from the "
-     "middle at 5 cm/s, 14.0 cm at 10 cm/s). The risk level itself is CHOSEN by Nick; DOE: yes (falls are rare, so the "
-     "DOE measures the error tail and stop distance it rests on). hand: the site file's edge_in_cm (13 cm). (e26 audit) NOT wired yet: only the simulated executor (horizon_planner.py) uses it; run_plan still keeps edge_in_cm, so changing this does nothing on the robots", "e26"),
-    ("MIRLT_SITE_MARGIN", "derived", "0", "F M",
-     "A site with a real drop (the school's raised table) keeps a larger edge margin, derived from the tracker's 99.9 % "
-     "bound instead of 99 % plus the stopping distance. 0: the same margin as home. (e26 audit) NOT wired yet: read by no run (horizon_planner.py has its own --site-margin), so changing this does nothing on the robots", "e26"),
+    ("MIRLT_FALL_RISK", "0.001", "hand", "F",
+     "(e27; Nick 5 Dec 05:50 and 10:07) ONE edge margin for free roam at every site, from an accepted fall risk per "
+     "edge move (default 1 in 1,000; any number from 0.000001 to 0.5 may be typed): half the body's diagonal + the "
+     "camera's edge bias for the site's tracking + the (1 - risk) quantile of the measured camera and cross-track "
+     "error + the (1 - risk) quantile of the measured stop overrun at the planned speed + the robot's live doubt "
+     "(tools/fleet/fall_margin.py; derivation in docs/build-reports/e27-one-margin-every-site.md). The site's edge "
+     "consequence comes in through MIRLT_SITE_MARGIN. The risk level is CHOSEN by Nick; DOE: yes for the error tails "
+     "and stop distances it rests on (falls are too rare to count directly). hand: e08's derived clearance (the "
+     "camera's 1 cm and the stop's 95th percentile), free roam's rule before e27", "e27"),
+    ("MIRLT_SCHOOL_FALL_RISK", "0.001", "hand", "F",
+     "(e26 name, kept working: e27 reads it only when MIRLT_FALL_RISK is not set) the accepted fall risk per edge move; "
+     "see MIRLT_FALL_RISK. Missions and School Visit points do not read it (they keep the site file's edge_in_cm, as "
+     "before)", "e26; e27 (an alias)"),
+    ("MIRLT_ROAM_SITE", "in-use", "home", "F",
+     "(e27, one program at every site) a free roam started without --site reads the site in use on that Pi (the one "
+     "chosen with ./run-fleet-pi.sh site): its workspace, its camera trust, its edge data (the margin), and the edge "
+     "guard's mode from the run's own site. home: home whatever the site in use, the edge guard's mode from the site "
+     "in use (before e27; the school's free roam has always passed --site itself)", "e27"),
+    ("MIRLT_FINISHED_SESSION", "closes", "blocks", "F",
+     "(e27, the Pi 5 Dec) A run whose window is only waiting at \"Free roam finished. Press Enter.\" (nothing running in "
+     "it) is closed by ws-reset before its check, as the starts already do, so a finished run never blocks it; a live "
+     "run still refuses. blocks: any open window refuses (\"A run is going\"), as before", "e27"),
+    ("MIRLT_SITE_MARGIN", "derived", "0", "F",
+     "(e27, wired) derived: a site's edge consequence (its site file's edge.risk_scale, data Nick sets or confirms) "
+     "scales the accepted fall risk there (MIRLT_FALL_RISK x risk_scale). 0: every site uses MIRLT_FALL_RISK as it is "
+     "(the site data ignored). Today both sites have risk_scale 1.0, so the two give the same margin until Nick sets "
+     "one", "e26; e27 (wired)"),
     ("MIRLT_ROAM_AIM", "menu", "least-visited", "F",
-     "Free roam's aim: keep the curve menu's balance (it feeds the curve calibration). least-visited: steer toward the "
-     "least-visited reachable ground (coverage); Nick's open question, the menu kept until he decides. (e26 audit) least-visited is NOT built: the free roam always keeps the menu, so changing this does nothing", "e26"),
+     "Free roam's aim. menu: the curve menu's balance, least-used cell first (feeds the curve calibration), as before. "
+     "least-visited (e27, built, off): of the first few menu pieces that fit (ROAM_AIM_N), the one ending on the "
+     "least-visited ground (5 cm squares, counted from every robot's position each tick) is taken: coverage first, the "
+     "menu's balance second. Nick's open question; the menu stays the default until he decides", "e26; e27 (built)"),
     ("MIRLT_VISIT_EXEC", "plan", "horizon", "M",
      "School Visit points: plan = run_plan's planner (whole-list re-plans), as before; horizon = the receding-horizon "
      "executor with local re-plans, brief arrival stops and points inside the margin reached at the nearest safe spot "
@@ -754,7 +781,8 @@ SWITCHES = [
      "(e26 audit; e26b, Nick 5 Dec: refuse by default) refuse: the free roam does not start while any robot is on "
      "firmware older than 2026-12-04e25 or not known (nothing moves; flash it). e25b: (the e26 audit's default) a robot on firmware older than 2026-12-04e25 (a missed flash) or whose firmware is not known: it is "
      "named in a warning at the start, in every status and in state.json, and the free roam's e26 planning parts "
-     "(the horizon, the speed rule, held-first, the blind path, the drift record, reserved creeps) go back to e25b's "
+     "(the horizon, the speed rule, held-first, the blind path, the drift record, reserved creeps; e27: and the "
+     "fall-risk margin, back to e08's) go back to e25b's "
      "way for the whole fleet for that run (on old firmware the e26 simulator's hand-move cases were worse than "
      "e25b's). flag: the warning only, e26's planning stays on", "e26 audit"),
     # -- e26d (home 5 Dec: Center kept out at calibration and parked mid-board; Right stuck nose to it for 464 s)
@@ -794,13 +822,26 @@ CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 _REFUSED = {}
 
 
+# (e27) switches that take a number besides their two choices: (lowest, highest) accepted
+NUMERIC = {"MIRLT_FALL_RISK": (1e-6, 0.5), "MIRLT_SCHOOL_FALL_RISK": (1e-6, 0.5)}
+
+
 def normalize(env, v):
-    """(e19) The switch's value as one of its choices, or None for "auto" / empty / not one of them (refused)."""
+    """(e19) The switch's value as one of its choices, or None for "auto" / empty / not one of them (refused).
+    (e27) A NUMERIC switch also takes a number in its range (as typed)."""
     if v is None:
         return None
     w = str(v).strip()
     if w == "" or w.lower() == "auto":
         return None
+    if env in NUMERIC:
+        try:
+            f = float(w)
+            lo, hi = NUMERIC[env]
+            if lo <= f <= hi:
+                return w
+        except ValueError:
+            pass
     for c in CHOICES.get(env, ()):
         if w.lower() == str(c).lower():
             return c
@@ -943,6 +984,10 @@ def main(argv=None):
         print(" ".join("%s=%s" % (k, os.environ[k]) for k in DEFAULT if os.environ.get(k) not in (None, "")
                        and all(c.isalnum() or c in "._-" for c in os.environ[k])))
         return 0
+    if cmd == "value":
+        # (e27, for the launchers) one switch's value now, alone on a line (run-fleet-pi.sh reads it)
+        print(value(argv[1]) if len(argv) > 1 and argv[1] in DEFAULT else "")
+        return 0 if len(argv) > 1 and argv[1] in DEFAULT else 2
     if cmd == "env":
         for kv in argv[1:]:
             k, _, v = kv.partition("=")

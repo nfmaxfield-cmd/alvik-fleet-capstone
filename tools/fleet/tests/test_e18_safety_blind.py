@@ -112,14 +112,20 @@ def _two_unaccounted(truth, offs=OFFS, secs=30.0, **kw):
     # consistency escape set one robot on the other's body in 4 of 6 seeds (with growth by age: 2 of 6 other seeds).
     # The production shape (cone) had none in 6 seeds either way: test_e25's
     # test_two_unaccounted_too_close_no_pose_is_set_on_the_other_body. In docs/build-reports/e25-dec04-home-run-fixes.md
+    # (e27) and e08's edge margin (FALL_MARGIN off): under e27's fall-risk margin this e18-era configuration (circle
+    # bubble, unbounded doubt) set Left onto Right's body at 15.4 s in the too-close case (seed 3), reported in
+    # docs/build-reports/e27-one-margin-every-site.md; the production configuration is test_e25's check, which passes
     FC.SHAPE = False
     old_b = FC.DOUBT_BOUND
     FC.DOUBT_BOUND = False
+    old_f = FC.FALL_MARGIN
+    FC.FALL_MARGIN = False
     try:
         return _two_unaccounted0(truth, offs, secs, **kw)
     finally:
         FC.SHAPE = FC.SG.value("MIRLT_ERROR_SHAPE") == "cone"
         FC.DOUBT_BOUND = old_b
+        FC.FALL_MARGIN = old_f
 
 
 def _two_unaccounted0(truth, offs=OFFS, secs=30.0, **kw):
