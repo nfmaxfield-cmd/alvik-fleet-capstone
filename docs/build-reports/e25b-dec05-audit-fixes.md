@@ -127,6 +127,30 @@ Files: `tools/fleet/freeroam_core.py` (freeroam-2026-12-05e25b), `freeroam.py`, 
 (each fails on e25's way: the switch at its old value), `tools/pi/tests/test_update_pi.py`; `docs/how-to/safety-group.md`
 regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence, the firmware filter, "then save").
 
+### 7. The overnight run's items (added during this pass; final code e681f12)
+
+| Item (night report) | What e25b does now | Switch (default / old) | Evidence |
+|---|---|---|---|
+| N1 drop marks | A drop felt by the edge guard is mapped only while the heading is confirmed (not lost, no correction pending), as deep as the position doubt (about 5 cm, not 30), and a robot's camera track through drop cells clears them. `./run-fleet-pi.sh ws-reset [site]` sets the saved map aside (step a7, **ask Nick first**) | `MIRLT_DROP_MARKS` guarded / e10 | Tests only (`test_n1_*`): the simulator cases run without a saved workspace |
+| N2 lift | All three line sensors off the floor with the wheels standing, then on it within 3 s, is a lift: logged ("lifted"). The board-wide search for it is behind a switch, **off**: in the simulator it left carry_edge seed 4 never named (named in 18 s without it) | `MIRLT_LIFT_SEARCH` 0 / 1 | With it on: carried 4 / 4, carry_edge 2 / 4; off: carried 3 / 3, carry_edge 3 / 4. The 593 s case itself is not fixed (open) |
+| N3 wheels | A correction says how far the raw wheels drove since the robot's own pose last agreed with the camera; a far one made while they drove marks its heading unknown | `MIRLT_WHEELS_CHECK` 1 / 0 | Test `test_n3_*` |
+| N4 keep-outs | A hung robot whose three line sensors read floor is not stopped by a keep-out ahead from its forward recovery drives | `MIRLT_HUNG_OWN_SENSORS` 1 / 0 | Test `test_n4_*`; tip cases unchanged (below) |
+| N6 robot tilt | Tilted while touching another robot, its body clear of every edge: said "tilted against Center", no edge keep-out, first try straight away from that robot | `MIRLT_TILT_ROBOT_AWAY` 1 / 0 | Test `test_n6_*` (the simulator has no robot-on-robot tilt) |
+| N7 identity drive to a hung robot | `MIRLT_TILT_FIRST` now also skips a robot whose own tilt reads a hang (not only one flagged tilted), and a drive the edge guard refused counts as failed like a tilt refusal | `MIRLT_TILT_FIRST`, `MIRLT_ID_DRIVE_REFUSED` | Test `test_n7_*`; carry_edge: no identity drive re-sent to a hung robot in 8 runs |
+
+**Final gate, code e681f12 (one simulator case at a time; `docs/results/e25b-dec05/runs-final`):**
+
+| Case | fw 2026-11-05d | fw 2026-12-04e25 |
+|---|---|---|
+| carry_edge | 3 / 4 (seed 3 named at 131 s; no hang over 3.2 s, 0 falls) | 4 / 4 |
+| pair_hand, hand turns | 6 / 8, 1 pose set onto another body (seed 6), 0 falls | **5 / 8**, 1 set, 2 falls (e25 on the same simulator: 5 / 8, 1 set, 2 falls; e25b at 41b3cef: 6 / 8) |
+| tip 11.5 deg nose / tail / corner | 4 / 4, 4 / 4, 3 / 4; 0 falls; 16 low-end drives | not rerun |
+| pair_touch, carried, slid, corner_noroom | 12 / 12, 0 falls, 0 sets onto another body | not rerun |
+
+The drop from 6 to 5 of 8 (pair_hand on the new firmware, seed 5: one robot never named) came with commit 1899e51,
+which limited the creep's no-turn rule to robots whose heading is unknown; the rule for every robot had made a lost
+robot stand 728 s (lost_long). It is back to e25's level, not below it.
+
 ## Conclusion
 
 - **F15 is fixed** for the case the audit built: no hang over 3.2 s in 8 runs (was 248 s and 90 s on seed 1). One
@@ -141,6 +165,9 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
   (30-68 s to level). That is the tilt-recovery DOE's question, not a regression (e25 code: 2 of 4 too).
 - The slow-Pi case now fails seed 2 for its 10 body contacts, on e25 and e25b alike: the stretched watchdog's
   contacts are real and unfixed.
+- **The overnight run's items** N1, N3, N4, N6, N7 are in, each behind a switch and tested; **N2 (the lifted robot
+  found board-wide) is detected but its search is off by default** because it made the simulator's carried-to-the-edge
+  case worse. N5 (telling Nick when a robot needs a hand) was not asked for in this pass.
 
 ## What's next
 
@@ -151,6 +178,9 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
    have room; not built.
 4. Corner-out tip and the slow-Pi contacts: the tilt-recovery DOE and a slow-Pi contact trace.
 5. The 1-hour roam and lost_long on firmware 2026-12-04e25 were cut for time; run them before a long roam on new firmware.
+6. N2: a simulator case of the night's lift (put down 20 cm inside the edge, nothing near its old spot) and a search
+   that names it without the carry_edge regression; then turn `MIRLT_LIFT_SEARCH` on.
+7. The pair_hand seed 5 trade-off on new firmware (the creep's turn rule): one rule for both cases.
 
 ## Questions for Nick
 
@@ -162,9 +192,12 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
 3. If the bench check shows a wrong sign on one robot only (a board mounted differently), the Pi sends one sign to all.
    Should the sign become per robot (learned from the bench check), or is one robot reading the other way a fault to fix on the robot?
 
+4. The drop-map reset (step a7): may Claude tell you to set the home board's saved drop map aside before Saturday's
+   run? Without it the run believes the edge is much nearer than it is.
+
 **Other**
-4. The 1-hour roam on new firmware was not rerun; fine to rely on e25's 1-hour run (76 % driving) until (c)?
-5. School: no free roam on e25b until the school robots are flashed and bench-checked. Is that the rule you want for Jay-Sun's side too (his runs are Visit points, which are not affected)?
+5. The 1-hour roam on new firmware was not rerun; fine to rely on e25's 1-hour run (76 % driving) until (c)?
+6. School: no free roam on e25b until the school robots are flashed and bench-checked. Is that the rule you want for Jay-Sun's side too (his runs are Visit points, which are not affected)?
 
 ## Sweep 1: new tests that may now be needed
 
@@ -175,6 +208,9 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
 - A tracking-layer test: after a hand move of two touching robots, no correction path may follow a swapped name.
 - The tip cases with the wrong pitch sign (the audit's `custom.py wrongsign`) on e25b, now that a hung body can fall outward.
 - lost_long and the 1-hour roam on firmware 2026-12-04e25.
+
+- A simulator case with a saved workspace map holding wrong drop strips (N1), and one of a robot tilted against another (N6).
+- A real-robot check of the lift detector: the line sensors off the floor for a put-down, and not for a hang or a seam.
 
 ## Sweep 2: possible inaccuracies
 
@@ -190,6 +226,11 @@ regenerated; the e25 report corrected in place (fix 1's claim, fix 3's evidence,
 - **Pass marks** are e25's (CHOSEN; DOE: no). carry_edge's "named in 120 s" decides its one failure (131 s).
 - **The pitch sign -1** is still inferred from one tilt episode on 4 Dec (n = 1) until the bench check.
 - **F3's root cause** (swapped layer names) is my reading of one traced seed, not a proven general cause.
+- **`LIFT_MAX_S` 3 s** (a lift: off the floor and back within this): CHOSEN from one real lift (about 1 s); DOE: no.
+- **The drop mark's depth** (one cell + the 95 % position doubt) is derived; that the real drop lies within it is an
+  assumption the night's data did not test.
+- **"Line sensors read floor"** uses the filter's `LINE_DROP` 200 (CHOSEN in e09 from the 6 Nov edge rows; DOE: no).
+- **The simulator's carried robot reads no floor for 0.8 s** (CHOSEN; DOE: no).
 
 ## Step-by-step instructions (Nick, Saturday 5 Dec)
 
