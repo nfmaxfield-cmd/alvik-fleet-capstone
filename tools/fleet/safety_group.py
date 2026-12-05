@@ -59,11 +59,15 @@ Changelog
                  checking F15 with the stricter simulator); MIRLT_DROP_MARKS, MIRLT_LIFT_SEARCH, MIRLT_HUNG_OWN_SENSORS,
                  MIRLT_TILT_ROBOT_AWAY, MIRLT_WHEELS_CHECK (the overnight run of 4 Dec, N1-N6); MIRLT_PITCH_SIGN's words
                  say it is sent to the robots too.
+  2026-12-05e26  tracking and planning rebuilt (e26): MIRLT_FIX_FORWARD, MIRLT_REFIT, MIRLT_FRAMES_IN,
+                 MIRLT_TRACKER_SERVICE, MIRLT_LINK_PROCESS (MIRLT_WD_STRETCH not applied with it), MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH,
+                 MIRLT_ID_AUTHORITY, MIRLT_HEADING_LEG_CHECK, MIRLT_SMOOTH_CORRECT, MIRLT_PLANNER, MIRLT_SPEED_RULE,
+                 MIRLT_PLAN_ORDER, MIRLT_CREEP_RESERVED, MIRLT_SITE_MARGIN, MIRLT_ROAM_AIM, MIRLT_VISIT_EXEC.
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -218,7 +222,8 @@ SWITCHES = [
      "(home 4 Dec: 352 of 3,673 moves cut by the robots' 1.5 s watchdog while the planner's pass took 1.3-4 s) While "
      "the planner's own pass is slower than the watchdog allows, the watchdog is stretched to the measured pass (its "
      "slowest 1 in 20 x 1.3, at most 6 s) and every drive is sent that much slower, so a robot covers no more ground "
-     "unsteered than before. 0: always 1.5 s", "e25"),
+     "unsteered than before. 0: always 1.5 s. (e26) Not applied while MIRLT_LINK_PROCESS=separate: the link process "
+     "feeds the watchdog and each robot's committed path ends in a reserved stop", "e25, e26"),
     ("MIRLT_LIGHT_ADAPT", "1", "0", "F T",
      "(Nick 4 Dec: the basement window; the system must adapt to much bigger brightness shifts) The camera tracker "
      "re-learns the room's light as it changes: the whole picture's brightness factor against its floor memory, and a "
@@ -662,6 +667,69 @@ SWITCHES = [
      "average since it was lost; and the slow speed is sent again at each new step while it is still unseen (the "
      "robot's own program puts the speed back to full at every step). edges: the table's edges only, the average "
      "speed, slowed once per loss, as e24", "e24b"),
+    # -- e26: tracking and planning rebuilt for smooth continuous motion (docs/build-reports/e26-tracking-and-planning.md)
+    ("MIRLT_FIX_FORWARD", "newest", "oldest", "F",
+     "(e26 tracking audit: 80-83 % of the fixes the home robots got were refused as too old) Of each batch of camera "
+     "fixes the free roam reads, the NEWEST per robot is forwarded to it. oldest: e25b (the first, oldest picture of the "
+     "batch: 1.8 s old on 4 Dec, refused by the robots' 1.0 s age limit)", "e26"),
+    ("MIRLT_REFIT", "own-samples", "every-5-fleet", "F",
+     "(e26 planning audit: the odometry record's refits took about 72 % of the planner's Pi core) Each robot's record is "
+     "refitted after enough of ITS OWN new samples to change the fit (or a failed check), and the pooled fleet fit once "
+     "for the fleet. every-5-fleet: e25b (every robot refitted the same pooled rows every 5 fleet samples, ~1 a second)",
+     "e26"),
+    ("MIRLT_FRAMES_IN", "recorder", "planner", "F",
+     "Saving the camera frames for the run folder is the recorder's job (it already reads the streams), not two threads "
+     "on the planner's core. planner: e25b (two MJPEG reader threads inside the free roam)", "e26"),
+    ("MIRLT_TRACKER_SERVICE", "separate", "in-loop", "F",
+     "The tracking service runs in its own process at the camera's rate: each robot's filter, its drift record, the "
+     "identity authority, and the newest fix forwarded to the robot as it arrives (at most every 0.2 s). in-loop: "
+     "e25b (fixes read once per planner pass)", "e26"),
+    ("MIRLT_LINK_PROCESS", "separate", "in-loop", "F",
+     "Heartbeats to the robots come from a small link process, 5 a second, while the planner is alive and the robots "
+     "have committed moves; a slow planner pass no longer stretches the watchdog or slows the drives. in-loop: e25b "
+     "(heartbeats from the planner's pass)", "e26"),
+    ("MIRLT_DRIFT_MODEL", "record", "corrections", "F",
+     "How far a robot may have drifted since its last fix comes from its own measured odometry record (99 % error by "
+     "distance driven blind, odo_trust), checked at every re-sighting. corrections: e25b (90th percentile of correction "
+     "size over distance: 15-20 x too high on 4 Dec, N10)", "e26"),
+    ("MIRLT_BLIND_PATH", "path", "late_fix", "F",
+     "A dropout or a late fix changes nothing while the robot's predicted 99 % error along its path, plus half its "
+     "diagonal and its stopping distance, keeps clear of every edge (the safe blind distance). late_fix: e25b (slowed "
+     "or stopped to wait for the camera)", "e26"),
+    ("MIRLT_ID_AUTHORITY", "one", "paths", "F",
+     "Every pose set and every fix forwarded passes ONE identity gate: the name must be proven by the robot's own "
+     "motion (each camera track against each robot's wheels), a light, a drive or a click; a hand move, a lift or a "
+     "close pass resets the name to evidence. paths: e25b (each of nine correction paths trusted the tracking layer's "
+     "name; F3)", "e26"),
+    ("MIRLT_HEADING_LEG_CHECK", "1", "0", "F",
+     "After every turn the first centimetres of the next leg are checked against the camera's track (and the track is "
+     "watched while driving); a heading that disagrees beyond its measured noise is re-set from the track, without "
+     "stopping (a 25 deg gyro jump, N3's 100 deg). 0: e25b", "e26"),
+    ("MIRLT_SMOOTH_CORRECT", "blend", "jump", "F",
+     "A correction the robot needs is spread over the next moments (the planner's pose moves at most 1 cm a tick, the "
+     "plan re-joins from the corrected pose); never a hold. jump: e25b (set at once)", "e26"),
+    ("MIRLT_PLANNER", "horizon", "menu", "F",
+     "Receding-horizon planning: every robot keeps about 3 s of committed, reserved path ahead, extended at its tip "
+     "with curvature-limited pieces checked against everyone's reservations at the same times. menu: e25b (one piece "
+     "queued while one runs, the menu's balance first)", "e26"),
+    ("MIRLT_SPEED_RULE", "accuracy", "menu", "F M",
+     "Each piece's speed is the lowest of the curve's limit, the accuracy limit and the speed whose stopping distance "
+     "still keeps the edge margin. menu: the menu's speed bins", "e26"),
+    ("MIRLT_PLAN_ORDER", "held-first", "as-listed", "F",
+     "Lost, held and needs-a-hand robots plan first each cycle (the least able to dodge), then the robot with the least "
+     "time committed. as-listed: e25b's robot order", "e26"),
+    ("MIRLT_CREEP_RESERVED", "1", "0", "F",
+     "A never-still creep is checked against every other robot's reserved path at the same times before it is sent "
+     "(the 21:52 contact on 4 Dec came from an unplanned creep). 0: e25b", "e26"),
+    ("MIRLT_SITE_MARGIN", "derived", "0", "F M",
+     "A site with a real drop (the school's raised table) keeps a larger edge margin, derived from the tracker's 99.9 % "
+     "bound instead of 99 % plus the stopping distance. 0: the same margin as home", "e26"),
+    ("MIRLT_ROAM_AIM", "menu", "least-visited", "F",
+     "Free roam's aim: keep the curve menu's balance (it feeds the curve calibration). least-visited: steer toward the "
+     "least-visited reachable ground (coverage); Nick's open question, the menu kept until he decides", "e26"),
+    ("MIRLT_VISIT_EXEC", "plan", "horizon", "M",
+     "School Visit points: plan = run_plan's planner (whole-list re-plans), as before; horizon = the receding-horizon "
+     "executor with local re-plans (built and simulated in e26, not yet wired into run_plan: kept off)", "e26"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

@@ -98,7 +98,7 @@ def code_layout(FC):
 
     def val(name, default):
         try:
-            return SG.value(name) if SG is not None and name in SG.SWITCHES else default
+            return SG.value(name) if SG is not None and name in getattr(SG, "DEFAULT", {}) else default
         except Exception:     # noqa: BLE001
             return default
     return dict(tracker=val("MIRLT_TRACKER_SERVICE", "in-loop"), link=val("MIRLT_LINK_PROCESS", "in-loop"),

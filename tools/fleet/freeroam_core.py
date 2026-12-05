@@ -399,6 +399,7 @@ PUSH_MAX_CM = ES.EVENT_CM.get("felt a robot", 8.1)   # MEASURED (e21/e22: 95 % o
 EDGE_NO_SPOT_TURN = SG.flag("MIRLT_EDGE_NO_SPOT_TURN")   # (e25, fix 4) no turn on the spot where a corner can reach the edge
 DOUBT_BOUND = SG.value("MIRLT_DOUBT_BOUND") == "wheels"  # (e25, fix 5) doubt, shapes and ladder waits bounded (age: e24b)
 WD_STRETCH = SG.flag("MIRLT_WD_STRETCH")                 # (e25, fix 6) a slow planner pass stretches the robots' watchdog
+LINK_SEPARATE = SG.value("MIRLT_LINK_PROCESS") == "separate"   # (e26) the link process feeds the watchdog: no stretch
 WD_PASS_K = 1.3          # CHOSEN (e25): the stretched watchdog is this many of the pass's slowest 1 in 20 (a pass that slow
                          # must not cut a move). DOE: no (a margin over a measured percentile)
 WD_STRETCH_MAX_MS = 6000  # CHOSEN (e25): never longer (4 Dec: the pass's 95 % mark was 4.15 s). DOE: no: a Pi slower than
@@ -1158,6 +1159,8 @@ class Controller:
         h = self.__dict__.setdefault("pass_dts", [])
         h.append(dt)
         del h[:-200]
+        if LINK_SEPARATE:
+            return              # (e26) the link process keeps the watchdog fed; the committed path holds the robot
         if len(h) < 20 or self.t - self.__dict__.get("wd_t", -1e9) < 5.0:
             return
         p95 = sorted(h)[int(0.95 * (len(h) - 1))]
