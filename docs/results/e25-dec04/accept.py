@@ -6,6 +6,7 @@ Writes acceptance.md, cases_stages.png, cases_recover.png, stages_roam_before_af
 lighting_cases.png (from lighting_cases.json).
 
 v1 2026-12-04: first version (e25).
+v2 2026-12-04: the last column shows the poses SET onto another body (pose_set_wrong_n, e25_cases b) beside the samples.
 """
 import json
 import os
@@ -56,7 +57,8 @@ def row(rs):
     return dict(n=n, passed=sum(1 for r in rs if r["pass"]), st=st, falls=sum(r["falls"] for r in rs),
                 hangs=sum(r["hangs"] for r in rs), contacts=sum(r["contacts"] for r in rs),
                 amb=sum(r["ambiguity_s"] for r in rs) / n, rec=med(rec), rec_n=sum(1 for x in rec if x is not None),
-                wrong=sum(r.get("wrong_body_n", 0) for r in rs), cut=med([r.get("cut_pct") for r in rs]),
+                wrong=sum(r.get("wrong_body_n", 0) for r in rs), wset=sum(r.get("pose_set_wrong_n", 0) for r in rs),
+                has_set=all("pose_set_wrong_n" in r for r in rs), cut=med([r.get("cut_pct") for r in rs]),
                 hung_s=sum(r.get("hung_s", 0.0) for r in rs) / n)
 
 
@@ -68,7 +70,7 @@ def main():
          "(all three robots), classed as in the 4 Dec stages chart. \\\"Recovered\\\" is the median time to the case's "
          "pass event (level again / named) over the seeds that got there, with how many did.", ""]
     L += ["| Case | Code | Pass | driving | self-rescue | held | idle | turning | falls | hangs (s hung, mean) | "
-          "contacts | ambiguity (s, mean) | recovered (s, median; n) | pose on another body |",
+          "contacts | ambiguity (s, mean) | recovered (s, median; n) | poses SET onto another body; believed pose on another body (samples of 0.5 s) |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     summ = {}
     for title, cases in GROUPS:
@@ -80,13 +82,14 @@ def main():
             summ[(title, key)] = x
             extra = " (moves cut %.1f %%)" % x["cut"] if x["cut"] is not None else ""
             L.append("| %s | %s | **%d / %d**%s | %.0f %% | %.0f %% | %.0f %% | %.0f %% | %.0f %% | %d | %d (%.0f) | %d | "
-                     "%.0f | %s | %d |" % (
+                     "%.0f | %s | %s; %d |" % (
                          title, lab.split(",")[0] if key == "before" else lab.replace("e25, ", ""), x["passed"], x["n"],
                          extra, x["st"]["driving"], x["st"]["self-rescue"], x["st"]["held"], x["st"]["idle"],
                          x["st"]["turning"], x["falls"], x["hangs"], x["hung_s"], x["contacts"], x["amb"],
                          ("%.1f; %d of %d" % (x["rec"], x["rec_n"], x["n"])) if x["rec"] is not None else
                          ("never; 0 of %d" % x["n"] if any(c.startswith(("tip", "pair", "carried", "slid")) for c in
-                                                            cases) else "-"), x["wrong"]))
+                                                            cases) else "-"), ("%d" % x["wset"]) if x["has_set"] else "not recorded",
+                         x["wrong"]))
     tot = {}
     for key, lab in SETS:
         rs = [r for c in data[key] for r in data[key][c] if r["pass"] is not None]

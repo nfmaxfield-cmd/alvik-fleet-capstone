@@ -45,7 +45,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e25-cases-2026-12-04a"
+VERSION = "e25-cases-2026-12-04b"   # b: every pose set checked against the truth (pose_set_wrong_n): the hand-move pass mark; a: first
 
 TIP_DEGS = (6.5, 9.5, 11.5)
 TIP_ENDS = ("nose", "tail", "corner")
@@ -168,6 +168,26 @@ def make_sim(case, seed, hours=None, fw=None, code=None, env=None):
                  amb_s=0.0, amb_last=0, ev={}, named_t={}, p_ev={}, stand={n: 0.0 for n in s.names},
                  stand_max={n: 0.0 for n in s.names}, corner_min={n: 99.0 for n in s.names}, ticks=[], poseset=[],
                  moves0=None)
+    out0 = s.ctrl_out
+
+    def ctrl_out(name, text, _o=out0):
+        # (e25 14) every pose SET the run sends, against the truth: onto another robot's body (the 4 Dec back door)?
+        q = str(text).split()
+        if q and q[0] == "fpose" and len(q) >= 3:
+            try:
+                x, y = float(q[1]), float(q[2])
+                me = s.bots[name]
+                s.mon["posesets"] = s.mon.get("posesets", 0) + 1
+                for on, ob in s.bots.items():
+                    if on != name and math.hypot(x - ob.x, y - ob.y) < 9.5 and math.hypot(x - me.x, y - me.y) > 15.0:
+                        s.mon["poseset"].append((round(s.t, 1), name, on, round(x, 1), round(y, 1)))
+            except (ValueError, KeyError):
+                pass
+        return _o(name, text)
+    s.ctrl_out = ctrl_out
+    for obj in vars(s).values():                       # the controller's own hook (bound before this wrap)
+        if obj.__class__.__name__ == "Controller" and getattr(obj, "out_fn", None) == out0:
+            obj.out_fn = ctrl_out
     post = sp.get("post")
     if post == "slow_pi":
         prng = random.Random(seed * 77 + 1)
@@ -348,6 +368,7 @@ def result(s, summ, secs):
                falls=s.stats.get("falls", 0), hangs=s.stats.get("hangs", 0), hung_s=round(s.stats.get("hung_s", 0.0), 1),
                contacts=s.stats.get("contacts", 0), contact_s=round(s.stats.get("contact_s", 0.0), 1),
                ambiguity_s=round(m["amb_s"], 1), wrong_body=m["wrong_body"][:20], wrong_body_n=len(m["wrong_body"]),
+               pose_set_wrong=m["poseset"][:20], pose_set_wrong_n=len(m["poseset"]), pose_sets=m.get("posesets", 0),
                ext_max={n: round(v, 1) for n, v in m["ext_max"].items()},
                unc_max={n: round(v, 1) for n, v in m["unc_max"].items()},
                stand_max={n: round(v, 1) for n, v in m["stand_max"].items()},
@@ -368,9 +389,13 @@ def result(s, summ, secs):
         foc = sp["focus"] if isinstance(sp["focus"], tuple) else (sp["focus"],)
         ts = [m["named_t"].get(n) for n in foc]
         rec = max(ts) if all(t is not None for t in ts) else None
-        ok = rec is not None and rec <= PASS["named_s"] and res["wrong_body_n"] == 0 and res["falls"] == 0
-        why.append("named after %s s (pass: %.0f s); a pose on another body: %d samples; falls %d" % (
-            ts, PASS["named_s"], res["wrong_body_n"], res["falls"]))
+        # (e25 14) the pass mark is "no pose SET onto another body": the sets the run sent, against the truth. The
+        # samples (a believed pose on another's body) also count a carried robot's old pose in the seconds before any
+        # picture of the move has arrived; they are reported, not judged
+        ok = rec is not None and rec <= PASS["named_s"] and res["pose_set_wrong_n"] == 0 and res["falls"] == 0
+        why.append("named after %s s (pass: %.0f s); poses SET onto another body: %d of %d sets; a believed pose on "
+                   "another body: %d samples of 0.5 s; falls %d" % (ts, PASS["named_s"], res["pose_set_wrong_n"],
+                                                                     res["pose_sets"], res["wrong_body_n"], res["falls"]))
     elif case == "corner_noroom":
         rt = m.get("risky_turns", 0)
         res["risky_turns"] = rt

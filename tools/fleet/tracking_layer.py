@@ -53,7 +53,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import safety_group as SG     # noqa: E402  (e18: the safety switches' defaults in one place)
 
-VERSION = "tracking-layer-2026-12-04e25"   # e25 (home 4 Dec): an elimination is revoked only on distance its WHEELS drove (a pose re-set while it stood is not a drive: Right's true correction was revoked 1 s after it, 07:55:14; MIRLT_REVOKE_WHEELS); two robots that START within the close distance no longer crash the close-pass check. Before: "tracking-layer-2026-11-12e21"
+VERSION = "tracking-layer-2026-12-04e25"   # e25 (home 4 Dec): an elimination is revoked only on distance its WHEELS drove (a pose re-set while it stood is not a drive: Right's true correction was revoked 1 s after it, 07:55:14; MIRLT_REVOKE_WHEELS); two robots that START within the close distance no longer crash the close-pass check. Before: "tracking-layer-2026-11-12e21"; (e25 14) a wiggle names nobody while another robot nobody has a sighting for moved during it (elim_wiggle_other_moved)
 VERSION_E21 = "tracking-layer-2026-11-12e21"   # e21 (e20's open problem): the whole-camera verdict is made per camera (MIRLT_CAMERA_VERDICT per_camera): each named camera's sightings are watched on their own, and only the camera(s) the evidence implicates are refused (their sightings left out before assignment, so another camera's sighting of the robot is used); the run's searched robots widen their gate to their error shape (set_focus) and ask the detector. Before: "tracking-layer-2026-11-12e20"   # e20 (camera trust): every sighting carries its camera; each camera is checked against the robots' own motion, other cameras (a consensus) and the whole picture (camera_trust.TrustBook); a camera is refused where its own evidence says it is wrong; e19's whole-camera verdict still stands for a camera-wide fault, also counted as evidence, and a wrong-way sighting lying on another robot no longer counts toward it (its false alarm at 181 s, 11 Nov profile seed 1); a close pair that both stand apart is parted (MIRLT_PAIR_STAND_PART). MIRLT_CAMERA_TRUST=e19: the e19 layer. Before: "tracking-layer-2026-11-12e19"   # e19 (the Fable audit): the whole-camera watch (MIRLT_WHOLE_CAMERA_WATCH: most sightings outside every gate for a window -> the camera not trusted, said); an elimination beyond the robot's stated doubt needs motion proof (proof_fn, MIRLT_MOTION_PROOF). Before: "tracking-layer-2026-11-12e18b"   # e18b (the coordinator's replay of all 10 home runs, 5 Nov 14:55): the elimination counts robots in an unresolved close pass as unaccounted and refuses a spot on another robot's own pose (MIRLT_ELIM_PAIR_GUARD). e18 (Nick 12 Nov, decision 1): when two or more robots are unaccounted and a wiggle cannot tell their candidate sightings apart (none turned, both turned, or no turn on the spot is safe there), ONE robot at a time makes a short slow straight out-and-back (its length from the candidates' measured camera noise, 2-4 cm; its speed from the picture rate): the sighting that went out and came back is it (MIRLT_OUTBACK_ID=0: wiggles only, as e17). The e17 switches read through the Safety group. Before: "tracking-layer-2026-11-12e17"   # e17 (home 11 Nov: Left held 84 min 48 cm from where the camera saw it standing): observe, then trust. (a) a STEADY sighting no other robot can claim, with exactly one standing robot unaccounted for, is that robot however far from its own pose (assigned by elimination, flagged how="elimination", then on probation: revoked if it stays when the robot drives); (b) two or more unaccounted, or two unclaimed steady sightings: a wiggle of one robot, the sighting that turns (spin flag, heading change or scatter past its own standing noise) is it; (c) the gate grows with each robot's MEASURED own-vs-camera record (drift per cm, recent correction sizes; the board caps it), the e09 numbers stay as the starting guess; (4) the ML detector on demand (off: no model yet). Switches MIRLT_ELIMINATE, MIRLT_GATE_RECORD, MIRLT_ML_ON_DEMAND
 VERSION_D = "tracking-layer-2026-11-07d"   # d (Nick 7 Nov): the camera watch ON by default (e10 method: 0 false alarms in 48 rehearsal runs); MIRLT_CAMERA_WATCH=0 turns it off
 VERSION_C = "tracking-layer-2026-11-07c"   # c (e10): camera watch rebuilt (averaged checkpoints, noise-aware votes)
@@ -64,6 +64,7 @@ SOURCES_BY_TRACKING = {"lights": ("motion", "lock", "lights"), "tags": ("tags", 
 OLD_SOURCES = {"lights": ("motion", "lights"), "tags": ("tags",), "none": ()}     # before e09 (the switch)
 ML_DETECTOR = os.environ.get("MIRLT_ML_DETECTOR", "0") == "1"     # the ML slot: OFF until measured
 IDENTITY = SG.value("MIRLT_IDENTITY")              # "wiggle" (e09) | "predict" (before)
+POSE_SET_GUARD = SG.flag("MIRLT_POSE_SET_GUARD")   # (e25 14) a wiggle names nobody while another unaccounted robot moved too
 REVOKE_WHEELS = SG.flag("MIRLT_REVOKE_WHEELS")   # (e25, fix 7) "the spot stayed while it drove" counts wheel travel only
 CAMERA_WATCH = SG.flag("MIRLT_CAMERA_WATCH")    # the camera watch (turn directions); ON by default (Nick 7 Nov, after e10's fix: 0 false alarms in 48 runs); 0: off (e09b had it off)
 
@@ -1379,6 +1380,28 @@ class TrackingLayer:
                 my = sum(q[2] for q in last) / len(last)
                 hits.append((k, mx, my, "spin" if spin else ("heading" if th_turn else "scatter %.1f cm" % sd)))
         w = ew["robot"]
+        if hits and POSE_SET_GUARD:
+            # (e25 14; the simulator's robot the camera never sees, 3 of 4 seeds: it wiggled, ANOTHER robot whose own
+            # track had been dropped turned at that moment on the one steady sighting nobody claimed, and "the sighting
+            # that turned during its wiggle" set the unseen robot's pose on that robot's body, for up to 25 min) a turn
+            # seen while another robot nobody has a sighting for was itself turning or driving (its own wheels, in the
+            # watch) may be that robot's: nothing is named, asked again
+            movers = []
+            for o, tr_o in self.T.items():
+                if o == w:
+                    continue
+                if o in ew.get("unacc", ()) or tr_o.sure is None or t - tr_o.sure[0] > 1.6 * WIGGLE_S:
+                    if any(not q[4] for q in tr_o.own if ew["t0"] - 0.3 <= q[0] <= t):
+                        movers.append(o)
+            if movers:
+                self.counts["elim_wiggle_other_moved"] = self.counts.get("elim_wiggle_other_moved", 0) + 1
+                self.id_fails.setdefault(w, dict(wiggle=0, outback=0))["wiggle"] += 1
+                self.elim_wait[w] = t + min(ELIM_RETRY_MAX_S, WIGGLE_RETRY_S * ew["tries"])
+                self.log("tracking", dict(t=round(t, 2), robot=w, what="wiggle unclear: not guessed",
+                                          why="%s, which nobody has a sighting for either, moved during the wiggle: the "
+                                              "turn the camera saw may be its own; asked again in %.0f s" % (
+                                                  " and ".join(movers), self.elim_wait[w] - t)))
+                return None
         if len(hits) == 1:
             k, mx, my, why = hits[0]
             c = ew["cands"][k]

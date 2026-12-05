@@ -169,6 +169,88 @@ def test_moved_while_parked_goes_through_the_guard():
     assert not [t for n, t in out2 if n == "A" and t.startswith("fpose 40.00 20.00")] and a2.lost is not None
 
 
+def test_while_its_identity_is_being_proven_a_standing_sighting_does_not_name_it():
+    """The hand-move case with the identity light (seeds 2 and 4): 0.05 s after Right's light was asked it was "seen
+    again" on the spot of the OTHER moved robot (inside its own lost bubble of 118 cm; a standing sighting from a
+    trusted camera) and held that pose 1.8 s. While id_unproven is set only a proof names it."""
+    def rig(unproven):
+        c, out, logs = _ctrl()
+        a = _place(c, "A", 40.0, 60.0, 0.0, lost=True)
+        _place(c, "B", 100.0, 100.0, 0.0)
+        a.cam = None
+        if FC.SHAPE:
+            a.shape.anchor(c.t, 40.0, 60.0, None, 60.0, "test: a lost robot's wide shape")
+        a.bubble = 60.0
+        a.idh = [(c.t - 0.9 + 0.3 * k, 70.0, 30.0, 40.0, 60.0) for k in range(3)]
+        if unproven:
+            a.id_unproven = dict(t=c.t, why="test: moved by hand", cand=None)
+        return c, a
+    c, a = rig(False)
+    ok0, why0 = c.id_check(a, c.t, 70.0, 30.0, None, "seen again")
+    c, a = rig(True)
+    ok1, why1 = c.id_check(a, c.t, 70.0, 30.0, None, "seen again")
+    assert not ok1 and "its identity is being proven" in why1 and c.counts.get("id_refused_unproven") == 1, why1
+    assert ok0, why0                                       # without a pending proof this sighting was taken
+    old = FC.POSE_SET_GUARD
+    try:
+        FC.POSE_SET_GUARD = False                             # the switch: as before
+        c, a = rig(True)
+        ok2, why2 = c.id_check(a, c.t, 70.0, 30.0, None, "seen again")
+        assert (ok2, why2) == (ok0, why0)
+    finally:
+        FC.POSE_SET_GUARD = old
+
+
+def test_a_far_standing_sighting_names_nobody_while_another_robot_has_no_fresh_sighting():
+    """The simulator's robot the camera never sees: after 1,700 s lost (shape 91 cm) it was "seen again" 60 cm away on
+    the standing sighting of another robot whose own track had just been dropped, and its pose was set there."""
+    def rig(other_seen):
+        c, out, logs = _ctrl()
+        a = _place(c, "A", 40.0, 60.0, 0.0, lost=True)
+        b_ = _place(c, "B", 100.0, 100.0, 0.0)
+        a.cam = None
+        if FC.SHAPE:
+            a.shape.anchor(c.t, 40.0, 60.0, None, 60.0, "test: a lost robot's wide shape")
+        a.bubble = 60.0
+        a.idh = [(c.t - 0.9 + 0.3 * k, 70.0, 30.0, 40.0, 60.0) for k in range(3)]
+        if not other_seen:
+            b_.cam = None
+        return c, a
+    c, a = rig(True)
+    ok0, why0 = c.id_check(a, c.t, 70.0, 30.0, None, "seen again")
+    assert ok0, why0
+    c, a = rig(False)
+    ok1, why1 = c.id_check(a, c.t, 70.0, 30.0, None, "seen again")
+    assert not ok1 and "B has no fresh sighting of its own" in why1 and c.counts.get("id_refused_other_unseen") == 1
+
+
+def test_a_wiggle_names_nobody_while_another_unaccounted_robot_moved_too():
+    """The same simulator case, seeds 1-3: the unseen robot wiggled, another robot nobody had a sighting for turned on
+    the one steady sighting, and "the sighting that turned during its wiggle" named the unseen robot there."""
+    def rig(other_moves):
+        L = TL.TrackingLayer(["A", "B"], ("motion", "lights"), log=lambda *a: None, board=BOARD)
+        for k in range(40):
+            t = 0.1 * k
+            L.own("A", t, 40.0, 60.0, 0.0, True)
+            L.own("B", t, 90.0, 60.0, 3.0 * k if other_moves and k >= 20 else 0.0, not (other_moves and k >= 20))
+        L.T["B"].sure = None
+        pts = [(2.0 + 0.1 * k, 90.0, 60.0, None, True, None) for k in range(12)]
+        L.elim_wig = dict(robot="A", t0=2.0, tries=1, unacc=["A", "B"], kind="wiggle", req={},
+                          cands=[dict(x=90.0, y=60.0, sd0=0.3, sig=0.5, seen=list(pts))])
+        return L, L._elim_wiggle_watch(2.0 + 1.6 * TL.WIGGLE_S + 0.05)
+    L, got = rig(True)
+    assert got is None and L.counts.get("elim_wiggle_other_moved") == 1 and L.T["A"].elim is None
+    L, got = rig(False)
+    assert got is not None and got[0] == "A", "the other robot stood: the wiggle names it as before"
+    old = TL.POSE_SET_GUARD
+    try:
+        TL.POSE_SET_GUARD = False
+        L, got = rig(True)
+        assert got is not None and got[0] == "A"            # the switch: as before
+    finally:
+        TL.POSE_SET_GUARD = old
+
+
 def test_the_identity_light_names_a_lost_robot_and_older_firmware_is_not_asked():
     c, out, logs = _ctrl()
     a = _place(c, "A", 40.0, 60.0, 0.0, lost=True)

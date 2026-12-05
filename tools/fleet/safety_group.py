@@ -111,11 +111,13 @@ SWITCHES = [
      "(home 4 Dec 07:55: Right's true correction was revoked one second later) 'The camera spot stayed while it drove' "
      "counts only what the robot's wheels drove: a pose set from the camera while it stood is not a drive. 0: e17 (any "
      "change of its own pose counts)", "e25"),
-    ("MIRLT_POSE_SET_GUARD", "1", "0", "F",
+    ("MIRLT_POSE_SET_GUARD", "1", "0", "F T",
      "(home 4 Dec 06:45:23: 'moved while parked' put Left on Right's body) Every pose set goes through the identity "
      "guard: a parked robot the camera saw move further than another robot's bump moves one (8.1 cm, measured), or to "
      "a spot another robot could be on, is not believed until it has proven who it is (its identity light, else a "
-     "check drive); no pose is ever set onto another robot's body. 0: e09-e24b (the camera's spot taken at once)", "e25"),
+     "check drive); no pose is ever set onto another robot's body. While its proof is pending a standing sighting does "
+     "not name it, and a wiggle names nobody while another robot nobody has a sighting for moved too. 0: e09-e24b (the "
+     "camera's spot taken at once)", "e25"),
     ("MIRLT_ID_LIGHT", "1", "0", "F",
      "(Nick 4 Dec) A robot proves who it is by its lights: the Pi asks one robot to hold its top lights steady for 1.5 s "
      "(firmware 2026-12-04e25, `idl`) and the camera finds the one spot that stopped blinking. No movement, about 2 s. "
