@@ -51,7 +51,7 @@ gets past only once in 1,000 moves.</sub>
 | C | camera position error toward the edge at the last fix | mixture: 92 % sd 0.45 cm, 8 % sd 1.9 cm (median 0.6, 99 % 3.9 cm) | e26 tracking audit, the 4 Dec home night | no (measured at home; used for tags too, Sweep 2) |
 | T | cross-track error where a drive ends | normal, sd 0.87 cm (95th percentile of the size 1.7 cm) | `safety_rules.TRACK_P95_CM`, 2,176 drives, 5 Nov home run | no |
 | S(v) | stop overrun past the planned end at speed v | exponential through the measured 95th percentile: 1.4 / 2.1 / 2.0 / 2.4 cm at 5 / 7.5 / 10 / 13 cm/s (a robot's own stop lead raises it) | `safety_rules.STOP_P95_CM`, the same 2,176 drives | the exponential shape is (Sweep 2) |
-| doubt | the robot's live doubt above the camera's base (a stale fix, blind driving, a disagreement), combined with the quantile in quadrature (two independent errors, each at its own bound) | per robot, live | free roam's `unc()`, unchanged | **the quadrature is chosen** (section 3); DOE: yes |
+| doubt | the robot's live doubt above the camera's base (a stale fix, blind driving, a disagreement), combined with the quantile in quadrature (two independent errors, each at its own bound) | per robot, live | free roam's `unc()`, unchanged | **the quadrature is chosen** (Appendix B); DOE: yes |
 | floor | never less than e08's margin for the same robot, so e27 never eases an edge rule (a very doubtful robot keeps e08's line sum) | e08's rule | `safety_rules.clearance_cm` | **chosen** (fail safe); DOE: no |
 | p | accepted risk per edge move | 1 in 1,000 | Nick, 5 Dec 05:50 | **yes, Nick's**; DOE: no for the level, yes for the tails it rests on |
 | risk_scale | the edge's consequence at this site | 1.0 at both sites until Nick sets it | site file `edge` block | **yes, Nick's** (questions) |
@@ -122,7 +122,69 @@ robots past the edge hung on the plywood; they did not fall); school: drop. Heig
 
 ### 3. The gates, both sites
 
-GATES_SECTION
+Before = main 3f31a52, after = e27 63144a7 (the margin code, unchanged by the rebase onto e26d), both on the simulator,
+firmware 2026-12-04e25, one run at a time. Home: 122 x 122 cm, lights. School: 396 x 168 cm, roof tags, the school23
+stand-in's camera losses. Hand-move cases 8 seeds, the rest 2, the 1-hour roam once. Each cell: passes; falls / hangs
+(total hung time) / body contacts / poses set onto another body; driving share; nearest any corner came to an edge (cm,
+under 0 = a corner over the edge).
+
+| Case | Home, before | Home, e27 | School, before | School, e27 |
+|---|---|---|---|---|
+| pair_hand | 7 / 8; 0 / 3 (557 s) / 0 / 4; 61 %; -5.1 | 8 / 8; 0 / 8 (697 s) / 0 / 0; 62 %; -3.7 | 8 / 8; 0 / 10 (958 s) / 1 / 0; 73 %; -6.5 | 6 / 8; 0 / 16 (729 s) / 5 / 3; 71 %; -6.7 |
+| carry_edge | 8 / 8; 0 / 2 (9 s) / 0 / 0; 73 %; -2.3 | 7 / 8; 1 / 15 (50 s) / 1 / 0; 70 %; -5.9 | 5 / 8; 1 / 8 (506 s) / 0 / 0; 76 %; -6.1 | 8 / 8; 0 / 8 (14 s) / 2 / 0; 83 %; -3.5 |
+| pair_touch | 2 / 2; 0 / 0 (0 s) / 0 / 0; 75 %; 7.4 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 77 %; 6.5 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 90 %; 5.7 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 88 %; 7.2 |
+| carried | 2 / 2; 0 / 0 (0 s) / 0 / 0; 75 %; 7.3 | 2 / 2; 0 / 1 (240 s) / 0 / 0; 70 %; -1.4 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 90 %; 4.6 | 2 / 2; 0 / 1 (3 s) / 0 / 0; 78 %; -2.9 |
+| slid | 2 / 2; 0 / 0 (0 s) / 0 / 0; 76 %; 7.3 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 74 %; 2.8 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 92 %; 6.1 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 91 %; 6.5 |
+| corner_noroom | 1 / 2; 0 / 0 (0 s) / 0 / 0; 80 %; 1.0 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 76 %; 1.0 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 91 %; 1.0 | 2 / 2; 0 / 0 (0 s) / 0 / 0; 90 %; 1.0 |
+| tip_nose_11.5 | 2 / 2; 0 / 2 (2 s) / 0 / 0; 79 %; -1.8 | 2 / 2; 0 / 2 (2 s) / 0 / 0; 78 %; -1.8 | 2 / 2; 0 / 2 (2 s) / 0 / 0; 90 %; -1.8 | 2 / 2; 0 / 2 (2 s) / 0 / 0; 87 %; -1.8 |
+| tip_tail_11.5 | 2 / 2; 0 / 2 (1 s) / 0 / 0; 75 %; -1.8 | 2 / 2; 0 / 2 (1 s) / 0 / 0; 79 %; -1.8 | 2 / 2; 0 / 2 (1 s) / 0 / 0; 91 %; -1.8 | 2 / 2; 0 / 2 (1 s) / 0 / 0; 91 %; -1.8 |
+| tip_corner_11.5 | 0 / 2; 0 / 3 (40 s) / 0 / 0; 75 %; -4.4 | 2 / 2; 0 / 2 (25 s) / 0 / 0; 77 %; -4.4 | 1 / 2; 0 / 2 (28 s) / 0 / 0; 88 %; -4.4 | 1 / 2; 0 / 2 (28 s) / 0 / 0; 90 %; -4.4 |
+| slow_pi | 0 / 2; 0 / 0 (0 s) / 0 / 0; 54 %; 4.2 | 0 / 2; 0 / 0 (0 s) / 0 / 0; 56 %; 6.9 | 0 / 2; 0 / 0 (0 s) / 0 / 0; 70 %; 0.4 | 0 / 2; 0 / 1 (16 s) / 0 / 0; 72 %; -2.7 |
+| roam | 1 run; 0 / 0 (0 s) / 0 / 0; 73 %; -1.2 | 1 run; 0 / 0 (0 s) / 0 / 0; 73 %; 5.9 | 1 run; 0 / 0 (0 s) / 0 / 0; 91 %; 3.4 | 1 run; 0 / 0 (0 s) / 0 / 0; 90 %; 4.4 |
+| **All cases with a pass mark** | **26 / 32**; 0 / 12 (609 s) / 0 / 4 | **29 / 32**; 1 / 30 (1015 s) / 1 / 0 | **26 / 32**; 1 / 24 (1495 s) / 1 / 0 | **27 / 32**; 0 / 32 (794 s) / 7 / 3 |
+
+![gates at both sites](../screenshots/2026-12-05/e27-feature-chart-gates-both-sites.png)
+
+Each mark is one case's share of runs that met its pass mark: e27 matches or beats main in every case at home, and at
+school everywhere except the hand-move pair (6 of 8 against 8 of 8).
+
+<sub>8 seeds of a chaotic case tell a direction, not a verdict (the e26 report's note): one switch changes which seeds
+pass.</sub>
+
+What the rows show (measured; the traces are mine):
+
+- **No case got worse at home; corners stay on the board in the plain roam.** The 1-hour roam drove 73 % of the time
+  both ways; its nearest corner went from 1.2 cm over the edge to 5.9 cm inside. School roam: 91 / 90 %, 3.4 / 4.4 cm.
+- **The new falls and the wrong pose sets are all hand moves**, the known open weakness. Home carry_edge seed 6: the
+  carried robot, put down 12 cm from the edge, drove over it and hung 194 s. Traced on the first e27 version (seed 4,
+  same pattern): its heading was set 125 deg wrong after the carry (fpose 54.6 deg, truth 180 deg), so no margin could
+  help. School carry_edge seed 1 (first version): a robot carried 200 cm while driving kept driving its committed pieces
+  over the edge within 1 s. School pair_hand seeds 3 and 4: Right's pose set onto Left's body 3 s after the hand move,
+  Left's onto Center's at 295 s; 5 brief contacts (0.5 s) in seed 3.
+- **School hand moves look worse with e27 (contacts 1 -> 7, wrong sets 0 -> 3), home better (wrong sets 4 -> 0).**
+  *Claude's reading:* the margin changes where robots are when a hand move happens; the identity rules decide what
+  follows, and those are the cases to fix next. Hand moves stay off the real board until then (the e26 audit's
+  condition).
+- **slow_pi fails both ways** (watchdog cuts over 5 %): the hard simulator does not model e26's link process (the e26
+  audit's open item 5).
+
+**The home night (the e26 night simulator, 4 seeds x 30 min):**
+
+| Night simulator (home, 4 seeds x 30 min) | Before | e27 |
+|---|---|---|
+| Driving share (%) | 61.0 | 60.8 |
+| Speed when moving, median (cm/s) | 5.13 | 5.04 |
+| Seen error 99 % (cm) | 6.05 | 6.05 |
+| Late-fix waits / slow-downs | 11 | 12 |
+| Speed limited (pieces) | 62374 | 82356 |
+| Stands over 5 s | 1.2 | 1.2 |
+| Closest gap between bodies (cm) | 4.3 | 3.0 |
+| Nearest corner to an edge (cm, lowest of the seeds) | 3.7 | 3.3 |
+| Falls / hangs / contacts (all seeds) | 0 / 0 / 0 | 0 / 0 / 0 |
+| Seeds | 4 | 4 |
+
+The night drives as much with e27 (61.0 / 60.8 %) at nearly the same speed; 32 % more pieces are slowed by the edge
+limit, and one 28 s stand appeared (seed 3; the longest before was 7.5 s).
 
 ### 4. The two fixes from the Pi (5 Dec)
 
@@ -161,7 +223,9 @@ that died mid-run. The frames process had the same fault (6 semaphores) and has 
    so it says the old margin was thin, not that 1 in 25 robots fell.
 2. **The only site difference left in the margin is data**: tracking (lights' 5 cm edge bias against tags' 0) and the
    edge's consequence (`risk_scale`, 1.0 at both until Nick sets it).
-3. GATES_CONCLUSION
+3. **On the simulator it costs almost no driving and keeps corners on the board** (home roam 73 % both ways, nearest
+   corner -1.2 -> +5.9 cm; night 61.0 -> 60.8 %). Pass-mark cases: home 26 -> 29 of 32, school 26 -> 27 of 32. The
+   new falls, contacts and wrong pose sets are all in hand-move cases (traced), the known open weakness.
 4. **`MIRLT_SITE_MARGIN` is wired and `MIRLT_ROAM_AIM` is built** (off); neither changes a run until Nick sets a risk
    scale or picks least-visited.
 5. **The two Pi faults are fixed** (tests P1-P3).
@@ -169,10 +233,19 @@ that died mid-run. The frames process had the same fault (6 semaphores) and has 
 ## What's next
 
 1. Nick's answers on the edge data (questions 1-2), then the steps below once e27 is on main.
-2. The DOEs the margin rests on: the camera's error at school with roof tags (it uses the home lights' mixture now), and
+2. **The usable-area audit (on main today, `docs/audits/usable-area-audit.md`) found two faults in this margin**, both
+   real: (a) it leaves out the board outline's own error (typed or clicked, never re-checked; the cameras moved 2 cm in a
+   day; up to about 3 cm unmeasured), so "1 in 1,000" holds only if the outline is exact; (b) it double-counts: the 5 cm
+   lights bias at every heading (the bias rides onto the nose, so it belongs only to the direction the nose points) and
+   the camera's noise twice (C, and again inside the camera-measured T, Sweep 2). On the home board e27 takes the middle's
+   area from 60.6 to 50.8 % of a fresh map. The audit's fix is the same formula with the side's own uncertainty inside
+   the quantile and the bias by direction; the next build, with the audit's side-line filter.
+3. e27 is rebased onto main with e26d (the link process's start and e27's clean close merged; tests above).
+4. The DOEs the margin rests on: the camera's error at school with roof tags (it uses the home lights' mixture now), and
    the stop overrun's tail at each speed (one bench session; the exponential shape is chosen).
-3. The start: one start for lights and roof tags, so `./run-fleet-pi.sh freeroam` is the same command at every site.
-4. The lost-robot and rescue moves on the same risk rule (they use their own shapes and the 95th percentile today).
+5. The start: one start for lights and roof tags, so `./run-fleet-pi.sh freeroam` is the same command at every site.
+6. The hand-move identity cases (pair_hand at school, carry_edge at home), at 32 seeds a variant.
+7. The lost-robot and rescue moves on the same risk rule (they use their own shapes and the 95th percentile today).
 
 ## Questions for Nick
 
@@ -185,10 +258,14 @@ that died mid-run. The frames process had the same fault (6 semaphores) and has 
 3. `./run-fleet-pi.sh freeroam` on the school Pi would still follow lights, because the school's free roam starts through
    Mission Control's run (the tag bridge). Should the next build give free roam one start for both trackings?
 
+4. The usable-area audit says this margin should carry the outline's own error and apply the 5 cm bias only toward the
+   nose; the two pull in opposite directions (more margin, less margin). Fold both into the margin in the next build,
+   with the audit's side filter, or first measure the outline (ruler check) so the number it adds is measured?
+
 **Other**
 
-4. How high are the two edges (the home plywood step, the school table)? `drop_cm` is recorded for the record only now.
-5. Least-visited aim is built and off. Want a 1-hour comparison against the menu at the next build?
+5. How high are the two edges (the home plywood step, the school table)? `drop_cm` is recorded for the record only now.
+6. Least-visited aim is built and off. Want a 1-hour comparison against the menu at the next build?
 
 ## Sweep 1: new tests that may now be needed
 
@@ -198,6 +275,10 @@ that died mid-run. The frames process had the same fault (6 semaphores) and has 
 - Simulator: the 1-hour roam at school with least-visited aim on and off (coverage against driving share).
 - Real run: the next home run's closest approach to an edge against the new margin (expect fewer edge refusals near
   the old line and more turns earlier).
+- Simulator: the usable-area audit's wrong-outline cases (outline 5 and 10 cm out, 5 cm in, turned 3 deg) under e27's
+  margin, before and after the outline's error goes into the quantile.
+- Bench: a ruler check of the home outline at 3 places a side (the outline's own error, missing from this margin).
+- Simulator: slow_pi with the link process modelled (it fails both ways now).
 - Pi: `ws-reset` right after a finished free roam (the real tmux) and a dry run's end with no leaked-semaphore line.
 
 ## Sweep 2: possible inaccuracies
@@ -210,6 +291,11 @@ that died mid-run. The frames process had the same fault (6 semaphores) and has 
   the model's 0.23 x p95). DOE: yes (the stop bench above).
 - **The measured stop at 7.5 cm/s (2.1 cm) is larger than at 10 cm/s (2.0)**, so the margin is not monotone in speed;
   a measurement, kept as is.
+- **The board outline is taken as exact** (usable-area audit): its error (up to about 3 cm, unmeasured) is not in the
+  quantile, so the stated 1 in 1,000 is conditional on it. DOE: no, a measurement (ruler check) and the audit's side
+  filter.
+- **The lights' 5 cm bias is added at every heading** (usable-area audit); it rides onto the nose, so for a robot
+  side-on or backing toward an edge it is too much. DOE: yes (the bias DOE already in the backlog).
 - **"Fall" = any part of the body past the edge** (the half-diagonal circle): conservative; a robot falls or hangs only
   when a wheel or its weight passes.
 - **The errors are taken as independent and aligned with the edge's normal**: conservative where they are not aligned.
@@ -219,7 +305,8 @@ that died mid-run. The frames process had the same fault (6 semaphores) and has 
 - **The school gate column is a stand-in**: the school table's size, roof-tag tracking (no edge bias) and the school23
   stand-in's camera losses at their mean rate (4.15 a minute; the halves' split is itself chosen there), with the home
   cases' three robots and start spots, the home camera noise and no readability limit.
-- GATES_SWEEP
+- **The gates use 8 seeds for the hand cases and 2 for the rest**; the hand cases are chaotic.
+- **The night simulator is home-only** and optimistic by about 11 points of driving (the e26 report).
 
 ## Nick's steps (school Pi; only once e27 is on main)
 
@@ -268,7 +355,7 @@ You should see a line whose words name e27 (or the merge that brought it in).
 python3 tools/fleet/safety_group.py show | tail -1
 ```
 
-You should see `Safety group: every switch on its automatic default (174 switches; tools/fleet/safety_group.py show)`.
+You should see `Safety group: every switch on its automatic default (180 switches; tools/fleet/safety_group.py show)`.
 
 **7.** The margin this Pi will use (nothing moves). In the same PowerShell window:
 
@@ -297,6 +384,7 @@ python3 tools/fleet/fall_margin.py sens
 git worktree add /tmp/e27before 3f31a52
 docs/results/e27-dec05/gates.sh logs/e27/gates /tmp/e27before/tools/fleet
 docs/results/e27-dec05/night.sh logs/e27/night /tmp/e27before/tools/fleet
+docs/results/e27-dec05/extra.sh logs/e27/gates /tmp/e27before/tools/fleet
 python3 docs/results/e27-dec05/gates_table.py logs/e27/gates logs/e27/night docs/results/e27-dec05
 python3 docs/results/e27-dec05/charts.py
 python3 -m pytest -q tools/fleet/tests/test_e27.py
@@ -310,9 +398,10 @@ The full fleet suite ran end to end twice.
 |---|---|---|
 | 1 | e27 with the doubt added in a line (commit cd43738) | 1,383 passed, **11 failed**, 11 skipped, 3 xfailed, 1 xpassed (36 min). All 11 failed again alone, and all 11 passed with `MIRLT_FALL_RISK=hand` |
 | 2 | the doubt in quadrature with the floor (8e766ae) | 1,392 passed, **3 failed**, 11 skipped (36 min): a curve-queue test (load: it passed alone), e08's move 46 (the shrink-rule loophole, fixed: a move must also pass e08's check) and the e18-era identity rig (below) |
-| 3 | final e27 (63144a7) | SUITE4 |
+| 3 | final e27 (63144a7) | 1,394 passed, **1 failed**, 11 skipped (37 min): `test_hard_simulator::test_restart_heading_is_checked_before_it_wanders` failed under load and passed alone, on e27, on e27 with `MIRLT_FALL_RISK=hand` and on main |
+| after the rebase onto main (e26d, 4de8df0) | e27 + e26d | `test_e27.py`, all `test_e26*.py` (e26d's included), `test_e08_phase_a.py`, `test_curves.py`: 112 passed, 2 failed. The 2 are `test_curves.py` curve-queue tests that fail now and then **on main too** (main alone: 2 failed in 1 of 4 runs; e27: in 2 of 4) | |
 
-What the 11 failures showed (section 3 of the build, measured): adding the robot's live doubt in a line on top of the
+What the 11 failures showed (measured): adding the robot's live doubt in a line on top of the
 1-in-1,000 camera quantile counted the camera twice for a doubtful robot, so robots e08 let move stood still (a creep
 away from a neighbour, a standing robot's correcting move, a blind excursion, a heading check's next move): against
 never-still. The fix: the doubt in quadrature with the quantile, floored at e08's margin. 7 of the 11 then passed on the
@@ -332,11 +421,19 @@ the hand-move gate cases (section 3) are the production-configuration check.
 
 `tools/fleet/tests/test_e27.py`: 20 passed.
 
-## Appendix C: files
+## Appendix C: versions on the way (simulator runs set aside, not in the tables)
+
+| Version | What changed | Why it was replaced |
+|---|---|---|
+| cd43738 | doubt added in a line | the full suite: 11 never-still and correction tests stood still (Appendix B) |
+| 8e766ae | doubt in quadrature, floored at e08's | the suite: e08's move 46 passed by the shrink rule; gate runs on it matched the final within a seed or two |
+| 63144a7 | + never a move e08 refuses | final (the tables) |
+
+## Appendix D: files
 
 New: `tools/fleet/fall_margin.py` (fall-margin-2026-12-05e27), `tools/fleet/tests/test_e27.py`,
-`docs/results/e27-dec05/` (gates.sh, night.sh, gates_table.py, charts.py, term_png.py, gates_table.md, gates.json).
+`docs/results/e27-dec05/` (gates.sh, night.sh, extra.sh, final.sh, gates_table.py, charts.py, term_png.py, gates_table.md, gates_compact.md, gates.json).
 Changed: `freeroam_core.py` (freeroam-2026-12-05e27), `freeroam.py` (freeroam-runner-2026-12-05e27),
-`safety_group.py` (safety-group-2026-12-05e27, 174 switches; `value NAME`), `link_process.py` and `frames_proc.py`
+`safety_group.py` (safety-group-2026-12-05e27, 180 switches with e26d's; `value NAME`), `link_process.py` and `frames_proc.py`
 (e27), `sites.py` and both site files (the `edge` block), `e25_cases.py` (e25-cases-2026-12-05e27: `--site school`),
 `run-fleet-pi.sh` (`ws-reset`), `docs/how-to/safety-group.md` (regenerated).
