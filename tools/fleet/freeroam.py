@@ -1044,7 +1044,7 @@ class Runner:
         why = None
         self.linkp = None
         import safety_group as SG_
-        if SG_.value("MIRLT_LINK_PROCESS") == "separate" and not self.a.dry:
+        if SG_.value("MIRLT_LINK_PROCESS") == "separate":
             try:
                 import link_process as LP_
                 self.linkp = LP_.LinkProcess(self._robot_ips())
