@@ -1114,8 +1114,8 @@ class Runner:
         lp = getattr(self, "linkp", None)
         if lp is not None:
             try:
-                lp.close()                             # (e26) no more heartbeats: the robots' watchdogs work again
-            except Exception:      # noqa: BLE001
+                lp._on.value = 0                       # (e26) no more heartbeats (the process ends by itself; joined
+            except Exception:      # noqa: BLE001     # later, never before the stops go out)
                 pass
         """(e19, audit H1) `stop` to every robot, sent FIRST at every ending (the time cap, all out, Stop / Ctrl+C /
         SIGTERM, an error), before anything is saved: a save that fails (a full card) or hangs can no longer leave the

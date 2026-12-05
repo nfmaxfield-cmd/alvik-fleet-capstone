@@ -2117,7 +2117,7 @@ class Controller:
         at each point its record's 99 % error after d0 + the distance along, half its diagonal and its stopping distance
         keep inside the edge rule's room and away from every other robot's position and doubt."""
         mv = r.move
-        if mv is not None and mv.get("curve"):
+        if mv is not None and mv.get("curve") and "side" in mv and "k" in mv and all("side" in q for q in r.queue):
             segs, _ = self.curve_segs(r)
         else:
             p_, end = self.pos(r), (mv or {}).get("end")

@@ -17,6 +17,7 @@ for p in (FLEET, os.path.join(REPO, "tools")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import e26_old                  # noqa: E402  (e26)
 import freeroam_core as FC       # noqa: E402
 import freeroam_fastsim as FS    # noqa: E402
 
@@ -67,7 +68,8 @@ def test_curve_menu_balanced_and_wheel_capped():
 
 
 # -------------------------------------------------------------------------------------------- the controller
-def test_curve_robot_drives_R_pieces_queued_ahead_old_robot_stop_turn():
+def test_curve_robot_drives_R_pieces_queued_ahead_old_robot_stop_turn(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     c, sent, rows = ctrl()
     place(c, "Left", 40, 40, 0.0)
     place(c, "Center", 85, 85, 180.0)
@@ -98,7 +100,8 @@ def test_stopturn_style_keeps_the_old_moves():
     assert all(t.split()[2] in ("T", "D") for n, t in sent if t.startswith("fs "))
 
 
-def test_dodge_is_not_a_stop_and_lost_report_of_a_piece_is_recovered():
+def test_dodge_is_not_a_stop_and_lost_report_of_a_piece_is_recovered(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     c, sent, rows = ctrl(("Left",))
     place(c, "Left", 60, 60, 0.0)
     c.tick(0.05)

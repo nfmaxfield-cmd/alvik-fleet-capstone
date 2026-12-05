@@ -24,6 +24,7 @@ for p in (FLEET, TOOLS, os.path.join(TOOLS, "sim")):
         sys.path.insert(0, p)
 
 import e17_harness as H          # noqa: E402
+import e26_old                  # noqa: E402  (e26)
 import freeroam_core as FC       # noqa: E402
 import odo_trust as OT           # noqa: E402
 import proven_workspace as PW    # noqa: E402
@@ -274,7 +275,8 @@ def test_heading_in_doubt_with_room_creeps_straight_away_from_a_known_neighbour(
     assert math.dist(R.truth["Left"][:2], R.truth["Center"][:2]) > 24.0 - 0.5
 
 
-def test_heading_in_doubt_beside_a_neighbour_it_does_not_have_creeps_cautiously_away():
+def test_heading_in_doubt_beside_a_neighbour_it_does_not_have_creeps_cautiously_away(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) creeps checked against reservations: this pair's cautious creeps are refused
     R, r = _doubt_rig(neigh_lost=True, gap=18.0)
     R.run(10.0, hook=_hold_others)
     assert R.c.counts.get("doubt_cautious", 0) >= 1

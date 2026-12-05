@@ -14,6 +14,7 @@ for p in (FLEET, os.path.dirname(FLEET)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import e26_old                  # noqa: E402  (e26)
 import freeroam_core as FC        # noqa: E402
 import start_discovery as D       # noqa: E402
 
@@ -148,6 +149,7 @@ def test_the_proof_drive_skips_a_robot_at_an_edge():
 
 
 def test_the_simulator_reproduces_run_2_and_the_fix_holds(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     # (e21) the 7 Nov run 2 reproduction needs e20's trajectories (long straights near an edge): every e21 switch on
     # its old way, and the simulated robot's e19 blend
     import freeroam_core as FC_

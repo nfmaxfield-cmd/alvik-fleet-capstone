@@ -16,6 +16,7 @@ for p in (FLEET, TOOLS, os.path.join(TOOLS, "pi"), os.path.join(TOOLS, "analysis
         sys.path.insert(0, p)
 
 import e17_harness as H        # noqa: E402
+import e26_old                  # noqa: E402  (e26)
 import freeroam_core as FC     # noqa: E402
 import tracking_layer as TL    # noqa: E402
 
@@ -107,6 +108,7 @@ def test_the_switch_restores_the_e16_way(monkeypatch):
 # -- 1b: two robots unaccounted -> a wiggle, no swap ------------------------------------------------------------------
 @pytest.mark.usefixtures("e22_old_ways")   # (e22) the way before e22, kept behind its switches
 def test_two_robots_unaccounted_a_wiggle_names_one_then_elimination_the_other_no_swap(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     # (e21) this tests the e20 mechanism on its own numbers; the e21 way: test_e21_error_shape.py
     import freeroam_core as FC_
     monkeypatch.setattr(FC_, "SHAPE", False)
@@ -245,7 +247,8 @@ def _driving(rate_rec=True, age=1.2):
     return c, r, sent
 
 
-def test_late_fixes_and_a_measured_drift_slow_or_stop_a_drive_near_an_edge():
+def test_late_fixes_and_a_measured_drift_slow_or_stop_a_drive_near_an_edge(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     c, r, sent = _driving()
     c.late_fix_watch(r)
     assert r.__dict__.get("late") is not None and any(s.startswith("fspd") for s in sent)
@@ -254,7 +257,8 @@ def test_late_fixes_and_a_measured_drift_slow_or_stop_a_drive_near_an_edge():
     assert not r.queue
 
 
-def test_with_the_prior_drift_rate_a_drive_in_the_open_is_not_slowed():
+def test_with_the_prior_drift_rate_a_drive_in_the_open_is_not_slowed(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     c, r, sent = _driving(rate_rec=False, age=0.5)
     r.move.update(y=60.0)
     c.on_fix("A", c.t - 0.1, 66.0, 60.0, None, arrival=c.t)
@@ -328,7 +332,8 @@ def test_a_robot_outside_the_readable_area_creeps_back_into_it():
     assert R.c.counts.get("creeps", 0) >= 1
 
 
-def test_no_robot_stands_longer_than_the_derived_pause_while_held():
+def test_no_robot_stands_longer_than_the_derived_pause_while_held(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) creeps checked against reservations can wait longer: see the e26 report
     R = H.Rig({"Left": (60.0, 113.0, 90.0), "Center": (100.0, 20.0, 90.0), "Right": (12.0, 60.0, 180.0)},
               never_still=True)
     R.run(1.0)

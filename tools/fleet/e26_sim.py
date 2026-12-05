@@ -129,8 +129,11 @@ def attach_night(s, layout=None, opts=None):
     s.cpu = cpu
     s._nt = 0.0                                       # the next pass's time
 
+    slow0 = s.pass_s if (callable(getattr(s, "pass_s", None)) and s.sp.get("post") == "slow_pi") else None
+
     def pass_s(t):
-        p = cpu.pass_s(t, s)
+        # slow_pi keeps the 4 Dec morning's measured slow passes (the case's own), to test the link process (P7)
+        p = slow0(t) if slow0 is not None else cpu.pass_s(t, s)
         s.night["passes"].append(p)
         s._nt = t + max(F.TICK, p)
         return p

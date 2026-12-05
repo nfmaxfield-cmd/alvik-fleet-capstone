@@ -20,6 +20,7 @@ REPO = os.path.dirname(os.path.dirname(FLEET))
 sys.path.insert(0, FLEET)
 
 import error_shape as ES         # noqa: E402
+import e26_old                  # noqa: E402  (e26)
 import freeroam_core as FC       # noqa: E402
 import safety_group as SG        # noqa: E402
 import tracking_layer as TL      # noqa: E402
@@ -559,7 +560,8 @@ def test_the_odometry_fit_is_read_once_a_tick_not_once_a_sample():
     assert n[0] <= 2
 
 
-def test_a_slow_pass_stretches_the_watchdog_and_slows_the_drives():
+def test_a_slow_pass_stretches_the_watchdog_and_slows_the_drives(monkeypatch):
+    e26_old.off(monkeypatch)   # (e26) with the link process the watchdog is never stretched (test_e26.py)
     c, out, _ = _ctrl()
     r = _place(c, "A", 60.0, 60.0, 0.0)
     r.fw = "2026-11-05d"
