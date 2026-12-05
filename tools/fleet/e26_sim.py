@@ -45,6 +45,9 @@ One simulator run at a time (a second one slows the first; on the Pi it kills th
 
 Version / changelog:
   e26-sim-2026-12-05a  first version (e26 step 0): the night profile S1-S5, SP1, the validity measures.
+  e26-sim-2026-12-05b  the night case with the night's drop map (SP3), the yaw25 / hdg100 heading cases (G8), the
+                       seen accuracy (G2), the blind bound's coverage (G3), stands, watchdog cuts and the speed-zero
+                       reasons in the measures; the Pi monitor's "slowest pass per 2 s" measure.
 """
 import argparse
 import json
@@ -58,7 +61,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-VERSION = "e26-sim-2026-12-05a"
+VERSION = "e26-sim-2026-12-05b"
 
 # -- the night's numbers (measured unless marked) --------------------------------------------------------------------
 NIGHT = dict(
