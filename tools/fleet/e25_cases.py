@@ -63,7 +63,10 @@ RISK_TURN_CM = 6.72 + 1.0   # a turn on the spot started with its middle this ne
                             # come within 1 cm of the edge. The 1 cm is CHOSEN (the camera's noise); DOE: no (a pass mark)
 CLS = ("driving", "turning", "self-rescue", "held", "idle", "fallen")
 PASS = dict(tip_level_s=20.0, named_s=120.0, found_s=120.0, cut_pct=5.0, drive_pct=10.0, stand_s=120.0)   # CHOSEN
-HAND_TURN = os.environ.get("MIRLT_SIM_HAND_TURN", "1") != "0"   # (e25b) hand moves turn the robot; 0: e25 (never turned)
+def HAND_TURN_ON():
+    """(e25b) hand moves turn the robot; MIRLT_SIM_HAND_TURN=0: e25 (never turned). Read when the move is made (--env
+    sets it after this module loads)."""
+    return os.environ.get("MIRLT_SIM_HAND_TURN", "1") != "0"
 
 
 def case_names():
@@ -272,8 +275,8 @@ def sample(s):
                        if s.FC.edge_dist(s.board, *q) >= 15.0 and math.hypot(q[0] - Cn.x, q[1] - Cn.y) >= 30.0 and
                        math.hypot(q[0] - lc[0], q[1] - lc[1]) >= 30.0), (x + 13.6 + 13.0, y - 5.0))
             hrng = random.Random(s.seed * 41 + 3)
-            th_l = (L.th + hrng.uniform(-180.0, 180.0)) % 360.0 if HAND_TURN else None     # (e25b, F12) turned too
-            th_r = (Rr.th + hrng.uniform(-20.0, 20.0)) % 360.0 if HAND_TURN else None
+            th_l = (L.th + hrng.uniform(-180.0, 180.0)) % 360.0 if HAND_TURN_ON() else None     # (e25b, F12) turned too
+            th_r = (Rr.th + hrng.uniform(-20.0, 20.0)) % 360.0 if HAND_TURN_ON() else None
             s.hand = [("Left", sp["hand_t"], lc[0], lc[1], th_l, "carry"), ("Right", sp["hand_t"], rs[0], rs[1], th_r,
                                                                              "slide")]
     if sp.get("post") in ("carried", "slid", "carry_edge") and "hand" not in m["ev"] and s.t >= sp["t_ev"]:
@@ -288,7 +291,7 @@ def sample(s):
                                                          s.bots.values() if o is not b):
                 break
         th = None
-        if HAND_TURN:
+        if HAND_TURN_ON():
             # (e25b, the audit's F12) a hand turns what it moves: a carried robot is put down at any heading, a slid one
             # turns a little (CHOSEN: +-20 deg; DOE: no, a test spread, not a setting)
             th = (b.th + (rng.uniform(-180.0, 180.0) if sp["post"] == "carried" else rng.uniform(-20.0, 20.0))) % 360.0

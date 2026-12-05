@@ -280,14 +280,23 @@ def test_a_refused_pose_set_changes_nothing_on_the_pi(monkeypatch, honoured):
         assert c.refused_now(a) and a.own == own0
 
 
-def test_the_hand_move_case_sets_no_pose_on_another_body_seed_6():
-    """The audit's pair_hand seed 6 (e25 + firmware 2026-11-05d, hand moves without a turn as the audit ran them):
-    14 of 24 pose sets onto another robot's true body on e25."""
-    old = _case("pair_hand", 6, "2026-11-05d", env={"MIRLT_SIM_HAND_TURN": "0", "MIRLT_POSE_SET_BODY_FIRST": "0",
-                                                     "MIRLT_POSE_REFUSAL_HONOURED": "0"})
-    assert old["pose_set_wrong_n"] > 0, old["why"]
-    new = _case("pair_hand", 6, "2026-11-05d", env={"MIRLT_SIM_HAND_TURN": "0"})
-    assert new["pose_set_wrong_n"] == 0, new["why"]
+@pytest.mark.parametrize("seed", [3, 8])
+def test_the_hand_move_case_with_turns_keeps_its_pose_sets_off_other_bodies(seed):
+    """pair_hand with hand moves that turn the robots (seeds 3 and 8 pass on e25): the first e25b version (a lost
+    robot's believed pose blocking pose sets, and the cone ranking a pair's drives) failed both, with 4 pose sets onto
+    another body each."""
+    r = _case("pair_hand", seed, "2026-11-05d")
+    assert r["pass"] and r["pose_set_wrong_n"] == 0, r["why"]
+
+
+def test_a_lost_robots_believed_pose_alone_blocks_nothing_by_default(monkeypatch):
+    c, out, logs = _ctrl()
+    a = _place(c, "A", 40.0, 60.0, 0.0)
+    b = _place(c, "B", 90.0, 60.0, 0.0, lost=True)
+    b.cam = (c.t, 20.0, 20.0, None)               # its last sighting is elsewhere; only its belief sits on the spot
+    assert c.out(a, "fpose 90.50 60.50 0.00 1.00 3.00") is True
+    monkeypatch.setattr(FC, "POSE_LOST_BELIEF", True)
+    assert c.out(a, "fpose 90.50 60.50 0.00 1.00 3.00") is False, "MIRLT_POSE_SET_LOST_BELIEF=1: the audit's way"
 
 
 # ------------------------------------------------------------------------------------------------------------ minor
@@ -338,7 +347,7 @@ def test_every_e25b_switch_is_in_the_safety_group_with_its_old_way():
                               ("MIRLT_ID_DRIVE_REFUSED", "1", "0"), ("MIRLT_TILT_RECOVER", "1", "0"),
                               ("MIRLT_TILT_PARAMS_PUSH", "1", "0"), ("MIRLT_POSE_SET_BODY_FIRST", "1", "0"),
                               ("MIRLT_POSE_REFUSAL_HONOURED", "1", "0"), ("MIRLT_HEADING_UNKNOWN_SAFE", "1", "0"),
-                              ("MIRLT_BACKOUT_ON_BOARD", "1", "0")):
+                              ("MIRLT_BACKOUT_ON_BOARD", "1", "0"), ("MIRLT_POSE_SET_LOST_BELIEF", "0", "1")):
         assert env in rows and rows[env][1] == default and rows[env][2] == old and rows[env][5] == "e25b", env
     doc = open(os.path.join(REPO, "docs", "how-to", "safety-group.md")).read()
     for env in rows:

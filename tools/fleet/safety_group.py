@@ -54,14 +54,14 @@ Changelog
                  MIRLT_ROLL_SIGN (tilt recovery by the low end), and the switches listed with "e25" in their row.
   2026-12-05e25b the audit of e25: MIRLT_TILT_FIRST, MIRLT_ID_DRIVE_CONE, MIRLT_ID_DRIVE_REFUSED (F15, a hand-moved
                  robot hung at an edge), MIRLT_TILT_RECOVER and MIRLT_TILT_PARAMS_PUSH (F8, the tilt settings sent at
-                 every run start), MIRLT_POSE_SET_BODY_FIRST and MIRLT_POSE_REFUSAL_HONOURED (F3, pose sets onto
+                 every run start), MIRLT_POSE_SET_BODY_FIRST, MIRLT_POSE_SET_LOST_BELIEF (off) and MIRLT_POSE_REFUSAL_HONOURED (F3, pose sets onto
                  another robot's body), MIRLT_HEADING_UNKNOWN_SAFE and MIRLT_BACKOUT_ON_BOARD (found while
                  checking F15 with the stricter simulator); MIRLT_PITCH_SIGN's words say it is sent to the robots too.
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-05e25b"   # e25b: nine switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-05e25b"   # e25b: ten switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -137,9 +137,14 @@ SWITCHES = [
      "(audit of e25, F3: pair_hand seed 6, 14 of 24 pose sets onto another robot's body) The last gate before a pose set "
      "checks every other robot's body FIRST, before any identity proof (a joint assignment or a pair-part proof can be "
      "wrong), and a lost robot's body counts too: its last sighting (while its wheels have not driven a body's width "
-     "since) and its believed pose. Only a proof the robot made itself (its light, its own motion seen, a person's "
+     "since); its believed pose only with MIRLT_POSE_SET_LOST_BELIEF=1. Only a proof the robot made itself (its light, its own motion seen, a person's "
      "click) may take a spot a LOST robot is only believed on; that robot then proves who it is. 0: e25 (a fresh "
      "proof passed at once; only found robots' bodies were checked)", "e25b"),
+    ("MIRLT_POSE_SET_LOST_BELIEF", "0", "1", "F",
+     "(audit of e25, F3; off by default) 1: a LOST robot's believed pose also blocks pose sets onto it, as the audit "
+     "suggested. Off because in the simulator's hand-move case the two touching robots' believed poses (1 cm apart) sat "
+     "on the other robot's true spot and refused every correct set (4 of 8 seeds passed instead of 5, 10 sets onto "
+     "another body instead of 1). Its last sighting blocks either way", "e25b"),
     ("MIRLT_POSE_REFUSAL_HONOURED", "1", "0", "F",
      "(audit of e25, F3) A pose set the gate refused changes nothing on the Pi either: its error shape is not anchored "
      "there, its own pose and history are not moved there, its filter is not reset there, it stays lost. 0: e25 (the "

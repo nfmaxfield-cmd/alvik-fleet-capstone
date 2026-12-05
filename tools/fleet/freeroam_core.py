@@ -375,6 +375,9 @@ ID_DRIVE_REFUSED = SG.flag("MIRLT_ID_DRIVE_REFUSED")   # a drive the firmware re
 HEADING_UNKNOWN_SAFE = SG.flag("MIRLT_HEADING_UNKNOWN_SAFE")   # (e25b) a heading a hand may have turned moves nothing near an edge on it
 BACKOUT_ON_BOARD = SG.flag("MIRLT_BACKOUT_ON_BOARD")   # (e25b) a reverse along its own track never ends nearer the edge
 POSE_BODY_FIRST = SG.flag("MIRLT_POSE_SET_BODY_FIRST")   # (e25b, F3) bodies checked before any proof, lost robots' too
+POSE_LOST_BELIEF = SG.flag("MIRLT_POSE_SET_LOST_BELIEF")   # (e25b) a lost robot's BELIEVED pose blocks pose sets too (off:
+                         # in the touching pair its believed pose sat on the other robot's true spot and refused every
+                         # correct set: pair_hand 4 of 8 instead of 5 of 8, 10 wrong sets instead of 1)
 POSE_REFUSAL_HONOURED = SG.flag("MIRLT_POSE_REFUSAL_HONOURED")   # (e25b, F3) a refused pose set changes nothing here
 STRONG_PROOFS = ("identity light", "moved with its wheels", "a person's click", "wiggle", "out-and-back")   # (e25b) a
                          # proof the robot itself made physically (its light, its own motion seen, a person): it may name
@@ -1050,8 +1053,9 @@ class Controller:
         robot's true body, the gate never fired) The body check comes FIRST, before any identity proof: a proof can be
         wrong (seed 6: a joint assignment swapped Left and Right; a pair-part proof put Right on Center). Every other
         robot's body counts: a found one's fresh sighting and own pose, and a LOST one's last sighting (while its own
-        wheels have driven under a body's width since it) and its believed own pose (seed 6's first wrong set re-seeded
-        Right onto lost Left's sighting). One exception: a proof r made physically (STRONG_PROOFS) may take a spot only a
+        wheels have driven under a body's width since it). A lost robot's believed own pose counts only with
+        MIRLT_POSE_SET_LOST_BELIEF=1 (the audit asked for it; in the touching pair, whose own poses are 1 cm apart, it
+        sat on the other robot's true spot and refused every correct set). One exception: a proof r made physically (STRONG_PROOFS) may take a spot only a
         lost robot's belief sits on; that robot's belief is then wrong and it must prove who it is. Refused: logged, said,
         r.pose_refused_t set (callers change nothing), and r's identity proven first."""
         strong = pr is not None and any(k in str(pr[3]) for k in STRONG_PROOFS)
@@ -1072,7 +1076,7 @@ class Controller:
                         else 0.0
                     if drove < BODY:
                         pts.append(((o.cam[1], o.cam[2]), "its last sighting (lost)", True))
-                if o.own is not None:
+                if POSE_LOST_BELIEF and o.own is not None:
                     pts.append(((o.own[1], o.own[2]), "its believed pose (lost)", True))
             for q2, what, lost_ in pts:
                 if math.hypot(x - q2[0], y - q2[1]) >= BODY:
@@ -2791,6 +2795,10 @@ class Controller:
         want = max(ID_MOVE_CM + 1.0, (_TL.PART_CM + 2.0 - dmin) if len(U) > 1 else self.rescue_ob_cm(r))
         best = None
         tried = self.__dict__.setdefault("pair_tried", {})
+        # (e25b, F15) the heading-doubt cone for the single robot's identity drive (a robot alone with its sightings:
+        # the carried robot of the audit). Applied to a pair too it chose shorter, other drives in the hand-move case
+        # (pair_hand seed 8: 4 pose sets onto another body against 0); a pair keeps e25's room along its heading
+        cone_on = ID_DRIVE_CONE and len(U) == 1
         for u in U:
             if u.move is not None or u.silent or u.own is None:
                 continue
@@ -2813,7 +2821,7 @@ class Controller:
                 ahead = fr is not None and fr < dmin
                 for s_ in S:
                     room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
-                    if ID_DRIVE_CONE:
+                    if cone_on:
                         cone_ = min(cone_, self.cone_room(u, s_, h + (180.0 if rev else 0.0), hd_, noise) - HALF -
                                     noise - SR.stop_cm(3.0))
                     if rev and ahead:
@@ -2843,7 +2851,7 @@ class Controller:
                 if L < ID_MOVE_CM:
                     continue
                 n_tr = tried.get((u.name, rev), 0)
-                key = (-n_tr, L, room, 0 if rev else 1) if ID_DRIVE_CONE else (-n_tr, room, 0 if rev else 1)
+                key = (-n_tr, L, room, 0 if rev else 1) if cone_on else (-n_tr, room, 0 if rev else 1)
                 if best is None or key > best[0]:
                     best = (key, u, rev, L, ux, uy, h, room)
         if best is None:
