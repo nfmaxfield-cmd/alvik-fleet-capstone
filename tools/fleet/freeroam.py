@@ -1542,7 +1542,16 @@ def real_start(a, outdir):
             streams = [("overhead", L.stream, ho_)]
             if L.side_stream:
                 streams.append(("side", L.side_stream, hs_))
-            frames = DL.Frames(outdir, streams, frames_dir=fdir, guard=guard)
+            import safety_group as SG_
+            if SG_.value("MIRLT_FRAMES_IN") == "recorder":
+                # (e26) its own process on the recorder's core, not two threads on the planner's (frames_proc.py)
+                import frames_proc as FP_
+                frames = FP_.FramesProxy(outdir, streams, frames_dir=fdir,
+                                         cores=os.environ.get("MIRLT_FRAMES_CORES", "0"))
+                frames.guard = guard
+                say("Frames saved by their own process (cores %s)." % os.environ.get("MIRLT_FRAMES_CORES", "0"))
+            else:
+                frames = DL.Frames(outdir, streams, frames_dir=fdir, guard=guard)
         except Exception as e:     # noqa: BLE001  (the run goes on without frames)
             say("  (frames not saved: %s)" % e)
     if guard is None:

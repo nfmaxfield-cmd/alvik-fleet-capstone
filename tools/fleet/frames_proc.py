@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""(e26, MIRLT_FRAMES_IN=recorder; the planning audit: two frame-saving threads inside the free roam cost about 27 % of
+the planner's Pi core, estimate) The run folder's camera frames saved by doe_loop.Frames in a PROCESS of its own, on the
+recorder's core (core layout B: core 0; MIRLT_FRAMES_CORES), at a low priority (nice 10), instead of two threads inside
+the free roam's process (which share its one core and its interpreter lock with the planner).
+
+The free roam talks to it through FramesProxy, which has the methods the run uses (event, active, snapshot, words,
+close, stopped); snapshot and words wait for the answer (at most 2 s; a missing answer returns nothing, the run goes on).
+
+Version / changelog:
+  frames-proc-2026-12-05e26  first version.
+"""
+import multiprocessing as mp
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VERSION = "frames-proc-2026-12-05e26"
+NICE = 10          # CHOSEN: below the planner and the bridge (both nice 0 / 5); DOE: no (frames may fall behind, the
+                   # robots may not)
+
+
+def _serve(outdir, streams, frames_dir, cores, q_in, q_out):
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    try:
+        if cores and hasattr(os, "sched_setaffinity"):
+            os.sched_setaffinity(0, {int(c) for c in str(cores).split(",") if c.strip() != ""})
+    except (OSError, ValueError):
+        pass
+    try:
+        os.nice(NICE)
+    except OSError:
+        pass
+    import diskguard as DG
+    import doe_loop as DL
+    guard = DG.Guard(card=outdir, frames_dir=frames_dir)
+    fr = DL.Frames(outdir, streams, frames_dir=frames_dir, guard=guard)
+    while True:
+        try:
+            cmd, args = q_in.get()
+        except (EOFError, OSError):
+            break
+        try:
+            if cmd == "close":
+                fr.close()
+                q_out.put(("closed", fr.words()))
+                break
+            if cmd == "event":
+                fr.event(*args)
+            elif cmd == "active":
+                fr.active(*args)
+            elif cmd == "snapshot":
+                q_out.put(("snapshot", fr.snapshot(*args)))
+            elif cmd == "words":
+                q_out.put(("words", fr.words()))
+            elif cmd == "stopped":
+                q_out.put(("stopped", fr.stopped))
+        except Exception as e:      # noqa: BLE001  (frames never stop the run)
+            q_out.put(("error", str(e)[:200]))
+
+
+class FramesProxy:
+    """doe_loop.Frames' interface, served by a process of its own."""
+
+    def __init__(self, outdir, streams, frames_dir=None, cores="0"):
+        ctx = mp.get_context("spawn")
+        self.q_in, self.q_out = ctx.Queue(), ctx.Queue()
+        self.dir = frames_dir or os.path.join(outdir, "frames")
+        self.p = ctx.Process(target=_serve, args=(outdir, streams, frames_dir, cores, self.q_in, self.q_out),
+                             daemon=True, name="frames")
+        self.p.start()
+        self.closed = False
+        self._words = ""
+
+    def _ask(self, cmd, args=(), timeout=2.0):
+        try:
+            self.q_in.put((cmd, tuple(args)))
+            while True:
+                k, v = self.q_out.get(timeout=timeout)
+                if k == cmd or (cmd == "close" and k == "closed"):
+                    return v
+        except Exception:      # noqa: BLE001
+            return None
+
+    @property
+    def stopped(self):
+        return self._ask("stopped", timeout=0.5)
+
+    def event(self, kind, text, t=None, robot=""):
+        try:
+            self.q_in.put(("event", (kind, text, t, robot)))
+        except Exception:      # noqa: BLE001
+            pass
+
+    def active(self, on, label=""):
+        try:
+            self.q_in.put(("active", (on, label)))
+        except Exception:      # noqa: BLE001
+            pass
+
+    def snapshot(self, folder, name):
+        return self._ask("snapshot", (folder, name)) or []
+
+    def words(self):
+        w = self._ask("words")
+        if w:
+            self._words = w
+        return (self._words or "frames saved by their own process") + " (own process, %s)" % VERSION
+
+    guard = None               # the run's own diskguard.Guard (the card): set by the caller
+
+    def check_space(self):
+        """The card's state from the run's own guard (the frames' drive is checked by the process itself, which stops
+        saving under its floor)."""
+        return self.guard.state() if self.guard is not None else None
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        w = self._ask("close", timeout=5.0)
+        if w:
+            self._words = w
+        try:
+            self.p.join(timeout=3.0)
+        except Exception:      # noqa: BLE001
+            pass

@@ -42,6 +42,8 @@ NIGHT_PASS = dict(med=1.67, p90=3.80, cap=8.7)       # the run's reads of the ca
                           # audit's latency_split.py, time between the loop's reads: median 1.67 s, 90 % 3.80 s). The
                           # Pi monitor's 2.46 s is the SLOWEST pass in each 2 s reading (pi_monitor.csv loop_work_ms):
                           # the simulator reports that same measure (e26_sim.measures: pass_slowest2s_med_s)
+REFIT_RATIO = 69 / 830.0   # MEASURED (e26): refits with MIRLT_REFIT=own-samples against every-5-fleet, the same 6-minute
+                          # fast-simulator run (3 robots): 69 against 830
 TICK_S = 0.05                                        # freeroam.TICK_S
 SEARCH_SPIKE_P = 0.05     # CHOSEN (sim): one cycle in 20 runs a full curve search (cProfile: pick_curve 692 calls in
                           # 900 sim-s of 3 robots, ~1 in 25 ticks); DOE: no (a model of a measured rate)
@@ -64,7 +66,7 @@ def demands(layout, factor=PI_FACTOR, refit_share=None):
     if layout.get("refit", "every-5-fleet") == "every-5-fleet":
         planner["refit"] = b["refit"] * k
     else:
-        planner["refit"] = (refit_share if refit_share is not None else 0.05 * b["refit"]) * k
+        planner["refit"] = (refit_share if refit_share is not None else REFIT_RATIO * b["refit"]) * k
     if layout.get("frames", "planner") == "planner":
         planner["frames"] = b["frames"] * k
     return dict(planner=planner, tracker=tracker, link=dict(link=0.01))

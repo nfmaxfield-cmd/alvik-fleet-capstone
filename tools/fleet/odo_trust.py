@@ -46,12 +46,16 @@ Changelog
                  exactly as e19.
   2026-11-12e21  (Nick 12 Nov, decision 1: one error shape) every sample also carries its error ALONG its shadow's own
                  chord and ACROSS it (al, ac), for error_shape's cone; nothing else changes (records without them load).
+  2026-12-05e26  (e26 planning audit: 599 refits in 180 s, each robot refitting the same ~360 pooled rows about once a
+                 second, ~72 % of a Pi core) MIRLT_REFIT=own-samples: the pooled fleet fit is computed ONCE for the fleet
+                 and shared, and any fit is redone only after REFIT_FRAC of its rows are new (at least REFIT_N), or at
+                 once after a failed check widened k_cal. every-5-fleet: e25b (each robot, every 5 fleet samples).
 """
 import json
 import math
 import os
 
-VERSION = "odo-trust-2026-11-12e21"   # e21: samples carry along / across their chord (error_shape). Before: "odo-trust-2026-11-12e20"   # e20: samples and checks weighted by the camera's trust. Before: "odo-trust-2026-11-12e19"   # e19: the prior from calibration-run data (2.0 + 0.07 cm/cm; MIRLT_TRUST_PRIOR=replay e18b's 2.3 + 0.28)
+VERSION = "odo-trust-2026-12-05e26"   # e26: refits on enough new samples to change the fit, the pooled fleet fit once for the fleet (MIRLT_REFIT). Before: "odo-trust-2026-11-12e21"   # e21: samples carry along / across their chord (error_shape). Before: "odo-trust-2026-11-12e20"   # e20: samples and checks weighted by the camera's trust. Before: "odo-trust-2026-11-12e19"   # e19: the prior from calibration-run data (2.0 + 0.07 cm/cm; MIRLT_TRUST_PRIOR=replay e18b's 2.3 + 0.28)
 try:
     import safety_group as _SG
     FLEET = _SG.flag("MIRLT_TRUST_FLEET")
@@ -85,6 +89,16 @@ PRIOR_UNTIL = 20           # ... until the robot has 20 samples of its own (then
 FIT_Q = 0.95               # the model is fitted to the 95th percentile of the errors (quantile regression); the check
                            # (k_cal) corrects whatever is left. Not a tuning number: the coverage asked for
 REFIT_N = 5                # refitted after this many new samples (CPU). Not chosen: any small number
+REFIT_FRAC = 0.10          # (e26) ... and, with MIRLT_REFIT=own-samples, after this share of the rows are new: the
+                           # 95th percentile of n rows moves by about one row's worth per 1/n new rows, so a 10 % change
+                           # moves it by well under its own sampling error (CHOSEN; DOE: no, a CPU rule checked by
+                           # test_e26 against refitting every sample)
+try:
+    REFIT_MODE = _SG.value("MIRLT_REFIT")
+except Exception:  # noqa: BLE001
+    REFIT_MODE = "own-samples"
+REFITS = [0]               # (e26) refits computed in this process (the timing bench and the tests read it)
+_FLEET_FIT = {}            # (e26) id(fleet) -> (key, fit): the pooled fit, once for the fleet
 ANCHOR_EVERY_CM = 10.0     # CHOSEN: a new shadow every 10 cm of its own travel. DOE: no (more samples, same quantity)
 STRETCHES_CM = (10.0, 20.0, 40.0)   # CHOSEN: samples at these blind lengths (the 29 Oct table's range). DOE: no
 MAX_SHADOWS = 6
@@ -347,7 +361,16 @@ class Trust:
         PRIOR_N prior samples per stretch length among them. per_spot / per_curve are deg of heading doubt per deg
         turned. Refitted after REFIT_N new samples."""
         key = self._fleet_n()
-        if self._fit is not None and key - self._fit_at < REFIT_N:
+        if REFIT_MODE == "own-samples":
+            step = max(REFIT_N, int(REFIT_FRAC * key))
+            if self._pooled() and not self.__dict__.get("_own_last", False):
+                cf = _FLEET_FIT.get(id(self.fleet))
+                if cf is not None and key - cf[0] < step and self.__dict__.get("_kcal_fit") == self.k_cal:
+                    self._fit, self._fit_at = cf[1], cf[0]
+                    return cf[1]
+            elif self._fit is not None and key - self._fit_at < step and self.__dict__.get("_kcal_fit") == self.k_cal:
+                return self._fit
+        elif self._fit is not None and key - self._fit_at < REFIT_N:
             return self._fit
         last = self._fit if self._fit is not None else self.__dict__.get("_fit_last")
         if (ASYNC or self.__dict__.get("async_fit")) and last is not None:
@@ -399,6 +422,10 @@ class Trust:
         if curve_prior:
             cc = max(cc, PRIOR_CURVE * math.pi / 180)
         fit_ = (base, min(1.0, per), min(1.0, cs * 180 / math.pi), min(1.0, cc * 180 / math.pi), len(fs))
+        REFITS[0] += 1
+        self._own_last, self._kcal_fit = bool(self.own_record), self.k_cal
+        if REFIT_MODE == "own-samples" and self._pooled() and not self.own_record:
+            _FLEET_FIT[id(self.fleet)] = (key, fit_)     # (e26) shared: the other robots read it, no refit of their own
         self._fit, self._fit_at = fit_, key           # one assignment each: the loop reads a whole fit or the old one
         self._fit_last = fit_
         return fit_
