@@ -4090,9 +4090,11 @@ class Controller:
             back = abs(wrap180(b_ - (h + 180.0))) <= 60.0
             turn = 0.0 if back else wrap180(b_ - h)
             hd = wrap180(h + 180.0) if back else wrap180(h + turn)
-            if HEADING_UNKNOWN_SAFE and abs(turn) >= 3.0 and self.corner_can_reach(r):
+            if HEADING_UNKNOWN_SAFE and abs(turn) >= 3.0 and r.__dict__.get("head_unknown") is not None and \
+                    self.corner_can_reach(r):
                 # (e25b; carry_edge seed 4: a creep turned on the spot 3.9 cm from the edge, after its pose was
-                # corrected, and put a corner over) no turn on the spot where a corner can reach, as the ladder (fix 4)
+                # corrected, and put a corner over) no turn on the spot where a corner can reach, as the ladder (fix 4),
+                # while its heading is unknown (for every creep, a lost robot in a corner stood 728 s: lost_long seed 1)
                 self.counts["creep_turn_refused"] = self.counts.get("creep_turn_refused", 0) + 1
                 continue
             if HEADING_UNKNOWN_SAFE and r.__dict__.get("head_unknown") is not None and \
