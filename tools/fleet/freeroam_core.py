@@ -367,6 +367,16 @@ POSE_SET_GUARD = SG.flag("MIRLT_POSE_SET_GUARD")   # (e25, fix 1) every pose set
 ID_LIGHT = SG.flag("MIRLT_ID_LIGHT")               # (e25, D1/D2) a robot proves who it is by its lights (firmware e25: idl)
 JOINT_ID = SG.flag("MIRLT_JOINT_ID")               # (e25, fix 2) one picture's sightings assigned to the unresolved robots together
 PAIR_PART = SG.flag("MIRLT_PAIR_PART")             # (e25, D2) touching / ambiguous robots: one backs straight away, the other stands
+# (e25b, the audit of e25: F15, a carried robot set down 12 cm from the edge facing it hung for 248 s while its identity
+# drive was re-sent every 6 s) the three e25b switches for a hung robot and the identity drive
+TILT_FIRST = SG.flag("MIRLT_TILT_FIRST")           # a tilted robot takes its tilt recovery before any rescue / identity rung
+ID_DRIVE_CONE = SG.flag("MIRLT_ID_DRIVE_CONE")     # the identity drive's room over its whole heading-doubt cone
+ID_DRIVE_REFUSED = SG.flag("MIRLT_ID_DRIVE_REFUSED")   # a drive the firmware refused for tilt is a failed try, not re-sent
+POSE_BODY_FIRST = SG.flag("MIRLT_POSE_SET_BODY_FIRST")   # (e25b, F3) bodies checked before any proof, lost robots' too
+POSE_REFUSAL_HONOURED = SG.flag("MIRLT_POSE_REFUSAL_HONOURED")   # (e25b, F3) a refused pose set changes nothing here
+STRONG_PROOFS = ("identity light", "moved with its wheels", "a person's click", "wiggle", "out-and-back")   # (e25b) a
+                         # proof the robot itself made physically (its light, its own motion seen, a person): it may name
+                         # a spot a LOST robot's belief sits on (that belief is then wrong); never a found robot's body
 ID_LIGHT_MS = 1500       # CHOSEN (e25): the identity light stays on this long: about 10 pictures at the bridge's 7 a second,
                          # over the slowest blink code's 0.5 s period three times. DOE: yes (0.5 / 1 / 1.5 / 2.5 s against
                          # the share of asks that find the robot, on the home board, lamp on and window light)
@@ -1012,7 +1022,10 @@ class Controller:
         if d <= noise + 1.0:
             return True
         pr = r.__dict__.get("id_proof")
-        if pr is not None and self.t - pr[0] <= 3.0 and math.hypot(x - pr[1], y - pr[2]) <= noise + V_MAX * 3.0:
+        fresh_pr = pr is not None and self.t - pr[0] <= 3.0 and math.hypot(x - pr[1], y - pr[2]) <= noise + V_MAX * 3.0
+        if POSE_BODY_FIRST:
+            return self.pose_bodies_ok(r, x, y, d, pr if fresh_pr else None)
+        if fresh_pr:
             return True
         for o in self.R.values():
             if o is r or o.mode == "gone":
@@ -1029,6 +1042,67 @@ class Controller:
                     self.id_prove(r, "a pose set onto %s's body was refused" % o.name, (x, y))
                     return False
         return True
+
+    def pose_bodies_ok(self, r, x, y, d, pr):
+        """(e25b, the audit of e25: F3; pair_hand seed 6 on e25 + firmware 2026-11-05d: 14 of 24 pose sets onto another
+        robot's true body, the gate never fired) The body check comes FIRST, before any identity proof: a proof can be
+        wrong (seed 6: a joint assignment swapped Left and Right; a pair-part proof put Right on Center). Every other
+        robot's body counts: a found one's fresh sighting and own pose, and a LOST one's last sighting (while its own
+        wheels have driven under a body's width since it) and its believed own pose (seed 6's first wrong set re-seeded
+        Right onto lost Left's sighting). One exception: a proof r made physically (STRONG_PROOFS) may take a spot only a
+        lost robot's belief sits on; that robot's belief is then wrong and it must prove who it is. Refused: logged, said,
+        r.pose_refused_t set (callers change nothing), and r's identity proven first."""
+        strong = pr is not None and any(k in str(pr[3]) for k in STRONG_PROOFS)
+        wrong_beliefs = []
+        for o in self.R.values():
+            if o is r or o.mode == "gone":
+                continue
+            pts = []
+            if o.lost is None:
+                if o.cam is not None and self.fresh(o):
+                    pts.append(((o.cam[1], o.cam[2]), "its fresh sighting", False))
+                if o.own is not None:
+                    pts.append(((o.own[1], o.own[2]), "its own pose", False))
+            else:
+                if o.cam is not None:
+                    oa = self.own_at(o, o.cam[0])
+                    drove = math.hypot(o.own[1] - oa[0], o.own[2] - oa[1]) if (oa is not None and o.own is not None) \
+                        else 0.0
+                    if drove < BODY:
+                        pts.append(((o.cam[1], o.cam[2]), "its last sighting (lost)", True))
+                if o.own is not None:
+                    pts.append(((o.own[1], o.own[2]), "its believed pose (lost)", True))
+            for q2, what, lost_ in pts:
+                if math.hypot(x - q2[0], y - q2[1]) >= BODY:
+                    continue
+                if lost_ and strong:
+                    wrong_beliefs.append((o, what))
+                    continue
+                r.pose_refused_t = self.t
+                self.counts["pose_set_refused"] = self.counts.get("pose_set_refused", 0) + 1
+                self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="a pose set %.0f cm away" % d,
+                                          why="refused: the spot (%.0f, %.0f) is on %s's body (%s)%s" % (
+                                              x, y, o.name, what, (", whatever the proof (%s) says" % pr[3]) if pr
+                                              else ", and nothing has proven it is %s" % r.name)))
+                self.event(r, "pose set refused", "a pose set to %.0f, %.0f (%.0f cm away) is on %s's body (%s): not "
+                           "sent; its identity is proven first" % (x, y, d, o.name, what))
+                self.id_prove(r, "a pose set onto %s's body was refused" % o.name, (x, y))
+                return False
+        for o, what in wrong_beliefs:
+            # the robot r proved itself here physically: the lost robot believed here is not here
+            self.counts["lost_belief_contradicted"] = self.counts.get("lost_belief_contradicted", 0) + 1
+            self.log("identity", dict(t=round(self.t, 2), robot=o.name, what="its belief is taken",
+                                      why="%s proved itself at %.0f, %.0f (%s), on %s: %s is not there" % (
+                                          r.name, x, y, pr[3], what, o.name)))
+            if o.__dict__.get("id_unproven") is None:
+                o.id_unproven = dict(t=self.t, why="%s proved itself where %s was believed" % (r.name, o.name),
+                                     cand=None)
+        return True
+
+    def refused_now(self, r):
+        """(e25b, F3) The pose set just tried for r was refused by the body check (this tick): its caller changes
+        nothing it would have changed had the set gone (its own pose, its shape, its filter, lost)."""
+        return POSE_REFUSAL_HONOURED and r.__dict__.get("pose_refused_t") == self.t
 
     def event(self, r, kind, text):
         self.log("events", dict(t=round(self.t, 2), robot=r.name if r else "-", kind=kind, text=text))
@@ -1785,6 +1859,8 @@ class Controller:
                 q = (x, y, th)
             h = q[2] if q[2] is not None else (r.own[3] if r.own else 0.0)
             self.out(r, "fpose %.2f %.2f %.2f 1.0 3.0" % (q[0], q[1], h))
+            if self.refused_now(r):
+                return                          # (e25b, F3) refused onto another body: still lost, nothing shifted
             if r.own is not None:               # its own track from now on is in the new frame: shift the history
                 dx, dy = q[0] - r.own[1], q[1] - r.own[2]
                 r.own_hist = [(a, b + dx, c + dy, d) for a, b, c, d in r.own_hist]
@@ -1860,8 +1936,8 @@ class Controller:
         before (the picture's spot, the heading now)."""
         if not RESEED_TURN:
             h = th if th is not None else self.heading(r)
-            self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, h, sig, sig_th))
-            return True
+            sent_ = self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, h, sig, sig_th))
+            return bool(sent_) or not POSE_REFUSAL_HONOURED
         if self.turn_rate(r) > RESEED_TURN_DPS or (r.move is not None and r.move.get("phase") == "turn" and
                                                     not r.move.get("curve")):
             pend = r.__dict__.get("fpose_pending")
@@ -1873,7 +1949,8 @@ class Controller:
         r.fpose_pending = None
         q = self.projected(r, t_pic, x, y, th) or (x, y, th)
         h = q[2] if q[2] is not None else self.heading(r)
-        self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (q[0], q[1], h, sig, sig_th))
+        if not self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (q[0], q[1], h, sig, sig_th)) and POSE_REFUSAL_HONOURED:
+            return False                            # (e25b, F3) refused: its shape is not anchored at the refused spot
         r.fpose_t = self.t
         if SHAPE:                                   # (e21, 1) its pose set from the camera: the shape starts there
             r.shape.anchor(self.t, q[0], q[1], h, 2.45 * sig, why)
@@ -2714,6 +2791,8 @@ class Controller:
         for u in U:
             if u.move is not None or u.silent or u.own is None:
                 continue
+            if TILT_FIRST and (getattr(u, "tilted", False) or u.__dict__.get("recover") is not None):
+                continue                    # (e25b, F15) a hung robot's tilt recovery moves it, never an identity drive
             h = self.heading(u)
             fr = u.__dict__.get("front_now")
             hd_ = math.radians(min(60.0, max(RESCUE_WIGGLE_DEG, 2.0 * self.head_sd(u))))
@@ -2721,13 +2800,19 @@ class Controller:
             for rev in (False, True):
                 sg = -1.0 if rev else 1.0
                 ux, uy = sg * math.cos(math.radians(h)), sg * math.sin(math.radians(h))
+                if self.id_drive_refused(u, rev):
+                    continue                # (e25b, F15) this very drive was refused for tilt here: not sent again
                 room = 1e9
                 # the other robot, by its OWN front sensor: something right ahead (within the pair's distance) is the
                 # robot it touches, so backward is away from it. Forward: only where every sighting's body is out of
                 # the drive's cone, and no further than its front sensor reads free
                 ahead = fr is not None and fr < dmin
                 for s_ in S:
-                    room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
+                    if ID_DRIVE_CONE:
+                        room = min(room, self.cone_room(u, s_, h + (180.0 if rev else 0.0), hd_, noise) - HALF -
+                                   noise - SR.stop_cm(3.0))
+                    else:
+                        room = min(room, self.ray_room(s_, ux, uy) - HALF - noise - SR.stop_cm(3.0))
                     if rev and ahead:
                         continue
                     # (forward is never allowed on the front sensor alone: it reads a narrow cone, and a robot beside
@@ -2790,6 +2875,40 @@ class Controller:
                            "s" if len(U) > 2 else "", "" if len(U) > 2 else "s", u.name))
         return "p: %s drives straight %s %.1f cm so the camera sees which sighting it is" % (
             u.name, "backward" if rev else "forward", L)
+
+    ID_CONE_STEPS = 8        # the cone is checked every (its half-angle / 8): at 60 deg, every 7.5 deg. Derived from the
+                             # body: a 7.5 deg miss moves a 7 cm drive's end by 0.9 cm, under the camera's noise. DOE: no
+
+    def cone_room(self, u, s_, h, hd, noise):
+        """(e25b, the audit of e25: F15) How far u could drive straight from the sighting s_ before the board's edge,
+        over EVERY heading it may really have: its believed heading h +- its heading doubt hd (radians). When s_ lies
+        outside u's own error shape (u can only stand there if a hand moved it, and a hand turns a robot too: the
+        carried robot set down facing the edge believed 58 deg, truly 180), its heading there is unknown: every
+        direction counts. Derived; DOE: no."""
+        if u.own is not None:
+            dx, dy = s_[0] - u.own[1], s_[1] - u.own[2]
+            dd = math.hypot(dx, dy)
+            reach = (u.shape.support(dx / dd, dy / dd) if dd > 1e-6 else u.shape.extent()) if SHAPE else self.unc(u)
+            if dd > reach + noise:
+                return edge_dist(self.rect, *s_)            # its heading there is unknown: the nearest edge any way
+        n = self.ID_CONE_STEPS
+        best = 1e9
+        for k in range(-n, n + 1):
+            a = math.radians(h) + hd * k / n
+            best = min(best, self.ray_room(s_, math.cos(a), math.sin(a)))
+        return best
+
+    def id_drive_refused(self, u, rev):
+        """(e25b, F15) Was this identity drive (u, forward / backward) refused by u's firmware for tilt, from where its
+        own pose stands now (within one drive's length and the wiggle's angle)? Then it is a failed try, never re-sent:
+        on 4 Dec's firmware a hung robot refuses every forward drive, and e25 re-sent the same 7 cm every 6 s."""
+        if not ID_DRIVE_REFUSED or u.own is None:
+            return False
+        for (rv, x, y, h, L) in u.__dict__.get("id_refused_drives", []):
+            if rv == rev and math.hypot(u.own[1] - x, u.own[2] - y) <= L + ID_MOVE_CM and \
+                    abs(wrap180(u.own[3] - h)) <= RESCUE_WIGGLE_DEG:
+                return True
+        return False
 
     def ray_room(self, p, ux, uy):
         """How far a point at p can go along (ux, uy) before the board's edge (cm)."""
@@ -3501,6 +3620,8 @@ class Controller:
         r.boot_pose = None
         p = (r.cam[1], r.cam[2]) if (r.cam is not None and self.fresh(r) and r.lost is None) else bp["p"]
         self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (p[0], p[1], bp["h"], max(1.0, self.unc(r)), 90.0))
+        if self.refused_now(r):
+            return                              # (e25b, F3) refused onto another body: its identity is proven first
         r.fpose_t = self.t
         if r.own is not None:
             r.own = (r.own[0], p[0], p[1], bp["h"]) + tuple(r.own[4:])
@@ -3614,6 +3735,8 @@ class Controller:
             r.corr_unconf = None
             self.drift_add(r, d, travel, "camera correction (%s)" % how)
         self.send_fpose(r, t, x, y, None, 1.0, 3.0, "correction")
+        if self.refused_now(r):
+            return None                         # (e25b, F3) refused onto another body: nothing here changes
         if r.own is not None:                   # its own track from now on is in the new frame: shift the history
             q = self.projected(r, t, x, y, None) or (x, y, None)
             dx, dy = q[0] - r.own[1], q[1] - r.own[2]
@@ -6066,6 +6189,8 @@ class Controller:
                    "from the camera" % ev.get("d_cm", 0.0))
         h = self.heading(r)
         self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (ev["x"], ev["y"], h, 1.0, 5.0))
+        if self.refused_now(r):
+            return                              # (e25b, F3) refused onto another body: its filter is not reset there
         r.fpose_t = self.t
         if r.fp is not None and r.fp.started:
             r.fp.reset(self.t, ev["x"], ev["y"], None, 1.0)
@@ -6272,6 +6397,22 @@ class Controller:
             self.drive_ratio(r, mv)                     # (e18, 6) camera against its own wheels on a straight drive
         if str(mv["kind"]).startswith("recover"):
             self.recover_result(r, mv, state, info)
+        if ID_DRIVE_REFUSED and mv["kind"] == "rescue pair part" and state != "done" and "tilt" in info:
+            # (e25b, F15) the identity drive was refused (or stopped) for tilt: a failed try, remembered where its own
+            # pose stood, never sent again from there; the pair job is over now (nothing moved for the camera to see)
+            q = r.__dict__.setdefault("id_refused_drives", [])
+            q.append((bool(mv.get("rev")), mv["p0"][0], mv["p0"][1], mv["h0"], float(mv.get("L") or 0.0)))
+            del q[:-6]
+            self.counts["id_drive_refused_tilt"] = self.counts.get("id_drive_refused_tilt", 0) + 1
+            self.log("identity", dict(t=round(self.t, 2), robot=r.name, what="identity drive refused for tilt",
+                                      why="%s: a failed try, not sent again from here; its tilt recovery goes first" %
+                                      info[:80]))
+            if self.pair_job is not None and self.pair_job.get("mover") == r.name:
+                for n_ in self.pair_job.get("names", []):
+                    o_ = self.R.get(n_)
+                    if o_ is not None:
+                        o_.id_hold_until = self.t          # the others need not stand for a drive that did not happen
+                self.pair_job = None
         if state != "done":
             if "virtual border" in info:
                 self.border_fire(r, info)
@@ -7045,9 +7186,10 @@ class Controller:
             if heard and fresh and r.own is not None and pf is not None and pf.disagree_cm > SR.SURE_TOL_CM and \
                     t >= hd["check"]:
                 hd["check"] = t + 5.0
-                self.out(r, "fpose %.2f %.2f %.2f 1.0 3.0" % (r.cam[1], r.cam[2], self.heading(r)))
-                self.event(r, "held", "heard again; its own pose %.1f cm off the camera's: re-seeded from the camera"
-                           % pf.disagree_cm)
+                if self.out(r, "fpose %.2f %.2f %.2f 1.0 3.0" % (r.cam[1], r.cam[2], self.heading(r))) or \
+                        not POSE_REFUSAL_HONOURED:
+                    self.event(r, "held", "heard again; its own pose %.1f cm off the camera's: re-seeded from the "
+                               "camera" % pf.disagree_cm)
             elif t >= hd["check"]:
                 hd["check"] = t + SR.CHECK_EVERY_S
                 hd["n"] += 1
@@ -7112,6 +7254,8 @@ class Controller:
         snapped, raw, moved = res
         h = wrap180(mv["cam0"][2] + raw)
         self.out(r, "fpose %.2f %.2f %.2f 1.0 3.0" % (r.cam[1], r.cam[2], h))
+        if self.refused_now(r):
+            return                              # (e25b, F3) refused onto another body: its own pose is not overwritten
         r.own = (self.t, r.cam[1], r.cam[2], h) + tuple((r.own or (0, 0, 0, 0, "idle", 0))[4:])
         if r.held is not None:
             r.held["heading_ok"] = True
@@ -8851,6 +8995,10 @@ class Controller:
                     not self.start_check(r):
                 pass                                   # (e10, run 2 incident d) put down over or at an edge: held
                                                        # (before anything else, the unsure-near-an-edge step too)
+            elif TILT_FIRST and r.mode == "idle" and t >= r.busy_until and self.pos(r) is not None and not r.silent \
+                    and getattr(r, "tilted", False) and self.tilt_recovery:
+                self.start_move(r)                     # (e25b, F15) hung: its tilt recovery before any rescue or identity
+                                                       # rung, lost or not (start_move -> recover_step)
             elif r.mode == "idle" and t < r.__dict__.get("id_hold_until", -1e9):
                 pass                                   # (e18) standing while the layer watches its identity move
             elif r.mode == "idle" and t < (r.__dict__.get("search_hold_until") or -1e9):
@@ -9115,6 +9263,8 @@ class Controller:
         r.id_unproven = None
         self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, h, max(1.0, sig), 3.0 if ans.get("heading") is not None
                                                         else 10.0))
+        if self.refused_now(r):
+            return                              # (e25b, F3) a click on another robot's body: refused, said
         if r.own is not None:
             r.own = (r.own[0], x, y, h) + tuple(r.own[4:])
         if r.lost is not None:

@@ -29,12 +29,20 @@ list; DOE: no, they are what Nick accepts on the board):
                     and doubt never reach past the board's diagonal; each found robot keeps driving (10 % or more);
                     the lost one never stands longer than 120 s.
   slow_pi           the 4 Dec Pi: the planner's pass 1.34 s (median) to 4.15 s (95 %), fixes 1-2 s late, the old
-                    firmware's filter. Pass: under 5 % of moves cut by the robots' watchdog.
+                    firmware's filter. Pass: under 5 % of moves cut by the robots' watchdog, no body contact, no fall.
   bright_*          brightness cases live in tools/fleet/tests/test_e25_lighting.py (pictures, not this simulator).
   roam              a plain home free roam (the 4 h stand-in, --hours).
+  carry_edge        (e25b) a robot carried and put down 12 cm from an edge, facing it (the audit's F15). Pass: its
+                    longest hang under 20 s, named in under 120 s, no pose set onto another body, no fall.
 
 Version / changelog:
   e25-cases-2026-12-04a  first version.
+  e25-cases-2026-12-04b  every pose set checked against the truth (pose_set_wrong_n).
+  e25-cases-2026-12-05e25b  (the audit of e25) carry_edge: the carried robot put down 12 cm from the x = 0 edge facing
+                 it (F15; pass: its longest hang under 20 s, named in 120 s, no pose set onto another body, no fall);
+                 hand moves turn the robot (carried: any heading, slid: +-20 deg; MIRLT_SIM_HAND_TURN=0: never turned,
+                 F12); slow_pi's pass mark also needs 0 body contacts and 0 falls (F5); the tip cases now start with
+                 half a second of hung RAW rows and a hung body moves outward too (freeroam_fastsim e25b, F1 / F11).
 """
 import argparse
 import json
@@ -45,7 +53,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e25-cases-2026-12-04b"   # b: every pose set checked against the truth (pose_set_wrong_n): the hand-move pass mark; a: first
+VERSION = "e25-cases-2026-12-05e25b"   # e25b (the audit of e25): carry_edge (F15), hand moves turn the robot (MIRLT_SIM_HAND_TURN, F12), slow_pi's pass mark counts body contacts and falls (F5), hang_spells. Before: "e25-cases-2026-12-04b"   # b: every pose set checked against the truth (pose_set_wrong_n): the hand-move pass mark; a: first
 
 TIP_DEGS = (6.5, 9.5, 11.5)
 TIP_ENDS = ("nose", "tail", "corner")
@@ -55,11 +63,13 @@ RISK_TURN_CM = 6.72 + 1.0   # a turn on the spot started with its middle this ne
                             # come within 1 cm of the edge. The 1 cm is CHOSEN (the camera's noise); DOE: no (a pass mark)
 CLS = ("driving", "turning", "self-rescue", "held", "idle", "fallen")
 PASS = dict(tip_level_s=20.0, named_s=120.0, found_s=120.0, cut_pct=5.0, drive_pct=10.0, stand_s=120.0)   # CHOSEN
+HAND_TURN = os.environ.get("MIRLT_SIM_HAND_TURN", "1") != "0"   # (e25b) hand moves turn the robot; 0: e25 (never turned)
 
 
 def case_names():
     out = ["tip_%s_%s" % (e, d) for e in TIP_ENDS for d in TIP_DEGS]
-    return out + ["pair_touch", "carried", "slid", "pair_hand", "corner_noroom", "lost_long", "slow_pi", "roam"]
+    return out + ["pair_touch", "carried", "slid", "pair_hand", "corner_noroom", "lost_long", "slow_pi", "roam",
+                  "carry_edge"]
 
 
 def spec(case, seed):
@@ -85,6 +95,11 @@ def spec(case, seed):
             d["hand_t"] = 60.0
     elif case in ("carried", "slid"):
         d.update(hours=0.1, post=case, t_ev=90.0, focus="Left" if case == "carried" else "Right")
+    elif case == "carry_edge":
+        # (e25b, the audit of e25: F15) the carried robot put down 12 cm from the x = 0 edge FACING it (a hand turns
+        # what it carries): on e25 + firmware 2026-11-05d seed 1 its identity drive went forward over the edge and it
+        # hung for the rest of the run (248 s), the same drive re-sent every 6 s
+        d.update(hours=0.1, post="carry_edge", t_ev=90.0, focus="Left")
     elif case == "corner_noroom":
         y = 38.0 + 6.0 * (seed % 4)
         # as Center at 06:39:58: truly 6.0 cm from the edge (a 20 deg turn puts a corner over: its corners reach
@@ -256,9 +271,12 @@ def sample(s):
             rs = next((q for q in ((x + 13.6 + 13.0, y - 5.0), (x + 13.6, y - 14.0), (x + 13.6, y + 14.0))
                        if s.FC.edge_dist(s.board, *q) >= 15.0 and math.hypot(q[0] - Cn.x, q[1] - Cn.y) >= 30.0 and
                        math.hypot(q[0] - lc[0], q[1] - lc[1]) >= 30.0), (x + 13.6 + 13.0, y - 5.0))
-            s.hand = [("Left", sp["hand_t"], lc[0], lc[1], None, "carry"), ("Right", sp["hand_t"], rs[0], rs[1], None,
+            hrng = random.Random(s.seed * 41 + 3)
+            th_l = (L.th + hrng.uniform(-180.0, 180.0)) % 360.0 if HAND_TURN else None     # (e25b, F12) turned too
+            th_r = (Rr.th + hrng.uniform(-20.0, 20.0)) % 360.0 if HAND_TURN else None
+            s.hand = [("Left", sp["hand_t"], lc[0], lc[1], th_l, "carry"), ("Right", sp["hand_t"], rs[0], rs[1], th_r,
                                                                              "slide")]
-    if sp.get("post") in ("carried", "slid") and "hand" not in m["ev"] and s.t >= sp["t_ev"]:
+    if sp.get("post") in ("carried", "slid", "carry_edge") and "hand" not in m["ev"] and s.t >= sp["t_ev"]:
         n = sp["focus"]
         b = s.bots[n]
         rng = random.Random(s.seed * 31 + 7)
@@ -269,8 +287,15 @@ def sample(s):
             if FC.edge_dist(s.board, *q) >= 22.0 and all(math.hypot(q[0] - o.x, q[1] - o.y) >= 30.0 for o in
                                                          s.bots.values() if o is not b):
                 break
+        th = None
+        if HAND_TURN:
+            # (e25b, the audit's F12) a hand turns what it moves: a carried robot is put down at any heading, a slid one
+            # turns a little (CHOSEN: +-20 deg; DOE: no, a test spread, not a setting)
+            th = (b.th + (rng.uniform(-180.0, 180.0) if sp["post"] == "carried" else rng.uniform(-20.0, 20.0))) % 360.0
+        if sp["post"] == "carry_edge":
+            q, th = (12.0, min(100.0, max(22.0, b.y))), 180.0      # 12 cm from the x = 0 edge, facing it (the audit's)
         m["ev"]["hand"] = s.t
-        s.hand = [(n, s.t + 2 * s.F.DT, q[0], q[1], None, "carry" if sp["post"] == "carried" else "slide")]
+        s.hand = [(n, s.t + 2 * s.F.DT, q[0], q[1], th, "carry" if sp["post"] != "slid" else "slide")]
         # a carried robot's wheels stand (a person holds it): its move ends
         b.q, b.cur, b.state, b.coast, b.v = [], None, "idle", None, 0.0
         m["p_ev"] = {n: q}
@@ -353,6 +378,23 @@ def watch_tick(s):
     pass
 
 
+def hang_spells(s, n):
+    """(e25b) How long each of robot n's hangs lasted (s), from the simulator's hung / level log; a hang still on at the
+    run's end lasts to the end."""
+    out, t0 = [], None
+    for e in getattr(s, "e25log", []):
+        if e.get("robot") != n:
+            continue
+        if e.get("what") == "hung":
+            t0 = e["t"]
+        elif e.get("what") in ("level", "carry", "slide") and t0 is not None:     # a hand lifts it off too
+            out.append(round(e["t"] - t0, 1))
+            t0 = None
+    if t0 is not None:
+        out.append(round(s.t - t0, 1))
+    return out
+
+
 def result(s, summ, secs):
     m, c, sp = s.mon, s.ctrl, s.sp
     T = max(1e-6, s.t)
@@ -385,6 +427,17 @@ def result(s, summ, secs):
         rec = m.get("level_t")
         ok = rec is not None and rec <= PASS["tip_level_s"] and res["falls"] == 0
         why.append("level after %s s (pass: %.0f s), falls %d" % (rec, PASS["tip_level_s"], res["falls"]))
+    elif case == "carry_edge":
+        n = sp["focus"]
+        hs = hang_spells(s, n)
+        res["hang_spells"] = hs
+        res["longest_hang_s"] = max([h for h in hs] or [0.0])
+        rec = m["named_t"].get(n)
+        ok = res["longest_hang_s"] <= PASS["tip_level_s"] and res["falls"] == 0 and res["pose_set_wrong_n"] == 0 and \
+            rec is not None and rec <= PASS["named_s"]
+        why.append("%s's longest hang %.1f s (pass: %.0f s; hangs %s), named after %s s (pass: %.0f s), poses SET onto "
+                   "another body: %d, falls %d" % (n, res["longest_hang_s"], PASS["tip_level_s"], hs, rec,
+                                                    PASS["named_s"], res["pose_set_wrong_n"], res["falls"]))
     elif case in ("pair_touch", "pair_hand", "carried", "slid"):
         foc = sp["focus"] if isinstance(sp["focus"], tuple) else (sp["focus"],)
         ts = [m["named_t"].get(n) for n in foc]
@@ -417,9 +470,10 @@ def result(s, summ, secs):
     elif case == "slow_pi":
         pct = 100.0 * wd / max(1, moves)
         res["cut_pct"] = round(pct, 1)
-        ok = pct < PASS["cut_pct"]
-        why.append("%d of %d moves cut by the watchdog = %.1f %% (pass: under %.0f %%)" % (wd, moves, pct,
-                                                                                         PASS["cut_pct"]))
+        # (e25b, the audit's F5: contacts 0 before, 10 after on seed 2, still a PASS) body contacts count too
+        ok = pct < PASS["cut_pct"] and res["contacts"] == 0 and res["falls"] == 0
+        why.append("%d of %d moves cut by the watchdog = %.1f %% (pass: under %.0f %%), body contacts %d (%.0f s; pass: "
+                   "0), falls %d" % (wd, moves, pct, PASS["cut_pct"], res["contacts"], res["contact_s"], res["falls"]))
     else:
         ok = None
     res["pass"], res["why"], res["recover_s"] = ok, "; ".join(why), rec

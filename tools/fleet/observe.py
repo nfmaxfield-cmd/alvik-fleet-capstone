@@ -29,7 +29,7 @@ import json
 import math
 import os
 
-VERSION = "2026-11-12e19"   # e19 (audit 14): pick_cameras never takes the side camera (by its name) as the overhead. (audit H6): FailMemory.same(since=): a failure counts from a round's start, not for ever. Before: "2026-11-11e16"   # e16 (home 11 Nov 08:45, Nick: "it can still back up but it's not, it's just still"): track_back_target, a reverse along the robot's own recorded track (curved too: straight chords that stay on the track) as far as the edge rule needs, derived; moved_in_evidence (a held robot counts as moved in only on a lift / tilt or a sustained camera move beyond its own measured noise). Before: "2026-11-10a"   # 11-10a (e12): blind_cells (the spots learned blind, for the site's blind_areas.json). 11-07a (e08): tilt limits from safety_rules (re-picked from the 5 / 6 Nov logs), trip
+VERSION = "2026-12-05e25b"   # e25b (audit of e25, F8): tilt_param_commands (the tilt-recovery settings sent at every run start). Before: "2026-11-12e19"   # e19 (audit 14): pick_cameras never takes the side camera (by its name) as the overhead. (audit H6): FailMemory.same(since=): a failure counts from a round's start, not for ever. Before: "2026-11-11e16"   # e16 (home 11 Nov 08:45, Nick: "it can still back up but it's not, it's just still"): track_back_target, a reverse along the robot's own recorded track (curved too: straight chords that stay on the track) as far as the edge rule needs, derived; moved_in_evidence (a held robot counts as moved in only on a lift / tilt or a sustained camera move beyond its own measured noise). Before: "2026-11-10a"   # 11-10a (e12): blind_cells (the spots learned blind, for the site's blind_areas.json). 11-07a (e08): tilt limits from safety_rules (re-picked from the 5 / 6 Nov logs), trip
                           # keep-outs marked confirmed (the one keep-out rule)
 import sys as _sys
 if os.path.dirname(os.path.abspath(__file__)) not in _sys.path:
@@ -607,6 +607,20 @@ def safety_settings(safe_edge=3):
 
 def safety_commands(safe_edge=3):
     return ["set %s %g" % (k, v) for k, v in safety_settings(safe_edge).items()]
+
+
+def tilt_param_commands():
+    """(e25b, the audit of e25: F8) The robots' tilt-recovery settings, sent at every run start (free roam and missions):
+    `save` on the robot keeps only its five calibration names, so a `set tilt_pitch_sign` typed by hand is gone after a
+    power-off, a restart or a deep sleep. The Pi's safety group holds them instead: MIRLT_PITCH_SIGN (-1, from the
+    4 Dec data; the bench check settles it) and MIRLT_TILT_RECOVER (1: the drive away from the low end may run while
+    tilted; 0: only a backward drive, firmware 2026-11-05d's rule). Firmware older than 2026-12-04e25 answers "no
+    parameter called ..." and changes nothing. MIRLT_TILT_PARAMS_PUSH=0: not sent (e25)."""
+    import safety_group as SG
+    if not SG.flag("MIRLT_TILT_PARAMS_PUSH"):
+        return []
+    return ["set tilt_pitch_sign %g" % float(SG.value("MIRLT_PITCH_SIGN")),
+            "set tilt_recover %d" % (1 if SG.flag("MIRLT_TILT_RECOVER") else 0)]
 
 
 def site_safe_edge(site, default=3):

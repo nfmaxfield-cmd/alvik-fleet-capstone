@@ -46,7 +46,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+HANG_OUTWARD = os.environ.get("MIRLT_SIM_HANG_OUTWARD", "1") != "0"   # (e25b) a hung body moves outward too; 0: e25
+HANG_ROWS = os.environ.get("MIRLT_SIM_HANG_ROWS", "1") != "0"   # (e25b) a robot hung at the start has sent hung RAW rows
+VERSION = "fastsim-2026-12-05e25b"   # e25b (the audit of e25): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -944,6 +946,8 @@ class Sim:
         sg = -1.0 if s.get("rev") else 1.0
         if -le[0] * sg > 0.3:
             return True
+        if HANG_OUTWARD and le[0] * sg > 0.3:
+            return True             # (e25b, the audit's F11) a drive TOWARD its low end moves it too: further over, a fall
         # one wheel alone over the edge (low to one side): as the e08 / e19 model, a drive whose line works the wheel
         # still on the board (its end offset toward that side) pivots it back on
         over = [f for q, f in self.supports(b) if FC.edge_dist(self.board, *q) < 0.0]
@@ -1537,6 +1541,13 @@ class Sim:
                 if self.low_end(b) is not None:
                     b.hung, b.hung_t0 = True, self.t
                     self.stats["hangs"] += 1
+                    if HANG_ROWS:
+                        # (e25b, the audit's F1: the low-end drive was skipped at 0.05 s, "its own tilt reading is level
+                        # or older than 1 s", in every tip run) it hung while running, its level taken before: half a
+                        # second of its hung RAW rows reach the Pi before the run's first tick, as on 4 Dec
+                        rr, pp = self.tilt_rp(b)
+                        for k_ in range(5):
+                            c.on_raw(b.name, -0.5 + 0.1 * k_, rr + b.rng.gauss(0, 0.15), pp + b.rng.gauss(0, 0.15), 0.0)
             elif self.edge_physics and any(FC.edge_dist(self.board, *w) < 0.0 for w in self.wheels(b)):
                 b.hung = True
                 self.stats["hangs"] += 1
