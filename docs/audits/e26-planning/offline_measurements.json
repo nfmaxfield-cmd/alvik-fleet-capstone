@@ -1,0 +1,64 @@
+{
+ "_what": "Offline measurements of the e26 planning audit on the build container (Intel Xeon 2.1 GHz, 2 cores, Python 3.13); Pi figures in the report are these x5 (the repo's earlier factor, not measured on a Pi)",
+ "sim_tick_empty_record": {
+  "tick_med_ms": 0.62,
+  "tick_p95_ms": 1.36,
+  "tick_sum_s_per_900_sim_s": 20.6,
+  "linprog_calls_per_sim_s": 8.29,
+  "linprog_ms_each": 5.96,
+  "linprog_s_per_900_sim_s": 44.5,
+  "mannwhitneyu_calls_per_sim_s": 6.5,
+  "mannwhitneyu_s_per_900_sim_s": 4.89,
+  "source": "prof_prefill.py REPO 0.25 1 empty"
+ },
+ "sim_tick_filled_record": {
+  "tick_med_ms": 0.61,
+  "tick_p95_ms": 1.37,
+  "linprog_calls_per_sim_s": 8.29,
+  "linprog_ms_each": 6.0,
+  "source": "prof_prefill.py REPO 0.25 1 filled"
+ },
+ "dry_host_split": {
+  "wall_s": 209.2,
+  "roam_s": 180,
+  "main_thread_cpu_s": 24.9,
+  "loops": 3550,
+  "split_s": {
+   "drain": 7.97,
+   "fixes": 7.83,
+   "tick": 7.58,
+   "pictures": 0.01
+  },
+  "odo_refit_thread_s": 25.94,
+  "odo_refits": 599,
+  "loop_work_ms_p50": 10.7,
+  "loop_work_ms_p95": 31.5,
+  "loop_period_ms_mean": 49.7,
+  "source": "dry_split.py REPO OUT 0.05 (freeroam.py run --dry)"
+ },
+ "frame_threads": {
+  "none": {
+   "wall_s": 102.2,
+   "tick_med_ms": 0.63,
+   "tick_p95_ms": 1.52
+  },
+  "frames_25_and_29_fps_90KB": {
+   "wall_s": 107.7,
+   "tick_med_ms": 0.67,
+   "tick_p95_ms": 1.76,
+   "pictures_in": {
+    "overhead": 2767,
+    "side": 3210
+   }
+  },
+  "source": "gil_test.py with two mjpeg_server.py"
+ },
+ "fit_costs_ms": {
+  "linprog_qreg_n50": 1.95,
+  "linprog_qreg_n150": 3.4,
+  "linprog_qreg_n450": 13.66,
+  "mannwhitneyu_150v300": 0.351,
+  "source": "bench_fits.py"
+ },
+ "python_loop_3M_s": 0.15
+}
