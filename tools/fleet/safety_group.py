@@ -692,11 +692,13 @@ SWITCHES = [
      "A dropout or a late fix changes nothing while the robot's predicted 99 % error along its path, plus half its "
      "diagonal and its stopping distance, keeps clear of every edge (the safe blind distance). late_fix: e25b (slowed "
      "or stopped to wait for the camera)", "e26"),
-    ("MIRLT_ID_AUTHORITY", "one", "paths", "F",
+    ("MIRLT_ID_AUTHORITY", "paths", "one", "F",
      "Every pose set and every fix forwarded passes ONE identity gate: the name must be proven by the robot's own "
      "motion (each camera track against each robot's wheels), a light, a drive or a click; a hand move, a lift or a "
      "close pass resets the name to evidence. paths: e25b (each of nine correction paths trusted the tracking layer's "
-     "name; F3)", "e26"),
+     "name; F3). OFF by default (e26's own result): in the simulator's hand-move cases it named fewer robots in time "
+     "and its swap re-seeds made more pose sets onto another body (pair_hand old firmware: 2 / 8 pass, 20 wrong sets, "
+     "against e25b's 6 / 8 and 1); one = the authority, for the next build to fix", "e26"),
     ("MIRLT_HEADING_LEG_CHECK", "1", "0", "F",
      "After every turn the first centimetres of the next leg are checked against the camera's track (and the track is "
      "watched while driving); a heading that disagrees beyond its measured noise is re-set from the track, without "

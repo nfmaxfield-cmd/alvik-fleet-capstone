@@ -405,6 +405,16 @@ DRIFT_RECORD = SG.value("MIRLT_DRIFT_MODEL") == "record"          # (e26) drift 
 BLIND_PATH = SG.value("MIRLT_BLIND_PATH") == "path"               # (e26) the safe blind distance along the path
 HEADING_LEG = SG.flag("MIRLT_HEADING_LEG_CHECK")                  # (e26) heading re-set from the camera's track
 SMOOTH_CORRECT = SG.value("MIRLT_SMOOTH_CORRECT") == "blend"      # (e26) corrections spread, never a jump in the plan
+CREEP_RESERVED = SG.flag("MIRLT_CREEP_RESERVED")                   # (e26) creeps checked against reservations
+HORIZON = SG.value("MIRLT_PLANNER") == "horizon"                   # (e26) receding horizon: ~H_S committed ahead
+SPEED_RULE = SG.value("MIRLT_SPEED_RULE") == "accuracy"            # (e26) speed = min(curve, accuracy, edge stop)
+HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
+H_S = 3.0                # (e26) committed time kept ahead of every curve robot: the planning audit's H (over the 1.5 s
+                         # watchdog plus one slow pass). CHOSEN; DOE: yes (standing after a Pi stall against re-plan freedom)
+H_QMAX = 4               # (e26) pieces queued on the robot at most (firmware follow.h NQ holds more); CHOSEN, DOE: no
+V_ACC_CMS = 10.0         # (e26) the accuracy speed cap: the fastest speed whose cross-track and stop errors keep the
+                         # tracker's bound. CHOSEN (school legs ran 9 cm/s; the menu's bins reach 12); DOE: YES, the
+                         # "full speed" DOE (speed x surface x robot) sets it
 SMOOTH_STEP_CM = 1.0     # (e26) the planner's pose moves at most this much a tick toward a correction: the tracking audit's
                          # G7 mark. CHOSEN; DOE: yes (tau: cross-track error against jerk and edge approach)
 SMOOTH_GATE_CM = 6.0     # (e26) a correction larger than this is taken at once (a real jump, not noise): the camera's 99 %
@@ -4358,6 +4368,11 @@ class Controller:
                     continue
             elif any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
                 continue
+            elif CREEP_RESERVED and any(clearance(tr, o.traj, now=self.t) < REFLEX_CC for o in self.others(r)):
+                # (e26; 4 Dec 21:52: a creep touched a robot) checked against every other robot's reserved path at
+                # every sample time, not its end alone
+                self.counts["creep_reservation_refused"] = self.counts.get("creep_reservation_refused", 0) + 1
+                continue
             kind = "creep back" if back else "creep"
             mv = dict(kind=kind, cell=None, turn=turn, L=L, v=v, t0=self.t, p0=p, h0=h, h1=wrap180(h + turn),
                       end=tr.end, phase="turn", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None,
@@ -8162,6 +8177,8 @@ class Controller:
             free = self.rng.random() < FREE_SHARE
             for cell in self.cmenu.order(r.name, free=free):
                 k, L, v = self.cmenu.draw(cell)
+                if SPEED_RULE:
+                    v = self.speed_limit(r, x, y, h, k, L, v)      # (e26) never over the curve, accuracy, edge limits
                 ex, ey, eh = arc_at(x, y, h, k, L)
                 for side in self.sides(float(ex), float(ey), float(eh)):
                     tr = tr_for(k, L, v, side)
@@ -8200,6 +8217,43 @@ class Controller:
                         self.fallback(r, 2, "escape curve", "nothing else fits: a curve that only moves away")
                         return "escape", None, k, L, 4.0, side, tr
         return None
+
+    def speed_limit(self, r, x, y, h, k, L, v):
+        """(e26, MIRLT_SPEED_RULE) The piece's speed: the menu's, but never over the lowest of the curve's limit
+        (v_cap), the accuracy limit (V_ACC_CMS, a DOE) and the edge's stopping limit (the speed whose stopping distance,
+        half the diagonal and the robot's doubt fit the room to the edge at the piece's nearest point). Never under the
+        firmware's 2 cm/s floor (CREEP_V_MIN): where even that does not fit, the edge rule refuses the piece."""
+        n_ = max(2, int(L / 3.0))
+        xs, ys, _ = arc_at(x, y, h, k, np.linspace(0.0, L, n_))
+        d = float(np.min(edge_dist_v(self.rect, np.atleast_1d(xs), np.atleast_1d(ys))))
+        room = d - HALF - self.unc(r)
+        ve = 0.0
+        if room > 0:
+            a_, b_ = 1.0 / (2.0 * ACCEL), 0.05
+            ve = (-b_ + math.sqrt(b_ * b_ + 4.0 * a_ * room)) / (2.0 * a_)
+        lim = min(v_cap(k), V_ACC_CMS, ve)
+        if v > lim:
+            self.counts["speed_limited"] = self.counts.get("speed_limited", 0) + 1
+        return max(CREEP_V_MIN, min(v, lim))
+
+    def committed_s(self, r):
+        """(e26) Seconds of planned motion still on the robot: the rest of the running piece and the queued ones."""
+        mv = r.move
+        if mv is None:
+            return 0.0
+        v_ = max(0.5, mv["v"] * (r.scale if r.scale > 0 else 1.0))
+        done = (self.t - mv["t_drive"]) * v_ if mv.get("t_drive") is not None else 0.0
+        s_ = max(0.0, mv["L"] - done) / v_
+        return s_ + sum(q["L"] / max(0.5, q["v"]) for q in r.queue)
+
+    def plan_order(self):
+        """(e26, MIRLT_PLAN_ORDER) Lost, held and needs-a-hand robots first (the least able to dodge), then the robot
+        with the least time committed."""
+        rs = list(self.R.values())
+        if not HELD_FIRST:
+            return rs
+        return sorted(rs, key=lambda r: (0 if (r.lost is not None or getattr(r, "held", None)) else 1,
+                                         self.committed_s(r) if r.move is not None else 0.0))
 
     def send_piece(self, r, kind, cell, k, L, v, side, x, y, h, t0):
         sid = self.send_step(r, "fs %%d R %.2f %.2f %.2f %.5f %.2f %.2f -" % (x, y, h, k, L, v))
@@ -8599,6 +8653,8 @@ class Controller:
         else:
             t_end = self.t + 0.3 + mv["L"] / v_now
         t_end = max(t_end, self.t + 0.2)
+        if HORIZON:
+            t_end += sum(q["L"] / max(0.5, q["v"]) for q in r.queue)     # (e26) after every piece already queued
         last = r.queue[-1] if r.queue else mv
         x, y, h = last["end"][0], last["end"][1], last["h1"]
         res = self.pick_curve(r, x, y, h, t_end, mv["v"], loop_side=None)
@@ -9414,7 +9470,7 @@ class Controller:
         self.reflex()
         self.adj_watch()
         half = int(t * 2) != int((t - 0.05) * 2)
-        for r in self.R.values():
+        for r in self.plan_order():
             if r.__dict__.get("fpose_pending") is not None:
                 self.fpose_pending_watch(r)            # (e17, 1e) a re-seed waiting for the turn to end
             self.boot_watch(r)                         # (e19) after a restart: its pose sent, its heading checked
@@ -9528,9 +9584,11 @@ class Controller:
                 self.heading_leg_watch(r)              # (e26) its heading against the camera's track, while driving
             if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.silent:
                 self.queue_watch(r)                    # (e10, run 2 incident a, c) every tick: still on plan?
-            if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.queue and \
-                    not r.silent:
-                self.plan_next(r)                      # (11-05d) the next piece queued while this one runs
+            if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.silent and \
+                    (not r.queue or (HORIZON and len(r.queue) < H_QMAX and self.committed_s(r) < H_S and
+                                     r.move.get("t_drive") is not None)):
+                self.plan_next(r)                      # (11-05d) the next piece queued while this one runs; (e26) and
+                                                       # more, until H_S of motion is committed
             if r.mode not in ("gone",):
                 self.pump(r)
             if r.mode not in ("out", "gone", "start") and t - r.last_sent > HEARTBEAT_S and \
