@@ -55,12 +55,13 @@ Changelog
   2026-12-05e25b the audit of e25: MIRLT_TILT_FIRST, MIRLT_ID_DRIVE_CONE, MIRLT_ID_DRIVE_REFUSED (F15, a hand-moved
                  robot hung at an edge), MIRLT_TILT_RECOVER and MIRLT_TILT_PARAMS_PUSH (F8, the tilt settings sent at
                  every run start), MIRLT_POSE_SET_BODY_FIRST and MIRLT_POSE_REFUSAL_HONOURED (F3, pose sets onto
-                 another robot's body); MIRLT_PITCH_SIGN's words say it is sent to the robots too.
+                 another robot's body), MIRLT_HEADING_UNKNOWN_SAFE and MIRLT_BACKOUT_ON_BOARD (found while
+                 checking F15 with the stricter simulator); MIRLT_PITCH_SIGN's words say it is sent to the robots too.
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-05e25b"   # e25b: seven switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-05e25b"   # e25b: nine switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -164,6 +165,17 @@ SWITCHES = [
      "(audit of e25, F15) The identity drive's room to the edge is checked over every heading the robot may really have "
      "(its heading +- its heading doubt), and a sighting outside its error shape (only a hand could have put it there, "
      "and a hand turns it too) counts every direction. 0: e25 (along its believed heading only)", "e25b"),
+    ("MIRLT_HEADING_UNKNOWN_SAFE", "1", "0", "F",
+     "(e25b, the carried-and-turned robot at an edge: a creep turned on the spot 3.9 cm from the edge, then a recovery "
+     "drive on a heading 113 deg off took it over) Where a hand may have turned a robot (its pose corrected further than "
+     "a fix may correct it without proof, or a lost robot seen that far from its own pose), nothing near an edge is "
+     "driven on its heading: an identity drive or a creep only as far as the board allows in ANY direction, of the "
+     "recovery tries only the drive away from its low end (judged in its own frame); and no creep turns on the spot "
+     "where a corner can reach the edge. 0: e25", "e25b"),
+    ("MIRLT_BACKOUT_ON_BOARD", "1", "0", "F",
+     "(e25b, found with the stricter simulator: a reverse 'along its own track' was aimed 6.5 cm past the board's edge, "
+     "the track laid onto a pose that had been corrected) A reverse along its own track never ends nearer the edge "
+     "than it starts. 0: e16 (the farthest point of the track that the chord follows)", "e25b"),
     ("MIRLT_ID_DRIVE_REFUSED", "1", "0", "F",
      "(audit of e25, F15: the same 7 cm forward drive re-sent every 6 s to a hung robot) An identity drive the robot "
      "refused or stopped for tilt is a failed try: remembered where it stood and never sent again from there. 0: e25 "

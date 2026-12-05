@@ -372,6 +372,8 @@ PAIR_PART = SG.flag("MIRLT_PAIR_PART")             # (e25, D2) touching / ambigu
 TILT_FIRST = SG.flag("MIRLT_TILT_FIRST")           # a tilted robot takes its tilt recovery before any rescue / identity rung
 ID_DRIVE_CONE = SG.flag("MIRLT_ID_DRIVE_CONE")     # the identity drive's room over its whole heading-doubt cone
 ID_DRIVE_REFUSED = SG.flag("MIRLT_ID_DRIVE_REFUSED")   # a drive the firmware refused for tilt is a failed try, not re-sent
+HEADING_UNKNOWN_SAFE = SG.flag("MIRLT_HEADING_UNKNOWN_SAFE")   # (e25b) a heading a hand may have turned moves nothing near an edge on it
+BACKOUT_ON_BOARD = SG.flag("MIRLT_BACKOUT_ON_BOARD")   # (e25b) a reverse along its own track never ends nearer the edge
 POSE_BODY_FIRST = SG.flag("MIRLT_POSE_SET_BODY_FIRST")   # (e25b, F3) bodies checked before any proof, lost robots' too
 POSE_REFUSAL_HONOURED = SG.flag("MIRLT_POSE_REFUSAL_HONOURED")   # (e25b, F3) a refused pose set changes nothing here
 STRONG_PROOFS = ("identity light", "moved with its wheels", "a person's click", "wiggle", "out-and-back")   # (e25b) a
@@ -1076,7 +1078,8 @@ class Controller:
                 if math.hypot(x - q2[0], y - q2[1]) >= BODY:
                     continue
                 if lost_ and strong:
-                    wrong_beliefs.append((o, what))
+                    if all(o is not w_[0] for w_ in wrong_beliefs):
+                        wrong_beliefs.append((o, what))
                     continue
                 r.pose_refused_t = self.t
                 self.counts["pose_set_refused"] = self.counts.get("pose_set_refused", 0) + 1
@@ -2889,8 +2892,11 @@ class Controller:
             dx, dy = s_[0] - u.own[1], s_[1] - u.own[2]
             dd = math.hypot(dx, dy)
             reach = (u.shape.support(dx / dd, dy / dd) if dd > 1e-6 else u.shape.extent()) if SHAPE else self.unc(u)
-            if dd > reach + noise:
-                return edge_dist(self.rect, *s_)            # its heading there is unknown: the nearest edge any way
+            if dd > reach + noise or (HEADING_UNKNOWN_SAFE and u.lost is not None and dd > REACQUIRE_MAX_CM):
+                # its heading there is unknown: the nearest edge any way. (e25b) A lost robot seen further from its own
+                # pose than a fix may correct it without proof (REACQUIRE_MAX_CM) was moved by more than its wheels:
+                # carry_edge seed 4, whose shape had grown to 44 cm, drove its identity drives on a heading 121 deg off
+                return edge_dist(self.rect, *s_)
         n = self.ID_CONE_STEPS
         best = 1e9
         for k in range(-n, n + 1):
@@ -4072,6 +4078,17 @@ class Controller:
             back = abs(wrap180(b_ - (h + 180.0))) <= 60.0
             turn = 0.0 if back else wrap180(b_ - h)
             hd = wrap180(h + 180.0) if back else wrap180(h + turn)
+            if HEADING_UNKNOWN_SAFE and abs(turn) >= 3.0 and self.corner_can_reach(r):
+                # (e25b; carry_edge seed 4: a creep turned on the spot 3.9 cm from the edge, after its pose was
+                # corrected, and put a corner over) no turn on the spot where a corner can reach, as the ladder (fix 4)
+                self.counts["creep_turn_refused"] = self.counts.get("creep_turn_refused", 0) + 1
+                continue
+            if HEADING_UNKNOWN_SAFE and r.__dict__.get("head_unknown") is not None and \
+                    edge_dist(self.rect, *p) - L < HALF + SR.stop_cm(v) + 2.45 * (self.trust[r.name].cam_sd or 1.0):
+                # (e25b) its heading is unknown since a far correction: a creep only where the step in ANY direction
+                # keeps its body, its stop and the camera's noise on the board (as the heading-confirm crawl)
+                self.counts["creep_heading_unknown"] = self.counts.get("creep_heading_unknown", 0) + 1
+                continue
             tr = Traj.move(self.t + 0.2 + (turn_s(turn) if turn else 0.0), p, hd, 0.0, L, v, m0=self.margin0(r))
             if not self.creep_edge_ok(r, p, tr.end):
                 self.counts["creep_edge_refused"] = self.counts.get("creep_edge_refused", 0) + 1
@@ -5392,8 +5409,11 @@ class Controller:
             self.event(r, "no track to back out on", "its own track behind it is not recorded: it holds")
             return None
         need = self.end_need(r, BACK_V)
+        e_now = edge_dist(self.rect, *p)
         tgt = OB.track_back_target(tr_.pts, p, h, lambda q: edge_dist(self.rect, *q) >= need,
-                                   tol_cm=OB.TRAIL_TOL_CM + (r.bubble if r.lost else 0.0))
+                                   tol_cm=OB.TRAIL_TOL_CM + (r.bubble if r.lost else 0.0),
+                                   keep_fn=(lambda q: edge_dist(self.rect, *q) >= e_now - 0.5) if BACKOUT_ON_BOARD
+                                   else None)
         if tgt is None or tgt["L"] < 1.0:
             self.counts["track_back_none"] = self.counts.get("track_back_none", 0) + 1
             return None
@@ -6696,7 +6716,10 @@ class Controller:
         rc = r.recover or {}
         own = (r.own[1], r.own[2]) if r.own is not None else None
         cam = (r.cam[1], r.cam[2]) if (r.cam is not None and self.fresh(r) and r.lost is None) else None
-        if own is not None and cam is not None:
+        if own is not None and cam is not None and not (HEADING_UNKNOWN_SAFE and r.__dict__.get("head_unknown")
+                                                        is not None):
+            # ((e25b) with its heading unknown since a far correction both "ends nearer the edge" judgements rest on that
+            # heading: the tilt, read in its own frame, decides alone)
             outs = []
             for q in (own, cam):
                 qe = (q[0] + sg * L * math.cos(hr), q[1] + sg * L * math.sin(hr))
@@ -6810,6 +6833,12 @@ class Controller:
         if name == "low_end":
             ok_, why_ = self.recover_low_end(r, p, h, sc, since, fm)
             return True if ok_ else no(why_)
+        if HEADING_UNKNOWN_SAFE and r.__dict__.get("head_unknown") is not None:
+            # (e25b; carry_edge seed 4: a forward try on a heading 113 deg off after a hand turned it, the tilt stop
+            # raised, and it went over) its heading is unknown since a far correction: only the drive judged in its own
+            # frame (away from its low end) is tried; the others wait for its heading
+            return no("its heading is unknown since a correction (a hand may have turned it): only the drive away from "
+                      "its low end, judged in its own frame")
         if name.startswith("forward"):
             return self.recover_forward(r, name, p, h, sc, since, fm)
         if name.startswith("reverse"):

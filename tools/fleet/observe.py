@@ -29,7 +29,7 @@ import json
 import math
 import os
 
-VERSION = "2026-12-05e25b"   # e25b (audit of e25, F8): tilt_param_commands (the tilt-recovery settings sent at every run start). Before: "2026-11-12e19"   # e19 (audit 14): pick_cameras never takes the side camera (by its name) as the overhead. (audit H6): FailMemory.same(since=): a failure counts from a round's start, not for ever. Before: "2026-11-11e16"   # e16 (home 11 Nov 08:45, Nick: "it can still back up but it's not, it's just still"): track_back_target, a reverse along the robot's own recorded track (curved too: straight chords that stay on the track) as far as the edge rule needs, derived; moved_in_evidence (a held robot counts as moved in only on a lift / tilt or a sustained camera move beyond its own measured noise). Before: "2026-11-10a"   # 11-10a (e12): blind_cells (the spots learned blind, for the site's blind_areas.json). 11-07a (e08): tilt limits from safety_rules (re-picked from the 5 / 6 Nov logs), trip
+VERSION = "2026-12-05e25b"   # e25b (audit of e25, F8): tilt_param_commands (the tilt-recovery settings sent at every run start); track_back_target keep_fn (a reverse along its own track never ends nearer the edge). Before: "2026-11-12e19"   # e19 (audit 14): pick_cameras never takes the side camera (by its name) as the overhead. (audit H6): FailMemory.same(since=): a failure counts from a round's start, not for ever. Before: "2026-11-11e16"   # e16 (home 11 Nov 08:45, Nick: "it can still back up but it's not, it's just still"): track_back_target, a reverse along the robot's own recorded track (curved too: straight chords that stay on the track) as far as the edge rule needs, derived; moved_in_evidence (a held robot counts as moved in only on a lift / tilt or a sustained camera move beyond its own measured noise). Before: "2026-11-10a"   # 11-10a (e12): blind_cells (the spots learned blind, for the site's blind_areas.json). 11-07a (e08): tilt limits from safety_rules (re-picked from the 5 / 6 Nov logs), trip
                           # keep-outs marked confirmed (the one keep-out rule)
 import sys as _sys
 if os.path.dirname(os.path.abspath(__file__)) not in _sys.path:
@@ -928,7 +928,7 @@ def _seg_dist(p, a, b):
     return math.hypot(p[0] - (ax + t * dx), p[1] - (ay + t * dy))
 
 
-def track_back_target(trail_pts, pos, heading, clear_fn, tol_cm=None, tol_deg=None):
+def track_back_target(trail_pts, pos, heading, clear_fn, tol_cm=None, tol_deg=None, keep_fn=None):
     """(e16, item 7; Nick 11 Nov 08:45) A robot stopped at an edge came in over ground it has just driven: reversing
     back along its own last cm of track is reversing over positions it has proven are table. trail_pts: its recorded
     poses (its own odometry, oldest first: Trail.pts); pos, heading: where it is now (the run's position, the heading
@@ -937,7 +937,9 @@ def track_back_target(trail_pts, pos, heading, clear_fn, tol_cm=None, tol_deg=No
     reverse goes to the FIRST track point that is clear (the distance is derived from the edge rule, never picked), as
     one straight chord that stays within tol_cm of the track and runs straight back along the heading (tol_deg: the
     firmware's reverse is a straight drive, no turn at the edge). A curved track gives a shorter chord: the caller
-    repeats from where that ends. Returns dict(L, end, arc_cm, cleared, words) or None (no track behind it)."""
+    repeats from where that ends. keep_fn((x, y)) (e25b): False where the chord may not end (the walk stops there; a
+    track laid onto a wrong pose once led a reverse off the board, carry_edge seed 4). Returns dict(L, end, arc_cm,
+    cleared, words) or None (no track behind it)."""
     tol_cm = TRAIL_TOL_CM if tol_cm is None else tol_cm
     tol_deg = TRAIL_TOL_DEG if tol_deg is None else tol_deg
     if not trail_pts or len(trail_pts) < 2 or pos is None:
@@ -964,6 +966,8 @@ def track_back_target(trail_pts, pos, heading, clear_fn, tol_cm=None, tol_deg=No
                 ok = False
                 break
         if not ok:
+            break
+        if keep_fn is not None and not keep_fn(q):
             break
         best = dict(L=round(L, 2), end=(q[0], q[1]), arc_cm=round(arc, 2), cleared=bool(clear_fn(q)), k=k)
         if best["cleared"]:
