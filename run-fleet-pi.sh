@@ -515,6 +515,8 @@ case "$WHAT" in
   freeroam-run)     # (inside the tmux session freeroam)
     H="${1:-4}"; shift || true
     if [ "$DRY" = 1 ]; then
+      # (e26) the Pi monitor beside a dry run too: the planner loop's pass on the Pi itself (Nick's e26 step a)
+      [ "${MIRLT_PI_MONITOR:-1}" != 0 ] && { setsid nice -n 10 python3 tools/pi/pi_monitor.py watch --newest 'logs/*-freeroam-dryrun' --pid $$ > /dev/null 2>&1 < /dev/null & }
       python3 tools/fleet/freeroam.py run --dry --hours "$H" "$@" ${FREEROAM_DRY_ARGS:-}
     else
       PIN=""; PIN="$(plan_pin)"
