@@ -705,7 +705,7 @@ SWITCHES = [
      "stopping (a 25 deg gyro jump, N3's 100 deg). OFF by default (e26's own result): in the simulator it caught a 25 deg "
      "jump after 12-62 cm, not the 10 cm mark, and once re-set a correct heading 130 deg wrong; 1: on, for the next "
      "build to fix", "e26"),
-    ("MIRLT_SMOOTH_CORRECT", "blend", "jump", "F",
+    ("MIRLT_SMOOTH_CORRECT", "jump", "blend", "F",
      "A correction the robot needs is spread over the next moments (the planner's pose moves at most 1 cm a tick, the "
      "plan re-joins from the corrected pose); never a hold. jump: e25b (set at once)", "e26"),
     ("MIRLT_PLANNER", "horizon", "menu", "F",

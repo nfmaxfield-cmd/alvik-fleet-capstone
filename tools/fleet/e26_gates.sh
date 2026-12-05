@@ -1,7 +1,7 @@
 #!/bin/bash
 # e26 gate runs (simulator only), one at a time, resumable: a run whose JSON exists is skipped.
 #   tools/fleet/e26_gates.sh OUT BEFORE_CODE        (BEFORE_CODE: e25b's tools/fleet, e.g. a git worktree of 8d78abb)
-# Changelog: e26-gates-2026-12-05a first version.
+# Changelog: e26-gates-2026-12-05a first version. b: the regression lines name their firmware.
 OUT=${1:-logs/e26/gates}; BEF=${2:-/tmp/e26/e25b/tools/fleet}
 cd "$(dirname "$0")/../.."
 P=python3
@@ -20,10 +20,10 @@ for sd in 1 2 3 4 5 6 7 8 9 10; do for c in yaw25 hdg100; do night g8before $c $
 cases after-old 2026-11-05d pair_hand,carry_edge 1-8
 cases after-new 2026-12-04e25 pair_hand,carry_edge 1-8
 cases before-new 2026-12-04e25 pair_hand,carry_edge 1-8 --code $BEF
-cases after-old tip_nose_11.5,tip_tail_11.5,tip_corner_11.5,slow_pi 1-4
-cases before-old slow_pi 1-4 --code $BEF
-cases after-old pair_touch,carried,slid,corner_noroom 1-3
-cases after-new pair_touch,carried,slid,corner_noroom 1-3
-cases after-old lost_long,roam 1
-cases after-new roam 1
+cases after-old 2026-11-05d tip_nose_11.5,tip_tail_11.5,tip_corner_11.5,slow_pi 1-4
+cases before-old 2026-11-05d slow_pi 1-4 --code $BEF
+cases after-old 2026-11-05d pair_touch,carried,slid,corner_noroom 1-3
+cases after-new 2026-12-04e25 pair_touch,carried,slid,corner_noroom 1-3
+cases after-old 2026-11-05d lost_long,roam 1
+cases after-new 2026-12-04e25 roam 1
 echo done > "$OUT/DONE"
