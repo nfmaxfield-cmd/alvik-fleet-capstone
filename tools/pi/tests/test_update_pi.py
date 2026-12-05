@@ -57,7 +57,9 @@ def test_the_launcher_answers_a_mistyped_command_in_a_few_lines():
     r = subprocess.run(["bash", os.path.join(REPO, "run-fleet-pi.sh"), "mcstop"], capture_output=True, text=True, env=env)
     assert r.returncode == 1 and "Did you mean mc-stop?" in r.stdout and len(r.stdout.splitlines()) <= 16
     r = subprocess.run(["bash", os.path.join(REPO, "run-fleet-pi.sh"), "help"], capture_output=True, text=True, env=env)
-    assert r.returncode == 0 and len(r.stdout.splitlines()) == 12 and "update" in r.stdout and "stopall" in r.stdout
+    # (e25b) 14 lines since 1bc6c72 (4 Dec) put the two ground-truth commands (tape100, umbmark) in the short help
+    assert r.returncode == 0 and len(r.stdout.splitlines()) == 14 and "update" in r.stdout and "stopall" in r.stdout \
+        and "tape100" in r.stdout and "umbmark" in r.stdout
     r = subprocess.run(["bash", os.path.join(REPO, "run-fleet-pi.sh"), "stop"], capture_output=True, text=True, env=env,
                        stdin=subprocess.DEVNULL)
     assert "It does NOT stop the robots" in r.stdout and "stopall" in r.stdout and "Nothing was stopped." in r.stdout
