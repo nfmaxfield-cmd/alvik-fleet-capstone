@@ -52,8 +52,19 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261204-060211-freeroam | none (no cover) | 79.9 / 82.3 | 103 | 100 / 0 / 0 % | 25.0 / - / - | 0.09 | 0.28 |
 | 20261204-191242-freeroam | none (no cover) | 78.9 / 81.3 | 10 | 100 / 0 / 0 % | 25.0 / - / - | 0.09 | -0.08 |
 | 20261205-113832-freeroam | none (no cover) | 75.5 / 78.9 | 0 | 100 / 0 / 0 % | 20.0 / - / - | 13.74 | 0.20 |
+| 20261205-134837-freeroam | none (no cover) | 78.9 / 81.3 | 7 | 100 / 0 / 0 % | 18.5 / - / - | 9.94 | 0.05 |
 
 ## Readings (newest first)
+- **20261205-134837-freeroam (home free roam, 13:54-17:54, 4 h, three robots, home Pi with no cover, Pi code e26d
+  34528d0, robots on firmware 2026-12-04e25):** 78.9 C median, 81.3 C max, 7 minutes at 80 C or more, never throttled:
+  the same heat as the 4 Dec night (78.9 / 81.3 C). Heat did not decide this run: the planner's pass followed how many
+  robots were roaming (about 0.05 s with none, 0.1 s with one, 2.3 s with two, 3.4 s with three; pi_monitor.csv) at
+  the same temperature. "Pictures a second" (18.5) and "picture age" (9.9 s) are again the frame saver on core 0, not
+  tracking (bridge lag median 0.06 s). Report: delivered as text by the analysis of 5 Dec (scripts in
+  `home-2026-12-05-4h/`).
+  ![Pi temperature and camera speed, 5 Dec 4 h](heat/20261205-134837-freeroam.png)
+  The Pi's temperature and the pictures the frame saver handled each second over the session; data: the session's
+  cpu.csv and perf.csv.
 - **20261205-113832-freeroam (home free roam, 11:42-12:02, 20 min, two robots roaming (Center kept out), home Pi
   with no cover, Pi code e26 3f31a52, robots on firmware 2026-12-04e25):** 75.5 C median, 78.9 C max, never at 80 C,
   never throttled: the coolest home roam so far, in a shorter run with two robots. Heat did not decide it. The two
