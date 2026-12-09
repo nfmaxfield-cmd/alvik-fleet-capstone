@@ -3996,6 +3996,48 @@ class Controller:
                            win=float(req["win"]) + self.fix_delay(r), pts=[])
         return None
 
+    def settle_due(self, r):
+        """(e28, 2) Should r settle a belief-against-camera disagreement near an edge now? Standing (idle, no move), not
+        tilted or hung, not already proving or settling, a still pause since its last try, and its belief and the camera
+        apart (alt_spot) with either place within the edge rule's reach of a side (the band where the worse of the two
+        decides its moves)."""
+        if not EDGE_SETTLE or r.mode != "idle" or r.move is not None or getattr(r, "tilted", False) or \
+                r.__dict__.get("proof") is not None or r.silent or r.own is None:
+            return None
+        if self.t < r.__dict__.get("settle_next", -1e9):
+            return None
+        q = self.alt_spot(r)
+        p = self.pos(r)
+        if q is None or p is None:
+            return None
+        band = self.need_cm(r, None, True) + CREEP_MAX_CM + math.dist(p, q)
+        if min(edge_dist(self.rect, *p), edge_dist(self.rect, *q)) > band:
+            return None
+        return q
+
+    def settle_start(self, r, q):
+        """(e28, 2; Nick 9 Dec: 'settle it with a tiny test move: whichever estimate moved the way the robot actually did
+        wins') A short out-and-back along its own heading whose out leg goes further in (or along the side) at BOTH
+        places, its belief and the camera's spot (outback's inward rule over both spots; the edge rule bounds it); the
+        camera's sighting going out and back with it proves the camera right (proof_watch corrects its pose); a sighting
+        that stays put while it drives is not r (alt_reject: its belief wins). Its length: the camera's noise over three
+        pictures (as proof_start)."""
+        sg = self.trust[r.name].cam_sd or 1.0
+        L = max(2.0, 4.0 * sg * math.sqrt(2.0 / 3.0) / 0.75)
+        v = max(2.0, min(5.0, L / 1.5))
+        p = self.pos(r)
+        req = dict(kind="outback", L=L, v=v, spots=[tuple(p), tuple(q)], sig=sg, win=2.0 * L / v + 4.0, same_body=True)
+        r.settle_next = self.t + self.still_pause(r) + 5.0 * (1 + r.__dict__.get("settle_tries", 0))
+        r.settle_tries = r.__dict__.get("settle_tries", 0) + 1
+        ok = self.outback(r, "its belief %.1f, %.1f and the camera's %.1f, %.1f are %.0f cm apart near an edge: a test "
+                          "move settles which is right" % (p[0], p[1], q[0], q[1], math.dist(p, q)), req)
+        self.counts["settles_asked"] = self.counts.get("settles_asked", 0) + 1
+        if ok:
+            self.counts["settles"] = self.counts.get("settles", 0) + 1
+            r.proof = dict(t0=self.t, x=q[0], y=q[1], sig=sg, L=float(r.move.get("ob_L", L)) if r.move else L,
+                           win=float(req["win"]) + self.fix_delay(r), pts=[], settle=True)
+        return ok
+
     def proof_watch(self, r, t, x, y):
         pf = r.__dict__.get("proof")
         if pf is None:
@@ -4030,6 +4072,12 @@ class Controller:
             self.correct_from_camera(r, t, mx, my, None, self.t, "wiggle (named far, proven by its out-and-back)")
         else:
             self.counts["proofs_failed"] = self.counts.get("proofs_failed", 0) + 1
+            if pf.get("settle") and out_ok is False and mid and mid[len(mid) // 2] < 0.25 * pf["L"]:
+                # (e28, 2) its wheels drove out and back and that sighting did not move: it is not r; its belief wins
+                r.alt_reject = (pf["x"], pf["y"])
+                self.counts["settles_belief"] = self.counts.get("settles_belief", 0) + 1
+                self.event(r, "test move", "the camera's spot %.1f, %.1f stayed put while it drove out and back: not r; "
+                           "its own belief stands" % (pf["x"], pf["y"]))
             self.event(r, "proof unclear", "its named sighting did not go out and back with its drive (middle %.1f cm, "
                        "end %.1f cm, need %.1f): no correction" % (mid[len(mid) // 2] if mid else 0.0,
                                                                      end[len(end) // 2] if end else 0.0, thr))
@@ -5195,7 +5243,8 @@ class Controller:
         for sx, sy in spots:
             if not (OB_INWARD and sign and any(edge_dist(self.rect, a, b) - HALF - 0.5 < L for a, b in spots)):
                 room = min(room, edge_dist(self.rect, sx, sy) - HALF - 0.5)
-            for q in seen + [s_ for s_ in spots if s_ != (sx, sy)]:
+            # (e28, 2) a settle test's spots are two guesses of ONE body (its belief and the camera's): not each other's
+            for q in seen + ([s_ for s_ in spots if s_ != (sx, sy)] if not req.get("same_body") else []):
                 d = math.dist(q, (sx, sy))
                 if d > 0.5:
                     room = min(room, d - 2 * HALF - OB_GAP_CM)
@@ -5557,7 +5606,73 @@ class Controller:
         return SR.clearance_cm(self.unc(r) if unc is None else unc, speed, self.tracking, stops_here,
                                self.lead_tab.get(r.name))
 
-    def edge_ok(self, r, tr, speed=None, away=False, stops=True):
+    def alt_spot(self, r):
+        """(e28, 2) The camera's own idea of where r is when it differs from r's belief: a lost robot's seen spot
+        (seen_spot), else its last two named sightings (refused ones too: the identity guard refuses beyond 15 cm), each
+        moved on to now by its own motion since, agreeing with each other within the camera's noise, more than
+        REACQUIRE_CM from its belief. None when they agree, or when a settle test showed that spot is not r
+        (alt_reject, until the camera sees it somewhere else)."""
+        p = self.pos(r)
+        if p is None:
+            return None
+        if r.lost is not None:
+            q = self.seen_spot(r)
+        else:
+            h = [e for e in (r.__dict__.get("idh") or [])[-2:] if self.t - e[0] <= self.lost_after(r) +
+                 self.fix_delay(r) + 1.0]
+            if len(h) < 2:
+                return None
+            qs = [self.projected(r, e[0], e[1], e[2]) or (e[1], e[2]) for e in h]
+            sg = self.trust[r.name].cam_sd or 1.0
+            if math.dist(qs[0][:2], qs[1][:2]) > 2.45 * sg * math.sqrt(2.0) + 1.0:
+                return None
+            q = qs[1][:2]
+        if q is None or math.dist(q, p) <= REACQUIRE_CM:
+            return None
+        rj = r.__dict__.get("alt_reject")
+        if rj is not None:
+            if math.dist(q, rj) <= 2.45 * (self.trust[r.name].cam_sd or 1.0) * math.sqrt(2.0) + 1.0:
+                return None
+            r.alt_reject = None
+        return (float(q[0]), float(q[1]))
+
+    def edge_ok(self, r, tr, speed=None, away=False, stops=True, _alt=None):
+        """(e28, 2; 5 Dec: Center drove 30 cm blind to the side while its camera sighting was refused, Right drove on a
+        wrong own position, 15-24 cm apart: two of three hangs) With MIRLT_EDGE_WORSE, near an edge the move must pass
+        the edge rule at BOTH places: where r believes it is, and where the camera has it (alt_spot: the same path moved
+        there, with the camera's own doubt). Away from the edges (both places further than the rule's reach plus the
+        move) nothing changes."""
+        ok = self.edge_ok_one(r, tr, speed, away, stops)
+        if not ok or not EDGE_WORSE or self.edge_rule == "fixed":
+            return ok
+        q = self.alt_spot(r)
+        p = self.pos(r)
+        if q is None or p is None:
+            return ok
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        reach = float(np.max(np.hypot(tr.x - p[0], tr.y - p[1]))) if len(tr.x) else 0.0
+        near = self.need_cm(r, speed, True) + reach + math.hypot(dx, dy)
+        if min(edge_dist(self.rect, *p), edge_dist(self.rect, *q)) > near:
+            return ok
+        tr2 = Traj.__new__(Traj)
+        tr2.__dict__.update(tr.__dict__)
+        tr2.x, tr2.y = tr.x + dx, tr.y + dy
+        if getattr(tr, "loop_c", None) is not None:
+            tr2.loop_c = (tr.loop_c[0] + dx, tr.loop_c[1] + dy)
+        if getattr(tr, "end", None) is not None:
+            tr2.end = (tr.end[0] + dx, tr.end[1] + dy)
+        pc0 = r.pc
+        r.pc = (self.t, q)
+        try:
+            ok2 = self.edge_ok_one(r, tr2, speed, away, stops, alt=True)
+        finally:
+            r.pc = pc0
+        if not ok2:
+            self.counts["edge_worse_refused"] = self.counts.get("edge_worse_refused", 0) + 1
+            r.worse_t = self.t
+        return ok2
+
+    def edge_ok_one(self, r, tr, speed=None, away=False, stops=True, alt=False):
         """(e08, A2) Every sample of the move (turns on the spot: the body circle covers any heading; a curve's loop disc:
         its rim) keeps the derived clearance from every edge, the uncertainty growing with the plan's own execution
         margin (and the bubble when lost); the stop distance at its end (stops=False: a curve piece runs on into its
@@ -5570,14 +5685,14 @@ class Controller:
                     r.bubble if r.lost else 0.0):
                 return False
             return True
-        u0 = self.unc(r)
+        u0 = self.unc(r) if not alt else 2.45 * (self.trust[r.name].cam_sd or 1.0)   # (e28, 2) at the camera's spot
         p = self.pos(r)
         loop = getattr(tr, "loop_c", None) is not None
         xs, ys, ms = (tr.x[:-1], tr.y[:-1], tr.m[:-1]) if loop else (tr.x, tr.y, tr.m)
         grow = ms - (ms[0] if len(ms) else PLAN_M0)
         mar = []
         n = len(xs)
-        shp = SHAPE and r.lost is not None and not self.ekf_live(r)
+        shp = SHAPE and r.lost is not None and not self.ekf_live(r) and not alt
         if shp:
             # (e21, 1) lost: its error shape's reach toward each edge at every sample (the cone grown along this path),
             # not a circle of its largest reach
@@ -5631,7 +5746,7 @@ class Controller:
         else:
             # the shrink rule (observe.path_ok's, with the derived clearance): never worse, and ends better
             ok = all(m >= min(0.0, m0) - 0.5 for m in mar) and (mar[-1] >= 0 or mar[-1] > m0 + 0.5)
-        if not ok and self.blind_fallback(r, tr, xs, ys, mar, speed):
+        if not ok and not alt and self.blind_fallback(r, tr, xs, ys, mar, speed):
             ok = True                                   # (e18, 5) a blind leg its own record allows
         if not ok:
             self.counts["edge_refused"] = self.counts.get("edge_refused", 0) + 1
@@ -9840,6 +9955,10 @@ class Controller:
                 continue
             if r.__dict__.get("probe_active") is not None:
                 self.probe_over(r)                     # (e10, C2) every tick: the return before any other move
+            if EDGE_SETTLE and r.mode == "idle" and r.move is None:
+                q_ = self.settle_due(r)                # (e28, 2) belief and camera apart near an edge: a test move
+                if q_ is not None:
+                    self.settle_start(r, q_)
             plan_free = self.plan_slot(r)              # (e22, 6) planning paced by its measured cost; steering above
             pt0 = _tm.perf_counter() if plan_free else None     # and below always runs
             if half:

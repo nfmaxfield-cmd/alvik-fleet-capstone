@@ -152,3 +152,81 @@ def test_seen_spot_refused_beside_another_robot():
     le.idh = [(1.0 + 0.2 * k, 5.0, 90.0, None, None) for k in range(5)]
     c.t = 2.0
     assert c.seen_spot(le) is None
+
+
+# -- 2: the worse of belief and camera near an edge ---------------------------------------------------------------------
+def _wrong_own(c, name="Left", belief=(30.0, 60.0), cam=(10.0, 60.0), th=180.0):
+    """r believes it is at belief (its accepted fix and own pose there); the camera's last two sightings (refused: the
+    identity guard holds them back beyond 15 cm) put it at cam."""
+    r = c.R[name]
+    _own(c, name, 1.0, belief[0], belief[1], th)
+    c.on_fix(name, 1.0, belief[0], belief[1])
+    _own(c, name, 1.5, belief[0], belief[1], th)
+    r.idh = [(1.3, cam[0], cam[1], belief[0], belief[1]), (1.45, cam[0] + 0.2, cam[1], belief[0], belief[1])]
+    c.t = 1.5
+    return r
+
+
+def test_alt_spot_is_the_cameras_refused_sighting():
+    c, out, logs = _ctrl()
+    r = _wrong_own(c)
+    q = c.alt_spot(r)
+    assert q is not None and abs(q[0] - 10.2) < 0.5 and abs(q[1] - 60.0) < 0.5
+
+
+def test_a_move_toward_the_side_safe_by_belief_but_not_by_the_camera_is_refused(monkeypatch):
+    c, out, logs = _ctrl()
+    r = _wrong_own(c)
+    tr = FC.Traj.move(c.t, (30.0, 60.0), 180.0, 0.0, 12.0, 5.0)
+    assert c.edge_ok_one(r, tr, 5.0)                       # by its belief alone: fine (ends 18 cm from the side)
+    assert not c.edge_ok(r, tr, 5.0)                       # at the camera's spot it would end 2 cm OVER the side
+    assert c.counts.get("edge_worse_refused") == 1
+    tr_in = FC.Traj.move(c.t, (30.0, 60.0), 0.0, 0.0, 12.0, 5.0)
+    assert c.edge_ok(r, tr_in, 5.0)                        # inward: fine at both
+    monkeypatch.setattr(FC, "EDGE_WORSE", False)
+    assert c.edge_ok(r, tr, 5.0)                           # belief: e26d
+
+
+def test_far_from_every_edge_the_camera_spot_changes_nothing():
+    c, out, logs = _ctrl()
+    r = _wrong_own(c, belief=(60.0, 60.0), cam=(70.0, 60.0))
+    tr = FC.Traj.move(c.t, (60.0, 60.0), 0.0, 0.0, 10.0, 5.0)
+    assert c.edge_ok(r, tr, 5.0) and not c.counts.get("edge_worse_refused")
+
+
+def test_settle_test_move_near_an_edge_goes_inward_at_both_places():
+    c, out, logs = _ctrl()
+    r = _wrong_own(c, belief=(30.0, 60.0), cam=(10.0, 60.0), th=0.0)     # facing inward (+x)
+    q = c.settle_due(r)
+    assert q is not None
+    out.clear()
+    assert c.settle_start(r, q)
+    drives = [t_ for _, t_ in out if " D " in t_]
+    assert drives and r.move is not None and r.move["kind"] == "outback"   # out (sent), back (queued on the Pi)
+    a = drives[0].split()
+    x0, x1 = float(a[3]), float(a[5])
+    # the out leg goes inward (+x): further from x = 0 at its belief and at the camera's spot alike
+    assert x1 > x0
+    assert r.proof is not None and r.proof.get("settle")
+
+
+def test_settle_proof_that_does_not_move_with_it_rejects_the_camera_spot():
+    c, out, logs = _ctrl()
+    r = _wrong_own(c, belief=(30.0, 60.0), cam=(10.0, 60.0), th=0.0)
+    q = c.settle_due(r)
+    c.settle_start(r, q)
+    pf = r.proof
+    # its own pose goes out 3 cm and back; the camera's spot stays at (10, 60)
+    for k in range(40):
+        t = pf["t0"] + 0.1 * (k + 1)
+        dx = 3.0 * (1 - abs(1 - k / 20.0))
+        _own(c, "Left", t, 30.0 + dx, 60.0, 0.0)
+        r.proof = pf if r.__dict__.get("proof") is not None else None
+        if r.proof is None:
+            break
+        c.proof_watch(r, t, 10.0, 60.0)
+    c.t = pf["t0"] + pf["win"] + 1.0
+    if r.__dict__.get("proof") is not None:
+        c.proof_watch(r, c.t, 10.0, 60.0)
+    assert r.__dict__.get("alt_reject") is not None
+    assert c.alt_spot(r) is None
