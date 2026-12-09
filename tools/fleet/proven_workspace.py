@@ -28,7 +28,7 @@ import os
 
 import numpy as np
 
-VERSION = "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
+VERSION = "proven-workspace-2026-12-09e28"   # e28 (item 8, the usable-area audit's quick fixes): the grid lined up with the board (aligned_grid, MIRLT_GRID_ALIGN), saved drops fade after DROP_KEEP_RUNS runs (MIRLT_DROP_DECAY). Before: "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
                                             # only where the camera reads tags); field(raw=True) ignores the limit
 VERSION_A = "proven-workspace-2026-11-07a"
 
@@ -42,17 +42,51 @@ WORDS = {UNKNOWN: "unknown", SEEN: "seen by the camera", FELT: "felt by a robot"
          PROBE: "being probed (a robot's own edge sensors guard it)"}
 
 
+DROP_KEEP_RUNS = 3      # (e28, item 8) CHOSEN: a saved drop cell not felt again for this many runs is no longer used
+                        # (MIRLT_DROP_DECAY). DOE: no: the audit's side-line model (evidence with process noise) replaces
+                        # it; until then a short memory is the safe side of the 4 Dec phantom edges
+
+
+def _sg(name):
+    try:
+        import safety_group as SG_
+        return SG_.value(name)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def aligned_grid(board, cell=CELL_CM, grow=GROW_CM):
+    """(e28, item 8: the usable-area audit, 2c) A cell size near `cell` that puts a cell edge on all four sides of the
+    board (its width and height whole numbers of cells, as near as one size can), and the growth a whole number of such
+    cells: (cell, grow). The search is over 0.9-1.1 x cell in 0.0005 cm steps; the worst side is then within a few mm."""
+    W, H = float(board[2]) - float(board[0]), float(board[3]) - float(board[1])
+    best = None
+    c = 0.9 * cell
+    while c <= 1.1 * cell:
+        e = max(abs(W / c - round(W / c)), abs(H / c - round(H / c))) * c
+        if best is None or e < best[0] - 1e-12:
+            best = (e, c)
+        c += 0.0005
+    c = best[1]
+    return c, c * math.ceil(grow / c)
+
+
 class ProvenWorkspace(tuple):
     """A tuple (x0, y0, x1, y1): the outer limit (the typed board grown by GROW_CM), so code that reads a board rectangle
     still works; plus the grid. Use edge_dist() / dist_v() for the distance to the nearest cell that is not proven."""
 
     def __new__(cls, board, grow_cm=GROW_CM, cell_cm=CELL_CM):
         b = [float(v) for v in board]
+        if _sg("MIRLT_GRID_ALIGN") == "board" and cell_cm == CELL_CM and grow_cm == GROW_CM:
+            cell_cm, grow_cm = aligned_grid(b)          # (e28, item 8) a cell edge on every side of the board
         outer = (b[0] - grow_cm, b[1] - grow_cm, b[2] + grow_cm, b[3] + grow_cm)
         return super().__new__(cls, outer)
 
     def __init__(self, board, grow_cm=GROW_CM, cell_cm=CELL_CM):
         self.board = tuple(float(v) for v in board)      # the outline the camera's setup gives (a starting guess)
+        if _sg("MIRLT_GRID_ALIGN") == "board" and cell_cm == CELL_CM and grow_cm == GROW_CM:
+            cell_cm, grow_cm = aligned_grid(self.board)
+        self.drop_age = {}                               # (e28, item 8) saved drop cells: runs since last felt
         self.cell = float(cell_cm)
         self.nx = int(math.ceil((self[2] - self[0]) / self.cell))
         self.ny = int(math.ceil((self[3] - self[1]) / self.cell))
@@ -254,6 +288,7 @@ class ProvenWorkspace(tuple):
                 a = (px - lx) * ux + (py - ly) * uy
                 b = -(px - lx) * uy + (py - ly) * ux
                 if -0.5 * self.cell <= a <= depth_cm and abs(b) <= width_cm / 2.0:
+                    self.drop_age.pop((i, j), None)          # (e28, item 8) felt this run: its age is 0
                     if self.g[i, j] != DROP:
                         self.g[i, j] = DROP
                         k += 1
@@ -415,8 +450,10 @@ class ProvenWorkspace(tuple):
                     runs.append([cur, n])
                 cur, n = v, 1
         runs.append([cur, n])
+        # (e28, item 8) each drop cell's age in runs (0: felt this run; a merged one keeps its age + 1)
+        ages = [[int(i), int(j), int(self.drop_age.get((int(i), int(j)), 0))] for i, j in zip(*np.nonzero(self.g == DROP))]
         return dict(version=VERSION, board=list(self.board), outer=list(self), cell=self.cell, nx=self.nx, ny=self.ny,
-                    rle=runs)
+                    rle=runs, drop_age=ages)
 
     def save(self, path, source=None):
         """(e19, audit H2) source: {run, dry}, appended to the file's saved_by list (the last 50), so a save by a dry
@@ -454,10 +491,24 @@ class ProvenWorkspace(tuple):
         k = (g == FELT) & (self.g == UNKNOWN)
         self.g[k] = FELT
         kd = (g == DROP) & (self.g != DROP)
+        faded = 0
+        if _sg("MIRLT_DROP_DECAY") == "decay":
+            # (e28, item 8) a saved drop fades: its age in runs (a map saved before e28 has none: its drops count as old
+            # as the limit, so the 4 Dec piles are not carried on)
+            ages = {(int(a), int(b)): int(c) for a, b, c in (d.get("drop_age") or [])}
+            for i, j in zip(*np.nonzero(kd)):
+                age = ages.get((int(i), int(j)), DROP_KEEP_RUNS - 1) + 1
+                if age >= DROP_KEEP_RUNS:
+                    kd[i, j] = False
+                    faded += 1
+                else:
+                    self.drop_age[(int(i), int(j))] = age
         self.g[kd] = DROP
         if k.any() or kd.any():
             self._changed()
-        return "the saved workspace added %d felt cells and %d drop cells" % (int(k.sum()), int(kd.sum()))
+        return "the saved workspace added %d felt cells and %d drop cells%s" % (
+            int(k.sum()), int(kd.sum()), "; %d older drop cells faded (not felt in %d runs)" % (faded, DROP_KEEP_RUNS)
+            if faded else "")
 
 
 def site_path(conf_dir, site="home"):

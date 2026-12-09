@@ -460,6 +460,7 @@ RESCUE_LOSS_CM = 0.3     # (e28, 3) an out leg "along the side" may end this muc
                          # rescue_nudge, reused; well under the camera's noise). DOE: no
 SLIP_MIN_N = 3           # (e28) a slip needs this many sightings in a row at its last fix while its wheels turn: the
                          # tracking layer's steadiness count (STEADY), reused; DOE: no
+AREA_BOARD = SG.value("MIRLT_AREA_BOARD") == "board"    # (e28, item 8) the board, not board + 20 cm, for room checks
 OLD_FW_MODE = SG.value("MIRLT_OLD_FW")    # (e26 audit) e25b: a robot older than E25_FW puts e26's planning back to e25b's
 E26_PLAN_SWITCHES = ("HORIZON", "SPEED_RULE", "HELD_FIRST", "BLIND_PATH", "DRIFT_RECORD", "CREEP_RESERVED")
 
@@ -3568,9 +3569,17 @@ class Controller:
                 return True
         return False
 
+    def board_rect(self):
+        """(e28, item 8: the usable-area audit's finding 6) The board's own rectangle: a ProvenWorkspace's tuple is its
+        OUTER limit (board + 20 cm), so its .board is read; MIRLT_AREA_BOARD=outer: the outer limit, as e26d."""
+        b = getattr(self.rect, "board", None)
+        if AREA_BOARD and b is not None:
+            return tuple(float(v) for v in tuple(b)[:4])
+        return tuple(float(v) for v in tuple(self.rect)[:4])
+
     def ray_room(self, p, ux, uy):
         """How far a point at p can go along (ux, uy) before the board's edge (cm)."""
-        x0, y0, x1, y1 = self.rect[:4]
+        x0, y0, x1, y1 = self.board_rect()
         best = 1e9
         if ux > 1e-9:
             best = min(best, (x1 - p[0]) / ux)
@@ -6152,7 +6161,7 @@ class Controller:
         if p is not None:
             pts = [tuple(p)] + pts
         kos = [(q["x"], q["y"], q["r"]) for q in self.keepouts if q.get("owner") != r.name]
-        rect = self.rect if edge else (-1e6, -1e6, 1e6, 1e6)      # (e08) the edges: edge_ok's derived rule
+        rect = self.board_rect() if edge else (-1e6, -1e6, 1e6, 1e6)   # (e08) the edges; (e28, item 8) the board's own
         ok, why = OB.path_ok(pts, self.unc(r), rect, kos, BLIND_PER_CM if r.lost is not None else 0.0)
         if not ok:
             self.counts["invariant_refused"] = self.counts.get("invariant_refused", 0) + 1
@@ -9051,7 +9060,7 @@ class Controller:
         else:
             if not self.invariant_ok(r, tr):
                 return False
-            x0, y0, x1, y1 = self.rect
+            x0, y0, x1, y1 = self.board_rect()       # (e28, item 8) the board, not its outer limit
             bub = r.bubble if r.lost else 0.0
             xs, ys, ms = tr.x[:-1], tr.y[:-1], tr.m[:-1]
             if len(xs):

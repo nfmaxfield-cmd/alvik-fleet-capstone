@@ -36,7 +36,7 @@ import math
 import os
 import time
 
-VERSION = "start-discovery-2026-11-12e19"   # e19 (audit H2): each pooled row records its source (dry / real) and run. Before: "start-discovery-2026-11-09e11"   # e11: stands wait for the camera's sightings (STAND_MAX_S)
+VERSION = "start-discovery-2026-12-09e28"   # e28 (item 8): the scale check acts past 3 standard errors alone (MIRLT_SCALE_SE; fixed: also at least SCALE_TOL, as before). Before: "start-discovery-2026-11-12e19"   # e19 (audit H2): each pooled row records its source (dry / real) and run. Before: "start-discovery-2026-11-09e11"   # e11: stands wait for the camera's sightings (STAND_MAX_S)
 ENABLED = os.environ.get("MIRLT_DISCOVERY", "1") != "0"
 
 TURN1_DEG = 45.0          # CHOSEN: the first turn (on its spot): a small one first
@@ -360,7 +360,12 @@ def analyse(data, board, candidates=None):
     k_se = max(0.01, (math.sqrt(sum((x - _mean(rr)) ** 2 for x in rr) / (len(rr) - 1)) / math.sqrt(len(rr)))
                if len(rr) > 1 else 0.03)
     out["scale_se"] = round(k_se, 4)
-    if abs(k - 1.0) > max(SCALE_TOL, 3.0 * k_se):
+    # (e28, item 8: the usable-area audit, finding 7) MIRLT_SCALE_SE=se: acted on past 3 standard errors alone (said
+    # with both); fixed: also never under SCALE_TOL (6 %, chosen), as e26d
+    import safety_group as SG_
+    tol_ = 3.0 * k_se if SG_.value("MIRLT_SCALE_SE") == "se" else max(SCALE_TOL, 3.0 * k_se)
+    out["scale_tol"] = round(tol_, 4)
+    if abs(k - 1.0) > tol_:
         bf = [board[0], board[1], board[0] + (board[2] - board[0]) / k, board[1] + (board[3] - board[1]) / k]
         out["board_found"] = [round(q, 1) for q in bf]
         out["say"].append("The camera measures distances %.0f %% %s than the wheels do: the board's size it was set up "

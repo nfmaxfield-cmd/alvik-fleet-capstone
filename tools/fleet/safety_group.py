@@ -69,13 +69,15 @@ Changelog
   2026-12-09e28  the home 4-hour run of 5 Dec and Nick's steady-error goal (e28): MIRLT_SLIP_WATCH, MIRLT_EDGE_WORSE,
                  MIRLT_EDGE_SETTLE, MIRLT_RESCUE_EDGE, MIRLT_HUNG_TRIES, MIRLT_TILT_ESCAPE_EDGE, MIRLT_HEADING_HAZARD,
                  MIRLT_PASS_PROFILE, MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE.
+  2026-12-09e28b item 8 (the usable-area audit's quick fixes): MIRLT_AREA_BOARD, MIRLT_GRID_ALIGN, MIRLT_DROP_DECAY,
+                 MIRLT_SCALE_SE.
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-09e28b"   # e28b: the usable-area audit's four quick fixes (item 8). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -840,6 +842,24 @@ SWITCHES = [
      "(Nick 9 Dec: 'the arc calibration was never saved because ARC_FIT_CI 0.03 rejected a 7-12 % spread') The "
      "end-of-run save takes the running estimate (any number of pieces, weighted by its uncertainty) instead of the "
      "all-or-nothing rule. ci: e26d (at least ARC_FIT_MIN pieces and a 95 % half-width under 0.03)", "e28"),
+    # -- e28 item 8 (the usable-area audit's quick fixes, docs/audits/usable-area-audit.md; separate commits, Nick to keep
+    #    or drop them)
+    ("MIRLT_AREA_BOARD", "board", "outer", "F",
+     "(usable-area audit, finding 6) The identity drive's room (ray_room), the fixed rule's curve check and the invariant's "
+     "edge check read the BOARD, not the map's outer limit (board + 20 cm): on 4 Dec identity drives were sent with "
+     "'room 13-15 cm' from a sighting already past the real side. outer: e26d (board + 20 cm)", "e28"),
+    ("MIRLT_GRID_ALIGN", "board", "old", "F",
+     "(usable-area audit, 2c) The proven map's grid is lined up with the board on every side: its cell size is the one "
+     "near 2.5 cm that puts a cell edge on all four sides, and its outer limit a whole number of cells out (the x = 122 "
+     "and y = 122 sides were 2.0 cm short: the last cell was never 'wholly inside'). old: 2.5 cm cells from -20 cm", "e28"),
+    ("MIRLT_DROP_DECAY", "decay", "keep", "F",
+     "(usable-area audit, failure 1) Drop marks saved by earlier runs fade: each saved drop cell carries the runs since "
+     "it was last felt; one not felt again for DROP_KEEP_RUNS runs is not used. keep: e26d (saved drops for ever: 4,700 "
+     "cm2 of phantom edge on 4 Dec)", "e28"),
+    ("MIRLT_SCALE_SE", "se", "fixed", "F",
+     "(usable-area audit, finding 7) The start drive's scale check (camera against wheels) acts when the scale is off by "
+     "more than 3 standard errors (it reports both): 4 Dec night 1.071 +- 0.036 was 2 standard errors, 5 Dec 1.016 +- "
+     "0.010 1.6. fixed: e26d (also at least 6 %, a chosen floor)", "e28"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
