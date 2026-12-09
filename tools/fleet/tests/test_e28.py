@@ -30,7 +30,7 @@ import safety_group as SG        # noqa: E402
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = ["MIRLT_SLIP_WATCH", "MIRLT_EDGE_WORSE", "MIRLT_EDGE_SETTLE", "MIRLT_RESCUE_EDGE", "MIRLT_HUNG_TRIES",
        "MIRLT_TILT_ESCAPE_EDGE", "MIRLT_HEADING_HAZARD", "MIRLT_PASS_PROFILE", "MIRLT_STEADY_LEARN",
-       "MIRLT_STEADY_SAVE"]
+       "MIRLT_STEADY_SAVE", "MIRLT_TILT_HEADING", "MIRLT_STEADY_PIECE"]
 
 
 def _ctrl(names=("Left", "Right")):
@@ -318,6 +318,19 @@ def test_just_tilted_ranks_by_its_tilted_rows_not_the_level_ones_before():
     assert all(not q[1].startswith("forward") for q in ranked[:3]), ranked
 
 
+def test_side_low_with_no_real_pitch_takes_fore_aft_from_what_tilted_it():
+    # (e28 b; carry_edge seed 3) right side low, pitch 0.2 deg (jitter): a forward drive tilted it, so its front is over
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(10):
+        c.on_raw("Left", 1.3 + 0.05 * k, -6.6 / FC.ROLL_LEFT_LOW, -0.2 / FC.PITCH_NOSE_UP, 0.0)
+    c.t = 1.8
+    r.tilt_cause = "forward"
+    assert c.hung_tries_ranked(r)[0][1] == "reverse_left", c.hung_tries_ranked(r)
+
+
 def test_no_tilt_reading_ranks_away_from_what_tilted_it():
     c, out, logs = _ctrl()
     r = c.R["Left"]
@@ -430,3 +443,25 @@ def test_a_piece_is_counted_between_its_own_follow_rows(monkeypatch):
             assert not seen
         c.steady_follow(r, t, 8 if 3.5 <= t < 4.4 else 0)
     assert seen and seen[0][0] == 5.0
+
+
+def test_a_hang_beside_an_edge_doubts_a_heading_its_low_end_contradicts(monkeypatch):
+    # (e28 b; carry_edge seed 2) hung 2 cm from the y = 0 edge, right side low: its heading must be about 0 deg; its own
+    # says 45: unknown, so the heading-judged tries wait and the tilt decides
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    _own(c, "Left", 1.0, 50.0, 2.0, 45.0)
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(10):
+        c.on_raw("Left", 1.3 + 0.05 * k, -6.6 / FC.ROLL_LEFT_LOW, 0.0, 0.0)
+    c.t = 1.8
+    h = c.tilt_heading_check(r, (50.0, 2.0))
+    assert h is not None and abs(FC.wrap180(h)) < 1.0
+    assert r.head_unknown is not None
+    r.head_unknown = None
+    _own(c, "Left", 1.9, 50.0, 2.0, 10.0)                           # within the tolerance: believed
+    c.t = 2.0
+    c.tilt_heading_check(r, (50.0, 2.0))
+    assert r.head_unknown is None
+    assert c.tilt_heading_check(r, (50.0, 40.0)) is None            # far from every edge: a hang says nothing

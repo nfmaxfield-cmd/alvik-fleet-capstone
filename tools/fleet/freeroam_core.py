@@ -445,6 +445,11 @@ EDGE_WORSE = SG.value("MIRLT_EDGE_WORSE") == "worse"      # near an edge: plan w
 EDGE_SETTLE = SG.flag("MIRLT_EDGE_SETTLE")                 # ... settled by a tiny test move
 RESCUE_EDGE = SG.value("MIRLT_RESCUE_EDGE") == "inward"   # rescue moves never end nearer a side within the margin
 HUNG_TRIES = SG.value("MIRLT_HUNG_TRIES") == "always"     # a hung robot keeps making small tries
+TILT_HEADING = SG.flag("MIRLT_TILT_HEADING")   # (e28 b) a hang's low end against the nearest edge checks its heading
+TILT_HEADING_DEG = 30.0     # CHOSEN: how far its own heading may be from the one its hang implies before it is doubted.
+                            # A false doubt costs little (the tilt decides its tries until the camera confirms the
+                            # heading); a missed one drove carry_edge seed 2 (45 deg off) along the edge. DOE: yes (bench
+                            # hangs over each side and corner: the low end's angle against the edge's normal)
 TILT_ESCAPE_EDGE = SG.flag("MIRLT_TILT_ESCAPE_EDGE")       # firmware e28: the escape past its own front edge guard
 HEADING_HAZARD = SG.flag("MIRLT_HEADING_HAZARD")           # the heading check runs through hazard stops and creeps
 E28_FW = "2026-12-09e28"   # firmware with the tilt escape past the front edge guard
@@ -8123,6 +8128,8 @@ class Controller:
                 tries_ = ["low_end"] + list(tries_)       # (e25, D3) away from its low end first, every round
             if TILT_ROBOT_AWAY and r.__dict__.get("tilt_against_") is not None:
                 tries_ = ["away_robot"] + list(tries_)    # (e25b, N6) tilted against a robot: away from it first
+            if TILT_HEADING:
+                self.tilt_heading_check(r, cam or own or p)   # (e28 b) its tilt against its heading, every round
             rc = dict(t0=self.t, tries=tries_, i=0, n=n_, inward=inward, back_in=back_in, trail=trail_ok,
                       scale=SR.recover_scale(n_) if HANG_GROW else 1.0,
                       t_ev=(rc or {}).get("t_ev", self.t))
@@ -8171,6 +8178,38 @@ class Controller:
                       ("forward_right", 1.0, -1.0), ("reverse_left", -1.0, 1.0), ("reverse_right", -1.0, -1.0),
                       ("pivot_left", 0.0, 1.0), ("pivot_right", 0.0, -1.0))
 
+    def tilt_heading_check(self, r, p):
+        """(e28 b; carry_edge seeds 2 and 3: carried, its heading 60-120 deg wrong for minutes, hung at the edge, its
+        'forward' try (planned on that heading, called inward) drove it along or over the edge) A robot hung within half
+        its body plus the bumper's lip (and the camera's noise) of an edge has its LOW END toward that edge: its low end
+        in its own frame (hung_low_end) and the edge's outward direction at its spot give the heading it must have. Its
+        own heading more than TILT_HEADING_DEG from that: its heading is not known (head_unknown), so every try judged on
+        that heading waits and the tilt decides alone (MIRLT_HEADING_UNKNOWN_SAFE). Returns the implied heading or None."""
+        if p is None or r.own is None:
+            return None
+        sg = self.trust[r.name].cam_sd or 1.0
+        if edge_dist(self.rect, *p) > BODY_HALF_LEN + BUMPER_LIP_CM + 2.45 * sg:
+            return None
+        le = self.hung_low_end(r)
+        if le is None or le[2] <= 0.0:
+            return None                           # no tilt reading (a cause alone says nothing about the side)
+        e0 = edge_dist(self.rect, *p)
+        gx = edge_dist(self.rect, p[0] + 0.5, p[1]) - edge_dist(self.rect, p[0] - 0.5, p[1])
+        gy = edge_dist(self.rect, p[0], p[1] + 0.5) - edge_dist(self.rect, p[0], p[1] - 0.5)
+        if math.hypot(gx, gy) < 1e-6 or e0 is None:
+            return None
+        out_deg = math.degrees(math.atan2(-gy, -gx))
+        body = math.degrees(math.atan2(le[1], le[0]))
+        h_imp = wrap180(out_deg - body)
+        err = abs(wrap180(r.own[3] - h_imp))
+        if err > TILT_HEADING_DEG and r.__dict__.get("head_unknown") is None:
+            r.head_unknown = self.t
+            self.counts["tilt_heading_doubts"] = self.counts.get("tilt_heading_doubts", 0) + 1
+            self.event(r, "heading doubted", "hung %.1f cm from the edge with its low end at %.0f deg in its own frame: "
+                       "its heading must be about %.0f, its own says %.0f (%.0f off): its heading is not known; the tilt "
+                       "decides its tries" % (e0, body, h_imp, r.own[3], err))
+        return h_imp
+
     def hung_tries_ranked(self, r):
         """(e28, 4) Every small try in r's OWN frame, ranked by its best guess of where the board is: the opposite of its
         low end (low_end: its own roll and pitch; no heading needed). A drive's score is how much its direction in the
@@ -8196,11 +8235,14 @@ class Controller:
         later, low_end's mean over its last second was mostly level rows (under the standing limit: None) and the
         no-reading order sent it FORWARD, over the edge) Its low end for ranking the small tries: (1) low_end; (2) the
         mean of only its TILTED rows of the last second (over the standing limit: the spell it is in now); (3) what
-        tilted it (tilt_cause): a forward drive put its nose over (low end ahead), a reverse its tail; (4) None."""
+        tilted it (tilt_cause): a forward drive put its nose over (low end ahead), a reverse its tail; (4) None. A
+        pitch under the standing limit takes its fore-aft part from the cause too (hung_fore_aft)."""
+        lim = SR.tilt_limits()["stand_tilt_deg"]
+        cause = r.__dict__.get("tilt_cause")
+        cs = 1.0 if cause == "forward" else -1.0 if cause == "reverse" else 0.0
         le = self.low_end(r)
         if le is not None:
-            return le
-        lim = SR.tilt_limits()["stand_tilt_deg"]
+            return self.hung_fore_aft(le, cs, lim)
         q = []
         for e in r.__dict__.get("tilt_rp", []):
             if self.t - e[0] <= 1.0:
@@ -8211,11 +8253,23 @@ class Controller:
             nu, ll = sum(v[0] for v in q) / len(q), sum(v[1] for v in q) / len(q)
             mag = math.hypot(nu, ll)
             if mag > lim:
-                return (-nu / mag, ll / mag, mag)
-        cause = r.__dict__.get("tilt_cause")
-        if cause in ("forward", "reverse"):
-            return (1.0 if cause == "forward" else -1.0, 0.0, 0.0)
+                return self.hung_fore_aft((-nu / mag, ll / mag, mag), cs, lim)
+        if cs:
+            return (cs, 0.0, 0.0)
         return None
+
+    @staticmethod
+    def hung_fore_aft(le, cs, lim):
+        """(e28 b; carry_edge seed 3: hung right-side low, pitch 0.2 deg, forward_left ranked over reverse_left by that
+        0.2 deg, and it drove its low front corner over) A pitch under the standing-tilt limit does not say which END is
+        low (the level jitter): the fore-aft part comes from what tilted it instead (a forward drive: its front is over,
+        half the weight of a full reading), and with no cause it counts as neither."""
+        a, l_, mag = le
+        if abs(a) * mag >= lim:
+            return le
+        a = 0.5 * cs
+        n = math.hypot(a, l_)
+        return (a / n, l_ / n, mag) if n > 1e-9 else le
 
     def hung_small_try(self, r, rc):
         """(e28, 4; 5 Dec: Right hung side-low on the left side for 2 h 0 min with ONE move: its low-end drive skipped by
