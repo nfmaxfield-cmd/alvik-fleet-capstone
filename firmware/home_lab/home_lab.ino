@@ -48,8 +48,7 @@ Arduino_Alvik alvik;
 //              straight FORWARD drive while tilted over its stop with the tail low passes the plywood edge guard for at
 //              most tilt_escape_cm (6.4: half the body + the bumper's lip + the stop) of its own travel, when it is
 //              tilted over tilt_escape_min_deg (4.1, the most it reads driving; NOT the stop the Pi raises per step);
-//              once level the
-//              guard is back. tilt_escape_edge 0 = 2026-12-05e26d exactly. `tilt` also prints both. Includes e26d.
+//              once level the guard is back. tilt_escape_edge 0 = 2026-12-05e26d exactly. `tilt` also prints both. Includes e26d.
 // 2026-12-05e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while standing level; code and host tests
 //              only, not flashed yet; the Pi handles e25 robots without it): (1) a level is taken only when the
 //              accelerometer says the robot stands still within level_max_deg (20) of straight down; otherwise it is
