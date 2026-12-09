@@ -2033,8 +2033,21 @@ class Controller:
         if active:
             anchor = sl["at"]
             if math.hypot(x - anchor[0], y - anchor[1]) > noise:
+                # one sighting elsewhere (a misnamed one, a camera glitch) does not end it while its own sign of a slip
+                # lasts: SLIP_MIN_N in a row do (the robot really drove off)
+                for o in self.R.values():
+                    q_ = self.pos(o) if o is not r else None
+                    if q_ is not None and math.hypot(q_[0] - x, q_[1] - y) < 2 * HALF + noise:
+                        # another robot's own spot (the layer gave its sighting this name): not r driving off
+                        self.counts["slip_away_other"] = self.counts.get("slip_away_other", 0) + 1
+                        return True
+                sl["away_n"] = sl.get("away_n", 0) + 1
+                if sl["away_n"] < SLIP_MIN_N and self.slip_sign(r) is not None:
+                    self.counts["slip_away_ignored"] = self.counts.get("slip_away_ignored", 0) + 1
+                    return True
                 self.slip_end(r, "the camera sees it move away from where it slipped")
                 return False
+            sl["away_n"] = 0
         else:
             if sl is not None:
                 self.slip_end(r, "no sighting kept it there")
@@ -2053,7 +2066,9 @@ class Controller:
             if wheels < max(ID_MOVE_CM, noise):
                 return False
             sign = self.slip_sign(r)
-            if sign is None:
+            if sign != "tilted":
+                # (e28, found by carry_edge: a creep judged "did not move" on a late picture started a false slip and its
+                # pose was set back 15 cm) a slip STARTS only on its tilt; a move that did not move keeps one going
                 return False
             anchor = (sum(e[1] for e in still) / len(still), sum(e[2] for e in still) / len(still))
             for o in self.R.values():
@@ -2140,7 +2155,7 @@ class Controller:
 
     def pos_raw(self, r):
         p = None
-        if SLIP_WATCH and r.lost is None and r.cam is not None and self.slipping(r):
+        if SLIP_WATCH and r.cam is not None and self.slipping(r):     # lost or not: a stuck body is where it slipped
             p = (r.cam[1], r.cam[2])          # (e28, 1) slipping: the wheels' travel is not motion; the camera's spot
             r.pc = (self.t, p)
             return p
@@ -2249,7 +2264,9 @@ class Controller:
         (iso_only: the disc alone, the planner adding the ellipse along the path: shape_on); not lost, its own pose's
         disagreement with the camera (its moves are driven on its own pose, so they land that far off)."""
         if SHAPE:
-            if r.lost is not None:
+            if r.lost is not None and SLIP_WATCH and self.slipping(r):
+                ext = self.reflex_bubble(r)            # (e28, 1) slipping in place: the camera's own doubt
+            elif r.lost is not None:
                 ext = r.shape.iso() if (iso_only and SHAPE_PLAN) else r.bubble
             else:
                 pf = r.__dict__.get("pfuse")
@@ -4355,6 +4372,11 @@ class Controller:
         if not EDGE_SETTLE or r.mode != "idle" or r.move is not None or getattr(r, "tilted", False) or \
                 r.__dict__.get("proof") is not None or r.silent or r.own is None:
             return None
+        if r.lost is not None or r.__dict__.get("head_unknown") is not None or self.heading_doubt(r) is not None:
+            # (found by carry_edge on e28: a carried robot set down facing the edge, lost, drove its "inward" test leg
+            # toward the edge on the heading a hand had turned) a lost robot, or one whose heading is unknown or in
+            # doubt: the identity and heading checks see to it first
+            return None
         if self.t < r.__dict__.get("settle_next", -1e9):
             return None
         q = self.alt_spot(r)
@@ -5961,6 +5983,9 @@ class Controller:
         import observe as OB
         age = (self.t - (r.cam_arr if r.cam_arr is not None else r.cam[0])) if (r.cam is not None and r.lost is None) \
             else 0.0
+        if SLIP_WATCH and r.cam is not None and self.slipping(r):
+            # (e28, 1) slipping in place: the body stays where the camera had it, whatever its wheels count
+            return OB.uncertainty_cm(PLAN_M0, 0.0, 0.0, 10.0, 0.0)
         if STAND_TRUST and STAND_UNC and r.lost is None and self.standing(r):
             # (e16, 9b; home 11 Nov: Center "cannot tell whether it is clear of the edge" 22 cm from it) a robot that
             # has not moved since its last fix cannot have gone anywhere: the fix's age adds nothing while it stands
@@ -6648,7 +6673,8 @@ class Controller:
         if not self.pinned(r):
             return 0.0
         d = 0.0
-        if r.own is not None and r.cam is not None:
+        if r.own is not None and r.cam is not None and not (SLIP_WATCH and self.slipping(r)):
+            # ((e28, 1) slipping: its own pose walks with wheels that do not move it; the camera's spot is where it is)
             d = math.hypot(r.own[1] - r.cam[1], r.own[2] - r.cam[2])
         return max(0.0, self.unc(r) - PLAN_M0, d)
 
@@ -8845,6 +8871,8 @@ class Controller:
         bubble, as e26d."""
         if r.lost is None:
             return 0.0
+        if SLIP_WATCH and self.slipping(r):
+            return min(r.bubble, 2.45 * (self.trust[r.name].cam_sd or 1.0))   # slipping in place where the camera had it
         if SLIP_WATCH and self.seen_spot(r) is not None:
             return min(r.bubble, REACQUIRE_MAX_CM)
         return r.bubble

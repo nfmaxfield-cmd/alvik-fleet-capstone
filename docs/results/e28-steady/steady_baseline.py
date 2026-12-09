@@ -27,7 +27,8 @@
 #     left is random (plus the camera's own noise, in both).
 # Chosen numbers (DOE: no; they shape the measurement, not the robots): TILT_DEG 4 (the run's hang mark), GAP_S 3,
 # STILL_RPM 0.5, STILL_S 1, and blind_reckoning's STEP_S 5, BASE_CM 20, FIT_CM 4, MAX_CM 80, MAX_S 240.
-# v1 2026-12-09 (e28): first version.
+# v1 2026-12-09 (e28): first version. v2: the camera's own lag learned with the rest (steady_learn's lag), odometry a second
+#   either side of each chain (the dropouts are unchanged: the lag is learned, not applied to them).
 import bisect
 import collections
 import csv
@@ -170,10 +171,12 @@ def learn(o, cam, bad, tlo, thi, name):
             continue
         b = fx[-1]
         s = [(float(t[k]), float(o["ds"][k]), float(o["dyaw"][k])) for k in range(ia + 1, ib + 1)]
+        lo_, hi_ = np.searchsorted(t, a[0] - 1.0), np.searchsorted(t, b[0] + 1.0)      # a second either side (lag)
+        s_m = [(float(t[k]), float(o["ds"][k]), float(o["dyaw"][k])) for k in range(max(1, lo_), min(len(t), hi_))]
         # the heading at a: the camera chord's direction less the nominal odometry chord's (a linearisation point)
         ox, oy = SL.integrate(s, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, float(t[ia]))
         h0 = math.degrees(math.atan2(b[2] - a[2], b[1] - a[1]) - math.atan2(oy, ox)) if math.hypot(ox, oy) > 5 else 0.0
-        L.chain(b[0], s, [(float(t[ia]), a[1], a[2])] + [(float(q[0]), q[1], q[2]) for q in fx[1:]], h0, CAM_SD)
+        L.chain(b[0], s_m, [(float(a[0]), a[1], a[2])] + [(float(q[0]), q[1], q[2]) for q in fx[1:]], h0, CAM_SD)
         # wheels' own turn against the gyro's over the same stretch (track width, asymmetry)
         g, d = L.A.val("gyro_scale"), L.A.val("gyro_drift_dps")
         mt = float(np.sum(np.diff(t[ia:ib + 1]) * (np.abs(o["ds"][ia + 1:ib + 1]) > 1e-6)))
