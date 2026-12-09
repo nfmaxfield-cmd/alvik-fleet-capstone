@@ -1703,6 +1703,8 @@ class Controller:
         arr = r.cam_arr if r.cam_arr is not None else r.cam[0]
         if STAND_TRUST and self.standing(r):
             return True                      # (e13, Nick 13:34) it has not moved since that fix: the fix still holds
+        if SLIP_WATCH and r.lost is None and self.slipping(r):
+            return True                      # (e28, 1) slipping in place: the camera's spot still holds
         la = self.lost_after(r)              # (e13) longer only when this robot's own fixes come slower than that
         return self.t - arr < la and self.t - r.cam[0] < la + self.cam_delay_hi
 
@@ -1869,7 +1871,8 @@ class Controller:
         L = self.steady_of(r)
         fx = ch["fixes"]
         buf = r.__dict__.get("sl_buf") or []
-        seg = [(q[0], q[1], q[2]) for q in buf if fx[0][0] < q[0] <= fx[-1][0]]
+        seg = [(q[0], q[1], q[2]) for q in buf if fx[0][0] - 1.0 < q[0] <= fx[-1][0] + 1.0]   # a second either side:
+        # the camera's own lag is learned with the rest (steady_learn: "lag")
         if len(fx) < 2 or len(seg) < 3:
             return
         sg = self.trust[r.name].cam_sd or 1.0
@@ -1877,12 +1880,34 @@ class Controller:
         # the wheels' own turn against the gyro's (track width and asymmetry)
         wt = sum(q[3] for q in buf if fx[0][0] < q[0] <= fx[-1][0])
         g, d = L.A.val("gyro_scale"), L.A.val("gyro_drift_dps")
-        mt = sum((seg[i][0] - seg[i - 1][0]) for i in range(1, len(seg)) if abs(seg[i][1]) > 1e-6)
-        true_turn = math.radians(g * sum(q[2] for q in seg) - d * mt)
-        L.track(self.t, math.radians(wt) * HALF_TRACK * 2.0, true_turn, sum(q[1] for q in seg))
+        inner = [q for q in seg if fx[0][0] < q[0] <= fx[-1][0]]
+        mt = sum((inner[i][0] - inner[i - 1][0]) for i in range(1, len(inner)) if abs(inner[i][1]) > 1e-6)
+        true_turn = math.radians(g * sum(q[2] for q in inner) - d * mt)
+        L.track(self.t, math.radians(wt) * HALF_TRACK * 2.0, true_turn, sum(q[1] for q in inner))
         self.counts["steady_chains"] = self.counts.get("steady_chains", 0) + 1
         if d2 is None:
             self.counts["steady_refused"] = self.counts.get("steady_refused", 0) + 1
+        self.steady_flush(L)
+
+    def steady_piece(self, r, mv):
+        """(e28, A) A finished curve piece (not bent by the reflex): how far its wheels counted over it, x the learned
+        wheel scale, against the length asked: its length ratio, for arc_d_scale. A piece whose robot slipped, hung or
+        was moved is skipped (steady_gate)."""
+        if "bend" in str(mv.get("kind", "")) or self.steady_gate(r) is not None or not mv.get("L"):
+            return
+        t0 = mv.get("t_drive") or mv.get("t0")
+        buf = r.__dict__.get("sl_buf") or []
+        cnt = sum(q[1] for q in buf if t0 < q[0] <= self.t)
+        if cnt <= 0.3 * mv["L"]:
+            return
+        L = self.steady_of(r)
+        dr = L.A.val("wheel_scale") * cnt / float(mv["L"])
+        pf = r.__dict__.setdefault("piece_ratios", [])
+        pf.append(dr)
+        del pf[:-60]
+        sd = 0.05 if len(pf) < 5 else max(0.005, float(np.median(np.abs(np.array(pf) - np.median(pf)))) * 1.4826)
+        cur = self.params.get(r.name) or {}
+        L.arc_piece(self.t, None, dr, 1.0, float(cur.get("arc_d_scale", 1.0) or 1.0), sd)
         self.steady_flush(L)
 
     def steady_arc(self, r, kr, dr):
@@ -1915,7 +1940,13 @@ class Controller:
         """(e28, 1) r is slipping now: its wheels turn while the camera sees it stand at its last fix (slip_watch), seen
         within the robot's own lost-after time."""
         sl = r.__dict__.get("slip")
-        return bool(SLIP_WATCH and sl is not None and self.t - sl["t"] <= self.lost_after(r) + self.fix_delay(r))
+        if not SLIP_WATCH or sl is None:
+            return False
+        if self.t - sl["t"] <= self.lost_after(r) + self.fix_delay(r):
+            return True
+        # (e28) between pictures the slip lasts while its own sign of it lasts (still tilted, or a move that did not
+        # move): a stuck body does not leave its spot because a picture is late; a sighting elsewhere ends it
+        return self.slip_sign(r) is not None
 
     def slip_sign(self, r):
         """(e28, 1) Its own sign that wheels may turn without moving it: tilted now (its RAW roll / pitch over the standing
@@ -9701,7 +9732,7 @@ class Controller:
         kr, dr, R = f
         r.arc_fits.append((kr, dr))
         if STEADY_LEARN:
-            self.steady_arc(r, kr, dr)                            # (e28, A) every fitted piece joins the running estimate
+            self.steady_arc(r, kr, None)                          # (e28, A) its curvature joins the running estimate
         if CURVE_LIVE:
             self.curve_live(r, kr, dr)
         self.log("arcfit", dict(t=round(self.t, 2), robot=r.name, k=round(k, 5), L=round(L, 1), v=round(mv["v"], 2),
@@ -9853,6 +9884,8 @@ class Controller:
                                cam_y=round(r.cam[2], 1) if r.cam else "", style="curve",
                                curvature=round(mv["k"], 5)))
         if state == "done":
+            if STEADY_LEARN:
+                self.steady_piece(r, mv)               # (e28, A) the piece's length, from its own wheels
             self.arc_fit(r, mv)
             if r.queue:
                 nx = r.queue.pop(0)

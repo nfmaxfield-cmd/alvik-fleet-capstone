@@ -54,9 +54,11 @@ HUNG_GUARD = os.environ.get("MIRLT_SIM_HUNG_GUARD", "1") != "0"   # (e28) a hung
                     # ahead to its own front edge guard (5 Dec: 1,564 forward escapes refused in 0.0-0.6 s): a forward
                     # drive while its tail is low fails "plywood edge" after HUNG_GUARD_S, unless its firmware passes the
                     # guard (2026-12-09e28 tilt_escape_edge, for tilt_escape_cm of its travel); 0: e25b (no guard)
+RAW_COUNTED = os.environ.get("MIRLT_SIM_RAW_COUNTED", "1") != "0"   # (e28) RAW speed from the wheels' count over the
+                    # row's interval; 0: e25b (the speed at the row's instant)
 HUNG_GUARD_S = 0.2  # (e28 model) the guard's trip after a forward drive starts (5 Dec: 0.0-0.6 s, median about 0.2). Measured
 E28_FW = "2026-12-09e28"   # (e28) firmware with the tilt escape past the front edge guard
-VERSION = "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); injected systematic errors (Sim.steady: wheel scale, gyro scale, arc length). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+VERSION = "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -801,6 +803,7 @@ class Sim:
         b.oth = wrap180(b.oth + w * DT)
         b.th = wrap180(b.th + w * DT * (1 + b.gyro_err))
         d = sg * b.v * DT
+        b.odo_s = getattr(b, "odo_s", 0.0) + d     # (e28) the wheels' own count (what RAW integrates), fposes aside
         b.ox += d * math.cos(math.radians(b.oth))
         b.oy += d * math.sin(math.radians(b.oth))
         kk = (1 + b.wheel_err) * ((1 + b.rev_err) if sg < 0 else 1.0)      # (e28) backward may run long or short
@@ -1032,6 +1035,9 @@ class Sim:
                 # body: MEASURED 1.02-1.035 x the gyro), the raw gyro (true turn x (1 + scale error) + its bias), the
                 # accelerometer (a jolt when hung), front and line sensors
                 dt = 0.1
+                if RAW_COUNTED:
+                    dt = max(1e-3, self.t - getattr(b, "raw_tp", self.t - 0.1))   # (e28) this row's own interval
+                    b.raw_tp = self.t
                 w_own = wrap180(b.oth - getattr(b, "prev_oth", b.oth)) / dt
                 w_true = wrap180(b.th - b.prev_th) / dt
                 b.prev_oth, b.prev_th = b.oth, b.th
@@ -1041,6 +1047,16 @@ class Sim:
                 gz += b.gz_bias + b.rng.gauss(0, 0.03)
                 rev = b.cur is not None and b.cur.get("rev")      # b.v is a speed; a reverse drive goes back
                 v = 0.0 if still else b.v * (-1.0 if rev else 1.0)
+                if RAW_COUNTED:
+                    # (e28) the RAW speed as the wheels COUNTED it over the row's interval (the encoder's own count, as a
+                    # real robot's wheel angles), not the speed at the row's instant (which missed the speed-ups and
+                    # slow-downs between rows: a 1-2 % scale error in the learned wheel scale)
+                    os_ = getattr(b, "odo_s", 0.0)
+                    dt_ = max(1e-3, self.t - getattr(b, "odo_tp", self.t - dt))     # this row's own interval
+                    v = 0.0 if still else (os_ - getattr(b, "odo_prev", os_)) / dt_
+                    b.odo_prev, b.odo_tp = os_, self.t
+                else:
+                    b.odo_prev = getattr(b, "odo_s", 0.0)
                 ww = 0.0 if still else w_own * 1.025 + b.rng.gauss(0, 0.5)
                 line = (900.0, 900.0, 900.0) if ((self.edge_physics and getattr(b, "hung", False)) or
                                                  self.t < getattr(b, "lift_until", -1.0)) else (50.0, 50.0, 50.0)
@@ -1059,6 +1075,7 @@ class Sim:
             else:
                 b.oth = wrap180(b.th + hf[0])       # (e10) its own heading stays off (the camera's fixes do not cure it)
         d = v * DT
+        b.odo_s = getattr(b, "odo_s", 0.0) + d     # (e28) the wheels' own count
         b.ox += d * math.cos(math.radians(b.oth))
         b.oy += d * math.sin(math.radians(b.oth))
         nx = b.x + d * (1 + b.wheel_err) * math.cos(math.radians(b.th))

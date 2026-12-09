@@ -9,6 +9,8 @@ asymmetry and the effective track width. The random part (slip, bumps, camera no
 
 What it learns from (each a clean stretch: no slip, no hang, no hand move, no identity doubt: the caller gates):
 
+  lag     (with every leg) the camera's own time offset: a fix stamped t shows where the robot was at t + lag (the
+          camera's delay not quite taken off). Left out, a lag of 0.1 s at 5 cm/s reads as a 1-3 % wheel scale error.
   leg     two camera fixes of one robot with its PURE odometry between them (the RAW rows' wheel speed and raw gyro
           rate, integrated here: the robot's own pose is not used, because the firmware fuses camera fixes into it).
           The model: ds_true = s_f x ds (forward) or s_r x ds (backward); heading_true = heading_A + eps + g x (raw yaw
@@ -22,8 +24,9 @@ What it learns from (each a clean stretch: no slip, no hang, no hand move, no id
   track   any stretch of driving: the wheels' own turn against the true turn (gyro, g, d) gives the effective track
           width b and the asymmetry a (kL = s (1 - a), kR = s (1 + a)); not used by the firmware's pose (its heading
           is the gyro's), logged.
-  arc     a fitted curve piece (freeroam_core.arc_fit: k ratio, length ratio, over the scales in use): arc_k_scale and
-          arc_d_scale, each a running estimate.
+  arc     a fitted curve piece (freeroam_core.arc_fit: k ratio over the scales in use, from the camera's circle fit):
+          arc_k_scale; every finished curve piece's length, its wheels' count x the learned wheel scale against the
+          length asked (no camera points needed): arc_d_scale. Each a running estimate.
 
 Every estimate has its variance; between updates it may drift by Q per hour (a random walk); a measurement more than
 GATE_D2 (chi-square, 1 degree of freedom, 99.9 %) from the estimate is refused, counted. The measurement noise of a leg
@@ -44,16 +47,16 @@ import numpy as np
 
 VERSION = "steady-learn-2026-12-09a"
 FILE = "steady_learn.json"
-PARAMS = ("wheel_scale", "wheel_scale_rev", "gyro_scale", "gyro_drift_dps")
+PARAMS = ("wheel_scale", "wheel_scale_rev", "gyro_scale", "gyro_drift_dps", "cam_lag_s")
 GATE_D2 = 10.83      # chi-square 1 dof, 99.9 %: a statistical level, not tuned. DOE: no
 # Q: how far each estimate may wander in an hour (random-walk variance per hour). CHOSEN (no run-to-run record yet);
 # DOE: no: the logs-only baseline (docs/results/e28-steady) measures run-to-run differences, which replace these once
 # there are 5 runs per robot (the variance of the per-run estimates minus their own variances)
-Q_PER_H = dict(wheel_scale=0.002 ** 2, wheel_scale_rev=0.002 ** 2, gyro_scale=0.003 ** 2, gyro_drift_dps=0.01 ** 2,
+Q_PER_H = dict(cam_lag_s=0.02 ** 2, wheel_scale=0.002 ** 2, wheel_scale_rev=0.002 ** 2, gyro_scale=0.003 ** 2, gyro_drift_dps=0.01 ** 2,
                arc_k_scale=0.005 ** 2, arc_d_scale=0.005 ** 2, track_cm=0.02 ** 2, asym=0.001 ** 2)
-P0 = dict(wheel_scale=0.05 ** 2, wheel_scale_rev=0.05 ** 2, gyro_scale=0.08 ** 2, gyro_drift_dps=0.5 ** 2,
+P0 = dict(cam_lag_s=0.3 ** 2, wheel_scale=0.05 ** 2, wheel_scale_rev=0.05 ** 2, gyro_scale=0.08 ** 2, gyro_drift_dps=0.5 ** 2,
           arc_k_scale=0.15 ** 2, arc_d_scale=0.15 ** 2, track_cm=1.0 ** 2, asym=0.05 ** 2)   # wide priors (not tuned)
-X0 = dict(wheel_scale=1.0, wheel_scale_rev=1.0, gyro_scale=1.0, gyro_drift_dps=0.0, arc_k_scale=1.0, arc_d_scale=1.0,
+X0 = dict(cam_lag_s=0.0, wheel_scale=1.0, wheel_scale_rev=1.0, gyro_scale=1.0, gyro_drift_dps=0.0, arc_k_scale=1.0, arc_d_scale=1.0,
           track_cm=8.9, asym=0.0)    # the firmware's own defaults (params.h) and setDrive's 89 mm track
 Q_RAND0 = 0.02       # cm^2 per cm: the random odometry part's prior (the 5 Dec 4 h run: 99 % 5.4 cm at 5-10 cm, mostly
                      # camera); learned from the legs' innovations after RAND_MIN_N legs. Prior only; DOE: no
@@ -206,45 +209,69 @@ class Learner:
         path). Returns the squared normalised innovation (None: refused or too little)."""
         if len(fixes) < 2 or len(samples) < 3:
             return None
-        path = sum(abs(q[1]) for q in samples)
-        if path < LEG_MIN_CM or path > LEG_MAX_CM * 1.5:
+        path = sum(abs(q[1]) for q in samples if fixes[0][0] < q[0] <= fixes[-1][0])
+        if path < LEG_MIN_CM or path > LEG_MAX_CM * 3.0:
             return None
         self.A.predict(t)
         x = self.A.x
         names = self.A.names
-        s_f, s_r, g, d = (float(x[names.index(n)]) for n in PARAMS)
+        s_f, s_r, g, d, lag = (float(x[names.index(n)]) for n in PARAMS)
         a = fixes[0]
         t0 = a[0]
         wts = [f[0] for f in fixes[1:]]
         k = len(wts)
+        S = [(float(q[0]), float(q[1]), float(q[2])) for q in samples]
+        tps = [t0 - 10.0] + [q[0] for q in S[:-1]]       # each sample covers (its previous time, its time]
 
-        def ends(sf, sr, gg, dd, eps):
-            out, xx, yy, psi, tp, j, tm = [], a[1], a[2], 0.0, t0, 0, 0.0
+        def ends(sf, sr, gg, dd, eps, lg):
+            """Where the odometry puts it at each waypoint's picture time + lg (the camera's own lag), starting at the
+            first fix's picture time + lg; a sample cut by either end counts by the share of its time inside."""
+            ta = t0 + lg
+            tw = [w + lg for w in wts]
+            out, xx, yy, psi, tm, j = [], a[1], a[2], 0.0, 0.0, 0
             hh0 = h0 + eps
-            for (ts, ds, dpsi) in samples:
-                while j < k and ts > wts[j] + 1e-9:
+            for (ts, ds, dpsi), tp in zip(S, tps):
+                lo = max(tp, ta)
+                while j < k and tw[j] <= lo:
                     out.append((xx, yy))
                     j += 1
-                h_prev = hh0 + gg * psi - dd * tm
-                psi += dpsi
-                if abs(ds) > 1e-6:
-                    tm += ts - tp
-                h_now = hh0 + gg * psi - dd * tm
-                hm = math.radians(0.5 * (h_prev + h_now))
-                kk = sf if ds >= 0 else sr
-                xx += kk * ds * math.cos(hm)
-                yy += kk * ds * math.sin(hm)
-                tp = ts
+                if j >= k:
+                    break
+                hi = min(ts, tw[j])
+                while True:
+                    if hi > lo:
+                        f = (hi - lo) / max(1e-6, ts - tp)
+                        dsf, dpf = ds * f, dpsi * f
+                        h_prev = hh0 + gg * psi - dd * tm
+                        psi += dpf
+                        if abs(ds) > 1e-6:
+                            tm += hi - lo
+                        h_now = hh0 + gg * psi - dd * tm
+                        hm = math.radians(0.5 * (h_prev + h_now))
+                        kk = sf if ds >= 0 else sr
+                        xx += kk * dsf * math.cos(hm)
+                        yy += kk * dsf * math.sin(hm)
+                    if j < k and tw[j] <= ts:
+                        out.append((xx, yy))
+                        j += 1
+                        lo = hi
+                        if j >= k:
+                            break
+                        hi = min(ts, tw[j])
+                        continue
+                    break
+                if j >= k:
+                    break
             while j < k:
                 out.append((xx, yy))
                 j += 1
             return np.array(out).reshape(-1)
         cvec = np.array([[f[1], f[2]] for f in fixes[1:]]).reshape(-1)
-        steps = (1e-4, 1e-4, 1e-4, 1e-3, 0.05)
+        steps = (1e-4, 1e-4, 1e-4, 1e-3, 1e-3, 0.05)     # [5]: the heading's step (deg)
         eps = 0.0
         for _ in range(4):
-            e0 = ends(s_f, s_r, g, d, eps)
-            n_ = (ends(s_f, s_r, g, d, eps + steps[4]) - e0) / steps[4]
+            e0 = ends(s_f, s_r, g, d, eps, lag)
+            n_ = (ends(s_f, s_r, g, d, eps + steps[5], lag) - e0) / steps[5]
             nn = float(n_ @ n_)
             if nn <= 1e-9:
                 break
@@ -252,22 +279,26 @@ class Learner:
             eps += max(-30.0, min(30.0, de))
             if abs(de) < 0.01:
                 break
-        e0 = ends(s_f, s_r, g, d, eps)
-        base = [s_f, s_r, g, d, eps]
-        J = np.zeros((2 * k, 5))
-        for c in range(5):
+        e0 = ends(s_f, s_r, g, d, eps, lag)
+        base = [s_f, s_r, g, d, eps, lag]
+        J = np.zeros((2 * k, 6))
+        dsteps = (1e-4, 1e-4, 1e-4, 1e-3, 0.05, 1e-3)    # s_f, s_r, g, d, eps (deg), lag (s)
+        for c in range(6):
             v = list(base)
-            v[c] += steps[c]
-            J[:, c] = (ends(*v) - e0) / steps[c]
+            v[c] += dsteps[c]
+            J[:, c] = (ends(*v) - e0) / dsteps[c]
+        # columns: s_f, s_r, g, d, eps (nuisance), lag; the state's order is s_f, s_r, g, d, lag
+        Jp = J[:, [0, 1, 2, 3, 5]]
         y = cvec - e0
         # the noise of the residuals: each waypoint's own camera error, the start's (shared), the random odometry part
         paths = []
         acc, j = 0.0, 0
-        for (ts, ds, dpsi) in samples:
+        for (ts, ds, dpsi) in S:
             while j < k and ts > wts[j] + 1e-9:
                 paths.append(acc)
                 j += 1
-            acc += abs(ds)
+            if ts > t0:
+                acc += abs(ds)
         while j < k:
             paths.append(acc)
             j += 1
@@ -283,7 +314,7 @@ class Learner:
         Q, _r = np.linalg.qr(np.column_stack([n_, np.eye(2 * k)]))
         B = Q[:, 1:2 * k]                               # orthonormal, orthogonal to n_
         z = B.T @ y
-        H = B.T @ J[:, :4]
+        H = B.T @ Jp
         # the random part per cm, learned from EVERY chain before it is used (what the parameters' own doubt and the
         # camera do not explain, per cm of the chain's mean path): a robust median, so the gate is not circular
         hph = float(np.trace(H @ self.A.P @ H.T)) / len(z)
@@ -331,11 +362,13 @@ class Learner:
     def arc_piece(self, t, k_ratio, d_ratio, cur_k=1.0, cur_d=1.0, sd=0.05):
         """A fitted curve piece driven with arc_k_scale cur_k and arc_d_scale cur_d: the scales that would have driven it
         exactly are cur / ratio."""
-        if not (0.5 < k_ratio < 2.0 and 0.5 < d_ratio < 2.0):
+        if not ((k_ratio is None or 0.5 < k_ratio < 2.0) and (d_ratio is None or 0.5 < d_ratio < 2.0)):
             return None
         self.arc.predict(t)
         out = []
         for i, (cur, ratio) in enumerate(((cur_k, k_ratio), (cur_d, d_ratio))):
+            if ratio is None:
+                continue
             H = np.zeros(2)
             H[i] = 1.0
             out.append(self.arc.update(H, cur / ratio - float(self.arc.x[i]), sd ** 2))

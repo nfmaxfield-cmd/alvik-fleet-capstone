@@ -102,6 +102,7 @@ def _patch():
             return d
         if case == "steady":
             d = spec0("roam", seed)
+            d["kw"]["discover"] = False      # the start's own wheel / gyro fit would change the injected truth mid-run
             d.update(hours=0.5, post="steady")
             return d
         return spec0(case, seed)
