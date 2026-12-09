@@ -112,14 +112,15 @@ bool driveAllowed(bool rev) {
 // (2026-12-09e28; home 5 Dec 14:02-15:00: Center hung tail-low, pitch -12 deg, bottom range 16 cm: all 1,564 forward
 // escapes were refused in 0.0-0.6 s by its OWN edge guard, because a raised nose lifts the line sensors and the bottom
 // zone off the wood and reads as a drop ahead) May this drive pass the edge guard? Only a straight FORWARD drive, only
-// while the tilt is over its stop with the TAIL low (lowEnd -1: the drop is behind it, not ahead), only with
-// tilt_escape_edge 1, and only for the first tilt_escape_cm of that drive's own travel (driven: what it has travelled
-// so far, from its own pose; a wheel that spins counts too, so the cap is never exceeded on the wheels' word). Once it
-// is level again the guard is back at once. tilt_escape_edge 0: never (firmware up to 2026-12-05e26d).
+// while it is tilted more than tilt_escape_min_deg with the TAIL low (lowEnd -1: the drop is behind it, not ahead), only
+// with tilt_escape_edge 1, and only for the first tilt_escape_cm of that drive's own travel (driven: what it has
+// travelled so far, from its own pose; a wheel that spins counts too, so the cap is never exceeded on the wheels' word).
+// Once it is level again the guard is back at once. The limit is NOT tilt_stop_deg: the Pi raises that stop for each
+// recovery step (to the tilt now + 2 deg), and the escape must still apply then. tilt_escape_edge 0: never (firmware
+// up to 2026-12-05e26d).
 bool escapeEdge(bool forward, float driven) {
   if (P("tilt_escape_edge") <= 0 || !forward) return false;
-  float lim = P("tilt_stop_deg");
-  if (lim <= 0 || last <= lim) return false;
+  if (last <= P("tilt_escape_min_deg")) return false;
   if (lowEnd() >= 0) return false;
   return driven < P("tilt_escape_cm");
 }

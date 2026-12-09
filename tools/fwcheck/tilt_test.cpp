@@ -24,7 +24,7 @@ void chk(const char* what, bool ok) { printf("%s %s\n", ok ? "ok  " : "FAIL", wh
 void at(float roll, float pitch) { ROLL = roll; PITCH = pitch; tilt::now(); }
 int main() {
   PV["tilt_stop_deg"] = 4; PV["tilt_ms"] = 300; PV["tilt_recover"] = 1; PV["tilt_pitch_sign"] = -1;
-  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20; PV["tilt_escape_edge"] = 1; PV["tilt_escape_cm"] = 6.4f;
+  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20; PV["tilt_escape_edge"] = 1; PV["tilt_escape_cm"] = 6.4f; PV["tilt_escape_min_deg"] = 4.1f;
   // (2026-12-05e26d) the level's guard
   ROLL = -88.0f; PITCH = 2.0f; AX = 0.0f; AY = 0.99f; AZ = -0.05f;          // on its side: gravity along y
   chk("e26d: a level offered on its side is refused", !tilt::level() && !tilt::haveLevel);
@@ -82,7 +82,11 @@ int main() {
   at(0.4f + 9.0f, -0.6f - 2.0f);
   chk("e28: a side low (roll 9, pitch -2): the guard is never passed", !tilt::escapeEdge(true, 0.0f));
   at(0.4f - 1.0f, -0.6f - 3.0f);
-  chk("e28: tail low but under the tilt stop (3.2 deg): the guard stays on", !tilt::escapeEdge(true, 0.0f));
+  chk("e28: tail low but under the escape's 4.1 deg (3.2 deg, driving): the guard stays on", !tilt::escapeEdge(true, 0.0f));
+  PV["tilt_stop_deg"] = 14.4f;            // the Pi raised the stop for this recovery step (tilt 12.4 + 2)
+  at(0.4f - 6.4f, -0.6f - 12.3f);
+  chk("e28: with the tilt stop raised to 14.4 for the step, the escape still applies", tilt::escapeEdge(true, 0.0f));
+  PV["tilt_stop_deg"] = 4;
   PV["tilt_escape_edge"] = 0;
   at(0.4f - 6.4f, -0.6f - 12.3f);
   chk("e28: tilt_escape_edge 0 (e26d): the guard is never passed", !tilt::escapeEdge(true, 0.0f));
