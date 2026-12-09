@@ -38,6 +38,8 @@ list; DOE: no, they are what Nick accepts on the board):
 Version / changelog:
   e25-cases-2026-12-04a  first version.
   e25-cases-2026-12-04b  every pose set checked against the truth (pose_set_wrong_n).
+  e25-cases-2026-12-05e27  --site school: the same cases on the school table (396 x 168 cm), roof-tag tracking and the
+                 school23 stand-in's camera losses; the site's edge data (sites/*.json "edge") to the controller.
   e25-cases-2026-12-05e25b  (the audit of e25) carry_edge: the carried robot put down 12 cm from the x = 0 edge facing
                  it (F15; pass: its longest hang under 20 s, named in 120 s, no pose set onto another body, no fall);
                  hand moves turn the robot (carried: any heading, slid: +-20 deg; MIRLT_SIM_HAND_TURN=0: never turned,
@@ -53,7 +55,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e25-cases-2026-12-05e25b"   # e25b (the audit of e25): carry_edge (F15), hand moves turn the robot (MIRLT_SIM_HAND_TURN, F12), slow_pi's pass mark counts body contacts and falls (F5), hang_spells. Before: "e25-cases-2026-12-04b"   # b: every pose set checked against the truth (pose_set_wrong_n): the hand-move pass mark; a: first
+VERSION = "e25-cases-2026-12-05e27"   # e27: --site school (the school table, roof tags, the school23 stand-in's camera losses), the site's edge data to the controller, edge_min and fall_risk in the result. Before: "e25-cases-2026-12-05e25b"   # e25b (the audit of e25): carry_edge (F15), hand moves turn the robot (MIRLT_SIM_HAND_TURN, F12), slow_pi's pass mark counts body contacts and falls (F5), hang_spells. Before: "e25-cases-2026-12-04b"   # b: every pose set checked against the truth (pose_set_wrong_n): the hand-move pass mark; a: first
 
 TIP_DEGS = (6.5, 9.5, 11.5)
 TIP_ENDS = ("nose", "tail", "corner")
@@ -130,7 +132,35 @@ def spec(case, seed):
     return d
 
 
-def make_sim(case, seed, hours=None, fw=None, code=None, env=None):
+SCHOOL_BOARD = (0.0, 0.0, 396.24, 167.64)   # the school conference table (sites/school-conference.json: 156 x 66 in)
+
+
+def school_gaps(seed, hours, names):
+    """(e27) The school23 stand-in's camera losses for free roam: each robot loses its roof tag at the stand-in's mean
+    rate (tools/sim/standins/school23.json: 6.3 a minute on camera 1's half, 2.0 on the other: 4.15 a minute, the
+    halves' split itself chosen there), each loss as long as one drawn from the measured two-robot lengths."""
+    sp_ = json.load(open(os.path.join(HERE, "..", "sim", "standins", "school23.json")))["losses"]
+    rate = 0.5 * (sp_["per_robot_minute"]["cam1_half"] + sp_["per_robot_minute"]["other_half"]) / 60.0
+    lens = sp_["lengths_two_robots_s"]
+    rng = random.Random(seed * 9173 + 5)
+    out = []
+    for n in names:
+        t = rng.expovariate(rate)
+        while t < hours * 3600.0:
+            d = rng.choice(lens)
+            out.append((n, round(t, 2), d))
+            t += d + rng.expovariate(rate)
+    return out
+
+
+def site_edge_of(site):
+    """(e27) The site file's edge block for the case's site."""
+    name = "school-conference" if site == "school" else "home"
+    with open(os.path.join(HERE, "sites", name + ".json")) as f:
+        return json.load(f).get("edge") or {}
+
+
+def make_sim(case, seed, hours=None, fw=None, code=None, env=None, site="home"):
     for k, v in (env or {}).items():
         os.environ[k] = v
     os.environ.setdefault("MIRLT_PLAN_SLOWDOWN", "0")
@@ -159,7 +189,16 @@ def make_sim(case, seed, hours=None, fw=None, code=None, env=None):
     ecb = kw.pop("edge_cam_bias", None)
     if fw:
         kw["fw"] = fw
+    if site == "school":
+        # (e27) the same case on the school table: its board, roof-tag tracking (no outline edge bias) and the
+        # school23 stand-in's camera losses (added to the case's own)
+        kw["board"] = SCHOOL_BOARD
+        kw["ctrl_kw"] = dict(kw.get("ctrl_kw") or {}, tracking="tags")
+        kw["cam_gaps"] = list(kw.get("cam_gaps") or []) + school_gaps(seed, sp["hours"], ("Left", "Center", "Right"))
     s = CaseSim(seed, sp["hours"], profile=sp["profile"], prof=prof, faults={}, **kw)
+    s.site = site
+    if hasattr(s.ctrl, "set_site_edge"):
+        s.ctrl.set_site_edge(site_edge_of(site))      # (e27) the site's edge data (code before e27: not there)
     s.case, s.sp, s.FC, s.F = case, sp, FC, F
     if ecb:
         # the camera reads this robot ecb[1] cm further in than it is while it is within ecb[2] cm of an edge
@@ -406,7 +445,9 @@ def result(s, summ, secs):
     kept = getattr(s, "kept", {})
     moves = c.counts.get("moves") or len(kept.get("moves", []))
     wd = s.stats.get("watchdog_stops", 0)
-    res = dict(version=VERSION, case=s.case, seed=s.seed, hours=round(T / 3600.0, 3), secs=round(secs, 1),
+    res = dict(version=VERSION, case=s.case, seed=s.seed, site=getattr(s, "site", "home"),
+               edge_min=round(min(m["corner_min"].values()), 2) if m["corner_min"] else None,
+               fall_risk=getattr(s.ctrl, "fall_risk", "n/a"), hours=round(T / 3600.0, 3), secs=round(secs, 1),
                fastsim=getattr(s.F, "VERSION", None), core=getattr(s.FC, "VERSION", None),
                fw={n: b.fw for n, b in s.bots.items()},
                stages=stages, stages_all=allr, segs=m["seg"],
@@ -484,9 +525,9 @@ def result(s, summ, secs):
     return res
 
 
-def run_case(case, seed, out, hours=None, fw=None, code=None, env=None):
+def run_case(case, seed, out, hours=None, fw=None, code=None, env=None, site="home"):
     t0 = time.time()
-    s = make_sim(case, seed, hours, fw, code, env)
+    s = make_sim(case, seed, hours, fw, code, env, site)
     summ = s.run()
     res = result(s, summ, time.time() - t0)
     if out:
@@ -521,6 +562,9 @@ def main(argv=None):
     ap.add_argument("--out", default="")
     ap.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--site", default="home", choices=("home", "school"),
+                    help="(e27) the board and tracking: home (122 x 122 cm, lights) or school (396 x 168 cm, roof tags, "
+                         "the school23 stand-in's camera losses)")
     a = ap.parse_args(argv)
     env = dict(e.split("=", 1) for e in a.env)
     if a.what == "list":
@@ -529,7 +573,7 @@ def main(argv=None):
     if a.what == "run":
         case = a.args[0]
         out = os.path.join(a.out, "%s%s-%d.json" % (case, a.tag, a.seed)) if a.out else ""
-        r = run_case(case, a.seed, out, a.hours, a.fw, a.code, env)
+        r = run_case(case, a.seed, out, a.hours, a.fw, a.code, env, a.site)
         print("%s seed %d: %s  %s  (%.0f s)" % (case, a.seed, {True: "PASS", False: "FAIL", None: "-"}[r["pass"]],
                                                  r["why"], r["secs"]))
         print("  stages (all robots): %s; falls %d hangs %d contacts %d ambiguity %.0f s" % (
@@ -544,7 +588,7 @@ def main(argv=None):
                 if os.path.exists(out):
                     continue
                 cmd = [sys.executable, os.path.abspath(__file__), "run", case, "--seed", str(sd), "--out", a.out]
-                for k, v in (("--fw", a.fw), ("--code", a.code), ("--tag", a.tag)):
+                for k, v in (("--fw", a.fw), ("--code", a.code), ("--tag", a.tag), ("--site", a.site)):
                     if v:
                         cmd += [k, v]
                 if a.hours:

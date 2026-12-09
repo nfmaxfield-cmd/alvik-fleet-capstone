@@ -13,13 +13,15 @@ Version / changelog:
                              up to 2 s per picture the controller asked for (unsure near an edge, a parked robot moved),
                              with the frames process at nice 10 on the recorder's busy core; the paths are the ones the
                              process writes (<folder>/<name>_<camera>.jpg).
+  frames-proc-2026-12-05e27  (the Pi 5 Dec: leaked semaphores at the end) close() joins or terminates the process, closes
+                             both queues and joins their feeder threads, and drops them; calls after close do nothing.
 """
 import multiprocessing as mp
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "frames-proc-2026-12-05e26a"
+VERSION = "frames-proc-2026-12-05e27"   # e27: close() releases both queues (no leaked semaphores). Before: "frames-proc-2026-12-05e26a"
 NICE = 10          # CHOSEN: below the planner and the bridge (both nice 0 / 5); DOE: no (frames may fall behind, the
                    # robots may not)
 
@@ -81,6 +83,8 @@ class FramesProxy:
         self.cams = [str(st[0]) for st in streams]
 
     def _ask(self, cmd, args=(), timeout=2.0):
+        if self.q_in is None:          # (e27) closed
+            return None
         try:
             self.q_in.put((cmd, tuple(args)))
             while True:
@@ -129,6 +133,8 @@ class FramesProxy:
         return self.guard.state() if self.guard is not None else None
 
     def close(self):
+        """(e27: no leaked semaphores at the end) the process told to close and joined (terminated if it hangs), both
+        queues closed with their feeder threads joined, and the references dropped. Safe to call more than once."""
         if self.closed:
             return
         self.closed = True
@@ -137,5 +143,22 @@ class FramesProxy:
             self._words = w
         try:
             self.p.join(timeout=3.0)
+            if self.p.is_alive():
+                self.p.terminate()
+                self.p.join(timeout=1.0)
         except Exception:      # noqa: BLE001
             pass
+        for q in (self.q_in, self.q_out):
+            try:
+                q.close()
+                q.join_thread()
+            except Exception:      # noqa: BLE001
+                pass
+        try:
+            if not self.p.is_alive():
+                self.p.close()
+        except Exception:      # noqa: BLE001
+            pass
+        self.q_in = self.q_out = None
+        import gc
+        gc.collect()
