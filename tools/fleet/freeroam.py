@@ -1030,6 +1030,7 @@ class Runner:
                 self.discover(posed)     # (e10, C1)
             elif D.ENABLED:
                 say("Discovery skipped: no robot has a camera fix and its own pose yet.")
+        self.steady_start()                      # (e28, A) the running estimate of each robot's steady error, loaded
         for n in live:
             r = c.R[n]
             if r.mode == "gone":
@@ -1258,8 +1259,62 @@ class Runner:
             time.sleep(0.3)
         self.trust_save("the run ended: %s" % why)
 
+    def steady_folder(self):
+        """(e28) Where the steady-error store lives: the site's settings folder (a dry run has its own: dry_conf_dir)."""
+        return getattr(self.a, "conf_dir", None)
+
+    def steady_start(self):
+        """(e28, A; Nick 9 Dec: "calibration sticks") Each robot's running estimate of its steady odometry error is loaded
+        from the Pi (steady_learn.json, per surface: the site) and handed to the controller, which goes on learning; the
+        estimate is sent to the robot and saved on it (corr save), so a robot never runs on its out-of-the-box values
+        once it has been measured. Nothing is sent on a dry run (the simulator) or with MIRLT_STEADY_LEARN=off."""
+        import safety_group as SG_
+        if SG_.value("MIRLT_STEADY_LEARN") != "learn":
+            return
+        try:
+            import steady_learn as SLm
+            surface = getattr(self.a, "site", None) or "home"
+            c = self.ctrl
+            c.steady_surface = surface
+            c.steady = SLm.load(self.steady_folder(), surface, list(c.R.keys()))
+            for n, L in c.steady.items():
+                cmds = L.commands()
+                if not cmds:
+                    say("  %s: no steady-error estimate yet on %s (it is learned in this run)" % (n, surface))
+                    continue
+                if c.R[n].mode in ("gone", "out"):
+                    continue
+                for cmd in cmds:
+                    if not self.a.dry:
+                        self.send(n, cmd)
+                v = L.values()
+                c.event(c.R[n], "calibration loaded", "steady error from %d runs: wheel %.4f +- %.4f, gyro %.4f +- %.4f, "
+                        "curves k %.3f d %.3f: sent and saved on the robot" % (
+                            L.runs, v["wheel_scale"][0], v["wheel_scale"][1], v["gyro_scale"][0], v["gyro_scale"][1],
+                            v["arc_k_scale"][0], v["arc_d_scale"][0]))
+                say("  %s: steady error loaded (%d runs): %s" % (n, L.runs, "; ".join(cmds)))
+        except Exception as e:  # noqa: BLE001
+            say("  (the steady-error estimates were not loaded: %s)" % e)
+
+    def steady_save(self, why):
+        """(e28, A) The running estimates written to the Pi's store (every checkpoint and every end)."""
+        st = getattr(self.ctrl, "__dict__", {}).get("steady")
+        if not st or self.a.dry:
+            return None
+        try:
+            import steady_learn as SLm
+            p = SLm.save(self.steady_folder(), getattr(self.ctrl, "steady_surface", "home"), st,
+                         run_ended="checkpoint" not in why)
+            if p and "checkpoint" not in why:
+                say("Steady-error estimates saved (%s)." % p)
+            return p
+        except Exception as e:  # noqa: BLE001
+            say("(the steady-error estimates were not saved: %s)" % e)
+            return None
+
     def trust_save(self, why):
         import safety_group as SG
+        self.steady_save(why)                   # (e28, A) the running estimates, with every trust save
         if getattr(self, "camtrust", None) is not None:
             try:                            # (e20) the site's camera trust: every checkpoint and every end
                 p_ = self.camtrust.save(why=why)

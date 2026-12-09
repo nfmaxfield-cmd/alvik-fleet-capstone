@@ -161,6 +161,8 @@ class Bot:
             self.fwp = dict(FW_PARAMS_E21, fix_escape_n=0.0)     # (e25) a robot flashed with e21 or newer: its filter
         self.e21f = self.fw >= "2026-11-12e21" and SIM_FW_FILTER != "blend"
         self.tilt_recover = 1.0 if self.fw >= E25_FW else 0.0   # (e25) params.h tilt_recover (0: only a reverse)
+        self.rev_err = 0.0          # (e28) backward travel is this much longer than forward (a fwd / back asymmetry)
+        self.arc_len_err = 0.0      # (e28) a curve piece runs this much longer than asked (its length scale off)
         self.tilt_escape_edge = 1.0 if self.fw >= E28_FW else 0.0   # (e28) params.h tilt_escape_edge
         self.tilt_escape_cm = 7.2                                     # (e28) params.h tilt_escape_cm
         self.tilt_escape_min = 4.1                                    # (e28) params.h tilt_escape_min_deg
@@ -295,6 +297,9 @@ class Sim:
         self.hand = []
         self.pass_s = None
         self.e25log = []
+        # (e28) stuck: {robot: (t0, t1, roll, pitch)}: its body does not move while its wheels turn (its own pose counts
+        # them: a slip), and its RAW rows read that roll / pitch (5 Dec 15:00-15:37: Center at 7.7 deg, 137 cm of wheels)
+        self.stuck = {}
         for n, st in (own_start or {}).items():  # its own pose starts off the truth (a mis-placed start)
             b = self.bots[n]
             b.ox, b.oy, b.oth = st
@@ -798,14 +803,21 @@ class Sim:
         d = sg * b.v * DT
         b.ox += d * math.cos(math.radians(b.oth))
         b.oy += d * math.sin(math.radians(b.oth))
-        nx = b.x + d * (1 + b.wheel_err) * math.cos(math.radians(b.th))
-        ny = b.y + d * (1 + b.wheel_err) * math.sin(math.radians(b.th))
+        kk = (1 + b.wheel_err) * ((1 + b.rev_err) if sg < 0 else 1.0)      # (e28) backward may run long or short
+        nx = b.x + d * kk * math.cos(math.radians(b.th))
+        ny = b.y + d * kk * math.sin(math.radians(b.th))
         x0, y0, x1, y1 = self.walls
         if self.walls != self.board and nx < x0 + 4.75:        # a real wall: the body stops at it (wheels slip)
             self.stats["wall_hits"] += 1
             nx = x0 + 4.75
+        if self.is_stuck(b):
+            return                                              # (e28) stuck: the wheels turn, the body stays
         b.x, b.y = nx, ny
         self.edge_check(b)
+
+    def is_stuck(self, b):
+        st = self.stuck.get(b.name)
+        return st is not None and st[0] <= self.t < st[1]
 
     def hung_guard(self, b, s):
         """(e28 model; home 5 Dec) A forward drive while hung with its TAIL low: the raised nose lifts the line sensors and
@@ -1006,7 +1018,10 @@ class Sim:
                 continue
             self.next_raw[n] = self.t + 0.1
             tilt = HUNG_TILT if getattr(b, "hung", False) else 0.0
-            if self.hang_e25:
+            if self.is_stuck(b):
+                st_ = self.stuck[b.name]
+                self.up(b, "raw", st_[2] + b.rng.gauss(0, 0.15), st_[3] + b.rng.gauss(0, 0.15), b.v)   # (e28) stuck
+            elif self.hang_e25:
                 rr, pp = self.tilt_rp(b) if getattr(b, "hung", False) else (0.0, 0.0)
                 self.up(b, "raw", rr + b.rng.gauss(0, 0.15), pp + b.rng.gauss(0, 0.15), b.v)
             else:
@@ -1054,6 +1069,8 @@ class Sim:
             nx = x0 + 4.75
         if getattr(b, "hung", False) and not (self.hang_e25 and v > 0 and self.frees_e25(b, {})):
             return                       # (e08 model) hung: the wheels turn, the body stays
+        if self.is_stuck(b):
+            return                       # (e28) stuck: the wheels turn, the body stays
         b.x, b.y = nx, ny
         self.edge_check(b)
 
@@ -1130,7 +1147,7 @@ class Sim:
             e = math.hypot(b.ox - cx, b.oy - cy) - R
             href, lean = phi + sg * 90.0, sg * max(-20.0, min(20.0, 2.0 * e))
             ff = sg * math.degrees(b.v / R)
-        rem = s["L"] - s["s"]
+        rem = s["L"] * (1.0 + b.arc_len_err) - s["s"]      # (e28) a curve's length scale off: it runs on that much
         if rem <= b.v * 0.03 + 0.05:
             b.report(self, s["id"], "done")
             b.cur = None

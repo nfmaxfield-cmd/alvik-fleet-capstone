@@ -57,7 +57,7 @@ import fused_pose as FP     # noqa: E402  (e09 Phase B: one filter per robot, fe
 import camera_trust as CT   # noqa: E402  (e20: learned camera trust, heading from motion)
 import error_shape as ES    # noqa: E402  (e21: ONE error shape per robot)
 
-VERSION = "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
+VERSION = "freeroam-2026-12-09e28"   # e28 (the home 4-hour run of 5 Dec; Nick 9 Dec 14:10 and 14:18): slip watch (slip_watch, seen_spot, reflex_bubble: MIRLT_SLIP_WATCH); the worse of belief and camera near an edge and the test move that settles it (alt_spot, edge_ok, settle_start: MIRLT_EDGE_WORSE, MIRLT_EDGE_SETTLE); rescue moves never end nearer a side (rescue_loss, rescue_walk, rescue_unwalk, corner_near: MIRLT_RESCUE_EDGE); a hung robot keeps making small tries ranked by its tilt (hung_small_try: MIRLT_HUNG_TRIES); the heading check beside a standing neighbour (MIRLT_HEADING_HAZARD); the steady odometry error learned online (steady_fix, steady_arc: MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE). Before: "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
 VERSION_E22C = "freeroam-2026-11-13e22c"   # e22c (Nick 13 Nov ~10:00, boxed into a corner): a robot with no move that gains room asks every robot in its way out to step aside, nearest first, held or not (ask_way_out, MIRLT_BOX_ASK, off by default: contacts in the 25 runs); a held robot makes room and takes the ladder. Before: "freeroam-2026-11-13e22b"   # e22b: the ladder's clock restarts only when its own pose really moved (MIRLT_RESCUE_STILL), not on moves planned and then refused. Before: "freeroam-2026-11-13e22"   # e22 (Nick 13 Nov 07:03): robots never wait for a person: a never-ending self-rescue ladder after a derived dwell (rescue_step: heading from a short out-and-back, a move that gains room for its shape, else one that keeps its room toward learned camera coverage, else a turn on the spot; questions, NEEDS A HAND and click requests become notes; MIRLT_SELF_RESCUE); a correction, re-seed, "seen again" or escape only from a sighting that is the robot's (id_check: shape exclusivity, motion signature, track continuity; MIRLT_ID_GUARD); the robots' own escape off (MIRLT_FW_ESCAPE); planning paced by its measured cost, the spatial cull, a resumable menu search, the shape fit once a tick (MIRLT_PLAN_BUDGET); a lost robot is no longer held "unsure"; a slip's re-seed not projected by wheel travel that never happened. Before: "freeroam-2026-11-12e21"   # e21 (Nick 12 Nov): ONE error shape per robot (error_shape.Shape: a cone along its own track plus a disc for the error seen and the events it reports; MIRLT_ERROR_SHAPE) read by the plans (reservations carry it: MIRLT_SHAPE_PLAN), the edge rule, the blind stop, corrections and Mission Control; Nick's four stages (run, veer, found, pause and search: MIRLT_STAGES); no creep without the edge rule (MIRLT_LOST_CREEP); the ratchet broken on the Pi (consistency escape, MIRLT_CONSISTENT_ESCAPE) with the heading from its next move; 'inward by both' with two headings (MIRLT_INWARD_TWO_HEADINGS); the firmware filter's settings derived (MIRLT_FW_FILTER_PARAMS). Before: "freeroam-2026-11-12e20"   # e20 (camera trust): every fix says its camera (on_fix cam=); the odometry record learns only from a camera trusted for position there, weighted by that trust (MIRLT_ODO_LEARN_TRUST); heading from motion on every camera (camera_trust.MotionHeading: a camera's straight-drive line with its measured noise across it) as evidence for the cameras, a heading source handed with the next fix, and a heading in doubt settled without a crawl when it is precise enough (MIRLT_MOTION_HEADING). Before: "freeroam-2026-11-12e19"   # e19 (the Fable audit, 12 Nov): 7/10 ONE owner of wheel_scale (MIRLT_WHEEL_OWNER=pool), curves live from this session's fleet estimate (MIRLT_CURVE_LIVE, curve_live). H4 a correction beyond the robot's stated doubt (stated_doubt: its record from calibration-run data, MIRLT_BLIND_BUBBLE=record for every loss) needs motion proof (MIRLT_MOTION_PROOF: named far proves itself by an out-and-back, proof_watch; an unconfirmed correction permits no reverse toward an edge and does not widen the gate until its own move confirms it); after a restart its pose is sent and a heading check asked (on_restart / boot_watch); camera_test_step while the camera is not trusted. H6 a hung robot is never given up on (MIRLT_HANG_RECOVERY): the opposite of what tilted it first (tilt_cause), forward tries with the tilt stop raised when its nose points inward (recover_forward), growing rounds one derived pause apart, the fail memory per round, the tilt keep-out at the nearest edge, no refused creeps while tilted. H5 the creep token stands only while its holder's creep is under way; a stuck robot (tilted, recovering, its last moves did not move: stuck()) never holds or takes it. Before: "freeroam-2026-11-12e18b"   # e18b (the replay of all 10 home runs): a standing robot named all along beyond its 6 cm fix gate is corrected from the camera (MIRLT_FAR_NAMED_CORRECT); a standing re-seed keeps its own heading unless the camera's is better (MIRLT_RESEED_HEADING_KEEP); curve scales logged, not saved, until Nick decides (MIRLT_CURVE_SCALE_SAVE); the trust record pooled for the fleet (odo_trust, MIRLT_TRUST_FLEET). e18 (Nick 12 Nov decisions): (1) the tracking layer's out-and-back identity drive, made only where no body can touch (outback); (3) a creep with its heading in doubt beside a robot the camera has waits for room or goes straight away when no heading can close the gap; beside one it does not have, half steps at the slowest speed away from where it was last believed to be (MIRLT_DOUBT_NEIGHBOUR); (4) a lost / stray / needs-a-hand robot goes first (reflex priority) to the nearest readable point nobody uses, and a standing robot in its way makes room (MIRLT_LOST_PRIORITY); (5) each robot's odometry trust (odo_trust: shadow dead reckoning against the camera, its own record) gives its lost bubble and allows blind legs (curves through unreadable ground, blind_excursion) only where the predicted error keeps every margin with a way back; checked against the error found when seen again (MIRLT_BLIND_ALLOW); (6) every calibration correction (curves, straight drives) saved at any end by the agreement rules (save_corrections, MIRLT_SAVE_CAL_AT_END). Every safety switch read through safety_group. Before: "freeroam-2026-11-12e17"   # e17 (home 11 Nov, the 08:26 and 08:58 runs): (1d) a camera position the tracking layer named by elimination or a wiggle is a CORRECTION: its pose set from the camera at once (fpose, never rejected by its filter), said "CORRECTED", never "moved in" / REJOINED, and a held robot rejoins on it (MIRLT_CAMERA_CORRECT=0: as e16); (1e) a re-seed is projected to now and never lands while the robot turns (the Pi's copy of its heading is ~0.3 s old: 13-15 deg median jump when it landed mid-turn, MIRLT_RESEED_TURN=0: as before); (2) no driving blind on late fixes: each robot's measured fix age and drift against the room its path has (MIRLT_LATE_FIX=0); after an off-plan heading re-set the next move waits for a short crawl the camera confirms (MIRLT_HEADING_CONFIRM=0); (6) each robot's drift per cm measured from its own corrections. Before: "freeroam-2026-11-11e16"
 VERSION_E16 = "freeroam-2026-11-11e16"   # e16 (home free roam 11 Nov 08:45-08:48, commit 4732a48: Right stopped at an edge and stood; then "REJOINED ... moved in" 1 s after NEEDS A HAND with nobody there, and Center pushed it off): (7) an edge stop reverses along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target), checked against the others' reservations, then re-plans; it holds and asks only when the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: as before); (8a) "moved in" needs evidence: a lift or a sustained camera move past its own measured noise, or its own drive out (MIRLT_REJOIN_EVIDENCE=0: as before); (8b) a robot held or stuck at an edge, or rejoined and not yet driven away, is a fixed obstacle with its uncertainty (own pose against the camera) in every plan and the reflex (MIRLT_PINNED_OBSTACLE=0); (8c) contact: a standing robot the camera sees move past its noise, or whose accelerometer jolts, stops the robots near it; a driving robot whose camera progress falls far below its wheels' stops and backs off; contact.csv (MIRLT_CONTACT_WATCH=0); (8d) a question nobody answers (ASK_WAIT_S) makes the run decide by itself, as an unattended run does (MIRLT_ASK_UNATTENDED=1: keeps asking); (9b) a standing robot's doubt no longer grows with its fix's age (home: "cannot tell whether it is clear of the edge" 22 cm in; MIRLT_STAND_UNC=0). Before: "freeroam-2026-11-10e13b"   # e13b (10 Nov, Nick 13:34): a standing robot (its own odometry shows no motion since its last fix) keeps that fix: never lost while it stands, sparse reads confirm it (MIRLT_STAND_TRUST=0: before); the lost threshold grows only for a camera slower than about 2.5 pictures a second (1.5 x the longest recent gap). e13 (10 Nov): never give up blind (BLIND_RULE edge: a lost robot drives on while its bubble + body + stop cannot reach an edge; BUBBLE_CAP behind MIRLT_BLIND_RULE=cap); stray return (a robot outside the readable area comes back along ground it drove); never give up (a robot held at an edge waits, says it needs a hand and rejoins: EDGE_PARK off); risk-based no-pictures limit per robot
 VERSION_E12 = "freeroam-2026-11-10a"   # 11-10a (e12): the curve-fit maths moved into module functions (fit_arc_points, arc_summary, arc_agree) so the calibration's curve phase uses the very same (free roam's own fitting and saving unchanged); a robot held at an edge for EDGE_PARK_S is parked and said loudly, the others roam on (MIRLT_EDGE_PARK=0: before)
@@ -448,6 +448,11 @@ HUNG_TRIES = SG.value("MIRLT_HUNG_TRIES") == "always"     # a hung robot keeps m
 TILT_ESCAPE_EDGE = SG.flag("MIRLT_TILT_ESCAPE_EDGE")       # firmware e28: the escape past its own front edge guard
 HEADING_HAZARD = SG.flag("MIRLT_HEADING_HAZARD")           # the heading check runs through hazard stops and creeps
 E28_FW = "2026-12-09e28"   # firmware with the tilt escape past the front edge guard
+STEADY_LEARN = SG.value("MIRLT_STEADY_LEARN") == "learn"   # (e28, A/B) the steady odometry error learned online
+STEADY_SAVE_RUNNING = SG.value("MIRLT_STEADY_SAVE") == "running"   # (e28, A) the running estimate replaces ARC_FIT_CI
+STEADY_WAYPOINT_CM = 10.0   # (e28, B) a camera waypoint every 10 cm of wheel travel along a learning chain (the turn
+                            # between waypoints measures the gyro scale). CHOSEN; DOE: no (which fixes are used, not a
+                            # robot behaviour)
 BODY_HALF_LEN = BODY / 2.0  # (e28) the 9.5 cm body's half length: the most a tail can hang over while its axle is on the board
 BUMPER_LIP_CM = 1.0      # (e28) CHOSEN: the bumper's lip past the body's square (not measured). DOE: yes, the bench tilt
                          # test (tail over 1 / 2 / 4 cm at the home step) sets tilt_escape_cm as a whole
@@ -1157,6 +1162,7 @@ class Controller:
     def on_kidnap(self, r):
         """(e26) Moved by a hand (a jump while its wheels stood): its name is evidence again (reset in the authority),
         its heading unknown (a hand turns what it carries), the lift search's board-wide look when that switch is on."""
+        r.kidnap_t = self.t                               # (e28, B) no steady learning across a hand move
         self.counts["kidnaps"] = self.counts.get("kidnaps", 0) + 1
         r.head_unknown = self.t
         r.lifted_t = self.t
@@ -1516,6 +1522,8 @@ class Controller:
                 self.pose_agree(r, (oa[0], oa[1]), (x, y), th)      # the rule before e08 (kept behind the switch)
             else:
                 self.pose_fuse(r, (oa[0], oa[1]), (x, y), th, t_pic=t, src_=src)
+        if STEADY_LEARN:
+            self.steady_fix(r, t, x, y, sigma)                   # (e28, B) a clean camera chain teaches the steady error
         r.cam_hist.append((t, x, y))
         if len(r.cam_hist) > 80:
             del r.cam_hist[:20]
@@ -1783,6 +1791,125 @@ class Controller:
             self.counts["smooth_steps"] = self.counts.get("smooth_steps", 0) + 1
         r.sm = dict(t=self.t, out=out, own=own, base=base, left=math.dist(p, out))
         return out
+
+    # -- (e28, A / B; Nick 9 Dec 14:18) the steady odometry error, learned online ---------------------------------------
+    def steady_of(self, r):
+        """The robot's learner (steady_learn.Learner), made on first use; the host hands in the stored ones at the start
+        (self.steady)."""
+        import steady_learn as SLm
+        st = self.__dict__.setdefault("steady", {})
+        if r.name not in st:
+            st[r.name] = SLm.Learner(r.name, self.__dict__.get("steady_surface", ""))
+        return st[r.name]
+
+    def steady_raw(self, r, t, v_cms, w_dps, gz_dps):
+        """Its RAW rows' pure odometry: counted distance (the wheel speed x the time) and the raw gyro's yaw, kept for the
+        chains (the last two minutes)."""
+        pt = r.__dict__.get("sl_prev_t")
+        r.sl_prev_t = t
+        if pt is None or not (0.0 < t - pt < 0.5) or v_cms is None or gz_dps is None:
+            return
+        try:
+            buf = r.__dict__.setdefault("sl_buf", [])
+            buf.append((float(t), float(v_cms) * (t - pt), float(gz_dps) * (t - pt), float(w_dps or 0.0) * (t - pt)))
+            if len(buf) > 4000:
+                del buf[:1000]
+        except (TypeError, ValueError):
+            pass
+
+    def steady_gate(self, r):
+        """(e28, B) Why a camera chain may NOT teach the steady error now (None: it may): a slip, a hang or tilt, a hand
+        move or lift, a lost robot or one whose identity is in doubt, a pose its camera disagrees with near an edge."""
+        if self.slipping(r) or self.slip_sign(r) is not None:
+            return "slip or tilt"
+        if getattr(r, "tilted", False) or r.__dict__.get("recover") is not None:
+            return "hung"
+        if self.t - r.__dict__.get("lifted_t", -1e9) < 5.0 or self.t - r.__dict__.get("kidnap_t", -1e9) < 5.0:
+            return "lifted or moved by a hand"
+        if r.lost is not None or r.__dict__.get("id_unproven") is not None or r.__dict__.get("proof") is not None:
+            return "identity in doubt"
+        amb = r.__dict__.get("amb")
+        if amb is not None and self.t - amb[0] < 5.0:
+            return "identity in doubt"
+        if r.mode in ("start", "out", "gone") or r.silent:
+            return "not running"
+        return None
+
+    def steady_fix(self, r, t, x, y, sigma=None):
+        """(e28, B) Every accepted camera fix: a waypoint of the robot's learning chain (one every STEADY_WAYPOINT_CM of
+        its wheels' travel); a chain of LEG_MIN_CM-LEG_MAX_CM with its pure odometry between teaches the learner. Any gate
+        (steady_gate) or a gap of more than 10 s ends the chain without using it."""
+        import steady_learn as SLm
+        why = self.steady_gate(r)
+        ch = r.__dict__.get("sl_chain")
+        if why is not None:
+            if ch is not None:
+                self.counts["steady_gated"] = self.counts.get("steady_gated", 0) + 1
+            r.sl_chain = None
+            return
+        buf = r.__dict__.get("sl_buf") or []
+        if ch is None or t - ch["fixes"][-1][0] > 10.0 or t <= ch["fixes"][-1][0]:
+            oa = self.own_at(r, t)
+            r.sl_chain = dict(fixes=[(t, x, y)], h0=oa[2] if oa else (r.own[3] if r.own else 0.0))
+            return
+        seg = [q for q in buf if ch["fixes"][0][0] < q[0] <= t]
+        path = sum(abs(q[1]) for q in seg)
+        since = sum(abs(q[1]) for q in seg if q[0] > ch["fixes"][-1][0])
+        if since >= STEADY_WAYPOINT_CM:
+            ch["fixes"].append((t, x, y))
+        if path >= SLm.LEG_MAX_CM or (path >= SLm.LEG_MIN_CM and since < 0.5 * STEADY_WAYPOINT_CM and
+                                      len(ch["fixes"]) >= 3 and ch.get("still_n", 0) >= 2):
+            self.steady_chain_end(r, ch)
+            oa = self.own_at(r, t)
+            r.sl_chain = dict(fixes=[(t, x, y)], h0=oa[2] if oa else (r.own[3] if r.own else 0.0))
+            return
+        ch["still_n"] = ch.get("still_n", 0) + 1 if since < 0.5 else 0
+
+    def steady_chain_end(self, r, ch):
+        L = self.steady_of(r)
+        fx = ch["fixes"]
+        buf = r.__dict__.get("sl_buf") or []
+        seg = [(q[0], q[1], q[2]) for q in buf if fx[0][0] < q[0] <= fx[-1][0]]
+        if len(fx) < 2 or len(seg) < 3:
+            return
+        sg = self.trust[r.name].cam_sd or 1.0
+        d2 = L.chain(self.t, seg, fx, ch["h0"], sg)
+        # the wheels' own turn against the gyro's (track width and asymmetry)
+        wt = sum(q[3] for q in buf if fx[0][0] < q[0] <= fx[-1][0])
+        g, d = L.A.val("gyro_scale"), L.A.val("gyro_drift_dps")
+        mt = sum((seg[i][0] - seg[i - 1][0]) for i in range(1, len(seg)) if abs(seg[i][1]) > 1e-6)
+        true_turn = math.radians(g * sum(q[2] for q in seg) - d * mt)
+        L.track(self.t, math.radians(wt) * HALF_TRACK * 2.0, true_turn, sum(q[1] for q in seg))
+        self.counts["steady_chains"] = self.counts.get("steady_chains", 0) + 1
+        if d2 is None:
+            self.counts["steady_refused"] = self.counts.get("steady_refused", 0) + 1
+        self.steady_flush(L)
+
+    def steady_arc(self, r, kr, dr):
+        L = self.steady_of(r)
+        cur = self.params.get(r.name) or {}
+        fits = r.__dict__.get("arc_fits") or []
+        sd = 0.05
+        if len(fits) >= 5:
+            a = np.array(fits[-50:])
+            sd = max(0.01, float(np.median(np.abs(a - np.median(a, axis=0)))) * 1.4826)
+        L.arc_piece(self.t, kr, dr, float(cur.get("arc_k_scale", 1.0) or 1.0), float(cur.get("arc_d_scale", 1.0) or 1.0),
+                    sd)
+        self.steady_flush(L)
+
+    def steady_flush(self, L):
+        for row in L.log_rows:
+            self.log("calib_learn", row)
+        L.log_rows = []
+
+    def steady_extra(self, r, drive_cm, turn_deg):
+        """(e28, A) What the steady error can still add over a blind stretch (the error model): the values in force on the
+        robot against the estimate, plus twice its sd (steady_learn.Learner.extra_cm). 0 without a learner."""
+        st = self.__dict__.get("steady") or {}
+        L = st.get(r.name)
+        if L is None or L.A.n == 0:
+            return 0.0
+        return L.extra_cm(drive_cm, turn_deg, self.params.get(r.name))
 
     def slipping(self, r):
         """(e28, 1) r is slipping now: its wheels turn while the camera sees it stand at its last fix (slip_watch), seen
@@ -2062,6 +2189,12 @@ class Controller:
 
     # -- dead reckoning --------------------------------------------------------------------------------------------
     def grow_bubble(self, r):
+        self.grow_bubble_core(r)
+        if STEADY_LEARN and r.lost is not None and r.bubble:
+            # (e28, A) the steady error's own share: what the values in force and the estimate's doubt can still add
+            r.bubble = r.bubble + self.steady_extra(r, r.lost.get("drive", 0.0), r.lost.get("turn", 0.0))
+
+    def grow_bubble_core(self, r):
         if SHAPE and self.blind_allow and not self.ekf_live(r) and r.lost is not None:
             r.bubble = r.shape.extent()           # (e21, 1) the one shape's largest reach (circle users read this)
             if DOUBT_BOUND:
@@ -5670,6 +5803,28 @@ class Controller:
         corrections()); a correction that does not agree is said and left. Returns [dict] for the run's meta; the host
         saves the odometry records (odo_trust) itself."""
         done = []
+        if STEADY_LEARN and STEADY_SAVE_RUNNING:
+            # (e28, A; Nick 9 Dec: the arc calibration was never saved: ARC_FIT_CI 0.03 rejected a 7-12 % spread) the
+            # running estimate is the one owner: saved on the Pi by the host (steady_learn.json) and on each robot at the
+            # next start (corr save); nothing here is all-or-nothing
+            for r in self.R.values():
+                L = (self.__dict__.get("steady") or {}).get(r.name)
+                if L is None or r.mode == "gone":
+                    continue
+                v = L.values()
+                for param in ("wheel_scale", "gyro_scale", "arc_k_scale", "arc_d_scale"):
+                    val, sd = v[param]
+                    c = dict(param=param, robot=r.name, why=why, new=round(val, 4), sd=round(sd, 4), ok=True,
+                             now=(self.params.get(r.name) or {}).get(param), n=L.A.n if "arc" not in param else L.arc.n,
+                             pool=False, words="%s %.4f +- %.4f (running estimate, %d updates)" % (
+                                 param, val, sd, L.A.n if "arc" not in param else L.arc.n))
+                    self.log("calibration_end", dict(c, t=round(self.t, 2)))
+                    done.append(c)
+                self.event(r, "calibration", "steady error, running estimate: wheel %.4f +- %.4f (backward %.4f), gyro "
+                           "%.4f +- %.4f, curves k %.3f d %.3f: saved on the Pi, loaded on the robot at the next start"
+                           % (v["wheel_scale"][0], v["wheel_scale"][1], v["wheel_scale_rev"][0], v["gyro_scale"][0],
+                              v["gyro_scale"][1], v["arc_k_scale"][0], v["arc_d_scale"][0]))
+            return done
         for r in self.R.values():
             if r.mode in ("gone",):
                 continue
@@ -6848,6 +7003,8 @@ class Controller:
                 r.fp.start(r.cam[0], r.cam[1], r.cam[2], r.cam[3] if r.cam[3] is not None else self.heading(r),
                            1.0, 10.0 if r.cam[3] is not None else 30.0)
         r.fp.raw(t, v_cms, w_dps, gz_dps, still, ax, front_cm, line)
+        if STEADY_LEARN:
+            self.steady_raw(r, t, v_cms, w_dps, gz_dps)
         try:
             lv = [float(v) for v in (line or ()) if v is not None]
         except (TypeError, ValueError):
@@ -9543,6 +9700,8 @@ class Controller:
             return
         kr, dr, R = f
         r.arc_fits.append((kr, dr))
+        if STEADY_LEARN:
+            self.steady_arc(r, kr, dr)                            # (e28, A) every fitted piece joins the running estimate
         if CURVE_LIVE:
             self.curve_live(r, kr, dr)
         self.log("arcfit", dict(t=round(self.t, 2), robot=r.name, k=round(k, 5), L=round(L, 1), v=round(mv["v"], 2),
