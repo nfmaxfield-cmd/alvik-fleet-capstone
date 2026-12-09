@@ -355,3 +355,19 @@ def test_heading_check_runs_beside_a_standing_neighbour_with_a_shorter_crawl():
     c.heading_confirm_step(le)
     assert le.hd_confirm.get("stage") == "crawl", le.hd_confirm
     assert c.counts.get("hd_confirm_short") == 1
+
+
+# -- 6: the planner's reservations built as arrays give the same numbers -----------------------------------------------
+def test_curve_traj_vectorised_equals_the_row_loop():
+    import random
+    rng = random.Random(3)
+    for _ in range(50):
+        segs = [(rng.uniform(10, 100), rng.uniform(10, 100), rng.uniform(-180, 180), rng.choice([0.0, 0.03, -0.05]),
+                 rng.uniform(3, 30), rng.uniform(2, 11)) for _ in range(rng.randint(1, 4))]
+        for tail in (True, False):
+            a = FC.curve_traj(5.0, segs, rng.choice([1, -1]), 2.0, 0.1, 0.3, tail)
+            b = FC.curve_traj_rows(5.0, segs, a.side, 2.0, 0.1, 0.3, tail)
+            for k in ("lo", "hi", "x", "y", "m", "sl"):
+                assert len(getattr(a, k)) == len(getattr(b, k))
+                assert max(abs(float(p) - float(q)) for p, q in zip(getattr(a, k), getattr(b, k))) < 1e-9
+            assert a.end == b.end and a.h_end == b.h_end and a.t_end == b.t_end

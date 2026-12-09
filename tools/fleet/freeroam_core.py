@@ -711,6 +711,43 @@ class Traj:
 
 
 def curve_traj(t0, segs, side, m0=PLAN_M0, bubble_grow=0.0, slack0=SLACK0_S, tail=True):
+    """(e28, item 6) curve_traj_rows' reservation, the samples built as whole arrays (the same numbers: test_e28 checks
+    them against curve_traj_rows; the row-by-row loop was the planner's largest own cost in the profile with two robots
+    roaming, tools/fleet/e28_planner_profile.py)."""
+    blocks = []
+    t, s_tot = t0, 0.0
+    end = None
+    for (x, y, h, k, L, v) in segs:
+        v = max(0.5, v)
+        td = L / v
+        n = max(1, int(math.ceil(max(td / SAMPLE_S, L / CURVE_SAMPLE_CM))))
+        jj = np.arange(n)
+        ss = (jj + 0.5) * L / n
+        xs, ys, _ = arc_at(x, y, h, k, ss)
+        a = t + jj * td / n
+        b = t + (jj + 1) * td / n
+        st = s_tot + ss
+        m = m0 + np.minimum(PLAN_M_MAX, PLAN_M_PER_CM * st) + bubble_grow * st
+        blocks.append(np.column_stack([a, b, np.broadcast_to(xs, a.shape), np.broadcast_to(ys, a.shape), m,
+                                       slack0 + SLACK_FRAC * (b - t0)]))
+        t += td
+        s_tot += L
+        ex, ey, eh = arc_at(x, y, h, k, L)
+        end = (float(ex), float(ey), float(eh))
+    m = m0 + min(PLAN_M_MAX, PLAN_M_PER_CM * s_tot) + bubble_grow * s_tot
+    if tail and end is not None:
+        c = loop_centre(end[0], end[1], end[2], side)
+        blocks.append(np.array([[t, INF, c[0], c[1], m + LOOP_R, slack0 + SLACK_FRAC * (t - t0)]]))
+    elif end is not None:
+        blocks.append(np.array([[t, INF, end[0], end[1], m, slack0 + SLACK_FRAC * (t - t0)]]))
+    tr = Traj(np.vstack(blocks) if blocks else [])
+    tr.t_end, tr.end, tr.h_end, tr.side = t, (end[0], end[1]), end[2], side
+    tr.loop_c = loop_centre(end[0], end[1], end[2], side) if tail else None
+    tr.v = segs[-1][5] if segs else None
+    return tr
+
+
+def curve_traj_rows(t0, segs, side, m0=PLAN_M0, bubble_grow=0.0, slack0=SLACK0_S, tail=True):
     """(11-05d) A curve robot's reservation: segs = [(x, y, h, k, L, v)] driven one after the other from t0 (each at
     its own speed: the firmware's ramps between them are under the slack), sampled every SAMPLE_S or CURVE_SAMPLE_CM;
     then (tail) the loop-away disc at the last piece's end, looping to `side`, reserved for ever (its margin covers the
