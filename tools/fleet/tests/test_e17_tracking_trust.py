@@ -284,7 +284,9 @@ def test_after_a_heading_reset_the_next_move_is_a_crawl_the_camera_confirms():
     assert abs(R.off["Center"][2]) < FC.HD_CONFIRM_DEG + 1.0
 
 
-def test_a_doubtful_heading_next_to_a_robot_waits_for_room_never_touches():
+def test_a_doubtful_heading_next_to_a_robot_waits_for_room_never_touches(monkeypatch):
+    import freeroam_core as FC_
+    monkeypatch.setattr(FC_, "HEADING_HAZARD", False)   # (e28) e17's wait for room; e28's shortened check: test_e28
     R = H.Rig({"Center": (60.0, 60.0, 0.0), "Right": (80.0, 60.0, 180.0)}, own_off={"Center": (0.0, 0.0, 70.0)})
     R.run(2.0)
     R.c.R["Center"].busy_until = 0.0

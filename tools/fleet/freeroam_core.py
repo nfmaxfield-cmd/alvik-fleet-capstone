@@ -2073,7 +2073,9 @@ class Controller:
         sl["t"] = self.t
         sl["n"] += 1
         oa = (r.own[1], r.own[2])
-        if math.hypot(oa[0] - x, oa[1] - y) > 0.5 * noise:
+        if math.hypot(oa[0] - x, oa[1] - y) > 0.5 * noise and r.move is None:
+            # (only while it stands: an fpose under a running step moves the step's own line, and a hung robot's
+            # recovery drive then runs from the wrong start; the Pi's belief is anchored either way, pos_raw)
             if self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, r.own[3], max(1.0, sg), 3.0)) or \
                     not POSE_REFUSAL_HONOURED:
                 dx, dy = x - r.own[1], y - r.own[2]

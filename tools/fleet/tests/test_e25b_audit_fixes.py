@@ -149,6 +149,7 @@ def test_with_its_heading_unknown_near_an_edge_only_the_low_end_drive_and_no_spo
     """carry_edge seed 4 (found while checking F15 with the stricter simulator): after a 37 cm correction its heading
     was 113 deg off; a creep turned on the spot 3.9 cm from the edge and a forward recovery try took it over."""
     monkeypatch.setattr(FC, "HEADING_UNKNOWN_SAFE", on)
+    monkeypatch.setattr(FC, "HUNG_TRIES", False)   # (e28) e25b's rule; e28's small tries in its own frame: test_e28
     c, out, logs = _ctrl()
     c.t = 5.0
     r = _place(c, "A", 4.0, 60.0, 30.0, t=5.0)
