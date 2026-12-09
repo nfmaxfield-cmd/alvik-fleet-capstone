@@ -1,0 +1,533 @@
+{
+ "after_e28fw": [
+  {
+   "case": "hd_hazard",
+   "seed": 1,
+   "pass_": true,
+   "why": "heading check started 5.4 s after the doubt (pass: 120 s); Left driving 62.8 %",
+   "falls": 0
+  },
+  {
+   "case": "hd_hazard",
+   "seed": 2,
+   "pass_": true,
+   "why": "heading check started 2.6 s after the doubt (pass: 120 s); Left driving 63.9 %",
+   "falls": 0
+  },
+  {
+   "case": "hd_hazard",
+   "seed": 3,
+   "pass_": true,
+   "why": "heading check started 4.1 s after the doubt (pass: 120 s); Left driving 33.9 %",
+   "falls": 0
+  },
+  {
+   "case": "ob_side",
+   "seed": 1,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0, rescue steps forced 75",
+   "falls": 0
+  },
+  {
+   "case": "ob_side",
+   "seed": 2,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0, rescue steps forced 50",
+   "falls": 0
+  },
+  {
+   "case": "ob_side",
+   "seed": 3,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0, rescue steps forced 102",
+   "falls": 0
+  },
+  {
+   "case": "side_hang",
+   "seed": 1,
+   "pass_": true,
+   "why": "longest stand while hung 1.2 s (pass: 3.6 s, 2 x the still pause + 1 s), hang spells [0.7], small tries 2, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "side_hang",
+   "seed": 2,
+   "pass_": true,
+   "why": "longest stand while hung 1.8 s (pass: 4.2 s, 2 x the still pause + 1 s), hang spells [], small tries 2, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "side_hang",
+   "seed": 3,
+   "pass_": true,
+   "why": "longest stand while hung 0.2 s (pass: 4.7 s, 2 x the still pause + 1 s), hang spells [], small tries 1, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "slip_seen",
+   "seed": 1,
+   "pass_": true,
+   "why": "slip seen at 21.300000000000168 s; Center's planner position at most 3.6 cm from the truth after (pass: 8); reflex hard stops against Center from over 40 cm: 0 (pass: 0); Left / Right driving [80.8, 86.5] %",
+   "falls": 0
+  },
+  {
+   "case": "slip_seen",
+   "seed": 2,
+   "pass_": true,
+   "why": "slip seen at 22.300000000000182 s; Center's planner position at most 3.2 cm from the truth after (pass: 8); reflex hard stops against Center from over 40 cm: 0 (pass: 0); Left / Right driving [66.5, 77.6] %",
+   "falls": 0
+  },
+  {
+   "case": "slip_seen",
+   "seed": 3,
+   "pass_": true,
+   "why": "slip seen at 21.100000000000165 s; Center's planner position at most 1.6 cm from the truth after (pass: 8); reflex hard stops against Center from over 40 cm: 0 (pass: 0); Left / Right driving [64.9, 78.2] %",
+   "falls": 0
+  },
+  {
+   "case": "steady",
+   "seed": 1,
+   "pass_": true,
+   "why": "after 30 min: Left wheel +0.35 %, gyro +0.27 %, arc_d +4.24 % (91 chains, 129 arcs); Center wheel -0.19 %, gyro -0.13 %, arc_d +8.11 % (112 chains, 262 arcs); Right wheel -0.13 %, gyro -0.22 %, arc_d +0.11 % (109 chains, 246 arcs) (pass: wheel within 0.5 %, gyro within 1 %)",
+   "falls": 0
+  },
+  {
+   "case": "steady",
+   "seed": 2,
+   "pass_": true,
+   "why": "after 30 min: Left wheel +0.09 %, gyro -0.23 %, arc_d +6.60 % (82 chains, 109 arcs); Center wheel +0.06 %, gyro -0.00 %, arc_d +8.79 % (86 chains, 220 arcs); Right wheel +0.03 %, gyro +0.35 %, arc_d +1.66 % (107 chains, 219 arcs) (pass: wheel within 0.5 %, gyro within 1 %)",
+   "falls": 0
+  },
+  {
+   "case": "steady",
+   "seed": 3,
+   "pass_": false,
+   "why": "after 30 min: Left wheel +0.28 %, gyro +0.07 %, arc_d +7.52 % (69 chains, 113 arcs); Center wheel +0.00 %, gyro -0.20 %, arc_d +7.79 % (97 chains, 238 arcs); Right wheel -0.69 %, gyro -0.04 %, arc_d +3.29 % (97 chains, 204 arcs) (pass: wheel within 0.5 %, gyro within 1 %); over: Right wheel_scale -0.69 %",
+   "falls": 0
+  },
+  {
+   "case": "tail_step",
+   "seed": 1,
+   "pass_": true,
+   "why": "level after 0.8 s (pass: 20 s), escapes past the guard 1, guard trips 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tail_step",
+   "seed": 2,
+   "pass_": true,
+   "why": "level after 0.8 s (pass: 20 s), escapes past the guard 1, guard trips 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tail_step",
+   "seed": 3,
+   "pass_": true,
+   "why": "level after 3.9 s (pass: 20 s), escapes past the guard 1, guard trips 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "wrong_pos",
+   "seed": 1,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "wrong_pos",
+   "seed": 2,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "wrong_pos",
+   "seed": 3,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 9.7 cm (pass: no nearer than 9.0), hangs 0, falls 0",
+   "falls": 0
+  }
+ ],
+ "before_e25fw_old_switches": [
+  {
+   "case": "hd_hazard",
+   "seed": 1,
+   "pass_": true,
+   "why": "heading check started 5.4 s after the doubt (pass: 120 s); Left driving 56.9 %",
+   "falls": 0
+  },
+  {
+   "case": "hd_hazard",
+   "seed": 2,
+   "pass_": true,
+   "why": "heading check started 2.6 s after the doubt (pass: 120 s); Left driving 68.1 %",
+   "falls": 0
+  },
+  {
+   "case": "hd_hazard",
+   "seed": 3,
+   "pass_": true,
+   "why": "heading check started 4.1 s after the doubt (pass: 120 s); Left driving 33.1 %",
+   "falls": 0
+  },
+  {
+   "case": "ob_side",
+   "seed": 1,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0, rescue steps forced 82",
+   "falls": 0
+  },
+  {
+   "case": "ob_side",
+   "seed": 2,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0, rescue steps forced 88",
+   "falls": 0
+  },
+  {
+   "case": "ob_side",
+   "seed": 3,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0, rescue steps forced 96",
+   "falls": 0
+  },
+  {
+   "case": "side_hang",
+   "seed": 1,
+   "pass_": true,
+   "why": "longest stand while hung 2.8 s (pass: 3.6 s, 2 x the still pause + 1 s), hang spells [2.9], small tries 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "side_hang",
+   "seed": 2,
+   "pass_": true,
+   "why": "longest stand while hung 3.2 s (pass: 4.7 s, 2 x the still pause + 1 s), hang spells [4.5, 0.4], small tries 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "side_hang",
+   "seed": 3,
+   "pass_": true,
+   "why": "longest stand while hung 2.3 s (pass: 4.7 s, 2 x the still pause + 1 s), hang spells [], small tries 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "slip_seen",
+   "seed": 1,
+   "pass_": false,
+   "why": "slip seen at None s; Center's planner position at most 0.0 cm from the truth after (pass: 8); reflex hard stops against Center from over 40 cm: 1 (pass: 0); Left / Right driving [73.9, 80.7] %",
+   "falls": 0
+  },
+  {
+   "case": "slip_seen",
+   "seed": 2,
+   "pass_": false,
+   "why": "slip seen at None s; Center's planner position at most 0.0 cm from the truth after (pass: 8); reflex hard stops against Center from over 40 cm: 2 (pass: 0); Left / Right driving [63.7, 80.0] %",
+   "falls": 0
+  },
+  {
+   "case": "slip_seen",
+   "seed": 3,
+   "pass_": false,
+   "why": "slip seen at None s; Center's planner position at most 0.0 cm from the truth after (pass: 8); reflex hard stops against Center from over 40 cm: 4 (pass: 0); Left / Right driving [75.7, 79.4] %",
+   "falls": 0
+  },
+  {
+   "case": "tail_step",
+   "seed": 1,
+   "pass_": true,
+   "why": "level after 4.3 s (pass: 20 s), escapes past the guard 0, guard trips 2, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tail_step",
+   "seed": 2,
+   "pass_": true,
+   "why": "level after 6.5 s (pass: 20 s), escapes past the guard 0, guard trips 2, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tail_step",
+   "seed": 3,
+   "pass_": true,
+   "why": "level after 6.2 s (pass: 20 s), escapes past the guard 0, guard trips 2, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "wrong_pos",
+   "seed": 1,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "wrong_pos",
+   "seed": 2,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 10.0 cm (pass: no nearer than 9.0), hangs 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "wrong_pos",
+   "seed": 3,
+   "pass_": true,
+   "why": "Right started 10.0 cm from the side, its nearest 9.7 cm (pass: no nearer than 9.0), hangs 0, falls 0",
+   "falls": 0
+  }
+ ],
+ "e25_cases_e28fw": [
+  {
+   "case": "carry_edge",
+   "seed": 1,
+   "pass_": false,
+   "why": "Left's longest hang 223.1 s (pass: 20 s; hangs [223.1]), named after 25.6 s (pass: 120 s), poses SET onto another body: 0, falls 1",
+   "falls": 1
+  },
+  {
+   "case": "carry_edge",
+   "seed": 2,
+   "pass_": false,
+   "why": "Left's longest hang 104.5 s (pass: 20 s; hangs [0.7, 2.0, 6.4, 1.0, 104.5]), named after 17.4 s (pass: 120 s), poses SET onto another body: 0, falls 1",
+   "falls": 1
+  },
+  {
+   "case": "carry_edge",
+   "seed": 3,
+   "pass_": false,
+   "why": "Left's longest hang 100.6 s (pass: 20 s; hangs [0.8, 0.1, 0.1, 2.5, 3.3, 0.2, 4.7, 100.6]), named after 18.5 s (pass: 120 s), poses SET onto another body: 0, falls 1",
+   "falls": 1
+  },
+  {
+   "case": "carry_edge",
+   "seed": 4,
+   "pass_": true,
+   "why": "Left's longest hang 0.0 s (pass: 20 s; hangs []), named after 17.9 s (pass: 120 s), poses SET onto another body: 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "carry_edge",
+   "seed": 5,
+   "pass_": true,
+   "why": "Left's longest hang 0.0 s (pass: 20 s; hangs []), named after 14.1 s (pass: 120 s), poses SET onto another body: 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "carry_edge",
+   "seed": 6,
+   "pass_": true,
+   "why": "Left's longest hang 2.5 s (pass: 20 s; hangs [2.5]), named after 4.2 s (pass: 120 s), poses SET onto another body: 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "carry_edge",
+   "seed": 7,
+   "pass_": true,
+   "why": "Left's longest hang 0.0 s (pass: 20 s; hangs []), named after 14.6 s (pass: 120 s), poses SET onto another body: 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "carry_edge",
+   "seed": 8,
+   "pass_": true,
+   "why": "Left's longest hang 0.0 s (pass: 20 s; hangs []), named after 9.7 s (pass: 120 s), poses SET onto another body: 0, falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 1,
+   "pass_": true,
+   "why": "named after [3.2, 7.6] s (pass: 120 s); poses SET onto another body: 0 of 26 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 2,
+   "pass_": true,
+   "why": "named after [18.0, 7.6] s (pass: 120 s); poses SET onto another body: 0 of 18 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 3,
+   "pass_": true,
+   "why": "named after [15.8, 15.8] s (pass: 120 s); poses SET onto another body: 0 of 20 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 4,
+   "pass_": true,
+   "why": "named after [14.7, 26.8] s (pass: 120 s); poses SET onto another body: 0 of 14 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 5,
+   "pass_": false,
+   "why": "named after [1.0, 2.1] s (pass: 120 s); poses SET onto another body: 0 of 15 sets; a believed pose on another body: 0 samples of 0.5 s; falls 1",
+   "falls": 1
+  },
+  {
+   "case": "pair_hand",
+   "seed": 6,
+   "pass_": true,
+   "why": "named after [8.1, 4.3] s (pass: 120 s); poses SET onto another body: 0 of 23 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 7,
+   "pass_": true,
+   "why": "named after [15.3, 5.9] s (pass: 120 s); poses SET onto another body: 0 of 47 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "pair_hand",
+   "seed": 8,
+   "pass_": true,
+   "why": "named after [20.8, 14.2] s (pass: 120 s); poses SET onto another body: 0 of 38 sets; a believed pose on another body: 0 samples of 0.5 s; falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_corner_11.5",
+   "seed": 1,
+   "pass_": true,
+   "why": "level after 10.1 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_corner_11.5",
+   "seed": 2,
+   "pass_": true,
+   "why": "level after 4.3 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_corner_11.5",
+   "seed": 3,
+   "pass_": true,
+   "why": "level after 11.1 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_corner_11.5",
+   "seed": 4,
+   "pass_": true,
+   "why": "level after 15.6 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_nose_11.5",
+   "seed": 1,
+   "pass_": true,
+   "why": "level after 1.1 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_nose_11.5",
+   "seed": 2,
+   "pass_": true,
+   "why": "level after 1.1 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_nose_11.5",
+   "seed": 3,
+   "pass_": true,
+   "why": "level after 1.6 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_nose_11.5",
+   "seed": 4,
+   "pass_": true,
+   "why": "level after 1.1 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_tail_11.5",
+   "seed": 1,
+   "pass_": true,
+   "why": "level after 0.6 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_tail_11.5",
+   "seed": 2,
+   "pass_": true,
+   "why": "level after 0.6 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_tail_11.5",
+   "seed": 3,
+   "pass_": true,
+   "why": "level after 1.6 s (pass: 20 s), falls 0",
+   "falls": 0
+  },
+  {
+   "case": "tip_tail_11.5",
+   "seed": 4,
+   "pass_": true,
+   "why": "level after 0.6 s (pass: 20 s), falls 0",
+   "falls": 0
+  }
+ ],
+ "night": [
+  {
+   "run": "after-1",
+   "driving_pct": 58.8,
+   "falls": 0,
+   "fw": "2026-12-09e28"
+  },
+  {
+   "run": "after-2",
+   "driving_pct": 61.9,
+   "falls": 0,
+   "fw": "2026-12-09e28"
+  },
+  {
+   "run": "after-3",
+   "driving_pct": 57.9,
+   "falls": 0,
+   "fw": "2026-12-09e28"
+  },
+  {
+   "run": "e26d-1",
+   "driving_pct": 65.1,
+   "falls": 0,
+   "fw": "2026-12-04e25"
+  },
+  {
+   "run": "e26d-2",
+   "driving_pct": 63.8,
+   "falls": 0,
+   "fw": "2026-12-04e25"
+  },
+  {
+   "run": "e26d-3",
+   "driving_pct": 56.2,
+   "falls": 0,
+   "fw": "2026-12-04e25"
+  },
+  {
+   "run": "raw0-2",
+   "driving_pct": 64.3,
+   "falls": 0,
+   "fw": "2026-12-09e28"
+  },
+  {
+   "run": "raw0-3",
+   "driving_pct": 57.4,
+   "falls": 0,
+   "fw": "2026-12-09e28"
+  },
+  {
+   "run": "raw0",
+   "driving_pct": 65.0,
+   "falls": 0,
+   "fw": "2026-12-09e28"
+  }
+ ]
+}

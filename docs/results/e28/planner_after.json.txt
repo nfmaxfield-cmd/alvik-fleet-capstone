@@ -1,0 +1,3 @@
+{"robots": 1, "roaming_at_end": 1, "passes": 4366, "med_s": 0.0004, "p95_s": 0.0013, "max_s": 0.3632, "tick_med_s": 0.00028, "work_total_s": 3.46, "sim_minutes": 4.0, "pi_med_s": 0.002, "pi_p95_s": 0.005}
+{"robots": 2, "roaming_at_end": 2, "passes": 4366, "med_s": 0.001, "p95_s": 0.0039, "max_s": 0.336, "tick_med_s": 0.00068, "work_total_s": 9.83, "sim_minutes": 4.0, "pi_med_s": 0.004, "pi_p95_s": 0.015}
+{"robots": 3, "roaming_at_end": 3, "passes": 4366, "med_s": 0.0015, "p95_s": 0.0203, "max_s": 0.3509, "tick_med_s": 0.00109, "work_total_s": 20.24, "sim_minutes": 4.0, "pi_med_s": 0.006, "pi_p95_s": 0.077}
