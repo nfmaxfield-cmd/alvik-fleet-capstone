@@ -825,9 +825,10 @@ SWITCHES = [
      "included, once a still pause has passed; the hazard keep-out it stands in does not block the check's short drive "
      "when that drive leaves it. 0: e26d (only from 'idle, no hold')", "e28"),
     ("MIRLT_PASS_PROFILE", "slow", "off", "F",
-     "(5 Dec: the planner's pass 2.3 s with two robots roaming, not reproduced offline) Any planner pass slower than "
-     "the Pi's watchdog grace (the link's ALIVE_S) is profiled, and the slowest 20 passes' top functions are written "
-     "to pass_profile.txt in the run folder. Costs nothing on fast passes. off: no profile", "e28"),
+     "(5 Dec: the planner's pass 2.3 s with two robots roaming, not reproduced offline) A sampler thread looks at "
+     "the planner's stack 20 times a second; the samples of every pass slower than 0.5 s (the e28 gate's mark) are "
+     "added up and the top functions written to pass_profile.txt in the run folder every minute. A fast pass's samples "
+     "are dropped. off: no profile", "e28"),
     ("MIRLT_STEADY_LEARN", "learn", "off", "F M C",
      "(Nick 9 Dec 14:18: steady error as close to 0 as possible) Each robot's systematic odometry (wheel scale forward "
      "and backward, gyro scale, gyro drift, curve curvature and length scales; wheel left / right and track width "
