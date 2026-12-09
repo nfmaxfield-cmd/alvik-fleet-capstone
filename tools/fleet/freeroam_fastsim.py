@@ -50,7 +50,13 @@ HANG_OUTWARD = os.environ.get("MIRLT_SIM_HANG_OUTWARD", "1") != "0"   # (e25b) a
 HANG_ROWS = os.environ.get("MIRLT_SIM_HANG_ROWS", "1") != "0"
 LIFT_LINES = os.environ.get("MIRLT_SIM_LIFT_LINES", "1") != "0"   # (e25b) a carried robot's line sensors read no floor
                                                                   # for 0.8 s (CHOSEN: a put-down, 4 Dec ~1 s); 0: e25   # (e25b) a robot hung at the start has sent hung RAW rows
-VERSION = "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+HUNG_GUARD = os.environ.get("MIRLT_SIM_HUNG_GUARD", "1") != "0"   # (e28) a hung robot's raised nose reads as a drop
+                    # ahead to its own front edge guard (5 Dec: 1,564 forward escapes refused in 0.0-0.6 s): a forward
+                    # drive while its tail is low fails "plywood edge" after HUNG_GUARD_S, unless its firmware passes the
+                    # guard (2026-12-09e28 tilt_escape_edge, for tilt_escape_cm of its travel); 0: e25b (no guard)
+HUNG_GUARD_S = 0.2  # (e28 model) the guard's trip after a forward drive starts (5 Dec: 0.0-0.6 s, median about 0.2). Measured
+E28_FW = "2026-12-09e28"   # (e28) firmware with the tilt escape past the front edge guard
+VERSION = "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); injected systematic errors (Sim.steady: wheel scale, gyro scale, arc length). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -155,6 +161,9 @@ class Bot:
             self.fwp = dict(FW_PARAMS_E21, fix_escape_n=0.0)     # (e25) a robot flashed with e21 or newer: its filter
         self.e21f = self.fw >= "2026-11-12e21" and SIM_FW_FILTER != "blend"
         self.tilt_recover = 1.0 if self.fw >= E25_FW else 0.0   # (e25) params.h tilt_recover (0: only a reverse)
+        self.tilt_escape_edge = 1.0 if self.fw >= E28_FW else 0.0   # (e28) params.h tilt_escape_edge
+        self.tilt_escape_cm = 6.4                                     # (e28) params.h tilt_escape_cm
+        self.tilt_escape_min = 4.1                                    # (e28) params.h tilt_escape_min_deg
         self.idl_until = -1e9                       # (e25) its identity light: steady white until then
         self.var, self.var_th = 1.0, 4.0
         self.vlast = (x, y, th)
@@ -509,6 +518,12 @@ class Sim:
             if getattr(b, "e21f", SIM_FW_FILTER == "e21"):
                 b.fwp[parts[1]] = float(parts[2])       # (e21, 6) the Pi's derived filter settings (new firmware)
             return
+        elif verb == "set" and len(parts) >= 3 and parts[1] in ("tilt_escape_edge", "tilt_escape_cm",
+                                                                "tilt_escape_min_deg"):
+            if b.fw >= E28_FW:                  # (e28) older firmware: "unknown param", nothing changes
+                setattr(b, {"tilt_escape_edge": "tilt_escape_edge", "tilt_escape_cm": "tilt_escape_cm",
+                            "tilt_escape_min_deg": "tilt_escape_min"}[parts[1]], float(parts[2]))
+            return
         elif verb == "set" and len(parts) >= 3 and parts[1] == "tilt_recover":
             if b.fw >= E25_FW:
                 b.tilt_recover = float(parts[2])
@@ -738,6 +753,8 @@ class Sim:
             b.report(self, s["id"], "done")
             b.cur, b.state = None, "idle"
             return
+        if getattr(b, "hung", False) and HUNG_GUARD and self.hang_e25 and not s.get("rev") and self.hung_guard(b, s):
+            return
         if getattr(b, "hung", False):
             # (e08 model) hung with a wheel over the edge: the wheels turn (its own pose counts them) but the body
             # stays, unless the reverse line works the wheel still on the board (its end offset towards that side)
@@ -789,6 +806,33 @@ class Sim:
             nx = x0 + 4.75
         b.x, b.y = nx, ny
         self.edge_check(b)
+
+    def hung_guard(self, b, s):
+        """(e28 model; home 5 Dec) A forward drive while hung with its TAIL low: the raised nose lifts the line sensors and
+        the bottom zone off the wood, so its own edge guard reads a drop ahead and stops the step HUNG_GUARD_S after it
+        starts moving, unless firmware 2026-12-09e28 passes the guard (tilt_escape_edge, tilted over tilt_escape_min_deg,
+        for tilt_escape_cm of the drive's own travel). True: the step was stopped."""
+        le = self.low_end(b)
+        if le is None or le[0] > -0.5:
+            return False                       # not tail-low: the nose is on the wood, the guard reads it
+        s.setdefault("g_t0", self.t)
+        s.setdefault("g_o", (b.ox, b.oy))
+        if self.t - s["g_t0"] < HUNG_GUARD_S:
+            return False
+        driven = math.hypot(b.ox - s["g_o"][0], b.oy - s["g_o"][1])
+        if b.fw >= E28_FW and b.tilt_escape_edge > 0 and self.fw_tilt(b) > b.tilt_escape_min and \
+                driven < b.tilt_escape_cm:
+            if not s.get("g_said"):
+                s["g_said"] = True
+                self.stats["tilt_escapes"] = self.stats.get("tilt_escapes", 0) + 1
+            return False
+        self.stats["hung_guard_trips"] = self.stats.get("hung_guard_trips", 0) + 1
+        b.v = 0.0
+        b.report(self, s["id"], "failed", "plywood edge at %.1f %.1f %.1f line" % (b.ox, b.oy, b.oth))
+        for q in b.q:
+            b.report(self, q["id"], "dropped", "an earlier step failed")
+        b.q, b.cur, b.state, b.coast = [], None, "idle", None
+        return True
 
     # -- (e08) the edge physics (a CHOSEN model of the 6 Nov hang) ----------------------------------------------------
     def wheels(self, b):

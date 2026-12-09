@@ -439,6 +439,20 @@ PARKED_FRONT_REACH = max(0.0, FRONT_STOP_CM + BODY / 2.0 - HALF)   # (e26d) DERI
                          # sensor within its stop of the parked body
 PARKED_SAME_CM = 3.0     # (e26d) two sightings of a parked robot this close agree: brickwatch.STILL_CM (the camera's ~1 cm
                          # noise on a centre plus settling), not chosen anew
+# (e28, the home 4-hour run of 5 Dec; Nick 9 Dec 14:10) the e28 switches (tools/fleet/safety_group.py)
+SLIP_WATCH = SG.value("MIRLT_SLIP_WATCH") == "camera"      # wheels turning while the camera sees it stand: a slip
+EDGE_WORSE = SG.value("MIRLT_EDGE_WORSE") == "worse"      # near an edge: plan with the worse of belief and camera
+EDGE_SETTLE = SG.flag("MIRLT_EDGE_SETTLE")                 # ... settled by a tiny test move
+RESCUE_EDGE = SG.value("MIRLT_RESCUE_EDGE") == "inward"   # rescue moves never end nearer a side within the margin
+HUNG_TRIES = SG.value("MIRLT_HUNG_TRIES") == "always"     # a hung robot keeps making small tries
+TILT_ESCAPE_EDGE = SG.flag("MIRLT_TILT_ESCAPE_EDGE")       # firmware e28: the escape past its own front edge guard
+HEADING_HAZARD = SG.flag("MIRLT_HEADING_HAZARD")           # the heading check runs through hazard stops and creeps
+E28_FW = "2026-12-09e28"   # firmware with the tilt escape past the front edge guard
+BODY_HALF_LEN = BODY / 2.0  # (e28) the 9.5 cm body's half length: the most a tail can hang over while its axle is on the board
+BUMPER_LIP_CM = 1.0      # (e28) CHOSEN: the bumper's lip past the body's square (not measured). DOE: yes, the bench tilt
+                         # test (tail over 1 / 2 / 4 cm at the home step) sets tilt_escape_cm as a whole
+SLIP_MIN_N = 3           # (e28) a slip needs this many sightings in a row at its last fix while its wheels turn: the
+                         # tracking layer's steadiness count (STEADY), reused; DOE: no
 OLD_FW_MODE = SG.value("MIRLT_OLD_FW")    # (e26 audit) e25b: a robot older than E25_FW puts e26's planning back to e25b's
 E26_PLAN_SWITCHES = ("HORIZON", "SPEED_RULE", "HELD_FIRST", "BLIND_PATH", "DRIFT_RECORD", "CREEP_RESERVED")
 
@@ -1416,6 +1430,8 @@ class Controller:
         del ages[:-100]
         if r.__dict__.get("proof") is not None:
             self.proof_watch(r, t, x, y)                      # (e19, H4) its out-and-back proof, watched
+        if SLIP_WATCH and self.slip_watch(r, t, x, y, th, arr):
+            return None                                       # (e28, 1) a slip: anchored at the camera's spot
         if how and CAMERA_CORRECT and str(how).startswith(("elimination", "wiggle")):
             if MOTION_PROOF and str(how).startswith("elimination") and not self.within_doubt(r, t, x, y, sigma):
                 # (e19, H4) the layer should have asked for motion proof first (its proof_limit_fn); refused here too
@@ -1766,8 +1782,156 @@ class Controller:
         r.sm = dict(t=self.t, out=out, own=own, base=base, left=math.dist(p, out))
         return out
 
+    def slipping(self, r):
+        """(e28, 1) r is slipping now: its wheels turn while the camera sees it stand at its last fix (slip_watch), seen
+        within the robot's own lost-after time."""
+        sl = r.__dict__.get("slip")
+        return bool(SLIP_WATCH and sl is not None and self.t - sl["t"] <= self.lost_after(r) + self.fix_delay(r))
+
+    def slip_sign(self, r):
+        """(e28, 1) Its own sign that wheels may turn without moving it: tilted now (its RAW roll / pitch over the standing
+        limit), or a move of the last few seconds that did not move (slip_windows: the move-outcome check). None: no sign
+        (a sighting standing still while the wheels say it drove is then an identity question, as before)."""
+        if self.low_end(r) is not None:
+            return "tilted"
+        tw = r.__dict__.get("twatch")
+        if tw is not None and tw.level is not None and tw.last is not None and \
+                tw.last > SR.tilt_limits()["stand_tilt_deg"]:
+            return "tilted"
+        for a, b in self.__dict__.get("slip_windows", {}).get(r.name, []):
+            if a <= self.t <= b + self.still_pause(r):
+                return "a move that did not move"
+        return None
+
+    def slip_watch(self, r, t, x, y, th, arr):
+        """(e28, 1; 5 Dec 15:00-15:37: Center hung, its wheels turned 137 cm while the camera saw it move under 8 cm; the
+        sighting was refused as 'did not move as its wheels did', its belief walked to (145, 155), off the board, and
+        its 97 cm bubble froze Left and Right) A sighting standing at r's last accepted fix (within the camera's noise)
+        while r's own pose says its wheels drove since (at least ID_MOVE_CM, the camera's own "it moved"), for SLIP_MIN_N
+        sightings in a row, with a slip sign of its own (slip_sign) and no other robot within two bodies of the spot: a
+        SLIP. Its pose is set to the camera's spot as it is (not projected by the wheel travel that never happened), a
+        lost robot is found there, and its belief stays there while it slips (pos_raw). Returns True when the fix was
+        taken this way (on_fix then stops)."""
+        if r.cam is None or r.own is None or r.mode in ("gone", "out", "start"):
+            return False
+        sg = self.trust[r.name].cam_sd or 1.0
+        noise = 2.45 * sg * math.sqrt(2.0) + 1.0
+        sl = r.__dict__.get("slip")
+        active = sl is not None and self.slipping(r)
+        if active:
+            anchor = sl["at"]
+            if math.hypot(x - anchor[0], y - anchor[1]) > noise:
+                self.slip_end(r, "the camera sees it move away from where it slipped")
+                return False
+        else:
+            if sl is not None:
+                self.slip_end(r, "no sighting kept it there")
+            # the run of its named sightings (the layer's, refused ones too) that stood within the camera's noise of
+            # this one, back to the first that did not
+            h = list(r.__dict__.get("idh") or [])
+            if not h or abs(h[-1][0] - t) > 1e-6:
+                h.append((t, x, y, None, None))
+            k = len(h) - 1
+            while k > 0 and math.hypot(h[k - 1][1] - x, h[k - 1][2] - y) <= noise:
+                k -= 1
+            still = h[k:]
+            if len(still) < SLIP_MIN_N:
+                return False
+            wheels = self.own_path(r, still[0][0], t)
+            if wheels < max(ID_MOVE_CM, noise):
+                return False
+            sign = self.slip_sign(r)
+            if sign is None:
+                return False
+            anchor = (sum(e[1] for e in still) / len(still), sum(e[2] for e in still) / len(still))
+            for o in self.R.values():
+                if o is r or o.mode in ("gone",):
+                    continue
+                q = self.pos(o)
+                if q is not None and math.hypot(q[0] - anchor[0], q[1] - anchor[1]) < 2 * HALF + noise:
+                    return False                      # another robot by the spot: who stands there is not settled
+            r.slip = sl = dict(t0=self.t, t=self.t, at=anchor, wheels=wheels, sign=sign, n=0)
+            self.counts["slips_seen"] = self.counts.get("slips_seen", 0) + 1
+            self.event(r, "slip", "its wheels drove %.0f cm while the camera saw it stand at %.1f, %.1f (%s): a slip; "
+                       "that travel does not move it, its pose is set to the camera's spot%s" % (
+                           wheels, anchor[0], anchor[1], sign, " and it is found there" if r.lost is not None else ""))
+            ws_ = self.__dict__.setdefault("slip_windows", {}).setdefault(r.name, [])
+            ws_.append((self.t - 1.0, self.t + 1.0))
+            del ws_[:-20]
+        sl["t"] = self.t
+        sl["n"] += 1
+        oa = (r.own[1], r.own[2])
+        if math.hypot(oa[0] - x, oa[1] - y) > 0.5 * noise:
+            if self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, r.own[3], max(1.0, sg), 3.0)) or \
+                    not POSE_REFUSAL_HONOURED:
+                dx, dy = x - r.own[1], y - r.own[2]
+                r.own_hist = [(a, b + dx, c + dy, d) for a, b, c, d in r.own_hist]
+                r.own = (r.own[0], x, y, r.own[3]) + tuple(r.own[4:])
+                r.fpose_t = self.t
+                if SHAPE:
+                    r.shape.anchor(self.t, x, y, r.own[3], 2.45 * sg, "slip")
+                self.counts["slip_anchors"] = self.counts.get("slip_anchors", 0) + 1
+        if r.lost is not None:
+            L = r.lost
+            self.log("lost", dict(robot=r.name, t0=round(L["t0"], 2), t1=round(arr, 2), dur_s=round(arr - L["t0"], 2),
+                                  blind_cm=round(L["drive"], 1), blind_deg=round(L["turn"], 1),
+                                  bubble_cm=round(r.bubble, 2), jump_cm=round(math.hypot(x - oa[0], y - oa[1]), 2),
+                                  within=int(math.hypot(x - oa[0], y - oa[1]) <= r.bubble), x=round(x, 1), y=round(y, 1),
+                                  fix_age_s=round(arr - t, 2)))
+            self.event(r, "seen again", "slipping in place at %.1f, %.1f: the camera has had it standing there while its "
+                       "wheels turned (bubble %.1f cm -> the camera's own)" % (x, y, r.bubble))
+            r.lost, r.bubble = None, 0.0
+            r.excursion = None
+            self.counts["slip_found"] = self.counts.get("slip_found", 0) + 1
+            if r.stopped_hard and (r.adj is None or r.adj["kind"] != "stop"):
+                self.close_break(r)
+        r.jump_n = 0
+        r.pc = None
+        r.cam = (t, x, y, th)
+        r.cam_arr = arr
+        r.cam_off = (0.0, 0.0)
+        return True
+
+    def seen_spot(self, r):
+        """(e28, 1 and 2) Where the camera has been seeing r while r's own belief is elsewhere (lost, or its sighting
+        refused): the mean of its last SLIP_MIN_N named sightings, all within the camera's noise of each other and taken
+        within its lost-after time, with no other robot within two bodies of them. None when there is no such spot."""
+        h = r.__dict__.get("idh") or []
+        if len(h) < SLIP_MIN_N:
+            return None
+        q = h[-SLIP_MIN_N:]
+        la = self.lost_after(r) + self.fix_delay(r)
+        if self.t - q[-1][0] > la + 1.0:
+            return None
+        mx, my = sum(e[1] for e in q) / len(q), sum(e[2] for e in q) / len(q)
+        sg = self.trust[r.name].cam_sd or 1.0
+        noise = 2.45 * sg * math.sqrt(2.0) + 1.0
+        if any(math.hypot(e[1] - mx, e[2] - my) > noise for e in q):
+            return None
+        for o in self.R.values():
+            if o is r or o.mode in ("gone",):
+                continue
+            p_ = self.pos(o) if o.lost is None else ((o.cam[1], o.cam[2]) if o.cam is not None else None)
+            if p_ is not None and math.hypot(p_[0] - mx, p_[1] - my) < 2 * HALF + noise:
+                return None
+        return (mx, my)
+
+    def slip_end(self, r, why):
+        sl = r.__dict__.get("slip")
+        if sl is None:
+            return
+        r.slip = None
+        r.slip_n = 0
+        self.log("slips", dict(t=round(self.t, 2), robot=r.name, x=round(sl["at"][0], 1), y=round(sl["at"][1], 1),
+                               kind="watch", L_cm=round(sl["wheels"], 1), square="", n_here=sl["n"], cam=self.cam_name(r),
+                               used=sl["sign"] + "; " + why))
+
     def pos_raw(self, r):
         p = None
+        if SLIP_WATCH and r.lost is None and r.cam is not None and self.slipping(r):
+            p = (r.cam[1], r.cam[2])          # (e28, 1) slipping: the wheels' travel is not motion; the camera's spot
+            r.pc = (self.t, p)
+            return p
         if self.ekf_live(r):
             q = r.fp.pose(self.t)                   # (e09, B2) the filter's estimate now
             p = (q[0], q[1])
@@ -7994,9 +8158,24 @@ class Controller:
                 ux, uy = (pb[0] - pa[0]) / d, (pb[1] - pa[1]) / d
                 ra = max(0.0, a.shape.support(ux, uy)) if a.lost else 0.0
                 rb = max(0.0, b.shape.support(-ux, -uy)) if b.lost else 0.0
+                if SLIP_WATCH:                   # (e28, 1) a lost robot the camera keeps seeing: small, checked twice
+                    ra = min(ra, self.reflex_bubble(a)) if a.lost else ra
+                    rb = min(rb, self.reflex_bubble(b)) if b.lost else rb
                 return REFLEX_CC + ra + rb + self.pinned_extra(a) + self.pinned_extra(b)
-        return REFLEX_CC + (a.bubble if a.lost else 0.0) + (b.bubble if b.lost else 0.0) + \
+        return REFLEX_CC + self.reflex_bubble(a) + self.reflex_bubble(b) + \
             self.pinned_extra(a) + self.pinned_extra(b)          # (e16, 8b) a pinned robot's doubt
+
+    def reflex_bubble(self, r):
+        """A lost robot's bubble as the others' reflex counts it. (e28, 1; 5 Dec: Center's 97 cm bubble round a belief
+        off the board froze Left and Right for 36 min while the camera saw Center standing still at the left side) A
+        lost robot the camera keeps seeing at one spot (seen_spot) is checked TWICE, each time small: at its belief with
+        the camera's own reach (REACQUIRE_MAX_CM), and standing at that spot (worst_for). MIRLT_SLIP_WATCH=off: its whole
+        bubble, as e26d."""
+        if r.lost is None:
+            return 0.0
+        if SLIP_WATCH and self.seen_spot(r) is not None:
+            return min(r.bubble, REACQUIRE_MAX_CM)
+        return r.bubble
 
     def worst_for(self, r, mr, skip=(), hedge=True):
         """The worst predicted (gap - need) of r's motion mr against everyone else's: each other robot both as
@@ -8011,6 +8190,12 @@ class Controller:
                 d2, tm2 = self.pair_min(mr, (self.pos(o), (0.0, 0.0), 0.0, 0.0))
                 if d2 < d:
                     d, tm = d2, tm2
+            if SLIP_WATCH and o.lost is not None:
+                sp_ = self.seen_spot(o)               # (e28, 1) where the camera keeps seeing it: standing there too
+                if sp_ is not None:
+                    d3, tm3 = self.pair_min(mr, (sp_, (0.0, 0.0), 0.0, 0.0))
+                    if d3 < d:
+                        d, tm = d3, tm3
             g = d - self.need(r, o)
             if g < worst:
                 worst, who, tmin = g, o, tm
@@ -8054,11 +8239,11 @@ class Controller:
                 continue
             a = actors[0]
             if a.curve and a.move is not None and a.move.get("curve"):
-                if pred_before < HARD_CC + (r.bubble if r.lost else 0) + (o.bubble if o.lost else 0) + \
+                if pred_before < HARD_CC + self.reflex_bubble(r) + self.reflex_bubble(o) + \
                         self.pinned_extra(r) + self.pinned_extra(o) and tm <= HARD_T_S:
                     self.curve_stop(a, o if a is r else r, pred_before)
                 continue
-            hard = pred_before < HARD_CC + (r.bubble if r.lost else 0) + (o.bubble if o.lost else 0) + \
+            hard = pred_before < HARD_CC + self.reflex_bubble(r) + self.reflex_bubble(o) + \
                 self.pinned_extra(r) + self.pinned_extra(o) and tm <= HARD_T_S
             if hard:
                 self.apply(a, o if a is r else r, "stop", 0.0, None, pred_before, pred_before)

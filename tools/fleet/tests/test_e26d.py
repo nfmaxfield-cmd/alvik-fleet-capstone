@@ -259,7 +259,10 @@ def test_calibration_failure_path_uses_the_level_only_on_new_firmware():
     import ladder as LD
     assert LD.LEVEL_FW == "2026-12-05e26d"
     fw = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read()
-    assert '#define FW_VERSION "2026-12-05e26d"' in fw and 'verb == "level"' in fw
+    # (e28) any firmware from 2026-12-05e26d on carries the level command (e28: 2026-12-09e28)
+    import re as _re
+    v_ = _re.search(r'#define FW_VERSION "([^"]+)"', fw).group(1)
+    assert v_ >= "2026-12-05e26d" and 'verb == "level"' in fw
     assert "fwv >= LEVEL_FW and not relevel_tried" in src
     assert "switch it off and on flat on the board" in src
     assert "relevel_tried=True" in src                       # calibrated once more, never in a loop
