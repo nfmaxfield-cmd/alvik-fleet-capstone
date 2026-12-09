@@ -4347,6 +4347,10 @@ class Controller:
         if not EDGE_SETTLE or r.mode != "idle" or r.move is not None or getattr(r, "tilted", False) or \
                 r.__dict__.get("proof") is not None or r.silent or r.own is None:
             return None
+        if r.__dict__.get("head_unknown") is not None or self.heading_doubt(r) is not None:
+            # (found by carry_edge on e28: a carried robot set down facing the edge drove its "inward" test leg over
+            # it on the heading a hand had turned) its heading first: the identity and heading checks see to it
+            return None
         if self.t < r.__dict__.get("settle_next", -1e9):
             return None
         q = self.alt_spot(r)
