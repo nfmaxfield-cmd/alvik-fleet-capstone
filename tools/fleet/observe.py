@@ -29,7 +29,7 @@ import json
 import math
 import os
 
-VERSION = "2026-12-05e25b"   # e25b (audit of e25, F8): tilt_param_commands (the tilt-recovery settings sent at every run start); track_back_target keep_fn (a reverse along its own track never ends nearer the edge). Before: "2026-11-12e19"   # e19 (audit 14): pick_cameras never takes the side camera (by its name) as the overhead. (audit H6): FailMemory.same(since=): a failure counts from a round's start, not for ever. Before: "2026-11-11e16"   # e16 (home 11 Nov 08:45, Nick: "it can still back up but it's not, it's just still"): track_back_target, a reverse along the robot's own recorded track (curved too: straight chords that stay on the track) as far as the edge rule needs, derived; moved_in_evidence (a held robot counts as moved in only on a lift / tilt or a sustained camera move beyond its own measured noise). Before: "2026-11-10a"   # 11-10a (e12): blind_cells (the spots learned blind, for the site's blind_areas.json). 11-07a (e08): tilt limits from safety_rules (re-picked from the 5 / 6 Nov logs), trip
+VERSION = "2026-12-09e28"   # e28: tilt_param_commands also sends the tilt escape past the front edge guard (tilt_escape_edge, tilt_escape_cm derived by tilt_escape_cm). Before: "2026-12-05e25b"   # e25b (audit of e25, F8): tilt_param_commands (the tilt-recovery settings sent at every run start); track_back_target keep_fn (a reverse along its own track never ends nearer the edge). Before: "2026-11-12e19"   # e19 (audit 14): pick_cameras never takes the side camera (by its name) as the overhead. (audit H6): FailMemory.same(since=): a failure counts from a round's start, not for ever. Before: "2026-11-11e16"   # e16 (home 11 Nov 08:45, Nick: "it can still back up but it's not, it's just still"): track_back_target, a reverse along the robot's own recorded track (curved too: straight chords that stay on the track) as far as the edge rule needs, derived; moved_in_evidence (a held robot counts as moved in only on a lift / tilt or a sustained camera move beyond its own measured noise). Before: "2026-11-10a"   # 11-10a (e12): blind_cells (the spots learned blind, for the site's blind_areas.json). 11-07a (e08): tilt limits from safety_rules (re-picked from the 5 / 6 Nov logs), trip
                           # keep-outs marked confirmed (the one keep-out rule)
 import sys as _sys
 if os.path.dirname(os.path.abspath(__file__)) not in _sys.path:
@@ -619,8 +619,22 @@ def tilt_param_commands():
     import safety_group as SG
     if not SG.flag("MIRLT_TILT_PARAMS_PUSH"):
         return []
-    return ["set tilt_pitch_sign %g" % float(SG.value("MIRLT_PITCH_SIGN")),
-            "set tilt_recover %d" % (1 if SG.flag("MIRLT_TILT_RECOVER") else 0)]
+    out = ["set tilt_pitch_sign %g" % float(SG.value("MIRLT_PITCH_SIGN")),
+           "set tilt_recover %d" % (1 if SG.flag("MIRLT_TILT_RECOVER") else 0)]
+    # (e28, firmware 2026-12-09e28; Nick 9 Dec) the tilt escape past the robot's own front edge guard while its tail is
+    # low, and its derived cap; older firmware answers "no parameter called ..." and changes nothing
+    out += ["set tilt_escape_edge %d" % (1 if SG.flag("MIRLT_TILT_ESCAPE_EDGE") else 0),
+            "set tilt_escape_cm %.1f" % tilt_escape_cm()]
+    return out
+
+
+def tilt_escape_cm():
+    """(e28) The most a forward drive may travel past the robot's own front edge guard while its tail is low: half the
+    body (4.75 cm: the most a tail can hang over while its axle is still on the board), plus the bumper's lip (1.0 cm,
+    CHOSEN: not measured; DOE: yes, the bench tilt test), plus the stopping distance at the recovery speed
+    (safety_rules.stop_cm at freeroam_core.BACK_V). Derived from the body; about 6.4 cm."""
+    import safety_rules as SR_
+    return 9.5 / 2.0 + 1.0 + SR_.stop_cm(5.0, None)
 
 
 def site_safe_edge(site, default=3):

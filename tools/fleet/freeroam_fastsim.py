@@ -162,7 +162,7 @@ class Bot:
         self.e21f = self.fw >= "2026-11-12e21" and SIM_FW_FILTER != "blend"
         self.tilt_recover = 1.0 if self.fw >= E25_FW else 0.0   # (e25) params.h tilt_recover (0: only a reverse)
         self.tilt_escape_edge = 1.0 if self.fw >= E28_FW else 0.0   # (e28) params.h tilt_escape_edge
-        self.tilt_escape_cm = 6.4                                     # (e28) params.h tilt_escape_cm
+        self.tilt_escape_cm = 7.2                                     # (e28) params.h tilt_escape_cm
         self.tilt_escape_min = 4.1                                    # (e28) params.h tilt_escape_min_deg
         self.idl_until = -1e9                       # (e25) its identity light: steady white until then
         self.var, self.var_th = 1.0, 4.0

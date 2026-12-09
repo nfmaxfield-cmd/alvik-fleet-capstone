@@ -24,7 +24,7 @@ void chk(const char* what, bool ok) { printf("%s %s\n", ok ? "ok  " : "FAIL", wh
 void at(float roll, float pitch) { ROLL = roll; PITCH = pitch; tilt::now(); }
 int main() {
   PV["tilt_stop_deg"] = 4; PV["tilt_ms"] = 300; PV["tilt_recover"] = 1; PV["tilt_pitch_sign"] = -1;
-  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20; PV["tilt_escape_edge"] = 1; PV["tilt_escape_cm"] = 6.4f; PV["tilt_escape_min_deg"] = 4.1f;
+  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20; PV["tilt_escape_edge"] = 1; PV["tilt_escape_cm"] = 7.2f; PV["tilt_escape_min_deg"] = 4.1f;
   // (2026-12-05e26d) the level's guard
   ROLL = -88.0f; PITCH = 2.0f; AX = 0.0f; AY = 0.99f; AZ = -0.05f;          // on its side: gravity along y
   chk("e26d: a level offered on its side is refused", !tilt::level() && !tilt::haveLevel);
@@ -74,8 +74,8 @@ int main() {
   at(0.4f - 6.4f, -0.6f - 12.3f);
   chk("e28: 5 Dec Center (pitch -12.3, roll -6.4): tail low", tilt::lowEnd() == -1);
   chk("  -> a forward drive passes the edge guard at its start", tilt::escapeEdge(true, 0.0f));
-  chk("  -> ... and at 6.3 cm of its travel", tilt::escapeEdge(true, 6.3f));
-  chk("  -> ... but not once it has travelled the cap (6.4 cm)", !tilt::escapeEdge(true, 6.4f));
+  chk("  -> ... and at 7.1 cm of its travel", tilt::escapeEdge(true, 7.1f));
+  chk("  -> ... but not once it has travelled the cap (7.2 cm)", !tilt::escapeEdge(true, 7.2f));
   chk("  -> a backward drive never passes it", !tilt::escapeEdge(false, 0.0f));
   at(0.4f, -0.6f + 9.5f);
   chk("e28: nose low (pitch +9.5): the guard is never passed", !tilt::escapeEdge(true, 0.0f));

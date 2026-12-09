@@ -230,3 +230,128 @@ def test_settle_proof_that_does_not_move_with_it_rejects_the_camera_spot():
         c.proof_watch(r, c.t, 10.0, 60.0)
     assert r.__dict__.get("alt_reject") is not None
     assert c.alt_spot(r) is None
+
+
+# -- 3: rescue moves never end nearer a side within the margin ---------------------------------------------------------
+def test_rescue_loss_counts_the_worst_estimate_within_the_margin():
+    c, out, logs = _ctrl()
+    r = _wrong_own(c, belief=(30.0, 60.0), cam=(8.0, 60.0), th=180.0)
+    # 3 cm toward x = 0: 3 cm nearer at the camera's spot (8 cm from the side, inside the margin)
+    assert abs(c.rescue_loss(r, -3.0, 0.0) - 3.0) < 1e-6
+    assert c.rescue_loss(r, 3.0, 0.0) < 0.0                   # inward: further in at every estimate
+    assert c.rescue_loss(r, 0.0, 3.0) <= 0.0                  # along the side: no nearer
+
+
+def test_rescue_out_and_back_goes_out_inward_near_a_side():
+    c, out, logs = _ctrl()
+    r = _wrong_own(c, belief=(10.0, 60.0), cam=(10.0, 60.0), th=180.0)    # facing the x = 0 side, 10 cm from it
+    r.idh = []
+    r.lost = None
+    out.clear()
+    rung = c.rescue_nudge(r, c.pos(r), 180.0, dict(n=1))
+    assert rung is not None
+    d = [t_ for _, t_ in out if " D " in t_][0].split()
+    x0, x1, rev = float(d[3]), float(d[5]), d[9] == "1"
+    assert x1 > x0 and rev                                    # the out leg backs away from the side
+
+
+def test_rescue_walk_adds_up_and_the_next_rung_steps_back_inward():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    _own(c, "Left", 1.0, 30.0, 10.0, 0.0)
+    c.on_fix("Left", 1.0, 30.0, 10.0)
+    mv = dict(kind="rescue out-and-back", t0=1.0)
+    for k in range(6):                                        # each one ends 0.6 cm nearer the y = 0 side (camera)
+        t = 2.0 + k
+        _own(c, "Left", t, 30.0, 10.0 - 0.6 * (k + 1), 0.0)
+        c.on_fix("Left", t, 30.0, 10.0 - 0.6 * (k + 1))
+        mv["t0"] = t - 0.5
+        c.rescue_walk(r, mv)
+    assert r.walk_cm > 3.0
+    out.clear()
+    rung = c.rescue_unwalk(r, c.pos(r), 90.0)                 # facing +y (inward)
+    assert rung is not None and rung.startswith("w:")
+    d = [t_ for _, t_ in out if " D " in t_][0].split()
+    assert float(d[6]) > float(d[4])                          # it ends further from y = 0
+    assert r.walk_cm == 0.0
+
+
+def test_rescue_edge_old_way_switch(monkeypatch):
+    monkeypatch.setattr(FC, "RESCUE_EDGE", False)
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    _own(c, "Left", 1.0, 30.0, 10.0, 0.0)
+    c.on_fix("Left", 1.0, 30.0, 10.0)
+    c.rescue_walk(r, dict(kind="rescue out-and-back", t0=0.5))
+    assert r.__dict__.get("walk_cm") is None
+
+
+# -- 4: a hung robot keeps making small tries --------------------------------------------------------------------------
+def test_side_low_hang_ranks_the_line_toward_the_board_first():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(10):
+        c.on_raw("Left", 1.3 + 0.05 * k, 10.0, 3.5, 0.0)     # 5 Dec Right: roll 10, pitch 3-4: its LEFT side low
+    c.t = 1.8
+    ranked = c.hung_tries_ranked(r)
+    best = ranked[0][1]
+    assert best.endswith("_right"), ranked                    # the board is to its right: a line that works that side
+    assert ranked[-1][1].endswith("_left")
+
+
+def test_hung_robot_with_no_safe_try_still_sends_one_small_try():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    _own(c, "Left", 1.0, 3.0, 60.0, 90.0)
+    c.on_fix("Left", 1.0, 3.0, 60.0)
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(10):
+        c.on_raw("Left", 1.3 + 0.05 * k, 10.0, 3.5, 0.0)
+    c.t = 1.8
+    r.mode = "idle"
+    rc = dict(n=1)
+    out.clear()
+    assert c.hung_small_try(r, rc)
+    assert any(t_.startswith("set tilt_stop_deg") for _, t_ in out)
+    assert r.move is not None and r.move["kind"].startswith("recover:small:")
+    assert rc["small_tried"] == [r.move["kind"].split(":")[-1]]
+
+
+def test_hung_tries_off_is_the_hold(monkeypatch):
+    src = open(os.path.join(FLEET, "freeroam_core.py")).read()
+    assert "if HUNG_TRIES and self.hung_small_try(r, rc):" in src
+    monkeypatch.setattr(FC, "HUNG_TRIES", False)
+    assert not FC.HUNG_TRIES
+
+
+# -- 5: the tilt escape's settings are sent at every start ---------------------------------------------------------------
+def test_tilt_escape_sent_with_a_derived_cap():
+    import observe as OB
+    cmds = OB.tilt_param_commands()
+    assert "set tilt_escape_edge 1" in cmds
+    cap = OB.tilt_escape_cm()
+    assert 6.0 < cap < 8.5 and ("set tilt_escape_cm %.1f" % cap) in cmds
+    fw = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read().split("\n")
+    assert fw[44].startswith('#define FW_VERSION "2026-12-09e28"')           # line 45 (Nick's check)
+
+
+# -- 7: the heading check through a hung neighbour -------------------------------------------------------------------
+def test_heading_check_runs_beside_a_standing_neighbour_with_a_shorter_crawl():
+    c, out, logs = _ctrl(("Left", "Center"))
+    _own(c, "Center", 1.0, 80.0, 97.0, 0.0)
+    c.on_fix("Center", 1.0, 80.0, 97.0)
+    le = c.R["Left"]
+    for k in range(6):
+        _own(c, "Left", 1.0 + 0.2 * k, 60.0, 97.0, 0.0)
+        c.on_fix("Left", 1.0 + 0.2 * k, 60.0, 97.0)
+        _own(c, "Center", 1.0 + 0.2 * k, 80.0, 97.0, 0.0)
+        c.on_fix("Center", 1.0 + 0.2 * k, 80.0, 97.0)
+    le.hd_confirm = dict(t=1.0, why="test: heading in doubt", tries=0, stage=None, t_idle=1.0)
+    c.t = 2.2
+    out.clear()
+    c.heading_confirm_step(le)
+    assert le.hd_confirm.get("stage") == "crawl", le.hd_confirm
+    assert c.counts.get("hd_confirm_short") == 1
