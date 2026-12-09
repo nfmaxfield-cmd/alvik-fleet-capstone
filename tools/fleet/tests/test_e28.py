@@ -301,6 +301,33 @@ def test_side_low_hang_ranks_the_line_toward_the_board_first():
     assert ranked[-1][1].endswith("_left")
 
 
+def test_just_tilted_ranks_by_its_tilted_rows_not_the_level_ones_before():
+    # (e28 b; carry_edge seed 1) a forward drive tilted it nose-low; 0.15 s later its last second is mostly level rows:
+    # low_end is None, but the small tries must not go forward (the no-reading order sent it over the edge)
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(4):
+        c.on_raw("Left", 1.3 + 0.1 * k, 0.0, 0.0, 0.0)
+    c.on_raw("Left", 1.75, 0.5, 5.0 / FC.PITCH_NOSE_UP * -1.0, 0.0)     # its nose 5 deg low
+    c.t = 1.8
+    assert c.low_end(r) is None                     # diluted by the level rows
+    ranked = c.hung_tries_ranked(r)
+    assert ranked[0][1].startswith("reverse"), ranked
+    assert all(not q[1].startswith("forward") for q in ranked[:3]), ranked
+
+
+def test_no_tilt_reading_ranks_away_from_what_tilted_it():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    c.t = 5.0
+    r.tilt_cause = "forward"
+    assert c.hung_tries_ranked(r)[0][1].startswith("reverse")
+    r.tilt_cause = "reverse"
+    assert c.hung_tries_ranked(r)[0][1].startswith("forward")
+
+
 def test_hung_robot_with_no_safe_try_still_sends_one_small_try():
     c, out, logs = _ctrl()
     r = c.R["Left"]
@@ -371,3 +398,35 @@ def test_curve_traj_vectorised_equals_the_row_loop():
                 assert len(getattr(a, k)) == len(getattr(b, k))
                 assert max(abs(float(p) - float(q)) for p, q in zip(getattr(a, k), getattr(b, k))) < 1e-9
             assert a.end == b.end and a.h_end == b.h_end and a.t_end == b.t_end
+
+
+def test_counted_wheels_between_two_times_prorate_the_straddling_rows():
+    buf = [(0.0, 0.0, 0, 0), (0.1, 1.0, 0, 0), (0.2, 1.0, 0, 0), (0.3, 1.0, 0, 0), (0.45, 3.0, 0, 0)]
+    assert abs(FC.Controller.steady_counted(buf, 0.05, 0.3) - 2.5) < 1e-9
+    assert abs(FC.Controller.steady_counted(buf, 0.0, 0.35) - 4.0) < 1e-9
+
+
+def test_a_piece_is_counted_between_its_own_follow_rows(monkeypatch):
+    monkeypatch.setattr(FC, "STEADY_LEARN", True)
+    monkeypatch.setattr(FC, "STEADY_PIECE_FOLLOW", True)
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    seen = []
+    monkeypatch.setattr(c, "steady_piece_ratio", lambda r_, L, cnt: seen.append((L, cnt)))
+    monkeypatch.setattr(c, "steady_gate", lambda r_: None)
+    r.sl_buf = [(0.05 * k, 0.5, 0.0, 0.0) for k in range(1, 61)]     # 10 cm/s counted, a row every 0.05 s
+    for k in range(30):                                              # FOLLOW 10 a second: step 7 from 1.0 to 2.0 s
+        t = 0.1 * k
+        c.steady_follow(r, t, 7 if 1.0 <= t < 2.0 else 0)
+    c.t = 2.0
+    c.steady_piece(r, dict(kind="curve", L=10.0, drive_id=7))        # its report after its span closed
+    assert seen and abs(seen[0][1] - 10.0) < 0.6, seen
+    seen.clear()
+    for k in range(30, 50):                                          # a report before the span closes waits for it
+        t = 0.1 * k
+        if k == 41:
+            c.t = t
+            c.steady_piece(r, dict(kind="curve", L=5.0, drive_id=8))
+            assert not seen
+        c.steady_follow(r, t, 8 if 3.5 <= t < 4.4 else 0)
+    assert seen and seen[0][0] == 5.0
