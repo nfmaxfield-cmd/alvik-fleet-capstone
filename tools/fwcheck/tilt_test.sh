@@ -4,6 +4,7 @@
 # Not the Arduino toolchain.
 #   sh tools/fwcheck/tilt_test.sh
 # Changelog: 2026-12-04e25 first version (e25). 2026-12-05e26d: the level's gravity guard (tilt_test.cpp).
+#   2026-12-09e28: the tilt escape past the front edge guard (tilt_test.cpp).
 H=$(dirname "$(readlink -f "$0")")
 D=$(mktemp -d)
 awk '/^namespace tilt \{/{on=1} on{print} /^\}  \/\/ namespace tilt/{on=0}' "$H/../../firmware/home_lab/motion.h" > "$D/tilt_only.h"

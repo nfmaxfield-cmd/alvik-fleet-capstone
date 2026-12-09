@@ -327,9 +327,11 @@ int driveLine(float x0, float y0, float x1, float y1, float h, float vmax, bool 
   unsigned long t0 = millis(), last = t0;
   unsigned long limit = 3000 + (unsigned long)(fabsf(L) / fmaxf(vmax, 1.0f) * 2500.0f);
   float v = 0;
-  struct BackFlag { BackFlag(bool r) { gTiltBackOK = r; gTiltDrive = r ? -1 : 1; }
-                    ~BackFlag() { gTiltBackOK = false; gTiltDrive = 0; } } backFlag(rev);  // 11-05d; e25: gTiltDrive
+  struct BackFlag { BackFlag(bool r) { gTiltBackOK = r; gTiltDrive = r ? -1 : 1; gTiltEscDriven = 0; gTiltEscSaid = false; }
+                    ~BackFlag() { gTiltBackOK = false; gTiltDrive = 0; gTiltEscDriven = 0; } } backFlag(rev);  // 11-05d; e25: gTiltDrive; e28: the escape's travel
+  float escX = pose::x, escY = pose::y;              // (2026-12-09e28) where this drive started, for the escape's cap
   while (true) {
+    gTiltEscDriven = sqrtf((pose::x - escX) * (pose::x - escX) + (pose::y - escY) * (pose::y - escY));
     if (shouldAbort()) return gAbortReason.length() ? DRIVE_ABORT : DRIVE_STEPSTOP;
     unsigned long now = millis();
     float dt = (now - last) / 1000.0f;

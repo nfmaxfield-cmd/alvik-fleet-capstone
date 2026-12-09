@@ -164,6 +164,10 @@ Param PARAMS[] = {
   {"tilt_recover",     1,   "while tilted over its stop: 1 = the straight drive AWAY from its low end may start and run (tail low: forward; nose or a side low: backward); 0 = only a backward drive (firmware up to 2026-11-13e22)"},
   {"tilt_pitch_sign", -1,   "the sign of pitch a RAISED NOSE reads: -1 (inferred from the 4 Dec run; the e25 bench check settles it) or 1"},
   {"tilt_recover_share", 0.5, "its low end is the nose or the tail only when pitch carries at least this share of the tilt (else a side: backward only). Chosen; DOE: yes (the tilt-recovery DOE, corner-out)"},
+  // --- (2026-12-09e28) the tilt escape past its own front edge guard (motion.h tilt::escapeEdge; home 5 Dec: 1,564 forward
+  //     escapes refused by the robot's own edge guard while its nose was raised, tail low) ---
+  {"tilt_escape_edge", 1,   "while tilted over its stop with the TAIL low (tilt::lowEnd -1), a straight FORWARD drive may pass the plywood edge guard (edge.h: a raised nose lifts the line sensors and the bottom zone off the wood, which reads as a drop) for at most tilt_escape_cm of its own travel; 0 = the guard always stops it (firmware up to 2026-12-05e26d)"},
+  {"tilt_escape_cm", 6.4,   "the most a forward drive travels past the edge guard while tail-low: half the body (4.75 cm: the most a tail can hang over while the axle is on the board) + the bumper's lip (1.0 cm, chosen) + the stopping distance at the escape speed (0.6 cm). The Pi sends its own derived value at every run start. DOE: yes (bench: tail over 1 / 2 / 4 cm at the home step)"},
   // --- plywood edge guard (edge.h): OFF until tools/edge_check.py has the E0c edge rows ---
   {"safe_edge",        0,   "stop before an open plywood edge while driving forward: 0 = off, 1 = line sensors, 2 = distance sensor's bottom zone, 3 = both (backing up is blind)"},
   {"edge_dir",         0,   "line cue: +1 = readings go up past an edge, -1 = down, 0 = either way (from tools/edge_check.py)"},
