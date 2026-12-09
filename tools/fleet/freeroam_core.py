@@ -2051,7 +2051,9 @@ class Controller:
             if wheels < max(ID_MOVE_CM, noise):
                 return False
             sign = self.slip_sign(r)
-            if sign is None:
+            if sign != "tilted":
+                # (e28, found by carry_edge: a creep judged "did not move" on a late picture started a false slip and its
+                # pose was set back 15 cm) a slip STARTS only on its tilt; a move that did not move keeps one going
                 return False
             anchor = (sum(e[1] for e in still) / len(still), sum(e[2] for e in still) / len(still))
             for o in self.R.values():
@@ -4347,9 +4349,10 @@ class Controller:
         if not EDGE_SETTLE or r.mode != "idle" or r.move is not None or getattr(r, "tilted", False) or \
                 r.__dict__.get("proof") is not None or r.silent or r.own is None:
             return None
-        if r.__dict__.get("head_unknown") is not None or self.heading_doubt(r) is not None:
-            # (found by carry_edge on e28: a carried robot set down facing the edge drove its "inward" test leg over
-            # it on the heading a hand had turned) its heading first: the identity and heading checks see to it
+        if r.lost is not None or r.__dict__.get("head_unknown") is not None or self.heading_doubt(r) is not None:
+            # (found by carry_edge on e28: a carried robot set down facing the edge, lost, drove its "inward" test leg
+            # toward the edge on the heading a hand had turned) a lost robot, or one whose heading is unknown or in
+            # doubt: the identity and heading checks see to it first
             return None
         if self.t < r.__dict__.get("settle_next", -1e9):
             return None
