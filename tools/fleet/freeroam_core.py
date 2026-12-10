@@ -422,6 +422,14 @@ COORD = SG.value("MIRLT_COORD")   # (coord) how the robots are coordinated: menu
 TRAIN_PURSUIT = SG.flag("MIRLT_TRAIN_PURSUIT")   # (e30) a train robot pursues the loop, never creeps mid-search
 SIDE_STALL = SG.flag("MIRLT_SIDE_STALL")   # (e30) a stall near a side tracks back at once; tail-low tries other moves
 URGENT_SEARCH = TRAIN_PURSUIT   # (e30) a robot with nothing to drive searches on its own budget (part of TRAIN_PURSUIT)
+SIDE_STALL_CM = 15.0     # (e30) CHOSEN (the coordinator's "~15 cm of a side"): a stall this near a side backs out at
+                         # once. DOE: yes (against the stalls that end in a hang, per side and surface)
+TILT_ESCAPE_MAX_CM = 16.0   # (e30) CHOSEN: the longest escape past the edge guard after failed low-end drives (the
+                         # derived 6.4 cm + two half bodies). DOE: yes (the bench tilt test, tail over 1 / 2 / 4 cm)
+STALL_WHEELS_CM = 3.0    # (e30) CHOSEN: wheels that drove this far while the camera saw under 1 cm = a stall (three
+                         # times the camera's 1 cm noise). DOE: no (a definition)
+STALL_SPOT_CM = 10.0     # (e30) CHOSEN: a second stall this near an earlier one is the same thing in front (about a
+STALL_MEMORY_S = 120.0   # body); remembered 2 min. DOE: no (a definition; the keep-out is cleared by a camera track)
 TRAIN_LANES = SG.flag("MIRLT_TRAIN_LANES")   # (e30) the train's inner lanes (a way round) and its slow crawl before the menu
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
 PASS_CLOCK = SG.value("MIRLT_PASS_CLOCK") == "now"                 # (e29) steps timed by the robot's own clock
@@ -8526,6 +8534,7 @@ class Controller:
         self.out(r, "set tilt_stop_deg %g" % raise_to)
         mv = self.recover_send(r, "low_end", p, h, 0.0, L, tr, rev=not fwd, end=(ex, ey))
         mv["restore_tilt"] = lim
+        rc["low_end_sent"] = True                         # (e30) a later round knows this drive did not free it
         self.counts["tilt_low_end"] = self.counts.get("tilt_low_end", 0) + 1
         self.event(r, "tilt recovery", "its %s is low (pitch %.1f, roll %.1f deg from level): drives straight %s %.0f cm,"
                    " away from its low end" % ("tail" if fwd else "nose", PITCH_NOSE_UP * le[0] * -le[2],
@@ -8550,6 +8559,12 @@ class Controller:
             r.busy_until = self.t + 1.0
             return
         if rc is None or rc.get("hold_until"):
+            if rc is None:
+                r.low_end_fails = 0                       # (e30) a new hang: its low-end drive not yet tried
+                if r.__dict__.get("escape_raised"):
+                    import observe as OB_
+                    self.out(r, "set tilt_escape_cm %.1f" % OB_.tilt_escape_cm())   # (e30) back to the derived escape
+                    r.escape_raised = None
             own = (r.own[1], r.own[2]) if r.own is not None else None
             fresh = r.cam is not None and self.fresh(r) and r.lost is None
             cam = (r.cam[1], r.cam[2]) if fresh else None
@@ -8565,8 +8580,29 @@ class Controller:
                 tries_ = SR.tilt_recovery_tries_e19(h, inward, back_in, cause=r.__dict__.get("tilt_cause"))
             else:
                 tries_ = SR.tilt_recovery_tries(h, inward, back_in)
+            if SIDE_STALL and TILT_LOW_END and rc is not None and rc.get("low_end_sent") and \
+                    getattr(r, "tilted", False):
+                r.low_end_fails = r.__dict__.get("low_end_fails", 0) + 1   # (e30) last round's low-end drive left it hung
             if TILT_LOW_END:
                 tries_ = ["low_end"] + list(tries_)       # (e25, D3) away from its low end first, every round
+                lf = r.__dict__.get("low_end_fails", 0)
+                if SIDE_STALL and lf >= 1:
+                    # (e30, MIRLT_SIDE_STALL; home 10 Dec run 2: four tail-low forward drives of 16-24 cm, none freed it)
+                    # the drive away from its low end failed: a pivot first (a different wheel carries it, the body settles
+                    # on another support), then the drive away again, then the other pivot; the side alternates each
+                    # round. (A rock toward the low end was tried in the simulator and dropped: with its middle 2 cm in,
+                    # 2.5 cm toward the drop was a fall in 4 of 4 seeds; recover_rock is kept, unused)
+                    rest = [t_ for t_ in tries_ if t_ not in ("low_end", "pivot_left", "pivot_right")]
+                    piv = ["pivot_left", "pivot_right"] if lf % 2 == 1 else ["pivot_right", "pivot_left"]
+                    tries_ = [piv[0], "low_end", piv[1]] + rest
+                    self.counts["tilt_alt_rounds"] = self.counts.get("tilt_alt_rounds", 0) + 1
+                    # (home 10 Dec run 2: every low-end drive and pivot ended "plywood edge ... bottom": the raised nose
+                    # reads a drop, and the escape past that guard (tilt_escape_cm, 6.4 cm of its own wheels' travel)
+                    # was used up by wheels spinning in place) a longer escape each failed round, up to a body length
+                    import observe as OB_
+                    esc = min(TILT_ESCAPE_MAX_CM, OB_.tilt_escape_cm() + 4.75 * lf)
+                    self.out(r, "set tilt_escape_cm %.1f" % esc)
+                    r.escape_raised = esc
             if TILT_ROBOT_AWAY and r.__dict__.get("tilt_against_") is not None:
                 tries_ = ["away_robot"] + list(tries_)    # (e25b, N6) tilted against a robot: away from it first
             if TILT_HEADING:
@@ -8836,7 +8872,11 @@ class Controller:
         if name == "away_robot":
             ok_, why_ = self.recover_away_robot(r, p, h, sc, since, fm)
             return True if ok_ else no(why_)
-        if HEADING_UNKNOWN_SAFE and r.__dict__.get("head_unknown") is not None:
+        if name == "rock":
+            return self.recover_rock(r, p, h, fm, since) or no("no tilt reading to rock by, or the same rock just failed")
+        if HEADING_UNKNOWN_SAFE and r.__dict__.get("head_unknown") is not None and \
+                not (SIDE_STALL and name.startswith("pivot")):
+            # ((e30) a pivot on the spot does not depend on its heading: tried whatever it is)
             # (e25b; carry_edge seed 4: a forward try on a heading 113 deg off after a hand turned it, the tilt stop
             # raised, and it went over) its heading is unknown since a far correction: only the drive judged in its own
             # frame (away from its low end) is tried; the others wait for its heading
@@ -8898,6 +8938,31 @@ class Controller:
             return True
         return None
 
+    ROCK_CM = 2.5            # (e30) CHOSEN: the rock toward the low end before the drive away again (a quarter body).
+                             # DOE: yes (against hang time and falls, with the hang's depth)
+
+    def recover_rock(self, r, p, h, fm, since):
+        """(e30, MIRLT_SIDE_STALL) A short drive TOWARD its low end (ROCK_CM), the tilt stop raised: it settles the body on
+        a different support (the caster, the bumper's lip) so the next drive away from the low end grips. Home: a fall is
+        a failure to count, not a danger (Nick 10 Dec), so this harder move is allowed after the drive away failed."""
+        le = self.low_end(r)
+        if le is None or abs(le[0]) < TILT_PITCH_SHARE:
+            return None
+        toward_fwd = le[0] > 0.0                  # nose low: forward is toward it
+        if fm.same("recover:rock", 1 if toward_fwd else -1, self.ROCK_CM, p[0], p[1], since=since):
+            return None
+        hd = h if toward_fwd else wrap180(h + 180.0)
+        ex, ey = p[0] + self.ROCK_CM * math.cos(math.radians(hd)), p[1] + self.ROCK_CM * math.sin(math.radians(hd))
+        tr = Traj.move(self.t + 0.2, p, hd, 0.0, self.ROCK_CM, BACK_V, m0=self.margin0(r))
+        lim, raise_to = self.tilt_raise(r)
+        self.out(r, "set tilt_stop_deg %g" % raise_to)
+        mv = self.recover_send(r, "rock", p, h, 0.0, self.ROCK_CM, tr, rev=not toward_fwd, end=(ex, ey))
+        mv["restore_tilt"] = lim
+        self.counts["tilt_rocks"] = self.counts.get("tilt_rocks", 0) + 1
+        self.event(r, "tilt recovery", "its drive away from its low end did not free it: a %.1f cm rock %s, toward its "
+                   "low end, then the drive away again" % (self.ROCK_CM, "forward" if toward_fwd else "backward"))
+        return True
+
     def recover_forward(self, r, name, p, h, sc, since, fm):
         """(e19, audit H6: "a robot that BACKED over the edge has no way out") A forward try: straight ahead, or a
         line ONE_SIDE_CM x the round's growth to one side (one wheel works harder), only when it ends further in with
@@ -8916,7 +8981,10 @@ class Controller:
         le_ = self.low_end(r) if TILT_LOW_END else None
         if le_ is not None and le_[0] >= TILT_PITCH_SHARE:
             return no("its own pitch says its nose is the low end: forward would drive it further over")
-        if e1 < e0 + 1.0 or e1 < HALF + 1.0 + (r.bubble if r.lost else 0.0):
+        harder = SIDE_STALL and r.__dict__.get("low_end_fails", 0) >= 1
+        if e1 < e0 + 1.0 or (e1 < HALF + 1.0 + (r.bubble if r.lost else 0.0) and not harder):
+            # ((e30) after a failed low-end drive a forward try that ends further in is taken even when its body would
+            # not yet be wholly on the board: the next round goes on from there)
             return no("it would not end further in with its body on the board (%.1f cm from the edge now, %.1f after)"
                       % (e0, e1))
         if fm.same("recover:" + name, 1, L, p[0], p[1], since=since):
@@ -8982,6 +9050,11 @@ class Controller:
         r.tilted = False
         r.recover = None
         r.tilt_against_ = None
+        if r.__dict__.get("escape_raised"):
+            import observe as OB_
+            self.out(r, "set tilt_escape_cm %.1f" % OB_.tilt_escape_cm())   # (e30) level: back to the derived escape
+            r.escape_raised = None
+        r.low_end_fails = 0
         self.counts["recovered"] = self.counts.get("recovered", 0) + 1
         self.event(r, "tilt recovered", "level again: %s" % how)
         self.log("recovery", dict(t=round(self.t, 2), robot=r.name, n=0, attempt="level", result=how,
@@ -9933,6 +10006,38 @@ class Controller:
                         self.fallback(r, 2, "escape curve", "nothing else fits: a curve that only moves away")
                         return "escape", None, k, L, 4.0, side, tr
         return None
+
+    def stall_back(self, r, hist):
+        """(e30, MIRLT_SIDE_STALL; home 10 Dec run 2: Center 'stuck' 13 times in 80 s at one spot, its front sensor at
+        11-14 cm, then hung tail-low over the right side for minutes) A stall (wheels on, the camera saw under 1 cm of
+        motion) within SIDE_STALL_CM of a side backs straight out at once (the back-off: along its own track, else a
+        straight reverse that ends further in), before a hang; a second stall within STALL_SPOT_CM of an earlier one
+        (STALL_MEMORY_S) is something in front: felt as an obstacle (a keep-out its camera track can clear) and backed
+        away from, so the next piece does not drive into it again."""
+        p = (hist[-1][1], hist[-1][2])
+        e = edge_dist(self.rect, *p)
+        sh = [q for q in r.__dict__.get("stall_hist", []) if self.t - q[0] <= STALL_MEMORY_S]
+        again = sum(1 for q in sh if math.dist(q[1], p) <= STALL_SPOT_CM)
+        sh.append((self.t, p))
+        r.stall_hist = sh
+        h = self.heading(r)
+        if e <= SIDE_STALL_CM:
+            hr = math.radians(h)
+            back_in = edge_dist(self.rect, p[0] - 6.0 * math.cos(hr), p[1] - 6.0 * math.sin(hr)) > e
+            self.counts["side_stalls"] = self.counts.get("side_stalls", 0) + 1
+            if back_in:
+                r.back_off = dict(t=self.t, h=h, edge=True)
+                r.coast = None
+                self.event(r, "side stall", "stalled %.1f cm from a side (wheels on, the camera saw no motion): backs "
+                           "straight out along its track at once" % e)
+                self.why_zero(r, "side stall: backs out")
+                return
+            self.event(r, "side stall", "stalled %.1f cm from a side facing inward: something in front of it" % e)
+        if again >= 1 or e <= SIDE_STALL_CM:
+            self.counts["stall_felt"] = self.counts.get("stall_felt", 0) + 1
+            self.felt(r, "stall: obstacle 0.5 cm ahead (wheels on, the camera saw no motion; %d stalls here)" %
+                      (again + 1))
+            r.coast = None
 
     def train_crawl(self, r):
         """(e30, MIRLT_TRAIN_PURSUIT) A train robot that stood its still pause: the coordinator's pieces from where it
@@ -11575,6 +11680,25 @@ class Controller:
                     math.dist(hist[0][1:], hist[-1][1:]), STUCK_S))
                 self.halt(r, "stuck")
                 self.end_move(r)
+                if SIDE_STALL:
+                    self.stall_back(r, hist)
+        # (e30, MIRLT_SIDE_STALL) the wheels' own travel against the camera over the last STUCK_S, whatever piece runs
+        # (a curve robot's 1.4 s pieces never reach the stuck check above, which times one piece)
+        if SIDE_STALL and r.move is not None and r.lost is None and not getattr(r, "tilted", False) and \
+                r.__dict__.get("recover") is None and t - r.__dict__.get("wstall_t", -1e9) > STUCK_S and \
+                r.own is not None and r.own[4] in ("drive", "curve") and not str(r.move.get("kind", "")).startswith(
+                    ("recover", "rescue", "outback", "wiggle", "hdconfirm")):
+            hist = [q for q in r.cam_hist if q[0] > t - STUCK_S]
+            if len(hist) >= 5 and math.dist(hist[0][1:3], hist[-1][1:3]) < 1.0 and \
+                    self.own_path(r, hist[0][0], hist[-1][0]) >= STALL_WHEELS_CM:
+                r.wstall_t = t
+                self.counts["wheel_stalls"] = self.counts.get("wheel_stalls", 0) + 1
+                self.event(r, "stuck", "its wheels drove %.1f cm while the camera saw it move %.1f cm in %.0f s: new move"
+                           % (self.own_path(r, hist[0][0], hist[-1][0]), math.dist(hist[0][1:3], hist[-1][1:3]), STUCK_S))
+                self.halt(r, "stuck")
+                self.end_move(r)
+                self.stall_back(r, hist)
+                mv = None
         # (11-05d) a curve piece well past its time (off its path, slowed, bent): re-aimed from where it is with a new
         # piece (farc), no stop
         if REAIM and mv is not None and mv.get("curve") and mv.get("t_drive") is not None and r.scale > 0 and \
