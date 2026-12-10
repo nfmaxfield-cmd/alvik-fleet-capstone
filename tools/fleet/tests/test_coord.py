@@ -1,7 +1,7 @@
 """coord analysis (10 Dec): the coordination prototypes (MIRLT_COORD: tools/fleet/coord.py), the late-fix doubt from the
 odometry (MIRLT_STALE_DOUBT) and the e29 home run's continuous-driving fixes (MIRLT_FLOW_FIXES). Offline only.
 
-Changelog: coord-2026-12-10a first version.
+Changelog: coord-2026-12-10a first version. e30: the defaults are now train / odo / 1 (the old way: menu / path / 0).
 """
 import math
 import os
@@ -22,15 +22,16 @@ BOARD = (0.0, 0.0, 122.24, 121.92)
 
 
 # ------------------------------------------------------------------------------------------- the switches
-def test_switches_default_to_before_and_take_their_choices(monkeypatch):
-    for env, d in (("MIRLT_COORD", "menu"), ("MIRLT_STALE_DOUBT", "path"), ("MIRLT_FLOW_FIXES", "0")):
+def test_switches_default_to_the_e30_decision_and_take_their_choices(monkeypatch):
+    for env, d, old in (("MIRLT_COORD", "train", "menu"), ("MIRLT_STALE_DOUBT", "odo", "path"),
+                        ("MIRLT_FLOW_FIXES", "1", "0")):
         monkeypatch.delenv(env, raising=False)
-        assert SG.value(env) == d and SG.DEFAULT[env] == d == SG.OLD[env]
+        assert SG.value(env) == d and SG.DEFAULT[env] == d and SG.OLD[env] == old
     for c in CO.STRATEGIES:
         monkeypatch.setenv("MIRLT_COORD", c)
         assert SG.value("MIRLT_COORD") == c
     monkeypatch.setenv("MIRLT_COORD", "teleport")
-    assert SG.value("MIRLT_COORD") == "menu"           # refused: the default
+    assert SG.value("MIRLT_COORD") == "train"          # refused: the default
     monkeypatch.setenv("MIRLT_FLOW_FIXES", "1")
     assert SG.flag("MIRLT_FLOW_FIXES")
     doc = open(os.path.join(REPO, "docs", "how-to", "safety-group.md")).read()

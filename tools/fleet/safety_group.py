@@ -958,11 +958,15 @@ SWITCHES = [
      "tick); when the search finds nothing its next move is the crawl back onto the loop, and a creep only when the "
      "edge rule refuses every crawl. 0: coord (creeps after the still pause whatever the search is doing)", "e30"),
     ("MIRLT_SIDE_STALL", "1", "0", "F",
-     "(e30; home 10 Dec run 2: Center 'stuck' 13 times near the right side, then hung tail-low over it for minutes) A "
-     "stall within 15 cm of a side (chosen: wheels turning, the camera sees under 1 cm of motion in 3 s) backs straight "
-     "out along the camera's track at once, before a hang; and a tail-low recovery that did not free the robot tries a "
-     "reverse and pivots next instead of the same forward move. 0: e29 (the stuck check's own rung; the same tilt "
-     "recovery again)", "e30"),
+     "(e30; home 10 Dec run 2: Center 'stuck' 13 times in 80 s at one spot about 31 cm from the sides, its front sensor "
+     "at 11-14 cm; later hung tail-low over the right side for minutes, its forward drives stopped by its own edge guard) "
+     "A stall is also seen whatever piece runs (its wheels drove 3 cm or more while the camera saw under 1 cm in 3 s). "
+     "A stall within 15 cm of a side (chosen) backs straight out at once, before a hang; a second stall within 10 cm "
+     "of an earlier one (2 min) is felt as an obstacle (a keep-out its camera track can clear) and backed away from. "
+     "A tilt recovery whose drive away from its low end left it hung pivots first next round (alternating sides), "
+     "takes forward tries that end further in even before its body is wholly on the board, and has a longer escape "
+     "past its edge guard (+4.75 cm a failed round, at most 16 cm, chosen; back to the derived 6.4 cm when level). "
+     "0: e29 (the per-piece stuck check alone; the same recovery round again)", "e30"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
