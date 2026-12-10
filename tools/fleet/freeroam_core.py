@@ -1630,7 +1630,7 @@ class Controller:
             # (11-05d) the robot runs a queued piece (its own reports of the last one's end and this one's start lost)
             self.on_step(name, cur, "started")
         if STEADY_LEARN and STEADY_PIECE_FOLLOW:
-            self.steady_follow(r, t, cur)              # (e28 b) the robot's own start and stop of each step
+            self.steady_follow(r, t, cur, (x, y, th))              # (e28 b) the robot's own start and stop of each step
         if t - getattr(r, "fpose_t", -1e9) < 0.15:
             return          # (11-05c) a record sent before our fpose reached it: the old frame
         prev = r.own
@@ -1675,8 +1675,8 @@ class Controller:
         r.own_hist.append((t, x, y, th))
         if r.__dict__.get("sl_closed"):
             cl, r.sl_closed = r.sl_closed, []
-            for pend, a_, b_ in cl:
-                self.steady_piece_count(r, pend, a_, b_)     # (e28 b) its own poses at both ends are in now
+            for q_ in cl:
+                self.steady_piece_count(r, *q_)              # (e28 b) its own poses at both ends are in now
         import observe as OB
         if not (r.move is not None and r.move.get("track_back")):        # (e16) not its own reverse over it
             r.__dict__.setdefault("trail", OB.Trail()).add(x, y, th)  # (11-05h, 4'a) its breadcrumb trail
@@ -1939,24 +1939,32 @@ class Controller:
             self.counts["steady_refused"] = self.counts.get("steady_refused", 0) + 1
         self.steady_flush(L)
 
-    def steady_follow(self, r, t, cur):
+    def steady_follow(self, r, t, cur, pose=None):
         """(e28 b) Each step's span by the robot's OWN FOLLOW rows (10 a second, each with the step running then): it
         starts half way between the last row without it and the first with it, and ends half way between the last row
         with it and the first row after. A piece that finished waits here (sl_pend) until its span is closed."""
         fs = r.__dict__.setdefault("sl_fspan", {})
         prev = r.__dict__.get("sl_flast")
         cur = int(cur or 0)
+
+        def mid(p0, p1):
+            # half way between two rows' own poses (by pose, not by arrival time: the link's jitter of 0.2 s cut pieces)
+            if p0 is None or p1 is None:
+                return p1 or p0
+            return ((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, wrap180(p0[2] + wrap180(p1[2] - p0[2]) / 2.0))
+        near = prev is not None and t - prev[0] < 0.5
         if cur and (prev is None or prev[1] != cur) and cur not in fs:
-            fs[cur] = [(t + prev[0]) / 2.0 if prev is not None and t - prev[0] < 0.5 else t, t, None]
+            fs[cur] = [(t + prev[0]) / 2.0 if near else t, t, None, mid(prev[2], pose) if near else pose, None]
         if cur and cur in fs and fs[cur][2] is None:
             fs[cur][1] = t
         if prev is not None and prev[1] and prev[1] != cur and prev[1] in fs and fs[prev[1]][2] is None:
             sp = fs[prev[1]]
-            sp[2] = (prev[0] + t) / 2.0 if t - prev[0] < 0.5 else prev[0]
+            sp[2] = (prev[0] + t) / 2.0 if near else prev[0]
+            sp[4] = mid(prev[2], pose) if near else prev[2]
             pend = r.__dict__.setdefault("sl_pend", {}).pop(prev[1], None)
             if pend is not None:
-                r.__dict__.setdefault("sl_closed", []).append((pend, sp[0], sp[2]))   # counted once this row is in
-        r.sl_flast = (t, cur)
+                r.__dict__.setdefault("sl_closed", []).append((pend, sp[0], sp[2], sp[3], sp[4]))
+        r.sl_flast = (t, cur, pose)
         if len(fs) > 60:
             for k in sorted(fs)[:-40]:
                 del fs[k]
@@ -1974,13 +1982,14 @@ class Controller:
             pt = t_
         return tot
 
-    def steady_piece_count(self, r, pend, a, b):
+    def steady_piece_count(self, r, pend, a, b, p0=None, p1=None):
         """(e28 b) The piece's length by the robot's OWN pose (what its firmware drives to: the arc from its own poses
         at its start and stop, the chord over sinc of half its turn), x the learned wheel scale over the one in force on
         the robot (its own pose's distance is the counted one x that), against the length asked. Its own pose takes
         the camera's corrections, so this is what arc_d_scale scales; the wheels' count instead would carry every
         correction along the piece (a robot whose wheels under-read is pushed on by the camera and stops early)."""
-        o0, o1 = self.own_at(r, a), self.own_at(r, b)
+        o0 = p0 if p0 is not None else self.own_at(r, a)
+        o1 = p1 if p1 is not None else self.own_at(r, b)
         if o0 is None or o1 is None:
             return
         ch = math.hypot(o1[0] - o0[0], o1[1] - o0[1])
@@ -2005,7 +2014,7 @@ class Controller:
                 return          # (e28 b) a piece re-aimed on the robot (farc) ran another length than asked
             sp = (r.__dict__.get("sl_fspan") or {}).get(int(sid))
             if sp is not None and sp[2] is not None:
-                self.steady_piece_count(r, dict(L=float(mv["L"])), sp[0], sp[2])
+                self.steady_piece_count(r, dict(L=float(mv["L"])), sp[0], sp[2], sp[3], sp[4])
             else:
                 pend = r.__dict__.setdefault("sl_pend", {})
                 pend[int(sid)] = dict(L=float(mv["L"]), t=self.t)
