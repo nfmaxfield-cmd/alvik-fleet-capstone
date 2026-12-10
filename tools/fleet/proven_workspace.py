@@ -28,7 +28,7 @@ import os
 
 import numpy as np
 
-VERSION = "proven-workspace-2026-12-09e28"   # e28 (item 8, the usable-area audit's quick fixes): the grid lined up with the board (aligned_grid, MIRLT_GRID_ALIGN), saved drops fade after DROP_KEEP_RUNS runs (MIRLT_DROP_DECAY). Before: "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
+VERSION = "proven-workspace-2026-12-10e28c"   # e28c: aligned_grid never puts a cell edge past a side (the school table's y = 167.6 side lost a whole 2.5 cm row). Before: "proven-workspace-2026-12-09e28"   # e28 (item 8, the usable-area audit's quick fixes): the grid lined up with the board (aligned_grid, MIRLT_GRID_ALIGN), saved drops fade after DROP_KEEP_RUNS runs (MIRLT_DROP_DECAY). Before: "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
                                             # only where the camera reads tags); field(raw=True) ignores the limit
 VERSION_A = "proven-workspace-2026-11-07a"
 
@@ -42,6 +42,8 @@ WORDS = {UNKNOWN: "unknown", SEEN: "seen by the camera", FELT: "felt by a robot"
          PROBE: "being probed (a robot's own edge sensors guard it)"}
 
 
+ALIGN_TIE_CM = 0.01     # (e28c) CHOSEN: cell sizes whose fit to the board is this close count as equal (0.1 mm, far under
+                        # the camera's noise); DOE: no
 DROP_KEEP_RUNS = 3      # (e28, item 8) CHOSEN: a saved drop cell not felt again for this many runs is no longer used
                         # (MIRLT_DROP_DECAY). DOE: no: the audit's side-line model (evidence with process noise) replaces
                         # it; until then a short memory is the safe side of the 4 Dec phantom edges
@@ -58,16 +60,19 @@ def _sg(name):
 def aligned_grid(board, cell=CELL_CM, grow=GROW_CM):
     """(e28, item 8: the usable-area audit, 2c) A cell size near `cell` that puts a cell edge on all four sides of the
     board (its width and height whole numbers of cells, as near as one size can), and the growth a whole number of such
-    cells: (cell, grow). The search is over 0.9-1.1 x cell in 0.0005 cm steps; the worst side is then within a few mm."""
+    cells: (cell, grow). The search is over 0.9-1.1 x cell in 0.0005 cm steps; the worst side is then within a few mm.
+    (e28c) A cell edge never lands past a side: a last cell sticking out even 0.007 cm is not "wholly inside", so the
+    school table's y = 167.6 side lost a whole row (2.5 cm) where the old grid lost 0.1 cm; the sliver left is inside."""
     W, H = float(board[2]) - float(board[0]), float(board[3]) - float(board[1])
-    best = None
+    tried = []
     c = 0.9 * cell
     while c <= 1.1 * cell:
-        e = max(abs(W / c - round(W / c)), abs(H / c - round(H / c))) * c
-        if best is None or e < best[0] - 1e-12:
-            best = (e, c)
+        e = max(W - c * math.floor(W / c + 1e-9), H - c * math.floor(H / c + 1e-9))   # (e28c) the sliver inside each side
+        tried.append((e, c))
         c += 0.0005
-    c = best[1]
+    e_min = min(e for e, _ in tried)
+    # (e28c) among sizes within ALIGN_TIE_CM of the best fit, the one nearest `cell` (before, the smallest size won ties)
+    c = min((abs(cc - cell), cc) for e, cc in tried if e <= e_min + ALIGN_TIE_CM)[1]
     return c, c * math.ceil(grow / c)
 
 

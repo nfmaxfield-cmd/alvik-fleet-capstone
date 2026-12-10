@@ -1,5 +1,6 @@
 """e28 item 8: the usable-area audit's four quick fixes, each behind its switch (docs/audits/usable-area-audit.md).
-Offline only. Changelog: e28-item8-2026-12-09a first version."""
+Offline only. Changelog: e28-item8-2026-12-09a first version. e28-item8-2026-12-10b: the fresh map's edge
+distance on all four sides (home and school), invariant_ok's rectangle."""
 import os
 import sys
 import tempfile
@@ -39,10 +40,40 @@ def test_ray_room_and_invariant_read_the_board_not_board_plus_20(monkeypatch):
 def test_grid_lined_up_with_every_side():
     c, g = PW.aligned_grid(BOARD)
     for w in (BOARD[2] - BOARD[0], BOARD[3] - BOARD[1]):
-        assert abs(w / c - round(w / c)) * c < 0.2
+        assert 0.0 <= w - c * int(w / c + 1e-9) < 0.5      # (e28c) the last cell inside the side, a sliver under 5 mm
     assert abs(g / c - round(g / c)) < 1e-9
-    ws = PW.ProvenWorkspace(BOARD)
-    ws.see() if hasattr(ws, "see") and ws.see.__code__.co_argcount == 1 else None
+
+
+def _side_dists(B):
+    ws = PW.ProvenWorkspace(B)
+    ws.see()
+    mx, my = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2
+    return [ws.edge_dist(x, y) for x, y in ((B[0] + 3, my), (B[2] - 3, my), (mx, B[1] + 3), (mx, B[3] - 3))]
+
+
+def test_fresh_map_edge_distance_true_on_all_four_sides(monkeypatch):
+    # (e28c) the audit's Sweep 1 test: home, the board above, and the school table (396.2 x 167.6, whose y = 167.6
+    # side lost a whole row when a cell edge landed 0.007 cm past it)
+    for B in ((0.0, 0.0, 122.0, 122.0), BOARD, (0.0, 0.0, 396.2, 167.6)):
+        for d in _side_dists(B):
+            assert 2.5 < d <= 3.0 + 1e-6, (B, _side_dists(B))   # never past a side, under 5 mm short
+    monkeypatch.setattr(PW, "_sg", lambda k: "old" if k == "MIRLT_GRID_ALIGN" else None)
+    d = _side_dists((0.0, 0.0, 122.0, 122.0))          # the old grid: 2.0 cm short on the x = 122 and y = 122 sides
+    assert abs(d[0] - 3.0) < 1e-6 and d[1] < 1.5 and d[3] < 1.5
+
+
+def test_invariant_reads_the_board(monkeypatch):
+    import observe as OB
+    import numpy as np
+    c, ws = _ctrl()
+    seen = []
+    monkeypatch.setattr(OB, "path_ok", lambda pts, unc, rect, *a, **k: (seen.append(tuple(rect)) or (True, "")))
+    r = c.R["Left"]
+    tr = type("T", (), {"x": np.array([60.0]), "y": np.array([60.0])})()
+    c.invariant_ok(r, tr)
+    monkeypatch.setattr(FC, "AREA_BOARD", False)
+    c.invariant_ok(r, tr)
+    assert seen[0] == BOARD and seen[1] == tuple(ws)
 
 
 def test_saved_drops_fade_after_the_run_limit():

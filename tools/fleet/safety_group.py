@@ -897,7 +897,7 @@ SWITCHES = [
      "'room 13-15 cm' from a sighting already past the real side. outer: e26d (board + 20 cm)", "e28"),
     ("MIRLT_GRID_ALIGN", "board", "old", "F",
      "(usable-area audit, 2c) The proven map's grid is lined up with the board on every side: its cell size is the one "
-     "near 2.5 cm that puts a cell edge on all four sides, and its outer limit a whole number of cells out (the x = 122 "
+     "near 2.5 cm that puts a cell edge on all four sides (never past one: e28c), and its outer limit a whole number of cells out (the x = 122 "
      "and y = 122 sides were 2.0 cm short: the last cell was never 'wholly inside'). old: 2.5 cm cells from -20 cm", "e28"),
     ("MIRLT_DROP_DECAY", "decay", "keep", "F",
      "(usable-area audit, failure 1) Drop marks saved by earlier runs fade: each saved drop cell carries the runs since "
