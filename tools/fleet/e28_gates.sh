@@ -4,12 +4,14 @@
 # "before" = this code with every e28 switch at its old value on the robots' firmware now (2026-12-04e25); "after" =
 # the defaults on firmware 2026-12-09e28.
 # Changelog: e28-gates-2026-12-09a first version. b: night seeds 1-3 against e26d's own code (BASE) on the firmware now.
+#   c (10 Dec): the night folder is made first (without it each night run's log could not be opened and the night
+#   gate was skipped without a word).
 OUT=${1:-logs/e28/gates}; BASE=${2:-}
 cd "$(dirname "$0")/../.."
 P=python3
 OLD="MIRLT_SLIP_WATCH=off MIRLT_EDGE_WORSE=belief MIRLT_EDGE_SETTLE=0 MIRLT_RESCUE_EDGE=old MIRLT_HUNG_TRIES=hold MIRLT_TILT_HEADING=0 MIRLT_TILT_ESCAPE_EDGE=0 MIRLT_HEADING_HAZARD=0 MIRLT_STEADY_LEARN=off MIRLT_STEADY_SAVE=ci MIRLT_STEADY_PIECE=pi MIRLT_ID_SIG_TURNED=vector MIRLT_MOTION_SIGN=move"
 NEW=2026-12-09e28; NOW=2026-12-04e25
-mkdir -p "$OUT"
+mkdir -p "$OUT" "$OUT/night"
 $P tools/fleet/e28_cases.py queue --cases tail_step,side_hang,slip_seen,ob_side,wrong_pos,hd_hazard --seeds 1-3 --fw $NEW --out "$OUT/after" > "$OUT/after.log" 2>&1
 $P tools/fleet/e28_cases.py queue --cases tail_step,side_hang,slip_seen,ob_side,wrong_pos,hd_hazard --seeds 1-3 --fw $NOW --out "$OUT/before" --env $OLD > "$OUT/before.log" 2>&1
 $P tools/fleet/e28_cases.py queue --cases steady --seeds 1-3 --fw $NEW --out "$OUT/after" >> "$OUT/after.log" 2>&1
