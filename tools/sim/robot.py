@@ -23,6 +23,8 @@ laptop time later, using the clock offset and drift of this robot.
 Changelog: 2026-12-04 (the ground-truth test runner, tools/groundtruth): `run turn` (experiments.h runTurn: repeated
 in-place turns, turn_method 0 = the library's rotate() on the wheels alone, 1 = the gyro turn; one TURN record each) and
 library_turn(), so UMBmark with odometry-only turns can be rehearsed. Nothing else changed.
+2026-12-10rf (rollfix): tof() reads each robot's own floor in its front zones where config's zone_floor_by_robot says
+(empty by default: unchanged).
 """
 import math
 import os
@@ -629,11 +631,28 @@ class Robot(FollowMixin, DockMixin, E02Mixin):
                 out.append(max(0.0, d + rng.gauss(0.3, 0.2)))
             else:
                 out.append(max(0.0, d * (1 + scale / 100) + bias + rng.gauss(0, t.noise_cm + d * t.noise_pct / 100)))
+        fl = (getattr(t, "zone_floor_by_robot", None) or {}).get(self.name)
+        if fl:                                     # (rollfix) its own floor in a front zone, at some headings
+            th = math.degrees(pose[2] if pose is not None else self.th) % 360.0
+            sec = int(th / 15.0) % 24
+            for k, cm in enumerate(fl[:len(out)]):
+                if cm > 0 and cm < out[k] and self._floor_sec(k, t.zone_floor_share)[sec]:
+                    out[k] = max(0.0, cm + rng.gauss(0, 0.3))
         self._tof_vals = out
         if self.cfg.session.board_cm:
             fr = pose if pose is not None else (self.x, self.y, self.th)
             self._tof_bot = max(0.0, rng.gauss(self.bottom_true(fr), t.bottom_noise_cm))
         return out
+
+    def _floor_sec(self, k, share):
+        """(rollfix) For zone k: which of 24 heading sectors read its own floor (fixed per robot, zone and share; its
+        own random stream, so the session's other draws are unchanged)."""
+        cache = self.__dict__.setdefault("_floor_secs", {})
+        if (k, share) not in cache:
+            import random as _r
+            g = _r.Random("floor-%s-%d" % (self.name, k))
+            cache[(k, share)] = [g.random() < share for _ in range(24)]
+        return cache[(k, share)]
 
     def tof_top(self):
         """get_distance_top(): the top zone looks slightly up, a bit further than the centre zone."""

@@ -1,6 +1,9 @@
 """Copy of firmware look.h and runCalib() (home_lab.ino, 2026-10-18c): the calibration run looks
 around while it spins, then rolls where there is room. Kept line for line with the firmware so
 the simulator's calibration runs (and their RAW logs and CALIB_LOOK records) match the robot's.
+
+Changelog: 2026-12-10rf (rollfix) the robot's own floor: learn_floor / in_floor / live_front / floor_summary, the spins
+teach the bands, the live check after the turn leaves them out (calib_floor_mask), CALIB_LOOK's live_raw_cm and floor.
 """
 import math
 
@@ -15,6 +18,11 @@ KCM = 2.0
 REP_W = 2
 MAXCAP = 8
 CAP_HALF = 22.5
+NSEC = 8                 # (2026-12-10rf) look.h: heading sectors of 45 deg for the robot's own floor
+FLOOR_NK = 15
+FLOOR_SECTORS = 6        # chosen (look.h)
+FLOOR_SEC_SHARE = 0.2    # chosen (look.h)
+FLOOR_SHARE = 0.15       # chosen (look.h)
 DEG2RAD = math.pi / 180.0
 
 
@@ -47,6 +55,15 @@ class Look:
         self.active = False
         self.near_now = 0.0
         self.caps = []           # [(deg, cm)], `set calib_dir_limits ...`
+        self._floor_reset()
+
+    def _floor_reset(self):
+        """(2026-12-10rf) look.h: spinning, flN, flSec, floorLo / floorHi."""
+        self.spinning = False
+        self.fl_n = [[[0] * FLOOR_NK for _ in range(NSEC)] for _ in range(5)]
+        self.fl_sec = [0] * NSEC
+        self.floor_lo = [0.0] * 5
+        self.floor_hi = [0.0] * 5
 
     def reset(self):
         self.min_r = [0.0] * NB
@@ -56,6 +73,7 @@ class Look:
         self.far_min = [0.0] * NB
         self.h0 = self.rb.heading()
         self.near_now = 0.0
+        self._floor_reset()
 
     def add_point(self, rel, z, d, top=False):
         x = -ZONE_HALF
@@ -109,6 +127,63 @@ class Look:
         for k in range(5):
             self.add_point(rel, ZONE_DEG[k], d[k])
         self.add_point(rel, 0.0, rb.tof_top(), True)
+        if self.spinning:                         # (2026-12-10rf) the floor: every zone's reading by heading sector
+            a = math.fmod(rel, 360.0)
+            if a < 0:
+                a += 360.0
+            sec = int(a / 45.0) % NSEC
+            self.fl_sec[sec] += 1
+            for z in range(5):
+                k = int(d[z] / KCM) if d[z] > 0 else FLOOR_NK
+                if k < FLOOR_NK:
+                    self.fl_n[z][sec][k] += 1
+
+    def learn_floor(self):
+        """(2026-12-10rf) look.h learnFloor(): each zone's own floor band; returns how many zones have one."""
+        al = sum(self.fl_sec)
+        nz = 0
+        for z in range(5):
+            self.floor_lo[z] = self.floor_hi[z] = 0.0
+            if al == 0:
+                continue
+            best, best_n = -1, 0
+            for k in range(FLOOR_NK):
+                n = sum(self.fl_n[z][sec][k] for sec in range(NSEC))
+                if n > best_n:
+                    best_n, best = n, k
+            if best < 0:
+                continue
+            k0, k1 = max(0, best - 1), min(FLOOR_NK - 1, best + 1)
+            inn = secs = 0
+            for sec in range(NSEC):
+                ns = sum(self.fl_n[z][sec][k] for k in range(k0, k1 + 1))
+                inn += ns
+                if self.fl_sec[sec] > 0 and ns >= FLOOR_SEC_SHARE * self.fl_sec[sec]:
+                    secs += 1
+            if secs >= FLOOR_SECTORS and inn >= FLOOR_SHARE * al:
+                self.floor_lo[z], self.floor_hi[z] = k0 * KCM, (k1 + 1) * KCM
+                nz += 1
+        return nz
+
+    def in_floor(self, z, d):
+        return self.floor_hi[z] > 0 and self.floor_lo[z] <= d < self.floor_hi[z]
+
+    def live_front(self, mask):
+        """(2026-12-10rf) look.h liveFront(): frontInPath() with each zone's reading inside its own band left out."""
+        d = self.rb.tof()
+        half, best = self.rb.P("path_half_cm"), 0.0
+        for z in range(5):
+            if d[z] <= 0 or (mask and self.in_floor(z, d[z])):
+                continue
+            a = ZONE_DEG[z] * DEG2RAD
+            lat, fwd = d[z] * math.sin(a), d[z] * math.cos(a)
+            if abs(lat) <= half and (best == 0 or fwd < best):
+                best = fwd
+        return best
+
+    def floor_summary(self):
+        return ";".join("%s:%s" % (nm, ("%.0f-%.0f" % (self.floor_lo[z], self.floor_hi[z])) if self.floor_hi[z] > 0
+                                     else "-") for z, nm in enumerate(("L", "CL", "C", "CR", "R")))
 
     def tick_hook(self):
         if self.active:
@@ -268,34 +343,47 @@ def calib_steps(rb, lk):
                 % (rb.name, nearest, 2 * spin_r))
     elif spin != 0:
         rb.step = 4
-        if not rb.spin_by(abs(spin), P("calib_spin_rpm")):
+        lk.spinning = True              # (2026-12-10rf) the spins' frames teach each zone's own floor band
+        ok = rb.spin_by(abs(spin), P("calib_spin_rpm"))
+        lk.spinning = False
+        if not ok:
             return
         rb.step = 5
         if not rb.wait_ms(still):
             return
         rb.step = 6
-        if not rb.spin_by(-abs(spin), P("calib_spin_rpm")):
+        lk.spinning = True
+        ok = rb.spin_by(-abs(spin), P("calib_spin_rpm"))
+        lk.spinning = False
+        if not ok:
             return
         rb.step = 7
         if not rb.wait_ms(still):
             return
         spun = True
     lk.active = False
+    floor_mask = spun and P("calib_floor_mask") > 0          # (2026-12-10rf)
+    floor_zones = lk.learn_floor() if spun else 0
+    if spun:
+        rb.send("M,%s: its own floor (front zones reading one range in nearly every direction while spinning): %s cm%s"
+                % (rb.name, lk.floor_summary(), " (none)" if not floor_zones else
+                   "; left out of the live check after the turn" if floor_mask else "; NOT left out (calib_floor_mask 0)"))
     ch, room, cap, roll_len, full = lk.choose()
     roll_min = max(1.0, P("calib_roll_min_cm"))
     roll = roll_len >= roll_min
-    st = dict(target=wrap180(lk.h0 + ch), turn=0.0, live=0.0, L=roll_len if roll else 0.0,
+    st = dict(target=wrap180(lk.h0 + ch), turn=0.0, live=0.0, live_raw=0.0, floor_mask=floor_mask,
+              L=roll_len if roll else 0.0,
               result="no_room" if not roll else ("roll" if full else "short"))
     _turn_and_roll(rb, lk, st, ch, room, cap, roll, roll_min, still)
     reason = calib_reason(rb)
     rb.send("H,CALIB_LOOK,run,spun,near_cm,heading_deg,turn_deg,room_cm,cap_cm,live_cm,roll_cm,result,room8,caps,"
-            "spin,roll,reason")
-    rb.send("D,CALIB_LOOK,%s,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s,%s,%s,%s,%s" % (
+            "spin,roll,reason,live_raw_cm,floor")
+    rb.send("D,CALIB_LOOK,%s,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s,%s,%s,%s,%s,%.1f,%s" % (
         rb.run_id, 1 if spun else 0, nearest, ch, st["turn"], room, cap, st["live"], st["L"], st["result"],
-        lk.room_summary(), lk.caps_text(), rb.calib_spin, rb.calib_roll, reason))
+        lk.room_summary(), lk.caps_text(), rb.calib_spin, rb.calib_roll, reason, st["live_raw"], lk.floor_summary()))
     rb.calib_look = dict(spun=spun, near_cm=nearest, heading_deg=ch, turn_deg=st["turn"], room_cm=room, cap_cm=cap,
                          live_cm=st["live"], roll_cm=st["L"], result=st["result"], h0=lk.h0, spin=rb.calib_spin,
-                         roll=rb.calib_roll, reason=reason)
+                         roll=rb.calib_roll, reason=reason, live_raw_cm=st["live_raw"], floor=lk.floor_summary())
 
 
 def calib_reason(rb):
@@ -314,14 +402,17 @@ def _turn_and_roll(rb, lk, st, ch, room, cap, roll, roll_min, still):
         if abs(st["turn"]) > P("turn_tol_deg") and not rb.imu_turn_to(st["target"]):
             return
     t0 = rb.millis()
-    live_rep = []
+    live_rep, live_raw_rep = [], []
     while rb.millis() - t0 < still:
         if rb.should_abort():
             return
         f = rb.front_in_path()
-        live_rep.append(f)            # (2026-12-04e25) look.h Rep: repeated readings
+        live_raw_rep.append(f)
+        # (2026-12-04e25) look.h Rep: repeated readings; (2026-12-10rf) its own floor band left out
+        live_rep.append(lk.live_front(True) if st["floor_mask"] else f)
         rb.loop_delay(5)
     st["live"] = rep_value(live_rep, lk.share_at(ch))
+    st["live_raw"] = rep_value(live_raw_rep, lk.share_at(ch))
     if roll and st["live"] > 0:
         fit = st["live"] - P("safe_front_cm") - P("calib_margin_cm")
         if fit < st["L"]:

@@ -94,6 +94,13 @@ class TofModel:
     # error per robot: {"Left": [bias_cm, scale_pct]}. Empty = perfect, as before.
     zone_angle_err_deg_by_robot: dict = field(default_factory=dict)
     range_err_by_robot: dict = field(default_factory=dict)
+    # (rollfix 2026-12-10) the robot's own floor in its FRONT zones (the real sensors are tilted: Left reads the plywood
+    # in its centre-right zone at 10.6-11.7 cm on 4 and 5 Dec, Center in four zones at 13-17 cm). Per robot name:
+    # [cm or 0 for each of L, CL, C, CR, R]; the floor is read at headings in zone_floor_share of 15-deg sectors (picked
+    # per robot and zone, fixed for the session: on 5 Dec it held in 50-70 % of the spin), in every frame there. Empty
+    # = no floor in the front zones, as before.
+    zone_floor_by_robot: dict = field(default_factory=dict)
+    zone_floor_share: float = 0.6
     bottom_cm: float = 9.0                # "bottom" zones see the floor about this far ahead (no board set)
     # bottom zone geometry, used when session.board_cm is set (GUESSES; E0c rows edge_n15/10/5 and the
     # sensor height measured by hand confirm or replace them): the sensor sits sensor_height_cm above the

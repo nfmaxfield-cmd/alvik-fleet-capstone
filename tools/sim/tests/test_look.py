@@ -268,3 +268,44 @@ class LookTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnFloorTests(unittest.TestCase):
+    """(rollfix 2026-12-10) The robot's own floor in a front zone (Left on 4 and 5 Dec: the centre-right zone reads the
+    plywood at 10.6-11.7 cm in most headings, and in every frame while standing). With the camera's caps of 15 cm every
+    way the e28 live check skipped the roll (5 Dec: look 35.6 cm, live 10.0); firmware 2026-12-10rf learns the band while
+    spinning and rolls. calib_floor_mask 0 (MIRLT_CALIB_FLOOR=0) is e28: skipped."""
+    CAPS = "set calib_dir_limits " + " ".join("%d 15" % d for d in (0, 45, 90, 135, 180, -135, -90, -45))
+
+    def run_floor(self, seed, mask, floor=(0, 0, 0, 11.2, 0), polys=(), th=0.0):
+        r = make_robot(seed, list(polys), (START[0], START[1], th))
+        r.tof_m.zone_floor_by_robot = {"Left": list(floor)}
+        r.tof_m.zone_floor_share = 0.6
+        for c in (self.CAPS, "set calib_floor_mask %d" % mask):
+            r.handle_command(c, False)
+        run = r.run_experiment("calib")
+        return r, run, look_record(r)
+
+    def test_own_floor_rolls_with_the_mask_and_skips_without(self):
+        rolled = skipped = 0
+        heads = range(0, 360, 30)          # where it was put down decides whether it stands on a floor heading
+        for k, th in enumerate(heads):
+            _, run, rec = self.run_floor(100 + k, 1, th=th)
+            self.assertEqual(run["result"], "done")
+            self.assertNotEqual(rec["floor"].split("CR:")[1].split(";")[0], "-", rec)      # the band was learned
+            rolled += float(rec["roll_cm"]) >= 14.9
+            _, run0, rec0 = self.run_floor(100 + k, 0, th=th)
+            skipped += float(rec0["roll_cm"]) == 0.0
+            if float(rec0["roll_cm"]) == 0.0:
+                self.assertEqual(rec0["result"], "no_room_after_turn")       # the e28 failure, as on 5 Dec
+        # with the mask every placement rolls; without it (e28) the floor vetoes at the floor headings (~60 % of them)
+        self.assertEqual(rolled, len(heads))
+        self.assertGreaterEqual(skipped, 4)
+
+    def test_a_board_ahead_still_blocks_with_the_mask(self):
+        # a board 10 cm ahead of the front face (the CL, C and CR zones see it): never rolled into
+        r, run, rec = self.run_floor(7, 1, polys=[FRONT10])
+        self.assertEqual(run["result"], "done")
+        tr, ang = roll_truth(r) if "9" in [l.split(",")[4] for _, l in r.lines if l.startswith("D,RAW,")] else (0, 0)
+        if tr > 1.0:
+            self.assertGreater(abs(ang), 60.0, rec)         # it rolled away from the board, never toward it
