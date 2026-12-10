@@ -21,6 +21,9 @@ roll needs room in ONE direction, and its own front-sensor look cannot see a ply
            restarted (new boot ID), when it has no calibration today, when forced, or when the quick check after a kept
            calibration (the first turn check) fails. The record is engine_checks.DayState (~/.config/mirlt/day/
            <date>.json: calibrated_boot, calibrated_t), shared with run_plan.
+
+Changelog: 2026-12-10rf (rollfix) floor_cmd(): the safety group's MIRLT_CALIB_FLOOR as `set calib_floor_mask`, sent with
+the caps.
 """
 import math
 import os
@@ -162,6 +165,14 @@ def caps(p, h, rect, fixed=(), moving=(), unc=HEADING_UNC_DEG):
 def caps_cmd(cp):
     """The firmware command for caps cp."""
     return "set calib_dir_limits " + " ".join("%d %.1f" % (d, max(0.0, cm)) for d, cm in cp)
+
+
+def floor_cmd():
+    """(rollfix, firmware 2026-12-10rf) The firmware command for the safety group's MIRLT_CALIB_FLOOR: 1 = the live check
+    after the turn leaves out the robot's own floor band (learned while it spins); 0 = every zone counts (e28). Sent with
+    the caps before each calibration; older firmware answers "no parameter called ..." and changes nothing."""
+    import safety_group as SG
+    return "set calib_floor_mask %d" % (1 if SG.flag("MIRLT_CALIB_FLOOR") else 0)
 
 
 def best_world_heading(p, h, rect, fixed=(), moving=(), unc=HEADING_UNC_DEG):

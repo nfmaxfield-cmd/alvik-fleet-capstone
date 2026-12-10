@@ -375,7 +375,8 @@ def test_tilt_escape_sent_with_a_derived_cap():
     cap = OB.tilt_escape_cm()
     assert 6.0 < cap < 8.5 and ("set tilt_escape_cm %.1f" % cap) in cmds
     fw = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read().split("\n")
-    assert fw[44].startswith('#define FW_VERSION "2026-12-09e28"')           # line 45 (Nick's check)
+    # line 45 (Nick's check); (rollfix) e28 or a later version, which includes it
+    assert fw[44].startswith('#define FW_VERSION "') and fw[44].split('"')[1] >= "2026-12-09e28"
 
 
 # -- 7: the heading check through a hung neighbour -------------------------------------------------------------------

@@ -37,7 +37,7 @@ stops every robot. Everything is kept in logs/<date>-ladder/ (state.json: what p
 folder per step). --dry runs it all against the simulator (tools/sim/fleet_sim.py --persist --serve-live: the
 simulated overhead camera, robots at random spots and headings; --turn-err for a robot whose turns are off).
 """
-VERSION = "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
+VERSION = "ladder-2026-12-10rf"   # rollfix: MIRLT_CALIB_FLOOR sent before each calibration (calib_room.floor_cmd); a skipped roll says which check skipped it (roll_skip_words: the look, or the live check after the turn, with the firmware's old live value and floor bands); the start's tracking line splits dropped pictures into skipped by the rate cap and lost to cost (the old total kept in front). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
 import argparse
 import csv
 import datetime as dt
@@ -369,7 +369,7 @@ class Eye:
             dropped = 0 if last_n is None else max(0, n - last_n - 1)
             last_t, last_n = t, n
             self.done[cam] = (t, t_arr)
-            self.cost[cam].append((cost, behind, dropped))
+            self.cost[cam].append((cost, behind, dropped, t))
             with self.tlog_lock:
                 if self.tlog is not None:
                     try:
@@ -404,8 +404,21 @@ class Eye:
             ms = np.array([q[0] for q in c])
             bh = np.array([q[1] for q in c])
             dr = sum(q[2] for q in c)
-            out.append("%s camera tracking: %.0f ms a picture (90%%: %.0f ms), %.2f s behind at most, %d pictures "
-                       "dropped of %d" % (cam, np.median(ms), np.percentile(ms, 90), float(bh.max()), dr, dr + len(c)))
+            line = "%s camera tracking: %.0f ms a picture (90%%: %.0f ms), %.2f s behind at most, %d pictures " \
+                   "dropped of %d" % (cam, np.median(ms), np.percentile(ms, 90), float(bh.max()), dr, dr + len(c))
+            span = c[-1][3] - c[0][3]
+            if span > 0:
+                # (rollfix; 10 Dec "579 pictures dropped of 699" read as a fault) most are skipped on purpose: the rate
+                # cap tracks at most cap a second of the camera's ~25-29. Only the rest are lost to the tracking's cost.
+                import e02_twocam as TW
+                cap = self.OVERHEAD_HZ if cam == "overhead" else TW.SIDE_HZ
+                arrived = len(c) - 1 + sum(q[2] for q in c[1:])
+                fps, got = arrived / span, (len(c) - 1) / span
+                by_cap = max(0, int(round(arrived - min(cap, fps) * span)))
+                lost = max(0, arrived - (len(c) - 1) - by_cap)
+                line += " (the camera sends %.0f a second; %d skipped by the %.0f-a-second cap on purpose, %d lost " \
+                        "because tracking took longer: %.1f tracked a second)" % (fps, by_cap, cap, lost, got)
+            out.append(line)
         return out
 
     def behind(self):
@@ -670,6 +683,19 @@ class LightsKeeper(threading.Thread):
 
 # ------------------------------------------------------------------------------------------------- the robots
 # (e26d) a bad stored level (MIRLT_BAD_LEVEL)
+def roll_skip_words(lk):
+    """(rollfix) Why a calibration's roll was skipped, from its CALIB_LOOK record: the look found no direction with room,
+    or it did and the live check after the turn said otherwise (10 Dec: "no direction had room" was said for both)."""
+    need = CR.ROLL_MIN_CM
+    if (lk.get("result") or "") == "no_room_after_turn":
+        w = "the look found %.0f cm towards %+.0f deg, but its front sensor read %.1f cm after turning there" % (
+            lk.get("room_cm", float("nan")), lk.get("heading_deg") or 0.0, lk.get("live_cm", float("nan")))
+        if lk.get("live_raw_cm") is not None:
+            w += " (every zone: %.1f cm; its own floor bands %s)" % (lk["live_raw_cm"], lk.get("floor") or "none")
+        return w + ", too little for a %.0f cm roll" % need
+    return "no direction had room for %.0f cm (the look's best: %.0f cm)" % (need, lk.get("room_cm", float("nan")))
+
+
 LEVEL_FW = "2026-12-05e26d"   # the first firmware with `level` (and the 20 deg guard on its level)
 LEVEL_G_DEG = 6.5    # DERIVED: a robot on the flat board reads its accelerometer within 2.2 deg of straight down (5 Dec,
                      # first rows: Center 2.2, Left 0.6, Right 2.2: 113832-L0/raw.csv) and within 4.1 deg of its own level driving
@@ -761,10 +787,16 @@ class Bench:
                 lk = dict(result=vals[9])
                 try:
                     lk.update(heading_deg=float(vals[3]), roll_cm=float(vals[8]))
+                    lk.update(room_cm=float(vals[5]), live_cm=float(vals[7]))      # (rollfix) for the skip's words
                 except ValueError:
                     pass
                 if len(vals) >= 15:
                     lk.update(caps=vals[11], spin=vals[12], roll=vals[13], reason=vals[14])
+                if len(vals) >= 17:                   # (rollfix, firmware 2026-12-10rf) the old live value, the floor bands
+                    try:
+                        lk.update(live_raw_cm=float(vals[15]), floor=vals[16])
+                    except ValueError:
+                        pass
                 self.calib_look[name] = lk
             elif rtype == "CLOCK" and len(vals) >= 3 and vals[2].strip():
                 self.boot[name] = vals[2].strip()
@@ -1760,6 +1792,7 @@ class Ladder:
             p[0], p[1], edge_words(self.rect, *p), "not known" if h is None else "%.0f deg (%s)" % (h, hw or "?"),
             CR.caps_words(cp, h, unc)))
         bench.send(n, CR.caps_cmd(cp))
+        bench.send(n, CR.floor_cmd())                 # (rollfix) its own floor left out of the live check (MIRLT_CALIB_FLOOR)
         time.sleep(0.15)
         say("    calibrating alone (about 65 s) ...")
         t0 = time.time()
@@ -1797,7 +1830,7 @@ class Ladder:
                 say("    its roll: %.1f cm at %+.0f deg from where it faced%s" % (
                     rolled, hd or 0.0, "" if h is None else ", %s on the board" % CR.compass_words(h + (hd or 0.0))))
             else:
-                say("    its roll: skipped (no direction had room for %.0f cm): calibrated, limited" % CR.ROLL_MIN_CM)
+                say("    its roll: skipped: %s: calibrated, limited" % roll_skip_words(lk))
         if oc == SC.CALIB_FAILED and BAD_LEVEL_MODE == "relevel":
             # (e26d, MIRLT_BAD_LEVEL; 5 Dec: Center "stopped:tilted 88.7 deg" while its accelerometer read 2 deg)
             raw = (bench.raw_last.get(n) or (0.0, None))[1]
