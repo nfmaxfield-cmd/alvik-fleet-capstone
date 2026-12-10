@@ -1,0 +1,21 @@
+== units (library yaw per integrated gyro-rate degree; library path per integrated-speed cm)
+  Left: yaw/gyro-rate median 0.9132 over 177 turns; path/speed median 0.9988 over 153 drives
+  Center: yaw/gyro-rate median 0.9173 over 107 turns; path/speed median 0.9960 over 75 drives
+  Right: yaw/gyro-rate median 0.9259 over 38 turns; path/speed median 0.9963 over 82 drives
+== tilt-escape condition (forward over 0.5 cm/s, tail low over 4.1 deg)
+  Left: level pitch -1.0, most tail-low 1.8 deg, rows meeting the condition 0
+  Center: level pitch 1.5, most tail-low 2.4 deg, rows meeting the condition 0
+  Right: level pitch -0.4, most tail-low 17.1 deg, rows meeting the condition 0
+== lifts (all three line sensors over 650)
+  Left: 0 stretches []
+  Center: 0 stretches []
+  Right: 10 stretches [(2008.6, 0.0), (2025.3, 0.0), (2031.4, 0.0), (2036.8, 0.0), (2045.2, 0.0), (2049.2, 40.1), (2221.2, 0.0), (2229.1, 0.0), (2236.7, 77.3), (3748.7, 0.6)]
+== moved while parked
+  (robot, wheels moved within -15..+9 s): {('Left', True): 98, ('Right', True): 49, ('Center', True): 77, ('Left', False): 5, ('Center', False): 10, ('Right', False): 4} ; distance median 3.2 cm, 210 of 243 under 5 cm
+== CORRECTED against the camera tracks
+  39 corrections; nearer another robot's track than its own: 3 [('Left', 508, 36.2, 3.2), ('Right', 508, 36.6, 3.8), ('Left', 542, 21.3, 1.7)]
+== L0: Left's calibration look
+  Left: room by camera 36.0 cm, live front check 14.0 cm, roll 0.0 cm: no_room_after_turn (no room)
+  Right: room by camera 56.8 cm, live front check 104.6 cm, roll 15.0 cm: roll ()
+  Center: room by camera 50.1 cm, live front check 16.0 cm, roll 6.0 cm: short ()
+  Left's middle front zone in the 1.5 s after its turn: 73 frames, 33 under 20 cm (median 13.6), 40 over 50 cm

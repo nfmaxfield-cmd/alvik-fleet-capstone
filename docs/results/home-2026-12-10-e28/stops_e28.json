@@ -1,0 +1,229 @@
+{
+ "version": "stops_e28 v1",
+ "t_start": 1796912099.3,
+ "t_end": 1796915886.3,
+ "moving_s": {
+  "Left": 833.2679018974304,
+  "Center": 515.2848997116089,
+  "Right": 775.2685980796814
+ },
+ "standing_s": {
+  "Left": 2964.7152981758118,
+  "Center": 3275.4720997810364,
+  "Right": 3018.527401447296
+ },
+ "n_stands": {
+  "Left": 344,
+  "Center": 241,
+  "Right": 200
+ },
+ "causes": {
+  "waiting for the next pass (no reason logged)": {
+   "Left": 942.0836992263794,
+   "Center": 962.9997999668121,
+   "Right": 725.5240018367767
+  },
+  "hazard stop after moves miscounted 'done in 0.00 s'": {
+   "Left": 106.6826000213623,
+   "Center": 1279.2074003219604,
+   "Right": 33.925699949264526
+  },
+  "no curve fits from a stand": {
+   "Left": 616.7261981964111,
+   "Center": 456.9437005519867,
+   "Right": 245.6728000640869
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 348.12359976768494,
+   "Center": 398.62759923934937,
+   "Right": 375.3375999927521
+  },
+  "hung: tilt recovery and hung tries": {
+   "Right": 881.4359993934631
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 227.6769995689392,
+   "Right": 476.09540033340454
+  },
+  "watchdog cut (pass longer than the link's grace)": {
+   "Left": 373.4777011871338,
+   "Center": 62.8831000328064,
+   "Right": 140.9903998374939
+  },
+  "never-still creep pauses": {
+   "Left": 267.9660003185272,
+   "Center": 19.418099880218506
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 9.493799924850464,
+   "Center": 38.55199980735779,
+   "Right": 40.485899925231934
+  },
+  "waiting for fixes / identity": {
+   "Left": 33.28999996185303,
+   "Right": 16.348700046539307
+  },
+  "other (veer step (its shape near an e)": {
+   "Left": 8.934000015258789,
+   "Right": 30.311000108718872
+  },
+  "self-rescue ladder (other rungs)": {
+   "Center": 37.21329998970032
+  },
+  "other (the start (standing))": {
+   "Left": 4.321899890899658,
+   "Center": 10.543200016021729,
+   "Right": 14.180499792098999
+  },
+  "heading checks": {
+   "Left": 5.327000141143799,
+   "Right": 23.619199991226196
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Left": 7.495300054550171,
+   "Right": 14.014300107955933
+  },
+  "other (back off after its own front s)": {
+   "Center": 7.066400051116943
+  },
+  "unexplained (no reason logged)": {
+   "Left": 4.859999895095825,
+   "Right": 0.585900068283081
+  },
+  "unexplained": {
+   "Left": 4.963900089263916
+  },
+  "other (reverse (stop-turn rung)": {
+   "Left": 3.29259991645813
+  },
+  "other full stops (reflex hard stop)": {
+   "Center": 2.0174999237060547
+  }
+ },
+ "counts": {
+  "waiting for the next pass (no reason logged)": {
+   "Left": 159,
+   "Center": 73,
+   "Right": 41
+  },
+  "hazard stop after moves miscounted 'done in 0.00 s'": {
+   "Left": 9,
+   "Center": 102,
+   "Right": 4
+  },
+  "no curve fits from a stand": {
+   "Left": 41,
+   "Center": 22,
+   "Right": 8
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 36,
+   "Center": 31,
+   "Right": 21
+  },
+  "hung: tilt recovery and hung tries": {
+   "Right": 105
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 33,
+   "Right": 5
+  },
+  "watchdog cut (pass longer than the link's grace)": {
+   "Left": 28,
+   "Center": 2,
+   "Right": 6
+  },
+  "never-still creep pauses": {
+   "Left": 22,
+   "Center": 2
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 2,
+   "Center": 3,
+   "Right": 1
+  },
+  "waiting for fixes / identity": {
+   "Left": 4,
+   "Right": 2
+  },
+  "other (veer step (its shape near an e)": {
+   "Left": 1,
+   "Right": 2
+  },
+  "self-rescue ladder (other rungs)": {
+   "Center": 3
+  },
+  "other (the start (standing))": {
+   "Left": 1,
+   "Center": 1,
+   "Right": 1
+  },
+  "heading checks": {
+   "Left": 1,
+   "Right": 2
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Left": 1,
+   "Right": 1
+  },
+  "other (back off after its own front s)": {
+   "Center": 1
+  },
+  "unexplained (no reason logged)": {
+   "Left": 4,
+   "Right": 1
+  },
+  "unexplained": {
+   "Left": 1
+  },
+  "other (reverse (stop-turn rung)": {
+   "Left": 1
+  },
+  "other full stops (reflex hard stop)": {
+   "Center": 1
+  }
+ },
+ "median_s": {
+  "waiting for the next pass (no reason logged)": 5.202999830245972,
+  "hazard stop after moves miscounted 'done in 0.00 s'": 9.116100072860718,
+  "no curve fits from a stand": 15.46180009841919,
+  "planner horizon ran out (piece ended before the next pass)": 11.395599961280823,
+  "hung: tilt recovery and hung tries": 5.618599891662598,
+  "unsure near an edge: holds (belief vs camera)": 5.651550054550171,
+  "watchdog cut (pass longer than the link's grace)": 13.31439983844757,
+  "never-still creep pauses": 12.562549948692322,
+  "halts (off plan, timed out, bubble)": 10.89169991016388,
+  "waiting for fixes / identity": 5.760450005531311,
+  "other (veer step (its shape near an e)": 9.099400043487549,
+  "self-rescue ladder (other rungs)": 9.460600137710571,
+  "other (the start (standing))": 10.543200016021729,
+  "heading checks": 10.959399938583374,
+  "rescue-edge (e28) ladder steps": 10.754800081253052,
+  "other (back off after its own front s)": 7.066400051116943,
+  "unexplained (no reason logged)": 1.171800136566162,
+  "unexplained": 4.963900089263916,
+  "other (reverse (stop-turn rung)": 3.29259991645813,
+  "other full stops (reflex hard stop)": 2.0174999237060547
+ },
+ "idle_empty_queue_s": {
+  "Left": 2877.5249711584656,
+  "Center": 3231.5230808712504,
+  "Right": 2983.2014486850603
+ },
+ "did_not_move": {
+  "Left": [
+   37,
+   38
+  ],
+  "Center": [
+   65,
+   71
+  ],
+  "Right": [
+   22,
+   61
+  ]
+ },
+ "wait_to_next_step_median_s": 6.963599920272827,
+ "pass_median_s": 5.94537
+}
