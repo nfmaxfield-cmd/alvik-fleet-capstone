@@ -24,6 +24,13 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
+  coord-bench-2026-12-10e30  (e30) every fall's chain written (fall_chains: the robot's last 40 events with its true pose,
+                           its believed pose and heading), the 5 slowest passes with their simulated time (slow_passes),
+                           the run's controller counts (counts); default strategy the safety group's (train); the e25
+                           hang model by default (--hang e25: a hung robot reads WHICH end is low, as firmware
+                           2026-12-04e25 and later report it; the coord analysis ran the e08 model, in which every hang
+                           reads as roll only, so its tilt-ranked tries could not tell forward from back: the e30 gate's
+                           first fall was that). --hang e08: as the coord analysis.
   coord-bench-2026-12-10a  first version (coord analysis); --real-objects: tall and low real objects (bodies stop at
                            them, the front sensor sees the tall ones) for the phantom check, its truth and its measures.
 """
@@ -39,7 +46,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "coord-bench-2026-12-10a"
+VERSION = "coord-bench-2026-12-10e30"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
 REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at
@@ -147,6 +154,24 @@ class Recorder:
         s.front_cm = front_cm
         import freeroam_core as FC
         self.FC = FC
+        import collections
+        self.evq = {n: collections.deque(maxlen=40) for n in s.names}
+        self.fall_chains = []
+        ev0 = s.ctrl.event
+
+        def event(r, kind, text, *a, **k):
+            n = getattr(r, "name", None)
+            if n in self.evq:
+                b = s.bots[n]
+                c_ = s.ctrl
+                p_ = c_.pos(r)
+                self.evq[n].append((round(s.t, 1), kind, str(text)[:200], (round(b.x, 1), round(b.y, 1), round(b.th)),
+                                    (round(p_[0], 1), round(p_[1], 1), round(c_.heading(r) or 0.0)) if p_ else None,
+                                    str((r.move or {}).get("kind"))))
+                if kind == "fell (sim)":
+                    self.fall_chains.append(dict(robot=n, t=round(s.t, 1), chain=list(self.evq[n])))
+            return ev0(r, kind, text, *a, **k)
+        s.ctrl.event = event
 
     def step(self):
         s, FC = self.s, self.FC
@@ -286,8 +311,10 @@ def analyse(series, faults, T, dt=0.05):
     return rob, rj
 
 
-def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False):
+def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None):
     os.environ["MIRLT_COORD"] = coord
+    if hang is not None:
+        os.environ["MIRLT_SIM_HANG_MODEL"] = "e25" if hang == "e25" else ""
     for k, v in (env or {}).items():
         os.environ[k] = v
     import e29_pass_bench as PB
@@ -331,6 +358,9 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         ph["touch_open"] = sum(1 for sp in pc.sus if sp.state == "touch")
     else:
         ph = None
+    sp_ = sorted(((w * s.pi_factor, t_) for t_, w, _ in s.passes), reverse=True)[:5]
+    out.update(fall_chains=rec.fall_chains, slow_passes=[(round(t_, 1), round(w_, 2)) for w_, t_ in sp_],
+               counts={k: v for k, v in c.counts.items() if isinstance(v, (int, float))})
     out.update(phantom=ph, real_objects=len(rec.real), object_contacts=rec.contacts,
                object_contact_s=round(rec.contact_s, 1), touch_pieces=c.counts.get("phantom_touch_pieces", 0))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
@@ -358,7 +388,7 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("run",))
-    ap.add_argument("--coord", default="menu")
+    ap.add_argument("--coord", default=None, help="the strategy (default: the safety group's MIRLT_COORD)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--minutes", type=float, default=20.0)
     ap.add_argument("--factor", type=float, default=None)
@@ -367,10 +397,14 @@ def main(argv=None):
     ap.add_argument("--no-faults", action="store_true")
     ap.add_argument("--no-false-objects", action="store_true")
     ap.add_argument("--real-objects", action="store_true", help="2 tall + 2 low real objects (the phantom check)")
+    ap.add_argument("--hang", default="e25", choices=("e25", "e08"), help="the simulator's hang model (default e25)")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
+    if a.coord is None:
+        import safety_group as SG
+        a.coord = SG.value("MIRLT_COORD")
     out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
-              not a.no_false_objects, a.real_objects)
+              not a.no_false_objects, a.real_objects, a.hang)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "wall_s")}
