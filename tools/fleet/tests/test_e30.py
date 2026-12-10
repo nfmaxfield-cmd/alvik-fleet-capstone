@@ -185,9 +185,9 @@ class _Stall:
         r.back_off = dict(t=self.t, h=r.h, edge=False)
 
 
-def _robot(h):
+def _robot(h, front=12.0):
     r = type("R", (), {})()
-    r.h, r.back_off, r.coast = h, None, dict(t=0.0)
+    r.h, r.back_off, r.coast, r.front_now = h, None, dict(t=0.0), front
     return r
 
 
@@ -211,6 +211,15 @@ def test_a_second_stall_at_the_same_spot_is_felt_as_an_obstacle():
     r.back_off = None
     FC.Controller.stall_back(c, r, hist)
     assert len(c.felts) == 1                              # an old stall is forgotten
+
+
+def test_a_repeated_stall_with_nothing_in_front_backs_off_without_a_keepout():
+    c, r = _Stall(), _robot(90.0, front=120.0)
+    hist = [(49.0 + 0.2 * k, 61.0, 61.0) for k in range(6)]
+    FC.Controller.stall_back(c, r, hist)
+    c.t = 60.0
+    FC.Controller.stall_back(c, r, hist)
+    assert c.felts == [] and r.back_off is not None and c.counts["stall_backed"] == 1
 
 
 def test_a_stall_near_a_side_facing_in_is_something_in_front():

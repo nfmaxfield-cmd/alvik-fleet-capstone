@@ -428,6 +428,8 @@ TILT_ESCAPE_MAX_CM = 16.0   # (e30) CHOSEN: the longest escape past the edge gua
                          # derived 6.4 cm + two half bodies). DOE: yes (the bench tilt test, tail over 1 / 2 / 4 cm)
 STALL_WHEELS_CM = 3.0    # (e30) CHOSEN: wheels that drove this far while the camera saw under 1 cm = a stall (three
                          # times the camera's 1 cm noise). DOE: no (a definition)
+STALL_FRONT_CM = 20.0    # (e30) CHOSEN: a repeated stall is an object in front only when its front sensor reads under
+                         # this (10 Dec run 2 read 11-14 cm). DOE: no (the sensor's range against the camera's objects)
 STALL_SPOT_CM = 10.0     # (e30) CHOSEN: a second stall this near an earlier one is the same thing in front (about a
 STALL_MEMORY_S = 120.0   # body); remembered 2 min. DOE: no (a definition; the keep-out is cleared by a camera track)
 TRAIN_LANES = SG.flag("MIRLT_TRAIN_LANES")   # (e30) the train's inner lanes (a way round) and its slow crawl before the menu
@@ -10012,8 +10014,9 @@ class Controller:
         11-14 cm, then hung tail-low over the right side for minutes) A stall (wheels on, the camera saw under 1 cm of
         motion) within SIDE_STALL_CM of a side backs straight out at once (the back-off: along its own track, else a
         straight reverse that ends further in), before a hang; a second stall within STALL_SPOT_CM of an earlier one
-        (STALL_MEMORY_S) is something in front: felt as an obstacle (a keep-out its camera track can clear) and backed
-        away from, so the next piece does not drive into it again."""
+        (STALL_MEMORY_S) is something in front when its front sensor reads under STALL_FRONT_CM: felt as an obstacle (a
+        keep-out its camera track can clear) and backed away from, so the next piece does not drive into it again;
+        with nothing in front it only backs away (a slip or a seam is not an object)."""
         p = (hist[-1][1], hist[-1][2])
         e = edge_dist(self.rect, *p)
         sh = [q for q in r.__dict__.get("stall_hist", []) if self.t - q[0] <= STALL_MEMORY_S]
@@ -10034,6 +10037,15 @@ class Controller:
                 return
             self.event(r, "side stall", "stalled %.1f cm from a side facing inward: something in front of it" % e)
         if again >= 1 or e <= SIDE_STALL_CM:
+            fr = r.__dict__.get("front_now")
+            if fr is not None and fr > STALL_FRONT_CM:
+                # (e30) nothing in front by its own sensor: a slip or a seam under its wheels, not an object (the bench's
+                # slips made keep-outs on the loop): backed away from, no keep-out
+                r.back_off = dict(t=self.t, h=h, edge=False)
+                r.coast = None
+                self.counts["stall_backed"] = self.counts.get("stall_backed", 0) + 1
+                self.why_zero(r, "stall: backs off (nothing in front)")
+                return
             self.counts["stall_felt"] = self.counts.get("stall_felt", 0) + 1
             self.felt(r, "stall: obstacle 0.5 cm ahead (wheels on, the camera saw no motion; %d stalls here)" %
                       (again + 1))
