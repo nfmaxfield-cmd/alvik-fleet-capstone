@@ -410,6 +410,8 @@ CREEP_RESERVED = SG.flag("MIRLT_CREEP_RESERVED")                   # (e26) creep
 HORIZON = SG.value("MIRLT_PLANNER") == "horizon"                   # (e26) receding horizon: ~H_S committed ahead
 SPEED_RULE = SG.value("MIRLT_SPEED_RULE") == "accuracy"            # (e26) speed = min(curve, accuracy, edge stop)
 ROAM_FAST = SG.value("MIRLT_ROAM_SPEED") == "fastest"             # (e26) the fastest allowed, not the menu's bin
+FLOW_FIXES = SG.flag("MIRLT_FLOW_FIXES")   # (coord) the e29 home run's fixes: camera objects not kept out, no no-op late hold, off plan across only, net-inward creeps
+STALE_DOUBT = SG.value("MIRLT_STALE_DOUBT")   # (coord) a late fix's doubt: path (before) or odo (odometry drift)
 COORD = SG.value("MIRLT_COORD")   # (coord) how the robots are coordinated: menu (before), spread, train, lanes, pvd
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
 PASS_CLOCK = SG.value("MIRLT_PASS_CLOCK") == "now"                 # (e29) steps timed by the robot's own clock
@@ -4987,6 +4989,8 @@ class Controller:
             scale = max(scale, LATE_SLOW_MIN, min(1.0, CREEP_V_MIN / v))
         if late is not None and abs(scale - late["scale"]) < 0.1:
             return
+        if FLOW_FIXES and late is None and scale >= 0.99:
+            return                  # (coord) a "slow to 100 %" changes nothing: no late state, the next piece still queued
         if late is None:
             self.counts["late_slowed" if scale > 0 else "late_waited"] = self.counts.get(
                 "late_slowed" if scale > 0 else "late_waited", 0) + 1
@@ -5146,6 +5150,9 @@ class Controller:
             if not self.creep_edge_ok(r, p, tr.end):
                 self.counts["creep_edge_refused"] = self.counts.get("creep_edge_refused", 0) + 1
                 continue                       # (e21, 2) no creep without the edge rule
+            if FLOW_FIXES and edge_dist(self.rect, *tr.end) < edge_dist(self.rect, *p) - 0.5:
+                self.counts["creep_outward_refused"] = self.counts.get("creep_outward_refused", 0) + 1
+                continue                       # (coord) net-inward: a creep never ends nearer an edge (10 Dec: undone)
             if UNCONF_REVERSE and back and unconf and edge_dist(self.rect, *tr.end) < edge_dist(self.rect, *p):
                 # (e19, audit H4: 5 of the 7 falls were "creep back" after a wrong correction) its pose is not
                 # confirmed: no reverse toward an edge (no rear sensor); it turns first instead
@@ -6317,6 +6324,11 @@ class Controller:
             # wheels could have covered since that fix: its own path since, plus its top speed for one fix delay (the
             # part of the path its FOLLOW rows have not shown yet). A robot whose wheels stood cannot have gone anywhere
             trav = self.own_path(r, r.cam[0], self.t) + V_MAX * min(age, self.cam_delay_hi)
+            if STALE_DOUBT == "odo" and r.own is not None and self.t - r.own[0] <= 1.0:
+                # (coord, MIRLT_STALE_DOUBT) its position is the fix moved on by its own odometry (projected): what can
+                # be wrong is the odometry's drift over the path since the fix (BLIND_PER_CM, measured p95) and the
+                # motion its rows have not shown yet (the age of its own pose at its top speed), not the whole path
+                trav = BLIND_PER_CM * self.own_path(r, r.cam[0], self.t) + V_MAX * min(age, max(0.0, self.t - r.own[0]))
             u = min(u, OB.uncertainty_cm(PLAN_M0, 0.0, 0.0, 10.0, 0.0) + trav)
         if self.ekf_live(r):
             u = r.fp.unc_cm(self.t)                 # (e09, B2) the filter's: staleness and blind driving inside it
@@ -7643,6 +7655,13 @@ class Controller:
     def on_obstacle(self, ob):
         """(e09, B1 brick watch) Something new stands on the table (the camera's "what changed" watch): a confirmed
         keep-out for every robot (the camera saw it: safety_rules.keepout_confirmed)."""
+        if FLOW_FIXES:
+            # (coord, MIRLT_FLOW_FIXES; home 10 Dec e29: 46 "new objects" from wood grain, ~29 alive, refused 83 % of the
+            # failed searches) at home a camera object is logged, never kept out
+            self.counts["camera_objects_ignored"] = self.counts.get("camera_objects_ignored", 0) + 1
+            self.log("keepouts", dict(x=float(ob["x"]), y=float(ob["y"]), r=float(ob.get("r", 6.0)), t=round(self.t, 2),
+                                      robot="-", src="camera: new object (ignored: MIRLT_FLOW_FIXES)", what="ignored"))
+            return
         q = dict(x=float(ob["x"]), y=float(ob["y"]), r=float(ob.get("r", 6.0)), t=round(self.t, 2), robot="-",
                  src=str(ob.get("src", "camera: new object")), edge_cm=round(edge_dist(self.rect, ob["x"], ob["y"]), 1),
                  d_cm=0.0, owner=None, confirmed=True)
@@ -10322,8 +10341,10 @@ class Controller:
     def plan_next(self, r):
         """While a piece runs: the next one from its planned end, queued on the robot so they run into each other."""
         mv = r.move
-        if r.__dict__.get("late") is not None or r.__dict__.get("hd_confirm") is not None:
+        if (r.__dict__.get("late") is not None and not (FLOW_FIXES and r.late.get("scale", 0.0) > 0.0)) or \
+                r.__dict__.get("hd_confirm") is not None:
             return                  # (e17, 2) slowed / waiting on late fixes, or its heading in doubt: nothing queued
+                                    # (coord, MIRLT_FLOW_FIXES: slowed but still driving, the next piece is queued)
         v_now = max(0.5, mv["v"] * (r.scale if r.scale > 0 else 1.0))
         if self.pose_rule != "wait2s" and mv.get("t_drive") is not None:
             # (e08, A1) the next piece is chained from this one's PLANNED end only while the robot is where the plan
@@ -10332,7 +10353,12 @@ class Controller:
             done = (self.t - mv["t_drive"]) * v_now
             ex, ey, _ = arc_at(mv["x"], mv["y"], mv["h"], mv["k"], min(mv["L"], max(0.0, done)))
             p = self.pos(r)
-            if p is not None and math.hypot(p[0] - float(ex), p[1] - float(ey)) > SR.SURE_TOL_CM + PLAN_M0:
+            off_ = math.hypot(p[0] - float(ex), p[1] - float(ey)) if p is not None else 0.0
+            if FLOW_FIXES and p is not None:
+                # (coord) only ACROSS its path counts (simulator: 84 % of off-plan stops were along it, under 4 cm
+                # across: timing, which the reservations' slack covers; the firmware ends a piece by its length)
+                off_ = self.off_track(mv, p[0], p[1], v_now, self.t)
+            if p is not None and off_ > SR.SURE_TOL_CM + PLAN_M0:
                 if not mv.get("off_plan"):
                     mv["off_plan"] = True
                     self.counts["off_plan"] = self.counts.get("off_plan", 0) + 1

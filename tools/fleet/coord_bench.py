@@ -7,6 +7,7 @@ a Pi or a camera.
 
 Injected faults (each once a run, at a share of the run's length; on top of the profile's measured slips, bumps and
 camera dropouts):
+  objects   46 false camera "new objects" (wood grain, measured on the e29 home run) in the first 5 minutes
   slip      Left  at 25 %: wheels spin, body still, 4 s
   cam_loss  Right at 40 %: the camera does not see it for 20 s
   bump      Center at 55 %: pushed 8 cm (its wheels and own pose do not know)
@@ -16,8 +17,8 @@ camera dropouts):
 Measures (truth, every 0.05 s step): moving = body speed > 0.3 cm/s; a stop = under that for 0.25 s or more (a shorter
 dip is not counted); at-speed = body speed >= 80 % of what the running piece allows (min(10 cm/s accuracy cap, the
 curve's limit)); longest moving stretch; body-to-edge distance (the nearest corner); on route (route strategies): the
-middle within 5 cm of its route. Rejoin after a fault: from the fault's end to the start of the first 5 s of
-unbroken motion (0 if it never stopped); "hands" when that never comes before the run ends.
+middle within 5 cm of its route. Rejoin after a fault: from the fault's end to the start of the first 5 s window in
+which the robot moves at least 80 % of the time (0 if it kept going); "hands" when that takes over 2 minutes.
 
     python3 tools/fleet/coord_bench.py run --coord train --seed 1 --minutes 20 --json out.json
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
@@ -32,14 +33,22 @@ import os
 import sys
 import time
 
+import numpy as np
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 VERSION = "coord-bench-2026-12-10a"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
-REJOIN_RUN_S = 5.0      # chosen: rejoined = 5 s of unbroken motion. DOE: no (a definition)
+REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at
+REJOIN_SHARE = 0.8      # least 80 % of it (a robot that stops briefly between pieces still counts). DOE: no (a definition)
+HANDS_S = 120.0         # chosen: not rejoined within 2 minutes = would have needed a hand. DOE: no (a definition)
 ON_ROUTE_CM = 5.0       # chosen: on route = middle within 5 cm of the route line. DOE: no (a definition)
+PI_FACTOR = 50.0        # the e29 home run's refit (docs/results/home-2026-12-10-e29: at x50 the bench predicts 52 %
+                        # driving, the run drove 51 %); e29_pass_bench's 31.35 was main's code on 10 Dec morning. Measured
+FALSE_OBJECTS = (46, 300.0, 1.5, 4.0)   # MEASURED (e29 home run): 46 false camera "new objects" (wood grain, 3-8 cm
+                        # across) in the first ~5 minutes, all over the board; (count, over s, radius cm lo, hi)
 FAULTS = (("slip", "Left", 0.25), ("cam_loss", "Right", 0.40), ("bump", "Center", 0.55), ("hand", "Left", 0.70),
           ("restart", "Right", 0.85))
 
@@ -81,6 +90,17 @@ def body_edge(rect, x, y, th):
     return m
 
 
+def false_objects(s, spec=FALSE_OBJECTS, seed=0):
+    """The camera's false 'new objects' (wood grain): spec[0] keep-outs at random times in the first spec[1] s, at random
+    spots on the board, through the controller's own on_obstacle (as the bridge's brick watch sends them)."""
+    import random
+    rng = random.Random(seed * 991 + 5)
+    x0, y0, x1, y1 = s.board
+    due = sorted((rng.uniform(5.0, spec[1]), rng.uniform(x0 + 5, x1 - 5), rng.uniform(y0 + 5, y1 - 5),
+                  rng.uniform(spec[2], spec[3])) for _ in range(int(spec[0])))
+    return due
+
+
 class Recorder:
     def __init__(self, s):
         self.s = s
@@ -93,6 +113,10 @@ class Recorder:
         s, FC = self.s, self.FC
         dt = 0.05
         cz = s.ctrl.__dict__.get("coord")
+        fo = getattr(s, "_fobj", None)
+        while fo and fo[0][0] <= s.t:
+            t_, x_, y_, r_ = fo.pop(0)
+            s.ctrl.on_obstacle(dict(x=x_, y=y_, r=r_, src="camera: new object (sim: wood grain)"))
         hd = getattr(s, "_hand_due", None)
         if hd and s.t >= hd[1]:
             s._hand_due = None
@@ -132,6 +156,18 @@ class Recorder:
         s.hand.append((n, s.t + 0.06, float(best[1]), float(best[2]), (b.th + 90.0) % 360.0, "slide"))
 
 
+def rle(flags):
+    """[(value, count)] runs of a list of booleans (the moving series, 0.05 s a sample)."""
+    out = []
+    for f in flags:
+        f = int(bool(f))
+        if out and out[-1][0] == f:
+            out[-1][1] += 1
+        else:
+            out.append([f, 1])
+    return out
+
+
 def analyse(series, faults, T, dt=0.05):
     rob = {}
     for n, ser in series.items():
@@ -162,34 +198,37 @@ def analyse(series, faults, T, dt=0.05):
                       route_err_p50=(round(sorted(re)[len(re) // 2], 1) if re else None),
                       route_err_p99=(round(sorted(re)[int(0.99 * (len(re) - 1))], 1) if re else None))
     rj = []
-    k_run = int(REJOIN_RUN_S / dt)
+    k_win = int(REJOIN_WIN_S / dt)
     for kind, n, t0, t1 in faults:
         ser = series.get(n) or []
         i0 = int(t1 / dt)
         res = None
-        run_ = 0
-        for i in range(i0, len(ser)):
-            run_ = run_ + 1 if ser[i][0] else 0
-            if run_ >= k_run:
-                res = round(max(0.0, (i - k_run + 1 - i0) * dt), 1)
-                break
+        if len(ser) > i0:
+            mv = np.array([q[0] for q in ser[i0:]], dtype=float)
+            if len(mv) >= k_win:
+                c = np.convolve(mv, np.ones(k_win), "valid") / k_win      # moving share of each window from i
+                ok = np.nonzero(c >= REJOIN_SHARE)[0]
+                if len(ok):
+                    res = round(float(ok[0]) * dt, 1)
         rr = None
         for i in range(i0, len(ser)):
             if 0 <= ser[i][3] <= ON_ROUTE_CM:
                 rr = round((i - i0) * dt, 1)
                 break
-        rj.append(dict(fault=kind, robot=n, t=round(t0, 1), rejoin_s=res, route_s=rr, hands=res is None))
+        hands = res is None or res > HANDS_S
+        rj.append(dict(fault=kind, robot=n, t=round(t0, 1), rejoin_s=res, route_s=rr, hands=hands))
     return rob, rj
 
 
-def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None):
+def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True):
     os.environ["MIRLT_COORD"] = coord
     for k, v in (env or {}).items():
         os.environ[k] = v
     import e29_pass_bench as PB
-    s = PB.make(seed, minutes, factor or PB.PI_FACTOR, fw="2026-12-10e29", sets=sets)
+    s = PB.make(seed, minutes, factor or PI_FACTOR, fw="2026-12-10e29", sets=sets)
     T = minutes * 60.0
     fl = inject(s, T) if faults else []
+    s._fobj = false_objects(s, seed=seed) if fobj else []
     rec = Recorder(s)
     t0 = s.truth
 
@@ -204,7 +243,9 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None):
     c = s.ctrl
     sm = s.summary()
     n_ = len(rob) or 1
-    out.update(coord=coord, sets=list(sets), wall_s=round(time.time() - w0, 1), bench=VERSION,
+    out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
+               camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
+               keepouts_end=len(c.keepouts), wall_s=round(time.time() - w0, 1), bench=VERSION,
                moving_pct=round(sum(v["moving_pct"] for v in rob.values()) / n_, 1),
                at_speed_pct=round(sum(v["at_speed_pct"] for v in rob.values()) / n_, 1),
                longest_s=max(v["longest_s"] for v in rob.values()),
@@ -212,7 +253,9 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None):
                my_stops_per_robot_h=round(sum(v["stops_per_h"] for v in rob.values()) / n_, 1),
                hard_stops=sm["trophy_breaks"], edge_min_body_cm=sm["edge_min_body_cm"],
                edge_body_p1=min(v["edge_body_p1"] for v in rob.values()),
-               robots=rob, rejoin=rj, coord_pieces=c.counts.get("coord_pieces", 0),
+               robots=rob, rejoin=rj, moving_rle={n: rle([q[0] for q in v]) for n, v in rec.series.items()},
+               edge_hist={n: np.histogram([q[2] for q in v], bins=np.arange(-10, 62, 2))[0].tolist()
+                          for n, v in rec.series.items()}, coord_pieces=c.counts.get("coord_pieces", 0),
                coord_miss=c.counts.get("coord_miss", 0), pieces=c.counts.get("pieces", 0),
                fallbacks=sm["fallbacks"], break_why=sm["break_why"], min_gap_cm=sm["min_gap_cm"],
                on_route_pct=(round(sum(v["on_route_pct"] for v in rob.values() if v["on_route_pct"] is not None) / n_, 1)
@@ -232,9 +275,11 @@ def main(argv=None):
     ap.add_argument("--set", nargs="*", default=[])
     ap.add_argument("--env", nargs="*", default=[])
     ap.add_argument("--no-faults", action="store_true")
+    ap.add_argument("--no-false-objects", action="store_true")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
-    out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env))
+    out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
+              not a.no_false_objects)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "wall_s")}
