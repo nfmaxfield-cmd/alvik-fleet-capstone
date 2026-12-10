@@ -100,10 +100,12 @@ class Checker:
             f_, l_ = (ox - x) * c + (oy - y) * sn, -(ox - x) * sn + (oy - y) * c
             if f_ > 0 and abs(l_) < 6.0 + 4.75 + unc:
                 rob = f_ - 9.5 if rob is None else min(rob, f_ - 9.5)
-        for s in self.open():
+        for s in self.sus:
             if s.state != "suspect":
                 continue
             dx, dy = s.x - x, s.y - y
+            if dx * dx + dy * dy > (LOOK_CM + s.r) ** 2:
+                continue                                  # (cheap first: most suspects are far)
             fwd, lat = dx * c + dy * sn, -dx * sn + dy * c
             if fwd <= 0 or fwd > LOOK_CM + s.r or abs(lat) > LOOK_LAT_CM:
                 continue
@@ -141,7 +143,7 @@ class Checker:
         out = []
         crowd = any(math.hypot(ox - x, oy - y) < 2 * 6.72 + 4.0 for ox, oy in others)
         for s in self.sus:
-            if s.state == "confirmed":
+            if s.state == "confirmed" or abs(s.x - x) > 20.0 or abs(s.y - y) > 20.0:
                 continue
             d = math.hypot(s.x - x, s.y - y)
             if d > s.r + 4.75 + 3.0:
@@ -169,13 +171,16 @@ class Checker:
         return out
 
     def near_touch(self, xs, ys, pad=TOUCH_PASS_CM):
-        """True when a path (arrays of middles) passes over a suspect waiting for its touch."""
-        for s in self.sus:
-            if s.state != "touch":
-                continue
-            for x, y in zip(xs, ys):
-                if math.hypot(s.x - x, s.y - y) <= s.r + pad:
-                    return True
+        """True when a path (arrays of middles) passes over a suspect waiting for its touch (numpy: this runs for every
+        candidate piece the planner checks)."""
+        ts = [s for s in self.sus if s.state == "touch"]
+        if not ts:
+            return False
+        import numpy as np
+        xs, ys = np.asarray(xs, float), np.asarray(ys, float)
+        for s in ts:
+            if float(np.min((xs - s.x) ** 2 + (ys - s.y) ** 2)) <= (s.r + pad) ** 2:
+                return True
         return False
 
     def summary(self, truth=None):

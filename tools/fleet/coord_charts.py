@@ -162,7 +162,7 @@ def chart_stops(runs, png):
         ax.set_title(ttl, fontsize=9, loc="left")
         ax.set_xlabel("stops per robot-hour (still >= 0.25 s)")
     axs[0].set_ylabel("longest unbroken drive in the run (s)")
-    axs[1].legend(frameon=False, fontsize=7.5, loc="upper right")
+    axs[1].legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     fig.suptitle("Stops against the longest unbroken drive, every run", fontsize=10, x=0.01, ha="left")
     fig.text(0.01, 0.01, "Source: " + SRC + "; each dot is one 20-min run.", fontsize=7, color="#666666")
     fig.tight_layout(rect=(0, 0.04, 1, 0.95))
@@ -220,7 +220,7 @@ def chart_sweep(sw, png):
         ax.set_xticks(ins)
     axs[1].axhline(0, color="#666666", linewidth=0.8)
     fig.suptitle("Train loop: how far in to drive (orange ring = a run with a fall)", fontsize=10, x=0.01, ha="left")
-    fig.text(0.01, 0.01, "Source: " + SRC + ", train with fixes on, 3 seeds per inset; line = mean.", fontsize=7,
+    fig.text(0.01, 0.01, "Source: coord_bench.py simulator (x50 Pi, firmware e29), train, fixes on, 3 seeds x 20 min per inset; line = mean.", fontsize=7,
              color="#666666")
     fig.tight_layout(rect=(0, 0.05, 1, 0.93))
     fig.savefig(png)
@@ -230,7 +230,7 @@ def chart_sweep(sw, png):
 def chart_timeline(runs, png, picks=(("A", "f0", "menu"), ("A", "f1", "menu"), ("A", "f1", "train"), ("A", "f1", "spread"))):
     """Share of the three robots' time driving in each 30 s, seed 1, for a few strategy / condition pairs."""
     plt = _plt()
-    fig, ax = plt.subplots(figsize=(7.6, 3.3), dpi=130)
+    fig, ax = plt.subplots(figsize=(7.6, 3.9), dpi=130)
     for i, (s_, c_, strat) in enumerate(picks):
         r = next((r for r in runs if r["_set"] == s_ and r["_cond"] == c_ and r["_strat"] == strat and r["_seed"] == 1),
                  None)
@@ -252,7 +252,7 @@ def chart_timeline(runs, png, picks=(("A", "f0", "menu"), ("A", "f1", "menu"), (
     ax.set_xlabel("simulated minutes")
     ax.set_ylabel("robot-time driving (%)")
     ax.set_title("Share of robot-time driving in each 30 s (seed 1)", fontsize=10, loc="left")
-    ax.legend(frameon=False, fontsize=7.5, loc="lower right", ncol=2)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.2))
     fig.text(0.01, 0.01, "Source: " + SRC + "; faults injected at 5, 8, 11, 14 and 17 min.", fontsize=7,
              color="#666666")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
@@ -288,7 +288,7 @@ def chart_routes(png):
         ax.set_title(NAMES[strat], fontsize=9, loc="left")
         ax.legend(frameon=False, fontsize=6.5, loc="center")
     fig.suptitle("Routes the route prototypes drive on the 122 x 122 cm board (cm)", fontsize=10, x=0.01, ha="left")
-    fig.text(0.01, 0.01, "Source: tools/fleet/coord.py geometry (train inset 24 cm, lanes r 13 cm, pvd ellipses 38 x 22 "
+    fig.text(0.01, 0.01, "Source: tools/fleet/coord.py geometry (train inset 20 cm, lanes r 13 cm, pvd ellipses 38 x 22 "
              "cm turned 60 deg).", fontsize=7, color="#666666")
     fig.tight_layout(rect=(0, 0.08, 1, 0.92))
     fig.savefig(png)
@@ -355,7 +355,7 @@ def chart_phantom(runs, png):
 def chart_table_png(text, png):
     plt = _plt()
     lines = text.split("\n")
-    fig = plt.figure(figsize=(9.5, 0.2 * len(lines) + 0.5), dpi=120)
+    fig = plt.figure(figsize=(10.5, 0.135 * len(lines) + 0.3), dpi=120)
     fig.patch.set_facecolor("#191919")
     fig.text(0.01, 0.98, "\n".join(lines), family="monospace", fontsize=7.2, color="#efefef", va="top")
     fig.savefig(png, facecolor="#191919")

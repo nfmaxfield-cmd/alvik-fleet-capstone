@@ -12,7 +12,7 @@ Strategies (switch MIRLT_COORD, read through safety_group):
   menu    the planner's balanced menu (before this build; the default)
   spread  free but coordinated: a fan of pieces scored by the room their end leaves to the others' booked ends and the
           edges, and by how rarely that part of the board was visited; tried best first
-  train   one shared loop (a rounded square INSET cm in from the edges), every robot the same way round; spacing kept by
+  train   one shared loop (a rounded square INSET cm in from the edges, 20 cm), every robot the same way round; spacing kept by
           speed alone: a robot closer than GAP_OK of the even share to the one ahead slows, never stops
   lanes   each robot its own small circle (LANE_R) in its own corner: no shared ground at all
   pvd     path-velocity decomposition: each robot its own route (three ellipses turned 60 deg apart: they cross), the
@@ -24,6 +24,7 @@ ahead when it is off the route, so it merges back smoothly), at most PIECE_CM lo
 a TURN_R arc first.
 
 Version / changelog:
+  coord-2026-12-10b  the train loop 20 cm in (was 24: the inset sweep).
   coord-2026-12-10a  first version (coord analysis, branch coord); spread scores a piece that ends looking at a
                      camera suspect (MIRLT_PHANTOM_CHECK) higher.
 """
@@ -31,11 +32,12 @@ import math
 
 import numpy as np
 
-VERSION = "coord-2026-12-10a"
+VERSION = "coord-2026-12-10b"
 STRATEGIES = ("menu", "spread", "train", "lanes", "pvd")
 
-INSET = 24.0        # chosen: the shared loop's line this far in from every edge (its middle). DOE: yes, the margin
-                    # sweep of the coord analysis (16-32 cm against falls, edge-rule refusals and route share) sets it
+INSET = 20.0        # chosen from the coord analysis' sweep (train, fixes on, 16-32 cm, 3 seeds x 20 min each): 20 cm drove
+                    # most (60.5 %) with no fall in its runs; 24 (the first guess) 50.4 %. DOE: yes, a longer one (the
+                    # seeds vary +-8 points; falls are too rare in 1 h to set the margin from them)
 LOOP_RC = 30.0      # chosen: the loop's corner radius (v_cap at r=30 is 10.6 cm/s, over the 10 cm/s accuracy cap,
                     # so the corners cost no speed). DOE: no (any radius over ~27 cm is full speed)
 LANE_R = 13.0       # chosen: each lane circle's radius (the most the 4 ft board allows three apart). DOE: no (geometry)
