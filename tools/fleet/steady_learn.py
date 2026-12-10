@@ -37,6 +37,9 @@ Log: calib_learn.csv in the run folder, one row per update (every parameter with
 
 Version / changelog:
   steady-learn-2026-12-09a  first version (e28).
+  steady-learn-2026-12-10a  (e28 audit A2) commands(): a value is written to the robot only inside the firmware's corr
+                            save limits and when it differs from the value in force past its own error bar (2 sd);
+                            explain=True says why each one was not sent.
 """
 import json
 import math
@@ -45,7 +48,7 @@ import time
 
 import numpy as np
 
-VERSION = "steady-learn-2026-12-09a"
+VERSION = "steady-learn-2026-12-10a"
 FILE = "steady_learn.json"
 PARAMS = ("wheel_scale", "wheel_scale_rev", "gyro_scale", "gyro_drift_dps", "cam_lag_s")
 GATE_D2 = 10.83      # chi-square 1 dof, 99.9 %: a statistical level, not tuned. DOE: no
@@ -64,6 +67,9 @@ RAND_MIN_N = 20
 LEG_MIN_CM = 20.0    # CHOSEN (Nick's question asks 20-80 cm): a leg shorter than this carries little scale information
                      # next to the camera's noise. DOE: no (it only decides which legs are used, not a robot behaviour)
 LEG_MAX_CM = 80.0
+# (e28 audit A2) the firmware's own corr save limits (corr.h looksWrong: 0.8-1.25 for every scale): the Pi never sends a
+# value outside them. Not chosen here; copied from the firmware
+SAVE_LIMITS = dict(wheel_scale=(0.8, 1.25), gyro_scale=(0.8, 1.25), arc_k_scale=(0.8, 1.25), arc_d_scale=(0.8, 1.25))
 
 
 _CHI2 = {}
@@ -387,18 +393,36 @@ class Learner:
                    wheel_r=(s * (1 + a), math.hypot(A.sd("wheel_scale"), s * C.sd("asym"))))
         return out
 
-    def commands(self, min_n=1):
+    def commands(self, min_n=1, in_force=None, explain=False):
         """The robot commands that load the estimate (firmware corr save: kept at power-off). Only the parameters with
-        at least min_n updates; the firmware has one wheel_scale: the forward one (most driving is forward)."""
-        out = []
+        at least min_n updates; the firmware has one wheel_scale: the forward one (most driving is forward).
+        (e28 audit A2) A value goes to the robot's flash only when (1) it is inside the firmware's own corr save limits
+        (SAVE_LIMITS: a value outside them is a misread, not a robot; the firmware would refuse it anyway), and (2) it
+        differs from the value in force by more than its own error bar (2 sd: the e19 pooled-save rule): an estimate
+        still as wide as the prior, or one the robot already uses, is not written. in_force: {param: value in use on the
+        robot} (missing: the firmware's default, X0). explain=True returns (commands, {param: why not sent})."""
+        out, why = [], {}
+        f = in_force or {}
+
+        def one(name, val, sd):
+            lo, hi = SAVE_LIMITS[name]
+            if not (lo <= val <= hi) or not math.isfinite(val):
+                why[name] = "%.4f is outside the firmware's limits %.2f-%.2f: a misread, not this robot" % (val, lo, hi)
+                return
+            cur = f.get(name)
+            cur = X0[name] if cur is None else float(cur)
+            if abs(val - cur) <= 2.0 * sd:
+                why[name] = "%.4f +- %.4f is within its error bar of the %.4f in use" % (val, sd, cur)
+                return
+            out.append("corr save %s %.4f" % (name, val))
         if self.A.n >= min_n:
             # gyro_drift_dps is not sent: the firmware applies it standing too, where the heading does not creep
-            out += ["corr save wheel_scale %.4f" % self.A.val("wheel_scale"),
-                    "corr save gyro_scale %.4f" % self.A.val("gyro_scale")]
+            for n_ in ("wheel_scale", "gyro_scale"):
+                one(n_, self.A.val(n_), self.A.sd(n_))
         if self.arc.n >= min_n:
-            out += ["corr save arc_k_scale %.4f" % self.arc.val("arc_k_scale"),
-                    "corr save arc_d_scale %.4f" % self.arc.val("arc_d_scale")]
-        return out
+            for n_ in ("arc_k_scale", "arc_d_scale"):
+                one(n_, self.arc.val(n_), self.arc.sd(n_))
+        return (out, why) if explain else out
 
     def extra_cm(self, drive_cm, turn_deg, in_force=None):
         """(the error model) What the steady error can still add over a blind stretch: the difference between the values
