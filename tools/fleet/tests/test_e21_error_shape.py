@@ -473,6 +473,7 @@ def test_every_fix_and_sighting_names_its_camera_in_the_run_logs():
     assert '"why", "src", "cams"]' in br
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_the_11_nov_0858_case_corrected_and_its_180_degree_heading_caught_by_its_next_move():
     """Right stood at x 46 while its own pose said x 71 with its heading 180 deg off (the lights cannot tell front from
     back). Its pose is corrected, and the camera's view of its next short move sets its heading: it never drives the

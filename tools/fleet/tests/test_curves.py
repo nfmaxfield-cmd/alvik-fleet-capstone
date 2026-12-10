@@ -6,6 +6,8 @@ missions / Mission Control, the curves' calibration found in the run, and the ca
 """
 import math
 import os
+
+import pytest
 import subprocess
 import sys
 import types
@@ -129,6 +131,7 @@ def test_dodge_is_not_a_stop_and_lost_report_of_a_piece_is_recovered(monkeypatch
     assert c.counts["dodges"] == 1
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_fastsim_curves_short_run_no_contact_and_moving():
     s = FS.Sim(3, 0.1, fw="2026-11-05c", dead_robot=False, pi_freeze=False)
     res = s.run()

@@ -334,6 +334,7 @@ def test_a_robot_outside_the_readable_area_creeps_back_into_it():
     assert R.c.counts.get("creeps", 0) >= 1
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_no_robot_stands_longer_than_the_derived_pause_while_held(monkeypatch):
     e26_old.off(monkeypatch)   # (e26) creeps checked against reservations can wait longer: see the e26 report
     R = H.Rig({"Left": (60.0, 113.0, 90.0), "Center": (100.0, 20.0, 90.0), "Right": (12.0, 60.0, 180.0)},

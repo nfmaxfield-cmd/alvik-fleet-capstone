@@ -162,6 +162,7 @@ def test_the_out_and_back_length_follows_the_measured_camera_noise():
     assert 2.0 <= small["v"] <= 5.0 and small["thr"] <= small["L"]
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_too_close_for_any_identity_move_nothing_is_guessed():
     near = {"Left": (50.0, 60.0, 0.0), "Center": (95.0, 100.0, 90.0), "Right": (50.0, 74.5, 180.0)}   # 14.5 cm
     R = _two_unaccounted(near, secs=20.0)
@@ -268,6 +269,7 @@ def test_heading_in_doubt_beside_a_neighbour_the_camera_has_waits_for_room():
     assert R.first("waits for room", "Left") is not None
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_heading_in_doubt_with_room_creeps_straight_away_from_a_known_neighbour():
     R, r = _doubt_rig(gap=24.0)
     R.run(10.0, hook=_hold_others)
@@ -275,6 +277,7 @@ def test_heading_in_doubt_with_room_creeps_straight_away_from_a_known_neighbour(
     assert math.dist(R.truth["Left"][:2], R.truth["Center"][:2]) > 24.0 - 0.5
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_heading_in_doubt_beside_a_neighbour_it_does_not_have_creeps_cautiously_away(monkeypatch):
     e26_old.off(monkeypatch)   # (e26) creeps checked against reservations: this pair's cautious creeps are refused
     R, r = _doubt_rig(neigh_lost=True, gap=18.0)
@@ -395,6 +398,7 @@ def _dark_rig(odo, seed=1, roam=150.0):
     return R, r
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_a_blind_excursion_through_a_dark_patch_good_record_allowed_poor_record_shortened_or_refused(monkeypatch):
     # (e22) the excursion's own rule: the self-rescue ladder would move the standing robots meanwhile
     monkeypatch.setattr(FC, "SELF_RESCUE", False)

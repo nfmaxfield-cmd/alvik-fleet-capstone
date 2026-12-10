@@ -389,6 +389,7 @@ def test_the_proof_passes_only_when_the_named_sighting_goes_out_and_back_with_th
     assert not done and c.counts.get("proofs_failed") == 1
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_an_unconfirmed_correction_permits_no_reverse_creep_toward_an_edge(monkeypatch):
     """Audit H4: 5 of the 7 falls were a "creep back" after a wrong correction (no rear sensor). Until the robot's own
     move confirms the corrected pose, a creep never reverses toward an edge."""

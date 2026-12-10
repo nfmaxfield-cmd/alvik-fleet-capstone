@@ -148,6 +148,7 @@ def test_the_proof_drive_skips_a_robot_at_an_edge():
     assert any(n == "B" and x.startswith("fs") for n, x in sent)
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_the_simulator_reproduces_run_2_and_the_fix_holds(monkeypatch):
     e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     # (e21) the 7 Nov run 2 reproduction needs e20's trajectories (long straights near an edge): every e21 switch on

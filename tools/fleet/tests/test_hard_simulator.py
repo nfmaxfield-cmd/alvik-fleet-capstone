@@ -145,6 +145,7 @@ def _follow_restart(seed, t_restart=60.0, dur=10.0, minutes=4.0):
     return s, rec
 
 
+@pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
 def test_restart_heading_is_checked_before_it_wanders():
     """(e19: fixed, was xfail) hard simulator 12 Nov (seed 2): a robot that restarts (its gyro's heading starts anywhere)
     drove on for about a minute with its own heading 40-70 deg off and its own pose up to 55 cm from the truth. Now its
