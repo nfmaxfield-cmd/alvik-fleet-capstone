@@ -141,6 +141,7 @@ Param PARAMS[] = {
   {"calib_look_share", 0.5, "calibration look (2026-12-04e25): a direction is blocked at a range only where at least this share of the front readings that way lie at or inside it (the floor reads 10-16 cm on and off); 0 = the nearest single reading, as before. Chosen; DOE: yes"},
   {"calib_look_share_cam", 0.9, "... and where the laptop's cap covers the heading (the camera cleared it): this share (only readings that repeat in nearly every frame outvote the camera). Chosen; DOE: yes"},
   {"calib_margin_cm",  3,   "calibration run: keep this much more than safe_front_cm between the end of the roll and the nearest thing ahead"},
+  {"calib_floor_mask", 1,   "calibration (2026-12-10rf): the live check after the turn leaves out a front zone's reading inside the floor band that zone read in nearly every direction while spinning (the robot's own floor); 0 = every zone counts, as before (e28)"},
   {"calib_spin_r_cm",  8,   "calibration run: no spin if something is closer than this to its turning centre (corners sweep ~6.7 cm)"},
   {"calib_spin_deg", 720,   "calibration run: spin in place this far left, then back right (gyro scale, light offset, front sensor sweep: where to roll); 0 = skip"},
   {"calib_spin_rpm",  15,   "calibration run: wheel speed while spinning (15 = about 34 deg/s, 11 s a turn)"},

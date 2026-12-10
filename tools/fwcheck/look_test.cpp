@@ -1,6 +1,11 @@
 // Host test of look.h (2026-12-04e25): the calibration look's repeated readings. Stand-ins: P(), the heading, the front
 // sensor. The 4 Dec case: floor readings of 10-16 cm in 20-77 % of the frames on an empty board, the camera's caps of
 // 15 cm every way: it must roll; a real object seen in every frame must still block; calib_look_share 0 is the old rule.
+// (2026-12-10rf) THE ROBOT'S OWN FLOOR, as the logs show it: one zone reads the plywood at one range in most frames
+// whatever the heading (Left: centre-right zone 10.6-11.7 cm), and standing still in EVERY frame. The spins learn the
+// band; the live check after the turn leaves it out (it rolls); a board seen by other zones, or by that zone outside
+// its band, still blocks; a board in the room teaches no band; no spin, no band; calib_floor_mask 0 is e28.
+// Changelog: 2026-12-04e25 first version. 2026-12-10rf the own-floor cases (rollfix).
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
@@ -94,6 +99,87 @@ int main() {
   look::Rep q;
   for (int i = 0; i < 100; i++) q.add(13.0f + 0.01f * (i % 5));
   chk("live look: 13 cm in every reading: 13 cm at any share", fabsf(q.value(0.9f) - 13.0f) < 1.01f && q.value(0.9f) > 0);
+  // ---- (2026-12-10rf) the robot's own floor ----
+  // a spin like Left's (5 Dec): CR (zone 3) reads 10.6-11.8 cm in 60 % of frames, spread over every heading
+  auto spinFloor = [&](const float* fl, float share, float objAt) {
+    look::reset();
+    look::spinning = true;
+    for (int i = 0; i < 1440; i++) {
+      HEAD = wrap180(i * 0.5f);
+      for (int k = 0; k < 5; k++) {
+        float zdir = wrap180(HEAD + look::ZONE_DEG[k]);
+        if (objAt >= 0 && fabsf(wrap180(zdir - objAt)) <= 15) ZD[k] = 14.0f + rnd();
+        else if (fl[k] > 0 && rnd() < share) ZD[k] = fl[k] - 0.6f + 1.2f * rnd();
+        else ZD[k] = 70.0f + 80.0f * rnd();
+      }
+      ZTOP = 0;
+      look::sample();
+    }
+    look::spinning = false;
+    HEAD = 0;
+    return look::learnFloor();
+  };
+  // standing still after the turn: n frames, each zone fixed at st[k] (+ a little noise); the live value at share 0.9
+  auto liveStanding = [&](const float* st, bool mask) {
+    look::Rep r;
+    for (int i = 0; i < 200; i++) {
+      for (int k = 0; k < 5; k++) ZD[k] = st[k] > 0 ? st[k] + 0.3f * rnd() : 0;
+      r.add(look::liveFront(mask));
+    }
+    return r.value(0.9f);
+  };
+  auto fitOf = [&](float live) { return live > 0 ? live - P("safe_front_cm") - P("calib_margin_cm") : 99.0f; };
+  look::setLimits(String("0 15 45 15 90 15 135 15 180 15 -135 15 -90 15 -45 15"));
+  const float leftFloor[5] = {0, 0, 0, 11.2f, 14.2f};                 // 5 Dec Left's log: CR 8-14 and R 12-18 learned
+  int nz = spinFloor(leftFloor, 0.6f, -1);
+  snprintf(w, sizeof w, "Left-like spin (CR at 11 cm, R at 14 cm in 60 %% of frames, every heading): %d floor bands, "
+           "CR %.0f-%.0f cm, R %.0f-%.0f cm", nz, look::floorLo[3], look::floorHi[3], look::floorLo[4], look::floorHi[4]);
+  chk(w, nz == 2 && look::floorLo[3] <= 10.6f && look::floorHi[3] >= 11.8f && look::floorHi[0] == 0);
+  const float stand[5] = {16.0f, 110.0f, 65.0f, 11.2f, 13.5f};      // 5 Dec Left, step 8 medians (R beside the lane)
+  float lm = liveStanding(stand, true), lo = liveStanding(stand, false);
+  snprintf(w, sizeof w, "  standing, CR on its floor in every frame: live %.1f cm with the mask (fit %.1f: it rolls)", lm,
+           fitOf(lm));
+  chk(w, fitOf(lm) >= 5.0f);
+  snprintf(w, sizeof w, "  ... calib_floor_mask 0 (e28): live %.1f cm, fit %.1f: skipped as on 5 Dec (logged 10.0)", lo,
+           fitOf(lo));
+  chk(w, fitOf(lo) < 5.0f && fabsf(lo - 11.0f) < 1.5f);
+  const float board[5] = {0, 13.0f, 12.8f, 12.9f, 0};               // a real board 13 cm ahead: CL, C and CR see it
+  lm = liveStanding(board, true);
+  snprintf(w, sizeof w, "  a board 13 cm ahead (CL, C, CR): still blocked with the mask (live %.1f, fit %.1f)", lm, fitOf(lm));
+  chk(w, lm > 0 && fitOf(lm) < 5.0f);
+  const float board2[5] = {0, 0, 0, 20.0f, 0};                      // the floor zone sees something OUTSIDE its band
+  lm = liveStanding(board2, true);
+  snprintf(w, sizeof w, "  CR at 20 cm (outside its own band): counted (live %.1f)", lm);
+  chk(w, fabsf(lm - 20.0f * cosf(11.0f * 0.017453293f)) < 1.0f);
+  // Center-like: four zones on the floor at 12-17 cm
+  const float centerFloor[5] = {0, 16.0f, 15.0f, 13.5f, 15.5f};
+  nz = spinFloor(centerFloor, 0.55f, -1);
+  snprintf(w, sizeof w, "Center-like spin (four zones on the floor): %d bands learned", nz);
+  chk(w, nz == 4);
+  const float standC[5] = {95.0f, 15.3f, 14.2f, 13.2f, 99.0f};
+  lm = liveStanding(standC, true);
+  snprintf(w, sizeof w, "  standing on that floor: live %.1f with the mask (fit %.1f: it rolls; 5 Dec logged 14.0, skipped)",
+           lm, fitOf(lm));
+  chk(w, fitOf(lm) >= 5.0f);
+  // KNOWN LIMIT (documented, not wanted): with four zones on its floor, a board standing exactly inside those bands is
+  // missed by the live check. What still stands: the spin's look (a board there repeats in that direction and blocks
+  // the heading, tested above), the camera's caps, and the roll's front stop (safe_front_cm, every zone, unmasked).
+  const float boardC[5] = {95.0f, 14.5f, 14.0f, 13.6f, 99.0f};
+  lm = liveStanding(boardC, true);
+  snprintf(w, sizeof w, "  KNOWN LIMIT: a board 14 cm ahead inside all of Center's bands is missed by the live check "
+           "(live %.1f); the look, the caps and the 7 cm front stop remain", lm);
+  chk(w, fitOf(lm) >= 5.0f);
+  // a board in the room during the spin (one heading, every frame), no floor: no band from it
+  const float none[5] = {0, 0, 0, 0, 0};
+  nz = spinFloor(none, 0, 0.0f);
+  snprintf(w, sizeof w, "a board 14 cm away at one heading while spinning: no floor band from it (%d)", nz);
+  chk(w, nz == 0);
+  // no spin: nothing learned, the mask changes nothing
+  look::reset();
+  nz = look::learnFloor();
+  lm = liveStanding(stand, true); lo = liveStanding(stand, false);
+  snprintf(w, sizeof w, "no spin: no band (%d), the live check as before (%.1f = %.1f)", nz, lm, lo);
+  chk(w, nz == 0 && fabsf(lm - lo) < 0.01f);
   printf("%s\n", fails ? "FAILED" : "all ok");
   return fails ? 1 : 0;
 }

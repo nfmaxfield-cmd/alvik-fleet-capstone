@@ -42,7 +42,16 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-12-09e28"
+#define FW_VERSION "2026-12-10rf"
+// 2026-12-10rf (rollfix; the calibration roll skipped on 4, 5 and 10 Dec although the look and the camera had room):
+//              the spins learn each front zone's OWN FLOOR band (look.h learnFloor: a range that zone reads in at least
+//              6 of 8 heading sectors), and the live check after the turn leaves a zone's reading inside its own band
+//              out (look::liveFront). Standing still, each robot's tilted sensor reads the plywood in one or more zones
+//              in every frame (Left 8-14 cm in the centre-right zone), which the share rule of e25 took for a board:
+//              5 Dec live 10.0 / 12.0 / 14.0 cm against the look's 35.6 / 71.0 / 57.0. Param calib_floor_mask (1; 0 =
+//              e28 exactly; the Pi's safety group MIRLT_CALIB_FLOOR sends it before each calibration). CALIB_LOOK gains
+//              two columns at its end: live_raw_cm (the live check without the mask, the old value) and floor (the
+//              bands). No spin, nothing learned: as before. Includes e28.
 // 2026-12-09e28 (the home 4-hour run of 5 Dec, Nick 9 Dec 14:10: "the tilt escape may drive past the robot's own front
 //              edge guard ONLY while the tilt says tail-low, for a capped distance; the old rule behind a switch"): a
 //              straight FORWARD drive while tilted over its stop with the tail low passes the plywood edge guard for at
@@ -619,26 +628,38 @@ void calibSteps() {
               net::name, nearest, 2 * spinR);
   } else if (spin != 0) {
     rawlog::step = 4;
-    if (!spinBy(fabsf(spin), P("calib_spin_rpm"))) return;
+    look::spinning = true;     // (2026-12-10rf) the spins' frames teach each zone's own floor band
+    if (!spinBy(fabsf(spin), P("calib_spin_rpm"))) { look::spinning = false; return; }
+    look::spinning = false;
     rawlog::step = 5;
     if (!waitMs(still)) return;
     rawlog::step = 6;
-    if (!spinBy(-fabsf(spin), P("calib_spin_rpm"))) return;
+    look::spinning = true;
+    if (!spinBy(-fabsf(spin), P("calib_spin_rpm"))) { look::spinning = false; return; }
+    look::spinning = false;
     rawlog::step = 7;
     if (!waitMs(still)) return;
     spun = true;
   }
   look::active = false;
+  // (2026-12-10rf) its own floor: the bands each front zone read in nearly every direction while it spun
+  bool floorMask = spun && P("calib_floor_mask") > 0;
+  int floorZones = spun ? look::learnFloor() : 0;
+  if (spun)
+    net::logf("M,%s: its own floor (front zones reading one range in nearly every direction while spinning): %s cm%s",
+              net::name, look::floorSummary().c_str(),
+              !floorZones ? " (none)" : floorMask ? "; left out of the live check after the turn"
+                                                  : "; NOT left out (calib_floor_mask 0)");
   look::Choice c = look::choose();
   net::logf("M,%s: calibration look: room by repeated readings %s cm; by the nearest single reading (before e25) %s cm "
             "(every 45 deg from where it faced)", net::name, look::roomSummary().c_str(), look::roomSummary(true).c_str());
   float rollMin = fmaxf(1.0f, P("calib_roll_min_cm"));
   bool roll = c.roll >= rollMin;
   float target = wrap180(look::h0 + c.heading), turn = 0;
-  float live = 0, L = roll ? c.roll : 0;
+  float live = 0, liveRaw = 0, L = roll ? c.roll : 0;
   const char* result = !roll ? "no_room" : c.full ? "roll" : "short";
   // turn, look again, roll: every way out of it (an abort included) ends with the one CALIB_LOOK record
-  look::Rep liveRep;
+  look::Rep liveRep, liveRawRep;   // (2026-12-10rf) liveRawRep: every zone, as before (logged beside it)
   auto turnAndRoll = [&]() {
     rawlog::step = 8;
     if (roll) {
@@ -650,10 +671,14 @@ void calibSteps() {
     while (millis() - t0 < still) {
       if (shouldAbort()) return;
       float f = frontInPath();
-      liveRep.add(f);          // (2026-12-04e25) repeated readings: one floor reading no longer vetoes the roll
+      liveRawRep.add(f);
+      // (2026-12-04e25) repeated readings: one floor reading no longer vetoes the roll; (2026-12-10rf) and a zone's
+      // reading inside its own floor band is left out (floorMask false: f, as before)
+      liveRep.add(floorMask ? look::liveFront(true) : f);
       delay(5);
     }
     live = liveRep.value(look::shareAt(c.heading));
+    liveRaw = liveRawRep.value(look::shareAt(c.heading));
     if (roll && live > 0) {
       float fit = live - P("safe_front_cm") - P("calib_margin_cm");
       if (fit < L) {
@@ -708,10 +733,10 @@ void calibSteps() {
   String caps = "";
   for (int k = 0; k < look::nCap; k++) caps += String(k ? ";" : "") + String(look::capDeg[k], 0) + ":" + String(look::capCm[k], 1);
   net::sendLine("H,CALIB_LOOK,run,spun,near_cm,heading_deg,turn_deg,room_cm,cap_cm,live_cm,roll_cm,result,room8,caps,"
-                "spin,roll,reason");
-  net::logf("D,CALIB_LOOK,%s,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s,%s,%s,%s,%s", gRunId.c_str(), spun ? 1 : 0,
-            nearest, c.heading, turn, c.room, c.cap, live, L, result, look::roomSummary().c_str(), caps.c_str(),
-            gCalibSpin, gCalibRoll, calibReason());
+                "spin,roll,reason,live_raw_cm,floor");
+  net::logf("D,CALIB_LOOK,%s,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s,%s,%s,%s,%s,%.1f,%s", gRunId.c_str(),
+            spun ? 1 : 0, nearest, c.heading, turn, c.room, c.cap, live, L, result, look::roomSummary().c_str(),
+            caps.c_str(), gCalibSpin, gCalibRoll, calibReason(), liveRaw, look::floorSummary().c_str());
 }
 
 void runCalib() {

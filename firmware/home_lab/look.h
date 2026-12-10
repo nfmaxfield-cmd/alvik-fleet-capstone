@@ -23,6 +23,17 @@
 // frame outvote it: calib_look_share_cam. The roll itself keeps the usual front stop (two readings in a row, obs_n)
 // and the edge guard. calib_look_share 0 (and _cam 0): the nearest single reading, as before.
 //
+// (2026-12-10rf; 4 / 5 / 10 Dec: the roll skipped although the look and the camera both had room) THE ROBOT'S OWN
+// FLOOR. Each robot's tilted sensor reads the plywood floor in one or more front zones at a range of its own (Left:
+// the centre-right zone at 8-14 cm, the same on 4 and 5 Dec; Center: four zones at 10-20 cm). Spinning, that reading
+// lands in every direction, so the look's share rule ignores it; standing still after the turn it is in EVERY frame,
+// so the live check (share 0.9) took it for a board 10-14 cm ahead and cut the roll to nothing (5 Dec: Left saw 35.6
+// cm in the look, 10.0 live; Right 71.0 / 12.0; Center 57.0 / 14.0). Now the spins (steps 4 and 6) also learn, per
+// zone, the range band that zone reads in nearly every direction (learnFloor: at least FLOOR_SECTORS of 8 heading
+// sectors, chosen): a thing in the room stays at one range over a narrow arc only. The live check then ignores a zone's
+// reading inside that zone's own band (liveFront). The camera's caps, the roll's front stop (safe_front_cm, unmasked)
+// and the edge guard still stand. No spin, nothing learned: the live check is as before. calib_floor_mask 0: as before.
+//
 // Headings here are RELATIVE to the way the robot faced when the look started
 // (after the compass wiggle, which returns it to within a few degrees of where
 // it was put down), left positive.
@@ -56,6 +67,18 @@ float h0 = 0;                     // heading() the look is relative to
 bool active = false;              // gTickHook: sample on every shouldAbort() call
 float nearNow = 0;                // nearest point (cm from the turning centre) in the frames since resetNear()
 
+// (2026-12-10rf) the robot's own floor, learned while it spins (see the top of this file)
+const int NSEC = 8;               // heading sectors of 45 deg
+const int FLOOR_NK = 15;          // ranges counted for the floor: under 30 cm, in KCM steps
+const int FLOOR_SECTORS = 6;      // chosen: the band must hold in at least 6 of 8 sectors (5 Dec logs: 6-8 for floor
+                                  // zones; a board at one range spans under 2). DOE: a bench check beside 1-3 boards
+const float FLOOR_SEC_SHARE = 0.2f;   // chosen: a sector counts when this share of its readings lie in the band
+const float FLOOR_SHARE = 0.15f;      // chosen: ... and this share of all the zone's spin readings (logs: 26-80 %)
+bool spinning = false;            // set by calibSteps during the two spins: only those frames teach the floor
+uint16_t flN[5][NSEC][FLOOR_NK];  // spin readings per zone, sector and range step
+uint16_t flSec[NSEC];             // frames per sector
+float floorLo[5], floorHi[5];     // each zone's learned band, cm along the zone (lo = hi = 0: none)
+
 // Laptop caps (`set calib_dir_limits <deg> <cm> ...`): each caps the roll length to cm for
 // headings within CAP_HALF of deg; the smaller cap wins where they overlap; headings no cap
 // covers are not capped. Used by the next calibration run only, then cleared.
@@ -77,6 +100,12 @@ void reset() {
   }
   h0 = heading();
   nearNow = 0;
+  spinning = false;
+  for (int s = 0; s < NSEC; s++) {
+    flSec[s] = 0;
+    for (int z = 0; z < 5; z++) for (int k = 0; k < FLOOR_NK; k++) flN[z][s][k] = 0;
+  }
+  for (int z = 0; z < 5; z++) floorLo[z] = floorHi[z] = 0;
 }
 
 void resetNear() { nearNow = 0; }
@@ -157,6 +186,80 @@ void sample() {
   float rel = wrap180(heading() - h0);
   for (int k = 0; k < 5; k++) addPoint(rel, ZONE_DEG[k], d[k]);
   addPoint(rel, 0.0f, alvik.get_distance_top(), true);
+  if (spinning) {                                  // (2026-12-10rf) the floor: every zone's reading by heading sector
+    float a = fmodf(rel, 360.0f);
+    if (a < 0) a += 360.0f;
+    int s = ((int)(a / 45.0f)) % NSEC;
+    if (flSec[s] < 65535) flSec[s]++;
+    for (int z = 0; z < 5; z++) {
+      int k = d[z] > 0 ? (int)(d[z] / KCM) : FLOOR_NK;
+      if (k < FLOOR_NK && flN[z][s][k] < 65535) flN[z][s][k]++;
+    }
+  }
+}
+
+// (2026-12-10rf) After the spins: each zone's floor band, if it has one. The band is the range step with the most
+// readings under 30 cm, one step either side; it is the floor when it holds in FLOOR_SECTORS of 8 sectors and
+// FLOOR_SHARE of all the zone's spin readings. Returns how many zones have one.
+int learnFloor() {
+  int all = 0, nz = 0;
+  for (int s = 0; s < NSEC; s++) all += flSec[s];
+  for (int z = 0; z < 5; z++) {
+    floorLo[z] = floorHi[z] = 0;
+    if (all == 0) continue;
+    int best = -1, bestN = 0;
+    for (int k = 0; k < FLOOR_NK; k++) {
+      int n = 0;
+      for (int s = 0; s < NSEC; s++) n += flN[z][s][k];
+      if (n > bestN) { bestN = n; best = k; }
+    }
+    if (best < 0) continue;
+    int k0 = best > 0 ? best - 1 : 0, k1 = best + 1 < FLOOR_NK ? best + 1 : FLOOR_NK - 1;
+    int in = 0, secs = 0;
+    for (int s = 0; s < NSEC; s++) {
+      int ns = 0;
+      for (int k = k0; k <= k1; k++) ns += flN[z][s][k];
+      in += ns;
+      if (flSec[s] > 0 && ns >= FLOOR_SEC_SHARE * flSec[s]) secs++;
+    }
+    if (secs >= FLOOR_SECTORS && in >= FLOOR_SHARE * all) {
+      floorLo[z] = k0 * KCM;
+      floorHi[z] = (k1 + 1) * KCM;
+      nz++;
+    }
+  }
+  return nz;
+}
+
+bool inFloor(int z, float d) { return floorHi[z] > 0 && d >= floorLo[z] && d < floorHi[z]; }
+
+// (2026-12-10rf) motion.h frontInPath() with each zone's reading inside its own floor band left out (mask false: the
+// same as frontInPath). cm straight ahead of the sensor to the nearest thing in the robot's path, 0 = nothing.
+float liveFront(bool mask) {
+  float d[5];
+  alvik.get_distance(d[0], d[1], d[2], d[3], d[4]);
+  float half = P("path_half_cm"), best = 0;
+  for (int z = 0; z < 5; z++) {
+    if (d[z] <= 0 || (mask && inFloor(z, d[z]))) continue;
+    float a = ZONE_DEG[z] * 0.017453293f;
+    float lat = d[z] * sinf(a), fwd = d[z] * cosf(a);
+    if (fabsf(lat) <= half && (best == 0 || fwd < best)) best = fwd;
+  }
+  return best;
+}
+
+// "L:-;CL:-;C:-;CR:8-14;R:-" for the log
+String floorSummary() {
+  static const char* NM[5] = {"L", "CL", "C", "CR", "R"};
+  String s = "";
+  for (int z = 0; z < 5; z++) {
+    if (z) s += ";";
+    s += NM[z];
+    s += ":";
+    if (floorHi[z] > 0) { s += String(floorLo[z], 0); s += "-"; s += String(floorHi[z], 0); }
+    else s += "-";
+  }
+  return s;
 }
 
 void tickHook() { if (active) sample(); }
