@@ -69,6 +69,10 @@ def test_curve_menu_balanced_and_wheel_capped():
 
 # -------------------------------------------------------------------------------------------- the controller
 def test_curve_robot_drives_R_pieces_queued_ahead_old_robot_stop_turn(monkeypatch):
+    # (e28 b) the paced search (MIRLT_PLAN_BUDGET=derived) reads this machine's clock: whether the next piece is
+    # found in this tick depended on how busy the machine was (flaky on main too); these tests are about curves
+    monkeypatch.setattr(FC, "CULL", False)
+    monkeypatch.setattr(FC, "PLAN_BUDGET", False)
     e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     c, sent, rows = ctrl()
     place(c, "Left", 40, 40, 0.0)
@@ -101,6 +105,10 @@ def test_stopturn_style_keeps_the_old_moves():
 
 
 def test_dodge_is_not_a_stop_and_lost_report_of_a_piece_is_recovered(monkeypatch):
+    # (e28 b) the paced search (MIRLT_PLAN_BUDGET=derived) reads this machine's clock: whether the next piece is
+    # found in this tick depended on how busy the machine was (flaky on main too); these tests are about curves
+    monkeypatch.setattr(FC, "CULL", False)
+    monkeypatch.setattr(FC, "PLAN_BUDGET", False)
     e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
     c, sent, rows = ctrl(("Left",))
     place(c, "Left", 60, 60, 0.0)

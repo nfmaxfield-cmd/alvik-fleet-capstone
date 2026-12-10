@@ -30,7 +30,7 @@ import safety_group as SG        # noqa: E402
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = ["MIRLT_SLIP_WATCH", "MIRLT_EDGE_WORSE", "MIRLT_EDGE_SETTLE", "MIRLT_RESCUE_EDGE", "MIRLT_HUNG_TRIES",
        "MIRLT_TILT_ESCAPE_EDGE", "MIRLT_HEADING_HAZARD", "MIRLT_PASS_PROFILE", "MIRLT_STEADY_LEARN",
-       "MIRLT_STEADY_SAVE"]
+       "MIRLT_STEADY_SAVE", "MIRLT_TILT_HEADING", "MIRLT_STEADY_PIECE", "MIRLT_ID_SIG_TURNED", "MIRLT_MOTION_SIGN"]
 
 
 def _ctrl(names=("Left", "Right")):
@@ -301,6 +301,46 @@ def test_side_low_hang_ranks_the_line_toward_the_board_first():
     assert ranked[-1][1].endswith("_left")
 
 
+def test_just_tilted_ranks_by_its_tilted_rows_not_the_level_ones_before():
+    # (e28 b; carry_edge seed 1) a forward drive tilted it nose-low; 0.15 s later its last second is mostly level rows:
+    # low_end is None, but the small tries must not go forward (the no-reading order sent it over the edge)
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(4):
+        c.on_raw("Left", 1.3 + 0.1 * k, 0.0, 0.0, 0.0)
+    c.on_raw("Left", 1.75, 0.5, 5.0 / FC.PITCH_NOSE_UP * -1.0, 0.0)     # its nose 5 deg low
+    c.t = 1.8
+    assert c.low_end(r) is None                     # diluted by the level rows
+    ranked = c.hung_tries_ranked(r)
+    assert ranked[0][1].startswith("reverse"), ranked
+    assert all(not q[1].startswith("forward") for q in ranked[:3]), ranked
+
+
+def test_side_low_with_no_real_pitch_takes_fore_aft_from_what_tilted_it():
+    # (e28 b; carry_edge seed 3) right side low, pitch 0.2 deg (jitter): a forward drive tilted it, so its front is over
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(10):
+        c.on_raw("Left", 1.3 + 0.05 * k, -6.6 / FC.ROLL_LEFT_LOW, -0.2 / FC.PITCH_NOSE_UP, 0.0)
+    c.t = 1.8
+    r.tilt_cause = "forward"
+    assert c.hung_tries_ranked(r)[0][1] == "reverse_left", c.hung_tries_ranked(r)
+
+
+def test_no_tilt_reading_ranks_away_from_what_tilted_it():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    c.t = 5.0
+    r.tilt_cause = "forward"
+    assert c.hung_tries_ranked(r)[0][1].startswith("reverse")
+    r.tilt_cause = "reverse"
+    assert c.hung_tries_ranked(r)[0][1].startswith("forward")
+
+
 def test_hung_robot_with_no_safe_try_still_sends_one_small_try():
     c, out, logs = _ctrl()
     r = c.R["Left"]
@@ -371,3 +411,69 @@ def test_curve_traj_vectorised_equals_the_row_loop():
                 assert len(getattr(a, k)) == len(getattr(b, k))
                 assert max(abs(float(p) - float(q)) for p, q in zip(getattr(a, k), getattr(b, k))) < 1e-9
             assert a.end == b.end and a.h_end == b.h_end and a.t_end == b.t_end
+
+
+def test_counted_wheels_between_two_times_prorate_the_straddling_rows():
+    buf = [(0.0, 0.0, 0, 0), (0.1, 1.0, 0, 0), (0.2, 1.0, 0, 0), (0.3, 1.0, 0, 0), (0.45, 3.0, 0, 0)]
+    assert abs(FC.Controller.steady_counted(buf, 0.05, 0.3) - 2.5) < 1e-9
+    assert abs(FC.Controller.steady_counted(buf, 0.0, 0.35) - 4.0) < 1e-9
+
+
+def test_a_piece_is_measured_on_its_own_pose_between_its_own_follow_rows(monkeypatch):
+    monkeypatch.setattr(FC, "STEADY_LEARN", True)
+    monkeypatch.setattr(FC, "STEADY_PIECE_FOLLOW", True)
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    seen = []
+    monkeypatch.setattr(c, "steady_piece_ratio", lambda r_, L, cnt: seen.append((L, cnt)))
+    monkeypatch.setattr(c, "steady_gate", lambda r_: None)
+    for k in range(30):           # FOLLOW 10 a second, 10 cm/s straight along x; step 7 runs from 1.0 to 2.0 s
+        t = 0.1 * k
+        c.t = t
+        c.on_follow("Left", t, "drive", 20.0 + 10.0 * t, 50.0, 0.0, 7 if 1.0 <= t < 1.95 else 0)
+    c.steady_piece(r, dict(kind="curve", L=10.0, drive_id=7))       # its report after its span closed
+    assert seen and abs(seen[0][1] - 10.0) < 0.6, seen
+    seen.clear()
+    for k in range(30, 50):       # a report before its span closes waits for it; a quarter circle of radius 10
+        t = 0.1 * k
+        c.t = t
+        if k == 41:
+            c.steady_piece(r, dict(kind="curve", L=5.0, drive_id=8))
+            assert not seen
+        u = min(max(t - 3.45, 0.0), 0.9) / 0.9 * math.pi / 2       # 3.45-4.35 s: 90 deg, arc 15.7 cm
+        c.on_follow("Left", t, "drive", 60.0 + 10.0 * math.sin(u), 60.0 - 10.0 * math.cos(u), math.degrees(u),
+                    8 if 3.5 <= t < 4.35 else 0)
+    assert seen and seen[0][0] == 5.0 and abs(seen[0][1] - 15.7) < 1.0, seen
+
+def test_a_hang_beside_an_edge_doubts_a_heading_its_low_end_contradicts(monkeypatch):
+    monkeypatch.setattr(FC, "TILT_HEADING", True)
+    # (e28 b; carry_edge seed 2) hung 2 cm from the y = 0 edge, right side low: its heading must be about 0 deg; its own
+    # says 45: unknown, so the heading-judged tries wait and the tilt decides
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    _own(c, "Left", 1.0, 50.0, 2.0, 45.0)
+    for k in range(60):
+        c.on_raw("Left", 0.02 * k, 0.0, 0.0, 0.0)
+    for k in range(10):
+        c.on_raw("Left", 1.3 + 0.05 * k, -6.6 / FC.ROLL_LEFT_LOW, 0.0, 0.0)
+    c.t = 1.8
+    h = c.tilt_heading_check(r, (50.0, 2.0))
+    assert h is not None and abs(FC.wrap180(h)) < 1.0
+    assert r.head_unknown is not None
+    r.head_unknown = None
+    _own(c, "Left", 1.9, 50.0, 2.0, 10.0)                           # within the tolerance: believed
+    c.t = 2.0
+    c.tilt_heading_check(r, (50.0, 2.0))
+    assert r.head_unknown is None
+    assert c.tilt_heading_check(r, (50.0, 40.0)) is None            # far from every edge: a hang says nothing
+
+
+def test_the_leg_it_is_on_comes_from_its_own_track():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(6):                                  # heading 90, its own pose going DOWN in y: a back leg
+        _own(c, "Left", 1.0 + 0.1 * k, 50.0, 60.0 - 0.5 * k, 90.0)
+    assert c.own_sign(r, 1) == -1
+    for k in range(6):
+        _own(c, "Left", 2.0 + 0.1 * k, 50.0, 57.5, 90.0)   # standing: the move's flag
+    assert c.own_sign(r, 1) == 1
