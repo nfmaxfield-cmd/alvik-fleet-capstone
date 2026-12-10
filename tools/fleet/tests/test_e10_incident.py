@@ -1,7 +1,8 @@
 """e10, the 7 Nov run 2 incident (Right hung over the y = 0 edge): its 55 cm straight ran 25 deg off, the piece
 queued behind it was planned from the straight's planned end and ran from where Right really was, and its line-sensor
 stop 9 cm in by the camera was called a surface mark. The fixes, each behind a switch (MIRLT_QUEUE_WATCH,
-MIRLT_MARK_UNC, MIRLT_START_EDGE). No hardware."""
+MIRLT_MARK_UNC, MIRLT_START_EDGE). No hardware.
+Changelog: e28 item 8c (10 Dec): the run 2 reproduction pins the Nov grid (MIRLT_GRID_ALIGN=old)."""
 import math
 import os
 import sys
@@ -158,6 +159,9 @@ def test_the_simulator_reproduces_run_2_and_the_fix_holds(monkeypatch):
                    ("INWARD_TWO", False), ("LOST_CREEP", True)):
         monkeypatch.setattr(FC_, k_, v_)
     monkeypatch.setattr(FS_, "SIM_FW_FILTER", "blend")
+    # (e28 item 8c) the grid as it was in Nov: lined up with the board (MIRLT_GRID_ALIGN), the "after" run's robots
+    # never came within the fault's 14 cm of an edge (closest body 10.3 cm, no hangs), so the fault never fired
+    monkeypatch.setenv("MIRLT_GRID_ALIGN", "old")
     import freeroam_fastsim as S
     kw = dict(dead_robot=False, pi_freeze=False, sensors=True, fw="2026-11-05d", edge_physics=True,
               bottom_zone=True, dropouts=False, camera="detections", scene=dict(tracking="lights"), layer_kw={},
