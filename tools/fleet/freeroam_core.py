@@ -5295,7 +5295,10 @@ class Controller:
                       adj_scale=1.0, rev=False)
             mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f 0 -" % (
                 p[0], p[1], tr.end[0], tr.end[1], h, BACK_V))
-            hc.update(stage="crawl", c0=(sx, sy), L=L, h_own=h)
+            # (e28 b; night seed 4: shortened crawls of 3-5 cm set headings from a line the camera's noise could not
+            # resolve, 5 points of driving lost) what this crawl can resolve: its derived precision at this length
+            prec = 2.0 * math.degrees(math.atan(math.sqrt(2.0) * sig / math.sqrt(3.0) / max(L, 1e-3)))
+            hc.update(stage="crawl", c0=(sx, sy), L=L, h_own=h, prec=prec)
             r.move, r.traj, r.mode = mv, tr, "move"
             r.n_moves += 1
             self.counts["hd_confirm_crawls"] = self.counts.get("hd_confirm_crawls", 0) + 1
@@ -5325,6 +5328,14 @@ class Controller:
             err = wrap180(cam_h - hc["h_own"])
             self.log("heading", dict(t=round(self.t, 2), robot=r.name, kind="confirm crawl", err_deg=round(err, 1),
                                      moved_cm=round(moved, 1), in_a_row=hc["tries"]))
+            if HEADING_HAZARD and hc.get("prec", 0.0) > HD_CONFIRM_DEG and abs(err) <= hc["prec"]:
+                # (e28 b) a shortened crawl that cannot tell its heading from the camera's line within its own
+                # precision: neither confirmed nor set; it is checked again (a full crawl once there is room)
+                hc["stage"] = None
+                if hc["tries"] >= 3:
+                    r.hd_confirm = None                 # as the other unfinished checks: planned as before
+                self.counts["hd_confirm_unresolved"] = self.counts.get("hd_confirm_unresolved", 0) + 1
+                return
             if abs(err) <= HD_CONFIRM_DEG:
                 r.hd_confirm = None
                 r.head_unknown = None                   # (e21) the camera saw its heading
