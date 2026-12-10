@@ -1,0 +1,57 @@
+{
+ "version": "e29-pass-bench-2026-12-10a",
+ "minutes": 10.0,
+ "robots": [
+  "Left",
+  "Right",
+  "Center"
+ ],
+ "pi_factor": 31.35,
+ "fw": "2026-12-10e29",
+ "seed": 2,
+ "passes": 3127,
+ "pass_med_s": 0.037,
+ "pass_p95_s": 0.537,
+ "pass_max_s": 3.723,
+ "pass_tmed_s": 0.428,
+ "rows_per_pass_med": 9,
+ "driving_pct": 59.8,
+ "driving_pct_robot": {
+  "Left": 57.8,
+  "Right": 70.3,
+  "Center": 51.4
+ },
+ "stops": 251,
+ "stops_per_robot_h": 502.0,
+ "stop_why": {
+  "the start": 2,
+  "halt": 21,
+  "veer step": 2,
+  "creep": 131,
+  "unexplained": 17,
+  "late fixes": 39,
+  "coast ran out": 32,
+  "menu": 1,
+  "no curve fits from a stand": 1,
+  "trophy break": 2,
+  "self-rescue": 3
+ },
+ "watchdog_cuts": 0,
+ "fixes_forwarded": 2429,
+ "fixes_refused": 535,
+ "fix_refused_pct": 22.0,
+ "refused_by": {
+  "old": 506,
+  "history": 21,
+  "far": 8
+ },
+ "zero_s_verdicts": 2,
+ "moves": 365,
+ "falls": 0,
+ "hangs": 0,
+ "contacts": 0,
+ "core": "freeroam-2026-12-10e29",
+ "cpu_per_sim_s_ms": 27.0,
+ "gate_s": 1.0,
+ "gate": "PASS"
+}
