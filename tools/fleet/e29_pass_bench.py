@@ -309,6 +309,16 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
         def _fixes(self):
             self._deliver()
 
+        def truth(self):
+            super().truth()
+            k = int(self.t // 10.0)                 # each 10 s: the share of robot-time spent driving (truth speed)
+            ser = self.__dict__.setdefault("mv_series", [])
+            if not ser or ser[-1][0] != k * 10:
+                ser.append([k * 10, 0, 0])
+            for b in self.bots.values():
+                ser[-1][2] += 1
+                ser[-1][1] += 1 if abs(b.v) > 0.3 else 0
+
     import fastsim_realism as _R
     kw = dict(camera="detections", sensors=True, edge_physics=True, workspace=True, names=tuple(names),
               starts={k: STARTS[k] for k in names}, fw=fw)
@@ -380,6 +390,8 @@ def run(seed, minutes, factor, code=None, env=None, closed=True, prof=None, fw="
             pstats.Stats(pr, stream=f).sort_stats("tottime").print_stats(40)
     out = stats(s)
     out["cpu_per_sim_s_ms"] = round(1e3 * sum(w for _, w, _ in s.passes) / max(1e-6, s.t), 2)
+    out["pass_list"] = [(t, round(w * s.pi_factor, 4)) for t, w, _ in s.passes]       # (sim time, the Pi's pass s)
+    out["moving_series"] = getattr(s, "mv_series", [])
     return out
 
 
@@ -459,7 +471,7 @@ def main(argv=None):
         out["gate_s"] = GATE_S
         # the gate: both the median pass and the time-weighted median at or under GATE_S
         out["gate"] = "PASS" if max(out["pass_med_s"], out["pass_tmed_s"]) <= GATE_S else "FAIL"
-    print(json.dumps(out), flush=True)
+    print(json.dumps({k: v for k, v in out.items() if k not in ("pass_list", "moving_series")}), flush=True)
     if a.json:
         with open(a.json, "w") as f:
             json.dump(out, f, indent=1)
