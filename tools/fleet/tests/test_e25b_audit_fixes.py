@@ -71,6 +71,7 @@ OLD_F15 = {"MIRLT_TILT_FIRST": "0", "MIRLT_ID_DRIVE_CONE": "0", "MIRLT_ID_DRIVE_
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import e26_old                     # noqa: E402  (e26)
 E26_OLD = dict(e26_old.ENV)        # (e26) every e26 part on its old way (the e25b mechanisms on their own numbers)
+E26_OLD["MIRLT_CAMERA_OBJECTS"] = "keep"   # (e29c) camera objects kept out, as e25b had them
 
 
 # ------------------------------------------------------------------------------------------------------------- F15
