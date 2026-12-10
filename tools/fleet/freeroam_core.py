@@ -8205,12 +8205,13 @@ class Controller:
                                                "its trail" if trail_ok else "nothing"))
         while rc["i"] < len(rc["tries"]):
             name = rc["tries"][rc["i"]]
-            if HUNG_TRIES and rc["i"] >= 1 and not rc.get("side_small"):
+            if HUNG_TRIES and rc["i"] >= 1 and not rc.get("side_small") and fw_before_e25(r.__dict__.get("fw")):
                 le_ = self.low_end(r)
                 if le_ is not None and abs(le_[0]) < TILT_PITCH_SHARE:
                     # (e28 b; tip_corner_6.5 on firmware 2026-11-05d: hung SIDE-low, its four 14 cm reverses each ran 3 s
                     # and none moved it, 25 s to level) a side-low hang is freed by working the low side's wheel: the
-                    # tilt-ranked small try goes before the tries planned on its heading
+                    # tilt-ranked small try goes before the tries planned on its heading. Only on firmware before e25: from
+                    # e25 the low-end drive and the tilt escape free it sooner (tip_corner_11.5 on e28: 10 s -> 31 s)
                     rc["side_small"] = True
                     if self.hung_small_try(r, rc):
                         return
