@@ -369,6 +369,20 @@ def test_a_creep_near_a_side_goes_straight_back_along_the_cameras_track(monkeypa
     d = [t for n, t in out if " D " in t]
     assert d and d[-1].split()[-2] == "1" and not any(" T " in t for n, t in out)   # a reverse, no turn
     assert r.move["end"][1] > p[1]                                                    # back inward (the camera's way)
+    # (e29 audit, e28-item8) a hand moved it lately, or its doubt reaches the side: no reverse on that track
+    r.move, r.mode = None, "idle"
+    r.lifted_t = c.t - 1.0
+    assert not c.track_creep(r, p, "stood still")
+    r.lifted_t = -1e9
+    monkeypatch.setattr(c, "unc", lambda r_: 40.0)
+    assert not c.track_creep(r, p, "stood still")
+    monkeypatch.undo()
+    monkeypatch.setattr(FC, "CREEP_TRACK", True)
+    # the camera's stretch far longer than its wheels drove (carried): no track creep
+    r.cam_hist = [(1.0 + 0.1 * k, 60.0, 69.0 - 1.5 * k) for k in range(40)]      # 3 x its wheels; same end
+    assert abs(r.cam_hist[-1][2] - p[1]) < 1e-6
+    assert not c.track_creep(r, p, "stood still")
+    r.cam_hist = [(1.0 + 0.1 * k, 60.0, 30.0 - 0.5 * k) for k in range(40)]
     # it turned since (its gyro): a reverse would not retrace the camera's track, so no track creep
     r.move, r.mode = None, "idle"
     _own(c, "Left", c.t + 0.1, 60.0, 60.0, 60.0)

@@ -435,6 +435,8 @@ SIDE_HEADING_SIGMA = 10.0   # (e29) CHOSEN: the camera's motion heading counts a
                          # straight-drive line's own measured noise). DOE: no (camera_trust measures it)
 SIDE_HEADING_GAP_S = 3.0 # (e29) CHOSEN: at most one reset this often (a reset settles before it is judged again). DOE: no
 TRACK_S = 10.0           # (e29) CHOSEN: the camera's track a creep may retrace (the last 10 s). DOE: no
+TRACK_AGREE_CM = 2.0     # (e29) CHOSEN: the camera's stretch and its wheels' forward travel agree within this (or 30 %)
+                         # before a reverse is taken to retrace it (a hand move or a slip breaks it). DOE: no
 TRACK_TURN_DEG = 20.0    # (e29) CHOSEN: turned less than this (its gyro) since that sighting: a reverse retraces it. DOE: no
 FOLLOW_LOOK_CM_E29 = 8.0 # freeroam.FOLLOW_LOOK_CM (the robots' own front look), for edge_guard_heading's reach
 CURVE_RESUME_CM = 3.0    # (e29) CHOSEN: a paused search goes on from where the robot is now while it is within this of
@@ -5204,8 +5206,12 @@ class Controller:
         reservations. Returns True when sent."""
         if r.lost is not None or r.cam is None or not self.fresh(r) or r.own is None:
             return False
+        if self.t - max(r.__dict__.get("lifted_t", -1e9), r.__dict__.get("kidnap_t", -1e9)) < TRACK_S:
+            return False                    # (e29 audit, e28-item8: after a hand move the track is not its own drive)
         e_now = edge_dist(self.rect, *p)
         unc = self.unc(r)
+        if unc > e_now:
+            return False                    # (e29 audit) its doubt reaches the side: no reverse on a track it may not be on
         f = CREEP_UNC0_CM / (CREEP_UNC0_CM + max(0.0, unc))
         if e_now > self.need_cm(r, None, True) + CREEP_MAX_CM:
             return False                    # not near a side: the usual creep
@@ -5221,6 +5227,10 @@ class Controller:
             fwd = (ob[0] - oa[0]) * math.cos(hr) + (ob[1] - oa[1]) * math.sin(hr)
             if fwd < CREEP_MIN_CM or edge_dist(self.rect, q[1], q[2]) <= e_now + 1.0:
                 continue                    # it did not drive forward to here, or that spot is no further in
+            dc = math.hypot(p[0] - q[1], p[1] - q[2])
+            if abs(dc - fwd) > max(TRACK_AGREE_CM, 0.3 * fwd):
+                continue                    # (e29 audit) the camera's stretch is not what its wheels drove (a hand moved it,
+                                            # a slip): reversing would not retrace it
             best = q
             break
         if best is None:
@@ -5231,6 +5241,8 @@ class Controller:
         ux, uy = (best[1] - p[0]) / d, (best[2] - p[1]) / d
         bear = math.degrees(math.atan2(uy, ux))
         tr = Traj.move(self.t + 0.2, p, bear, 0.0, L, v, m0=self.margin0(r))
+        if edge_dist(self.rect, *tr.end) <= e_now:
+            return False                    # never ends nearer a side (the rescue rule, MIRLT_RESCUE_EDGE's)
         if any(clearance(tr, o.traj, now=self.t) < REFLEX_CC for o in self.others(r)):
             self.counts["track_creep_blocked"] = self.counts.get("track_creep_blocked", 0) + 1
             return False
