@@ -51,7 +51,7 @@ OBSTACLE_POINTS = _SG.flag("MIRLT_OBSTACLE_POINTS")   # (e26d) the bridge's poly
 KEPT_OUT_LOUD = _SG.flag("MIRLT_KEPT_OUT_LOUD")       # (e26d) robots kept out named in state.json and the status
 
 PY = sys.executable
-VERSION = "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
+VERSION = "freeroam-runner-2026-12-09e28"   # e28: slow passes profiled into pass_profile.txt (pass_profile.py, MIRLT_PASS_PROFILE); the steady-error learner loaded, sent and saved (steady_learn.py, MIRLT_STEADY_LEARN). Before: "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
 VERSION_E16 = "freeroam-runner-2026-11-11e16"   # e16 (home 11 Nov 08:48): each RAW row's accelerometer (ax, ay) and lift flag to the controller (on_raw_motion: a jolt while standing is a contact; a lift is evidence a person moved it). Before: "freeroam-runner-2026-11-10e14b"   # e14b: a dark picture holds every robot until the camera has adjusted. e14 (10 Nov): the battery floor from MIRLT_MIN_BATTERY, else Mission Control's Advanced, else the site file, said at the start
 VERSION_E13 = "freeroam-runner-2026-11-10e13"   # e13 (10 Nov): --readable-map (school: plan only where the camera reads tags; MIRLT_ROAM_READABLE=0 the old whole table)
 VERSION_E12 = "freeroam-runner-2026-11-10e12"   # e12 (10 Nov): the bridge's "camera" messages (no pictures) said and logged; one robot held at an edge parked and shown, the others roam on; orderly shutdown
@@ -1030,6 +1030,7 @@ class Runner:
                 self.discover(posed)     # (e10, C1)
             elif D.ENABLED:
                 say("Discovery skipped: no robot has a camera fix and its own pose yet.")
+        self.steady_start()                      # (e28, A) the running estimate of each robot's steady error, loaded
         for n in live:
             r = c.R[n]
             if r.mode == "gone":
@@ -1083,6 +1084,15 @@ class Runner:
                 say("  (link process not started: %s; heartbeats from the planner's pass)" % e)
                 c.link_separate = False
         ips_t = 0.0
+        self.pprof = None
+        import safety_group as SGP_
+        if SGP_.value("MIRLT_PASS_PROFILE") == "slow":
+            try:                                   # (e28) where a slow pass spends its time, written to pass_profile.txt
+                import pass_profile as PPF_
+                self.pprof = PPF_.PassProfiler(self.dir, PPF_.SLOW_S)
+                say("Slow passes (over %.1f s) are profiled into pass_profile.txt (%s)." % (PPF_.SLOW_S, PPF_.VERSION))
+            except Exception as e:      # noqa: BLE001
+                say("  (pass profile not started: %s)" % e)
         while True:
             now = self.AC.now()
             if self.linkp is not None and not self.linkp.p.is_alive():
@@ -1130,7 +1140,11 @@ class Runner:
                 import monitor_feed as MF_            # picture ages, the detector's share (read-only, monitor_feed.py)
                 self.mfeed = MF_.Feed(self.dir)
             self.mfeed.tick(work, self)
+            if self.pprof is not None:
+                self.pprof.pass_done(work)             # (e28) its samples kept only when this pass was slow
             time.sleep(max(0.0, TICK_S - work))
+        if self.pprof is not None:
+            self.pprof.close()
         say("\nThe run ends: %s." % why)
         self.stop_all(why)                     # (e19, audit H1) stop FIRST, then anything is saved
         c.event(None, "end", why)
@@ -1245,8 +1259,62 @@ class Runner:
             time.sleep(0.3)
         self.trust_save("the run ended: %s" % why)
 
+    def steady_folder(self):
+        """(e28) Where the steady-error store lives: the site's settings folder (a dry run has its own: dry_conf_dir)."""
+        return getattr(self.a, "conf_dir", None)
+
+    def steady_start(self):
+        """(e28, A; Nick 9 Dec: "calibration sticks") Each robot's running estimate of its steady odometry error is loaded
+        from the Pi (steady_learn.json, per surface: the site) and handed to the controller, which goes on learning; the
+        estimate is sent to the robot and saved on it (corr save), so a robot never runs on its out-of-the-box values
+        once it has been measured. Nothing is sent on a dry run (the simulator) or with MIRLT_STEADY_LEARN=off."""
+        import safety_group as SG_
+        if SG_.value("MIRLT_STEADY_LEARN") != "learn":
+            return
+        try:
+            import steady_learn as SLm
+            surface = getattr(self.a, "site", None) or "home"
+            c = self.ctrl
+            c.steady_surface = surface
+            c.steady = SLm.load(self.steady_folder(), surface, list(c.R.keys()))
+            for n, L in c.steady.items():
+                cmds = L.commands()
+                if not cmds:
+                    say("  %s: no steady-error estimate yet on %s (it is learned in this run)" % (n, surface))
+                    continue
+                if c.R[n].mode in ("gone", "out"):
+                    continue
+                for cmd in cmds:
+                    if not self.a.dry:
+                        self.send(n, cmd)
+                v = L.values()
+                c.event(c.R[n], "calibration loaded", "steady error from %d runs: wheel %.4f +- %.4f, gyro %.4f +- %.4f, "
+                        "curves k %.3f d %.3f: sent and saved on the robot" % (
+                            L.runs, v["wheel_scale"][0], v["wheel_scale"][1], v["gyro_scale"][0], v["gyro_scale"][1],
+                            v["arc_k_scale"][0], v["arc_d_scale"][0]))
+                say("  %s: steady error loaded (%d runs): %s" % (n, L.runs, "; ".join(cmds)))
+        except Exception as e:  # noqa: BLE001
+            say("  (the steady-error estimates were not loaded: %s)" % e)
+
+    def steady_save(self, why):
+        """(e28, A) The running estimates written to the Pi's store (every checkpoint and every end)."""
+        st = getattr(self.ctrl, "__dict__", {}).get("steady")
+        if not st or self.a.dry:
+            return None
+        try:
+            import steady_learn as SLm
+            p = SLm.save(self.steady_folder(), getattr(self.ctrl, "steady_surface", "home"), st,
+                         run_ended="checkpoint" not in why)
+            if p and "checkpoint" not in why:
+                say("Steady-error estimates saved (%s)." % p)
+            return p
+        except Exception as e:  # noqa: BLE001
+            say("(the steady-error estimates were not saved: %s)" % e)
+            return None
+
     def trust_save(self, why):
         import safety_group as SG
+        self.steady_save(why)                   # (e28, A) the running estimates, with every trust save
         if getattr(self, "camtrust", None) is not None:
             try:                            # (e20) the site's camera trust: every checkpoint and every end
                 p_ = self.camtrust.save(why=why)

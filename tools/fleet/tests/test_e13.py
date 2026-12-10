@@ -100,6 +100,7 @@ def _hand_sim(push=True):
 @pytest.mark.usefixtures("e22_old_ways")   # (e22) the way before e22, kept behind its switches
 def test_a_robot_held_at_an_edge_asks_for_a_hand_and_rejoins_when_moved_in(monkeypatch):
     monkeypatch.setattr(FC, "NEVER_STILL", False)                 # (e17) e13's hold-and-wait is the switch now
+    monkeypatch.setattr(FC, "RESCUE_EDGE", False)                 # (e28) e13's rescue moves, as they were then
     assert not FC.EDGE_PARK                                       # e12's park is the switch now, off by default
     c, r = _hand_sim(True)
     assert c.counts.get("need_hand") == 1 and c.counts.get("hand_rejoined") == 1

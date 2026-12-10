@@ -54,6 +54,9 @@ def _case(case, seed=1, fw="2026-11-05d", env=None, hours=None):
     e = dict(os.environ)
     e.update(env or {})
     tag = "_" + "".join("%s%s" % (k[6:12], v) for k, v in sorted((env or {}).items())) + fw[-3:]
+    if len(tag) > 60:                   # (e28 b) many switches: a short digest keeps the file name legal
+        import hashlib
+        tag = "_" + hashlib.md5(tag.encode()).hexdigest()[:12] + fw[-3:]
     out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "e25bt-%d" % os.getpid())
     cmd = [sys.executable, os.path.join(FLEET, "e25_cases.py"), "run", case, "--seed", str(seed), "--fw", fw, "--out",
            out, "--tag", tag]
@@ -138,7 +141,9 @@ def test_a_drive_refused_for_tilt_is_a_failed_try_and_not_sent_again():
 
 def test_the_carried_robot_put_down_facing_the_edge_is_not_left_hung():
     """The audit's out/custom carryrot, now the carry_edge case: e25 + firmware 2026-11-05d seed 1 hung 248 s."""
-    old = _case("carry_edge", 1, "2026-11-05d", env=dict(OLD_F15, **E26_OLD))   # (e26) e25's way: e26's parts off too
+    # (e28 b) e25's way: e26's and e28's parts off too (e28's small tries and heading fixes free this hang as well)
+    e28_old = {s_[0]: s_[2] for s_ in SG.SWITCHES if s_[-1] == "e28" and s_[0] != "MIRLT_TILT_HEADING"}
+    old = _case("carry_edge", 1, "2026-11-05d", env=dict(OLD_F15, **E26_OLD, **e28_old))
     assert old["pass"] is False and old["longest_hang_s"] > 200.0, old["why"]
     new = _case("carry_edge", 1, "2026-11-05d")
     assert new["pass"], new["why"]
@@ -149,6 +154,7 @@ def test_with_its_heading_unknown_near_an_edge_only_the_low_end_drive_and_no_spo
     """carry_edge seed 4 (found while checking F15 with the stricter simulator): after a 37 cm correction its heading
     was 113 deg off; a creep turned on the spot 3.9 cm from the edge and a forward recovery try took it over."""
     monkeypatch.setattr(FC, "HEADING_UNKNOWN_SAFE", on)
+    monkeypatch.setattr(FC, "HUNG_TRIES", False)   # (e28) e25b's rule; e28's small tries in its own frame: test_e28
     c, out, logs = _ctrl()
     c.t = 5.0
     r = _place(c, "A", 4.0, 60.0, 30.0, t=5.0)

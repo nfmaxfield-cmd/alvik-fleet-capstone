@@ -2,6 +2,7 @@
 // tilted. Stand-ins: P(), millis(), the IMU's orientation and accelerometer, net::logf.
 // Changelog: 2026-12-04e25 first version. 2026-12-05e26d: the level's gravity guard (a level offered while tipped or
 // moving is refused and the old one stays; level_max_deg 0 = no check) and the 5 Dec case (88.7 deg against a bad level).
+// 2026-12-09e28: the tilt escape past the front edge guard (tilt::escapeEdge): tail low, forward, under the cap only.
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -23,7 +24,7 @@ void chk(const char* what, bool ok) { printf("%s %s\n", ok ? "ok  " : "FAIL", wh
 void at(float roll, float pitch) { ROLL = roll; PITCH = pitch; tilt::now(); }
 int main() {
   PV["tilt_stop_deg"] = 4; PV["tilt_ms"] = 300; PV["tilt_recover"] = 1; PV["tilt_pitch_sign"] = -1;
-  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20;
+  PV["tilt_recover_share"] = 0.5f; PV["level_max_deg"] = 20; PV["tilt_escape_edge"] = 1; PV["tilt_escape_cm"] = 7.2f; PV["tilt_escape_min_deg"] = 4.1f;
   // (2026-12-05e26d) the level's guard
   ROLL = -88.0f; PITCH = 2.0f; AX = 0.0f; AY = 0.99f; AZ = -0.05f;          // on its side: gravity along y
   chk("e26d: a level offered on its side is refused", !tilt::level() && !tilt::haveLevel);
@@ -69,6 +70,29 @@ int main() {
   PV["tilt_pitch_sign"] = -1;
   at(0.4f, -0.6f);
   chk("level: lowEnd 0", tilt::lowEnd() == 0);
+  // (2026-12-09e28) the escape past the edge guard: Center on 5 Dec, pitch -12.3 roll -6.4 from level (tail low)
+  at(0.4f - 6.4f, -0.6f - 12.3f);
+  chk("e28: 5 Dec Center (pitch -12.3, roll -6.4): tail low", tilt::lowEnd() == -1);
+  chk("  -> a forward drive passes the edge guard at its start", tilt::escapeEdge(true, 0.0f));
+  chk("  -> ... and at 7.1 cm of its travel", tilt::escapeEdge(true, 7.1f));
+  chk("  -> ... but not once it has travelled the cap (7.2 cm)", !tilt::escapeEdge(true, 7.2f));
+  chk("  -> a backward drive never passes it", !tilt::escapeEdge(false, 0.0f));
+  at(0.4f, -0.6f + 9.5f);
+  chk("e28: nose low (pitch +9.5): the guard is never passed", !tilt::escapeEdge(true, 0.0f));
+  at(0.4f + 9.0f, -0.6f - 2.0f);
+  chk("e28: a side low (roll 9, pitch -2): the guard is never passed", !tilt::escapeEdge(true, 0.0f));
+  at(0.4f - 1.0f, -0.6f - 3.0f);
+  chk("e28: tail low but under the escape's 4.1 deg (3.2 deg, driving): the guard stays on", !tilt::escapeEdge(true, 0.0f));
+  PV["tilt_stop_deg"] = 14.4f;            // the Pi raised the stop for this recovery step (tilt 12.4 + 2)
+  at(0.4f - 6.4f, -0.6f - 12.3f);
+  chk("e28: with the tilt stop raised to 14.4 for the step, the escape still applies", tilt::escapeEdge(true, 0.0f));
+  PV["tilt_stop_deg"] = 4;
+  PV["tilt_escape_edge"] = 0;
+  at(0.4f - 6.4f, -0.6f - 12.3f);
+  chk("e28: tilt_escape_edge 0 (e26d): the guard is never passed", !tilt::escapeEdge(true, 0.0f));
+  PV["tilt_escape_edge"] = 1; PV["tilt_pitch_sign"] = 1;
+  chk("e28: tilt_pitch_sign 1: the same pitch is the NOSE low: never passed", !tilt::escapeEdge(true, 0.0f));
+  PV["tilt_pitch_sign"] = -1;
   // over(): the tilt must last tilt_ms
   at(0.4f, -0.6f - 9.3f);
   bool first = tilt::over(); NOW += 350; bool later = tilt::over();

@@ -29,6 +29,9 @@ bool gFrontSoft = false;
 int gTiltDrive = 0;         // (2026-12-04e25) a straight drive is running: +1 forward, -1 backward, 0 none (a turn, a
                             // curve): while it is tilted the tilt stops that drive unless tilt::driveAllowed() says it
                             // is the drive away from its low end (shouldAbort below)
+float gTiltEscDriven = 0;   // (2026-12-09e28) how far the running straight drive has travelled (its own pose), for the
+                            // tilt escape's cap past the edge guard (tilt::escapeEdge); 0 between drives
+bool gTiltEscSaid = false;  // (2026-12-09e28) the escape's M line said once per drive
 bool gTiltBackOK = false;   // (2026-11-05d) a reverse drive is running: a tilt does not stop it (backing off the
                             // edge it hangs on is the way out; forward driving and turning stay stopped)
 bool gEdgeSoft = false;   // follow: an edge-guard trip ends only the current step (gStepStop = "edge"), not the
@@ -106,6 +109,21 @@ bool driveAllowed(bool rev) {
   if (lowEnd() < 0) return !rev;
   return rev;
 }
+// (2026-12-09e28; home 5 Dec 14:02-15:00: Center hung tail-low, pitch -12 deg, bottom range 16 cm: all 1,564 forward
+// escapes were refused in 0.0-0.6 s by its OWN edge guard, because a raised nose lifts the line sensors and the bottom
+// zone off the wood and reads as a drop ahead) May this drive pass the edge guard? Only a straight FORWARD drive, only
+// while it is tilted more than tilt_escape_min_deg with the TAIL low (lowEnd -1: the drop is behind it, not ahead), only
+// with tilt_escape_edge 1, and only for the first tilt_escape_cm of that drive's own travel (driven: what it has
+// travelled so far, from its own pose; a wheel that spins counts too, so the cap is never exceeded on the wheels' word).
+// Once it is level again the guard is back at once. The limit is NOT tilt_stop_deg: the Pi raises that stop for each
+// recovery step (to the tilt now + 2 deg), and the escape must still apply then. tilt_escape_edge 0: never (firmware
+// up to 2026-12-05e26d).
+bool escapeEdge(bool forward, float driven) {
+  if (P("tilt_escape_edge") <= 0 || !forward) return false;
+  if (last <= P("tilt_escape_min_deg")) return false;
+  if (lowEnd() >= 0) return false;
+  return driven < P("tilt_escape_cm");
+}
 // (2026-12-05e26d; home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, its accelerometer
 // 2.2 deg from straight down: a level taken once while it was tipped had poisoned every later run of that power-on) A
 // level is taken only when the accelerometer says the robot stands still (|a| within 0.85-1.15 g) within level_max_deg
@@ -175,6 +193,15 @@ bool shouldAbort() {
     // the step's report says "tilted"; every later forward step or turn is refused while the tilt lasts (follow.h)
     if (gEdgeSoft) gStepStop = String("tilted ") + String(tilt::last, 1) + " deg";
     else gAbortReason = String("tilted ") + String(tilt::last, 1) + " deg";
+  }
+  // (2026-12-09e28) tail low and driving straight forward: the edge guard is passed for tilt_escape_cm of this drive
+  // (tilt::escapeEdge; tilt::now() was read by tilt::over() just above). Said once per drive (M line)
+  else if (gTiltDrive > 0 && tilt::escapeEdge(true, gTiltEscDriven)) {
+    if (!gTiltEscSaid) {
+      gTiltEscSaid = true;
+      net::logf("M,%s: tilt escape: tail low (pitch %.1f roll %.1f), the edge guard passed for up to %.1f cm of this "
+                "forward drive", net::name, tilt::dPitch, tilt::dRoll, P("tilt_escape_cm"));
+    }
   }
   // open plywood edge (edge.h; safe_edge 0 = off): forward driving only, backing up is blind;
   // a hard stop in every experiment, follow steps and approaches included (gFrontLimitCm doesn't apply);

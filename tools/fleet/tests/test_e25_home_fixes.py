@@ -131,7 +131,8 @@ def test_firmware_tilt_and_look_rules_host_compiled():
     p = subprocess.run(["sh", os.path.join(REPO, "tools", "fwcheck", "check.sh")], capture_output=True, text=True)
     assert p.stdout.strip() == "", p.stdout[:600]
     ino = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read()
-    assert '#define FW_VERSION "%s"' % FC.E25_FW in ino
+    import re as _re      # (e28) any firmware from E25_FW on (it was pinned to e25 and failed since e26d)
+    assert _re.search(r'#define FW_VERSION "([^"]+)"', ino).group(1) >= FC.E25_FW
 
 
 # ------------------------------------------------------------------------------------ fix 1: every pose set is guarded

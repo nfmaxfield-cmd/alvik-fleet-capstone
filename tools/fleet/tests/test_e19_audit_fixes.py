@@ -688,8 +688,9 @@ def test_the_pool_is_absolute_so_a_relative_fit_is_saved_right(tmp_path):
     assert D.corr_commands(pooled, {"wheel_scale": 0.98}, owner="pool") == ["corr save wheel_scale 0.9996"]
 
 
-def test_the_end_of_run_measurement_goes_to_the_pool_not_to_the_robot():
+def test_the_end_of_run_measurement_goes_to_the_pool_not_to_the_robot(monkeypatch):
     import freeroam_core as FC
+    monkeypatch.setattr(FC, "STEADY_LEARN", False)     # (e28) the pool rule; the running estimate: test_e28
     sent = []
     c = FC.Controller(["A", "B"], BOARD, lambda n, s: sent.append((n, s)), lambda *a: None)
     for n in ("A", "B"):

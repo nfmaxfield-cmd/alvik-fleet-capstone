@@ -57,7 +57,7 @@ import fused_pose as FP     # noqa: E402  (e09 Phase B: one filter per robot, fe
 import camera_trust as CT   # noqa: E402  (e20: learned camera trust, heading from motion)
 import error_shape as ES    # noqa: E402  (e21: ONE error shape per robot)
 
-VERSION = "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
+VERSION = "freeroam-2026-12-09e28b"   # e28b: a hung robot's small tries ranked by its tilted rows or what tilted it when its mean tilt is still diluted by level rows (hung_low_end; carry_edge seed 1 drove forward over the edge); a curve piece's length measured on the robot's own pose between its own start and stop of the step (steady_follow, steady_piece_count, MIRLT_STEADY_PIECE); a lost or turned robot's motion signature compares distances, not vectors on a heading a hand may have turned (MIRLT_ID_SIG_TURNED). Before: "freeroam-2026-12-09e28"   # e28 (the home 4-hour run of 5 Dec; Nick 9 Dec 14:10 and 14:18): slip watch (slip_watch, seen_spot, reflex_bubble: MIRLT_SLIP_WATCH); the worse of belief and camera near an edge and the test move that settles it (alt_spot, edge_ok, settle_start: MIRLT_EDGE_WORSE, MIRLT_EDGE_SETTLE); rescue moves never end nearer a side (rescue_loss, rescue_walk, rescue_unwalk, corner_near: MIRLT_RESCUE_EDGE); a hung robot keeps making small tries ranked by its tilt (hung_small_try: MIRLT_HUNG_TRIES); the heading check beside a standing neighbour (MIRLT_HEADING_HAZARD); the steady odometry error learned online (steady_fix, steady_arc: MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE). Before: "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
 VERSION_E22C = "freeroam-2026-11-13e22c"   # e22c (Nick 13 Nov ~10:00, boxed into a corner): a robot with no move that gains room asks every robot in its way out to step aside, nearest first, held or not (ask_way_out, MIRLT_BOX_ASK, off by default: contacts in the 25 runs); a held robot makes room and takes the ladder. Before: "freeroam-2026-11-13e22b"   # e22b: the ladder's clock restarts only when its own pose really moved (MIRLT_RESCUE_STILL), not on moves planned and then refused. Before: "freeroam-2026-11-13e22"   # e22 (Nick 13 Nov 07:03): robots never wait for a person: a never-ending self-rescue ladder after a derived dwell (rescue_step: heading from a short out-and-back, a move that gains room for its shape, else one that keeps its room toward learned camera coverage, else a turn on the spot; questions, NEEDS A HAND and click requests become notes; MIRLT_SELF_RESCUE); a correction, re-seed, "seen again" or escape only from a sighting that is the robot's (id_check: shape exclusivity, motion signature, track continuity; MIRLT_ID_GUARD); the robots' own escape off (MIRLT_FW_ESCAPE); planning paced by its measured cost, the spatial cull, a resumable menu search, the shape fit once a tick (MIRLT_PLAN_BUDGET); a lost robot is no longer held "unsure"; a slip's re-seed not projected by wheel travel that never happened. Before: "freeroam-2026-11-12e21"   # e21 (Nick 12 Nov): ONE error shape per robot (error_shape.Shape: a cone along its own track plus a disc for the error seen and the events it reports; MIRLT_ERROR_SHAPE) read by the plans (reservations carry it: MIRLT_SHAPE_PLAN), the edge rule, the blind stop, corrections and Mission Control; Nick's four stages (run, veer, found, pause and search: MIRLT_STAGES); no creep without the edge rule (MIRLT_LOST_CREEP); the ratchet broken on the Pi (consistency escape, MIRLT_CONSISTENT_ESCAPE) with the heading from its next move; 'inward by both' with two headings (MIRLT_INWARD_TWO_HEADINGS); the firmware filter's settings derived (MIRLT_FW_FILTER_PARAMS). Before: "freeroam-2026-11-12e20"   # e20 (camera trust): every fix says its camera (on_fix cam=); the odometry record learns only from a camera trusted for position there, weighted by that trust (MIRLT_ODO_LEARN_TRUST); heading from motion on every camera (camera_trust.MotionHeading: a camera's straight-drive line with its measured noise across it) as evidence for the cameras, a heading source handed with the next fix, and a heading in doubt settled without a crawl when it is precise enough (MIRLT_MOTION_HEADING). Before: "freeroam-2026-11-12e19"   # e19 (the Fable audit, 12 Nov): 7/10 ONE owner of wheel_scale (MIRLT_WHEEL_OWNER=pool), curves live from this session's fleet estimate (MIRLT_CURVE_LIVE, curve_live). H4 a correction beyond the robot's stated doubt (stated_doubt: its record from calibration-run data, MIRLT_BLIND_BUBBLE=record for every loss) needs motion proof (MIRLT_MOTION_PROOF: named far proves itself by an out-and-back, proof_watch; an unconfirmed correction permits no reverse toward an edge and does not widen the gate until its own move confirms it); after a restart its pose is sent and a heading check asked (on_restart / boot_watch); camera_test_step while the camera is not trusted. H6 a hung robot is never given up on (MIRLT_HANG_RECOVERY): the opposite of what tilted it first (tilt_cause), forward tries with the tilt stop raised when its nose points inward (recover_forward), growing rounds one derived pause apart, the fail memory per round, the tilt keep-out at the nearest edge, no refused creeps while tilted. H5 the creep token stands only while its holder's creep is under way; a stuck robot (tilted, recovering, its last moves did not move: stuck()) never holds or takes it. Before: "freeroam-2026-11-12e18b"   # e18b (the replay of all 10 home runs): a standing robot named all along beyond its 6 cm fix gate is corrected from the camera (MIRLT_FAR_NAMED_CORRECT); a standing re-seed keeps its own heading unless the camera's is better (MIRLT_RESEED_HEADING_KEEP); curve scales logged, not saved, until Nick decides (MIRLT_CURVE_SCALE_SAVE); the trust record pooled for the fleet (odo_trust, MIRLT_TRUST_FLEET). e18 (Nick 12 Nov decisions): (1) the tracking layer's out-and-back identity drive, made only where no body can touch (outback); (3) a creep with its heading in doubt beside a robot the camera has waits for room or goes straight away when no heading can close the gap; beside one it does not have, half steps at the slowest speed away from where it was last believed to be (MIRLT_DOUBT_NEIGHBOUR); (4) a lost / stray / needs-a-hand robot goes first (reflex priority) to the nearest readable point nobody uses, and a standing robot in its way makes room (MIRLT_LOST_PRIORITY); (5) each robot's odometry trust (odo_trust: shadow dead reckoning against the camera, its own record) gives its lost bubble and allows blind legs (curves through unreadable ground, blind_excursion) only where the predicted error keeps every margin with a way back; checked against the error found when seen again (MIRLT_BLIND_ALLOW); (6) every calibration correction (curves, straight drives) saved at any end by the agreement rules (save_corrections, MIRLT_SAVE_CAL_AT_END). Every safety switch read through safety_group. Before: "freeroam-2026-11-12e17"   # e17 (home 11 Nov, the 08:26 and 08:58 runs): (1d) a camera position the tracking layer named by elimination or a wiggle is a CORRECTION: its pose set from the camera at once (fpose, never rejected by its filter), said "CORRECTED", never "moved in" / REJOINED, and a held robot rejoins on it (MIRLT_CAMERA_CORRECT=0: as e16); (1e) a re-seed is projected to now and never lands while the robot turns (the Pi's copy of its heading is ~0.3 s old: 13-15 deg median jump when it landed mid-turn, MIRLT_RESEED_TURN=0: as before); (2) no driving blind on late fixes: each robot's measured fix age and drift against the room its path has (MIRLT_LATE_FIX=0); after an off-plan heading re-set the next move waits for a short crawl the camera confirms (MIRLT_HEADING_CONFIRM=0); (6) each robot's drift per cm measured from its own corrections. Before: "freeroam-2026-11-11e16"
 VERSION_E16 = "freeroam-2026-11-11e16"   # e16 (home free roam 11 Nov 08:45-08:48, commit 4732a48: Right stopped at an edge and stood; then "REJOINED ... moved in" 1 s after NEEDS A HAND with nobody there, and Center pushed it off): (7) an edge stop reverses along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target), checked against the others' reservations, then re-plans; it holds and asks only when the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: as before); (8a) "moved in" needs evidence: a lift or a sustained camera move past its own measured noise, or its own drive out (MIRLT_REJOIN_EVIDENCE=0: as before); (8b) a robot held or stuck at an edge, or rejoined and not yet driven away, is a fixed obstacle with its uncertainty (own pose against the camera) in every plan and the reflex (MIRLT_PINNED_OBSTACLE=0); (8c) contact: a standing robot the camera sees move past its noise, or whose accelerometer jolts, stops the robots near it; a driving robot whose camera progress falls far below its wheels' stops and backs off; contact.csv (MIRLT_CONTACT_WATCH=0); (8d) a question nobody answers (ASK_WAIT_S) makes the run decide by itself, as an unattended run does (MIRLT_ASK_UNATTENDED=1: keeps asking); (9b) a standing robot's doubt no longer grows with its fix's age (home: "cannot tell whether it is clear of the edge" 22 cm in; MIRLT_STAND_UNC=0). Before: "freeroam-2026-11-10e13b"   # e13b (10 Nov, Nick 13:34): a standing robot (its own odometry shows no motion since its last fix) keeps that fix: never lost while it stands, sparse reads confirm it (MIRLT_STAND_TRUST=0: before); the lost threshold grows only for a camera slower than about 2.5 pictures a second (1.5 x the longest recent gap). e13 (10 Nov): never give up blind (BLIND_RULE edge: a lost robot drives on while its bubble + body + stop cannot reach an edge; BUBBLE_CAP behind MIRLT_BLIND_RULE=cap); stray return (a robot outside the readable area comes back along ground it drove); never give up (a robot held at an edge waits, says it needs a hand and rejoins: EDGE_PARK off); risk-based no-pictures limit per robot
 VERSION_E12 = "freeroam-2026-11-10a"   # 11-10a (e12): the curve-fit maths moved into module functions (fit_arc_points, arc_summary, arc_agree) so the calibration's curve phase uses the very same (free roam's own fitting and saving unchanged); a robot held at an edge for EDGE_PARK_S is parked and said loudly, the others roam on (MIRLT_EDGE_PARK=0: before)
@@ -439,6 +439,35 @@ PARKED_FRONT_REACH = max(0.0, FRONT_STOP_CM + BODY / 2.0 - HALF)   # (e26d) DERI
                          # sensor within its stop of the parked body
 PARKED_SAME_CM = 3.0     # (e26d) two sightings of a parked robot this close agree: brickwatch.STILL_CM (the camera's ~1 cm
                          # noise on a centre plus settling), not chosen anew
+# (e28, the home 4-hour run of 5 Dec; Nick 9 Dec 14:10) the e28 switches (tools/fleet/safety_group.py)
+SLIP_WATCH = SG.value("MIRLT_SLIP_WATCH") == "camera"      # wheels turning while the camera sees it stand: a slip
+EDGE_WORSE = SG.value("MIRLT_EDGE_WORSE") == "worse"      # near an edge: plan with the worse of belief and camera
+EDGE_SETTLE = SG.flag("MIRLT_EDGE_SETTLE")                 # ... settled by a tiny test move
+RESCUE_EDGE = SG.value("MIRLT_RESCUE_EDGE") == "inward"   # rescue moves never end nearer a side within the margin
+HUNG_TRIES = SG.value("MIRLT_HUNG_TRIES") == "always"     # a hung robot keeps making small tries
+MOTION_SIGN_OWN = SG.value("MIRLT_MOTION_SIGN") == "own"   # (e28 b) forward / back of a camera line by its own track
+ID_SIG_TURNED = SG.value("MIRLT_ID_SIG_TURNED") == "length"   # (e28 b) a lost robot's motion signature by distance
+TILT_HEADING = SG.flag("MIRLT_TILT_HEADING")   # (e28 b) a hang's low end against the nearest edge checks its heading
+TILT_HEADING_DEG = 30.0     # CHOSEN: how far its own heading may be from the one its hang implies before it is doubted.
+                            # A false doubt costs little (the tilt decides its tries until the camera confirms the
+                            # heading); a missed one drove carry_edge seed 2 (45 deg off) along the edge. DOE: yes (bench
+                            # hangs over each side and corner: the low end's angle against the edge's normal)
+TILT_ESCAPE_EDGE = SG.flag("MIRLT_TILT_ESCAPE_EDGE")       # firmware e28: the escape past its own front edge guard
+HEADING_HAZARD = SG.flag("MIRLT_HEADING_HAZARD")           # the heading check runs through hazard stops and creeps
+E28_FW = "2026-12-09e28"   # firmware with the tilt escape past the front edge guard
+STEADY_LEARN = SG.value("MIRLT_STEADY_LEARN") == "learn"   # (e28, A/B) the steady odometry error learned online
+STEADY_SAVE_RUNNING = SG.value("MIRLT_STEADY_SAVE") == "running"   # (e28, A) the running estimate replaces ARC_FIT_CI
+STEADY_PIECE_FOLLOW = SG.value("MIRLT_STEADY_PIECE") == "follow"   # (e28 b) a piece counted between its own start and stop
+STEADY_WAYPOINT_CM = 10.0   # (e28, B) a camera waypoint every 10 cm of wheel travel along a learning chain (the turn
+                            # between waypoints measures the gyro scale). CHOSEN; DOE: no (which fixes are used, not a
+                            # robot behaviour)
+BODY_HALF_LEN = BODY / 2.0  # (e28) the 9.5 cm body's half length: the most a tail can hang over while its axle is on the board
+BUMPER_LIP_CM = 1.0      # (e28) CHOSEN: the bumper's lip past the body's square (not measured). DOE: yes, the bench tilt
+                         # test (tail over 1 / 2 / 4 cm at the home step) sets tilt_escape_cm as a whole
+RESCUE_LOSS_CM = 0.3     # (e28, 3) an out leg "along the side" may end this much nearer it (e25's own tolerance in
+                         # rescue_nudge, reused; well under the camera's noise). DOE: no
+SLIP_MIN_N = 3           # (e28) a slip needs this many sightings in a row at its last fix while its wheels turn: the
+                         # tracking layer's steadiness count (STEADY), reused; DOE: no
 OLD_FW_MODE = SG.value("MIRLT_OLD_FW")    # (e26 audit) e25b: a robot older than E25_FW puts e26's planning back to e25b's
 E26_PLAN_SWITCHES = ("HORIZON", "SPEED_RULE", "HELD_FIRST", "BLIND_PATH", "DRIFT_RECORD", "CREEP_RESERVED")
 
@@ -690,6 +719,43 @@ class Traj:
 
 
 def curve_traj(t0, segs, side, m0=PLAN_M0, bubble_grow=0.0, slack0=SLACK0_S, tail=True):
+    """(e28, item 6) curve_traj_rows' reservation, the samples built as whole arrays (the same numbers: test_e28 checks
+    them against curve_traj_rows; the row-by-row loop was the planner's largest own cost in the profile with two robots
+    roaming, tools/fleet/e28_planner_profile.py)."""
+    blocks = []
+    t, s_tot = t0, 0.0
+    end = None
+    for (x, y, h, k, L, v) in segs:
+        v = max(0.5, v)
+        td = L / v
+        n = max(1, int(math.ceil(max(td / SAMPLE_S, L / CURVE_SAMPLE_CM))))
+        jj = np.arange(n)
+        ss = (jj + 0.5) * L / n
+        xs, ys, _ = arc_at(x, y, h, k, ss)
+        a = t + jj * td / n
+        b = t + (jj + 1) * td / n
+        st = s_tot + ss
+        m = m0 + np.minimum(PLAN_M_MAX, PLAN_M_PER_CM * st) + bubble_grow * st
+        blocks.append(np.column_stack([a, b, np.broadcast_to(xs, a.shape), np.broadcast_to(ys, a.shape), m,
+                                       slack0 + SLACK_FRAC * (b - t0)]))
+        t += td
+        s_tot += L
+        ex, ey, eh = arc_at(x, y, h, k, L)
+        end = (float(ex), float(ey), float(eh))
+    m = m0 + min(PLAN_M_MAX, PLAN_M_PER_CM * s_tot) + bubble_grow * s_tot
+    if tail and end is not None:
+        c = loop_centre(end[0], end[1], end[2], side)
+        blocks.append(np.array([[t, INF, c[0], c[1], m + LOOP_R, slack0 + SLACK_FRAC * (t - t0)]]))
+    elif end is not None:
+        blocks.append(np.array([[t, INF, end[0], end[1], m, slack0 + SLACK_FRAC * (t - t0)]]))
+    tr = Traj(np.vstack(blocks) if blocks else [])
+    tr.t_end, tr.end, tr.h_end, tr.side = t, (end[0], end[1]), end[2], side
+    tr.loop_c = loop_centre(end[0], end[1], end[2], side) if tail else None
+    tr.v = segs[-1][5] if segs else None
+    return tr
+
+
+def curve_traj_rows(t0, segs, side, m0=PLAN_M0, bubble_grow=0.0, slack0=SLACK0_S, tail=True):
     """(11-05d) A curve robot's reservation: segs = [(x, y, h, k, L, v)] driven one after the other from t0 (each at
     its own speed: the firmware's ramps between them are under the slack), sampled every SAMPLE_S or CURVE_SAMPLE_CM;
     then (tail) the loop-away disc at the last piece's end, looping to `side`, reserved for ever (its margin covers the
@@ -1141,6 +1207,7 @@ class Controller:
     def on_kidnap(self, r):
         """(e26) Moved by a hand (a jump while its wheels stood): its name is evidence again (reset in the authority),
         its heading unknown (a hand turns what it carries), the lift search's board-wide look when that switch is on."""
+        r.kidnap_t = self.t                               # (e28, B) no steady learning across a hand move
         self.counts["kidnaps"] = self.counts.get("kidnaps", 0) + 1
         r.head_unknown = self.t
         r.lifted_t = self.t
@@ -1416,6 +1483,8 @@ class Controller:
         del ages[:-100]
         if r.__dict__.get("proof") is not None:
             self.proof_watch(r, t, x, y)                      # (e19, H4) its out-and-back proof, watched
+        if SLIP_WATCH and self.slip_watch(r, t, x, y, th, arr):
+            return None                                       # (e28, 1) a slip: anchored at the camera's spot
         if how and CAMERA_CORRECT and str(how).startswith(("elimination", "wiggle")):
             if MOTION_PROOF and str(how).startswith("elimination") and not self.within_doubt(r, t, x, y, sigma):
                 # (e19, H4) the layer should have asked for motion proof first (its proof_limit_fn); refused here too
@@ -1498,6 +1567,8 @@ class Controller:
                 self.pose_agree(r, (oa[0], oa[1]), (x, y), th)      # the rule before e08 (kept behind the switch)
             else:
                 self.pose_fuse(r, (oa[0], oa[1]), (x, y), th, t_pic=t, src_=src)
+        if STEADY_LEARN:
+            self.steady_fix(r, t, x, y, sigma)                   # (e28, B) a clean camera chain teaches the steady error
         r.cam_hist.append((t, x, y))
         if len(r.cam_hist) > 80:
             del r.cam_hist[:20]
@@ -1559,6 +1630,8 @@ class Controller:
         if r.move is not None and r.move.get("curve") and cur and any(q["drive_id"] == cur for q in r.queue):
             # (11-05d) the robot runs a queued piece (its own reports of the last one's end and this one's start lost)
             self.on_step(name, cur, "started")
+        if STEADY_LEARN and STEADY_PIECE_FOLLOW:
+            self.steady_follow(r, t, cur, (x, y, th))              # (e28 b) the robot's own start and stop of each step
         if t - getattr(r, "fpose_t", -1e9) < 0.15:
             return          # (11-05c) a record sent before our fpose reached it: the old frame
         prev = r.own
@@ -1601,6 +1674,10 @@ class Controller:
                 r.fp.own_turn(t, th)               # (e09) the robot's own heading's turn, as a reading
         r.pc = None
         r.own_hist.append((t, x, y, th))
+        if r.__dict__.get("sl_closed"):
+            cl, r.sl_closed = r.sl_closed, []
+            for q_ in cl:
+                self.steady_piece_count(r, *q_)              # (e28 b) its own poses at both ends are in now
         import observe as OB
         if not (r.move is not None and r.move.get("track_back")):        # (e16) not its own reverse over it
             r.__dict__.setdefault("trail", OB.Trail()).add(x, y, th)  # (11-05h, 4'a) its breadcrumb trail
@@ -1677,6 +1754,8 @@ class Controller:
         arr = r.cam_arr if r.cam_arr is not None else r.cam[0]
         if STAND_TRUST and self.standing(r):
             return True                      # (e13, Nick 13:34) it has not moved since that fix: the fix still holds
+        if SLIP_WATCH and r.lost is None and self.slipping(r):
+            return True                      # (e28, 1) slipping in place: the camera's spot still holds
         la = self.lost_after(r)              # (e13) longer only when this robot's own fixes come slower than that
         return self.t - arr < la and self.t - r.cam[0] < la + self.cam_delay_hi
 
@@ -1766,8 +1845,411 @@ class Controller:
         r.sm = dict(t=self.t, out=out, own=own, base=base, left=math.dist(p, out))
         return out
 
+    # -- (e28, A / B; Nick 9 Dec 14:18) the steady odometry error, learned online ---------------------------------------
+    def steady_of(self, r):
+        """The robot's learner (steady_learn.Learner), made on first use; the host hands in the stored ones at the start
+        (self.steady)."""
+        import steady_learn as SLm
+        st = self.__dict__.setdefault("steady", {})
+        if r.name not in st:
+            st[r.name] = SLm.Learner(r.name, self.__dict__.get("steady_surface", ""))
+        return st[r.name]
+
+    def steady_raw(self, r, t, v_cms, w_dps, gz_dps):
+        """Its RAW rows' pure odometry: counted distance (the wheel speed x the time) and the raw gyro's yaw, kept for the
+        chains (the last two minutes)."""
+        pt = r.__dict__.get("sl_prev_t")
+        r.sl_prev_t = t
+        if pt is None or not (0.0 < t - pt < 0.5) or v_cms is None or gz_dps is None:
+            return
+        try:
+            buf = r.__dict__.setdefault("sl_buf", [])
+            buf.append((float(t), float(v_cms) * (t - pt), float(gz_dps) * (t - pt), float(w_dps or 0.0) * (t - pt)))
+            if len(buf) > 4000:
+                del buf[:1000]
+        except (TypeError, ValueError):
+            pass
+
+    def steady_gate(self, r):
+        """(e28, B) Why a camera chain may NOT teach the steady error now (None: it may): a slip, a hang or tilt, a hand
+        move or lift, a lost robot or one whose identity is in doubt, a pose its camera disagrees with near an edge."""
+        if self.slipping(r) or self.slip_sign(r) is not None:
+            return "slip or tilt"
+        if getattr(r, "tilted", False) or r.__dict__.get("recover") is not None:
+            return "hung"
+        if self.t - r.__dict__.get("lifted_t", -1e9) < 5.0 or self.t - r.__dict__.get("kidnap_t", -1e9) < 5.0:
+            return "lifted or moved by a hand"
+        if r.lost is not None or r.__dict__.get("id_unproven") is not None or r.__dict__.get("proof") is not None:
+            return "identity in doubt"
+        amb = r.__dict__.get("amb")
+        if amb is not None and self.t - amb[0] < 5.0:
+            return "identity in doubt"
+        if r.mode in ("start", "out", "gone") or r.silent:
+            return "not running"
+        return None
+
+    def steady_fix(self, r, t, x, y, sigma=None):
+        """(e28, B) Every accepted camera fix: a waypoint of the robot's learning chain (one every STEADY_WAYPOINT_CM of
+        its wheels' travel); a chain of LEG_MIN_CM-LEG_MAX_CM with its pure odometry between teaches the learner. Any gate
+        (steady_gate) or a gap of more than 10 s ends the chain without using it."""
+        import steady_learn as SLm
+        why = self.steady_gate(r)
+        ch = r.__dict__.get("sl_chain")
+        if why is not None:
+            if ch is not None:
+                self.counts["steady_gated"] = self.counts.get("steady_gated", 0) + 1
+            r.sl_chain = None
+            return
+        buf = r.__dict__.get("sl_buf") or []
+        if ch is None or t - ch["fixes"][-1][0] > 10.0 or t <= ch["fixes"][-1][0]:
+            oa = self.own_at(r, t)
+            r.sl_chain = dict(fixes=[(t, x, y)], h0=oa[2] if oa else (r.own[3] if r.own else 0.0))
+            return
+        seg = [q for q in buf if ch["fixes"][0][0] < q[0] <= t]
+        path = sum(abs(q[1]) for q in seg)
+        since = sum(abs(q[1]) for q in seg if q[0] > ch["fixes"][-1][0])
+        if since >= STEADY_WAYPOINT_CM:
+            ch["fixes"].append((t, x, y))
+        if path >= SLm.LEG_MAX_CM or (path >= SLm.LEG_MIN_CM and since < 0.5 * STEADY_WAYPOINT_CM and
+                                      len(ch["fixes"]) >= 3 and ch.get("still_n", 0) >= 2):
+            self.steady_chain_end(r, ch)
+            oa = self.own_at(r, t)
+            r.sl_chain = dict(fixes=[(t, x, y)], h0=oa[2] if oa else (r.own[3] if r.own else 0.0))
+            return
+        ch["still_n"] = ch.get("still_n", 0) + 1 if since < 0.5 else 0
+
+    def steady_chain_end(self, r, ch):
+        L = self.steady_of(r)
+        fx = ch["fixes"]
+        buf = r.__dict__.get("sl_buf") or []
+        seg = [(q[0], q[1], q[2]) for q in buf if fx[0][0] - 1.0 < q[0] <= fx[-1][0] + 1.0]   # a second either side:
+        # the camera's own lag is learned with the rest (steady_learn: "lag")
+        if len(fx) < 2 or len(seg) < 3:
+            return
+        sg = self.trust[r.name].cam_sd or 1.0
+        d2 = L.chain(self.t, seg, fx, ch["h0"], sg)
+        # the wheels' own turn against the gyro's (track width and asymmetry)
+        wt = sum(q[3] for q in buf if fx[0][0] < q[0] <= fx[-1][0])
+        g, d = L.A.val("gyro_scale"), L.A.val("gyro_drift_dps")
+        inner = [q for q in seg if fx[0][0] < q[0] <= fx[-1][0]]
+        mt = sum((inner[i][0] - inner[i - 1][0]) for i in range(1, len(inner)) if abs(inner[i][1]) > 1e-6)
+        true_turn = math.radians(g * sum(q[2] for q in inner) - d * mt)
+        L.track(self.t, math.radians(wt) * HALF_TRACK * 2.0, true_turn, sum(q[1] for q in inner))
+        self.counts["steady_chains"] = self.counts.get("steady_chains", 0) + 1
+        if d2 is None:
+            self.counts["steady_refused"] = self.counts.get("steady_refused", 0) + 1
+        self.steady_flush(L)
+
+    def steady_follow(self, r, t, cur, pose=None):
+        """(e28 b) Each step's span by the robot's OWN FOLLOW rows (10 a second, each with the step running then): it
+        starts half way between the last row without it and the first with it, and ends half way between the last row
+        with it and the first row after. A piece that finished waits here (sl_pend) until its span is closed."""
+        fs = r.__dict__.setdefault("sl_fspan", {})
+        prev = r.__dict__.get("sl_flast")
+        cur = int(cur or 0)
+
+        def mid(p0, p1):
+            # half way between two rows' own poses (by pose, not by arrival time: the link's jitter of 0.2 s cut pieces)
+            if p0 is None or p1 is None:
+                return p1 or p0
+            return ((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, wrap180(p0[2] + wrap180(p1[2] - p0[2]) / 2.0))
+        near = prev is not None and t - prev[0] < 0.5
+        if cur and (prev is None or prev[1] != cur) and cur not in fs:
+            fs[cur] = [(t + prev[0]) / 2.0 if near else t, t, None, mid(prev[2], pose) if near else pose, None]
+        if cur and cur in fs and fs[cur][2] is None:
+            fs[cur][1] = t
+        if prev is not None and prev[1] and prev[1] != cur and prev[1] in fs and fs[prev[1]][2] is None:
+            sp = fs[prev[1]]
+            sp[2] = (prev[0] + t) / 2.0 if near else prev[0]
+            sp[4] = mid(prev[2], pose) if near else prev[2]
+            pend = r.__dict__.setdefault("sl_pend", {}).pop(prev[1], None)
+            if pend is not None:
+                r.__dict__.setdefault("sl_closed", []).append((pend, sp[0], sp[2], sp[3], sp[4]))
+        r.sl_flast = (t, cur, pose)
+        if len(fs) > 60:
+            for k in sorted(fs)[:-40]:
+                del fs[k]
+
+    @staticmethod
+    def steady_counted(buf, a, b):
+        """(e28 b) Wheel distance counted from a to b: each RAW row's count covers the time since the row before; a row
+        that straddles a or b counts in proportion."""
+        tot, pt = 0.0, None
+        for q in buf:
+            t_ = q[0]
+            if pt is not None and t_ > a and pt < b and t_ > pt:
+                lo, hi = max(pt, a), min(t_, b)
+                tot += q[1] * max(0.0, hi - lo) / (t_ - pt)
+            pt = t_
+        return tot
+
+    def steady_piece_count(self, r, pend, a, b, p0=None, p1=None):
+        """(e28 b) The piece's length by the robot's OWN pose (what its firmware drives to: the arc from its own poses
+        at its start and stop, the chord over sinc of half its turn), x the learned wheel scale over the one in force on
+        the robot (its own pose's distance is the counted one x that), against the length asked. Its own pose takes
+        the camera's corrections, so this is what arc_d_scale scales; the wheels' count instead would carry every
+        correction along the piece (a robot whose wheels under-read is pushed on by the camera and stops early)."""
+        o0 = p0 if p0 is not None else self.own_at(r, a)
+        o1 = p1 if p1 is not None else self.own_at(r, b)
+        if o0 is None or o1 is None:
+            return
+        ch = math.hypot(o1[0] - o0[0], o1[1] - o0[1])
+        dth = math.radians(abs(wrap180(o1[2] - o0[2])))
+        if dth > math.radians(300.0):
+            return
+        arc = ch * (0.5 * dth / math.sin(0.5 * dth)) if dth > 1e-3 else ch
+        cur = self.params.get(r.name) or {}
+        ws_fw = float(cur.get("wheel_scale", 1.0) or 1.0)
+        self.steady_piece_ratio(r, pend["L"], arc / ws_fw)
+
+    def steady_piece(self, r, mv):
+        """(e28, A) A finished curve piece (not bent by the reflex): how far its wheels counted over it, x the learned
+        wheel scale, against the length asked: its length ratio, for arc_d_scale. A piece whose robot slipped, hung or
+        was moved is skipped (steady_gate). (e28 b, MIRLT_STEADY_PIECE=follow) counted between the robot's own start and
+        stop of the piece (steady_follow); pi: between the Pi's 'started' report and now."""
+        if "bend" in str(mv.get("kind", "")) or self.steady_gate(r) is not None or not mv.get("L"):
+            return
+        if STEADY_PIECE_FOLLOW:
+            sid = mv.get("drive_id")
+            if not sid or "offplan" in str(mv.get("kind", "")):
+                return          # (e28 b) a piece re-aimed on the robot (farc) ran another length than asked
+            sp = (r.__dict__.get("sl_fspan") or {}).get(int(sid))
+            if sp is not None and sp[2] is not None:
+                self.steady_piece_count(r, dict(L=float(mv["L"])), sp[0], sp[2], sp[3], sp[4])
+            else:
+                pend = r.__dict__.setdefault("sl_pend", {})
+                pend[int(sid)] = dict(L=float(mv["L"]), t=self.t)
+                for k in [k for k, v in pend.items() if self.t - v["t"] > 5.0]:
+                    del pend[k]
+            return
+        t0 = mv.get("t_drive") or mv.get("t0")
+        buf = r.__dict__.get("sl_buf") or []
+        cnt = sum(q[1] for q in buf if t0 < q[0] <= self.t)
+        self.steady_piece_ratio(r, float(mv["L"]), cnt)
+
+    def steady_piece_ratio(self, r, L_asked, cnt):
+        if cnt <= 0.3 * L_asked:
+            return
+        mv = dict(L=L_asked)
+        L = self.steady_of(r)
+        dr = L.A.val("wheel_scale") * cnt / float(mv["L"])
+        pf = r.__dict__.setdefault("piece_ratios", [])
+        pf.append(dr)
+        del pf[:-60]
+        sd = 0.05 if len(pf) < 5 else max(0.005, float(np.median(np.abs(np.array(pf) - np.median(pf)))) * 1.4826)
+        L.arc_piece(self.t, None, dr, 1.0, self.steady_arc_in_force(r)[1], sd)
+        self.steady_flush(L)
+
+    def steady_arc_in_force(self, r):
+        """(e28 b) The curve scales the robot drives with NOW: this session's live ones (curve_live's 'set'), else what
+        it said it uses (arc_scales), else the parameter table, else 1. (e28 read only the table: the live sets moved the
+        pieces' lengths under the learner, arc_d drifted 2-9 % over 30 min)"""
+        if STEADY_PIECE_FOLLOW:
+            v = r.__dict__.get("arc_live") or r.__dict__.get("arc_scales")
+            if v:
+                return float(v[0] or 1.0), float(v[1] or 1.0)
+        cur = self.params.get(r.name) or {}
+        return float(cur.get("arc_k_scale", 1.0) or 1.0), float(cur.get("arc_d_scale", 1.0) or 1.0)
+
+    def steady_arc(self, r, kr, dr):
+        L = self.steady_of(r)
+        cur = self.params.get(r.name) or {}
+        fits = r.__dict__.get("arc_fits") or []
+        sd = 0.05
+        if len(fits) >= 5:
+            a = np.array(fits[-50:])
+            sd = max(0.01, float(np.median(np.abs(a - np.median(a, axis=0)))) * 1.4826)
+        ks_, ds_ = self.steady_arc_in_force(r)
+        L.arc_piece(self.t, kr, dr, ks_, ds_, sd)
+        self.steady_flush(L)
+
+    def steady_flush(self, L):
+        for row in L.log_rows:
+            self.log("calib_learn", row)
+        L.log_rows = []
+
+    def steady_extra(self, r, drive_cm, turn_deg):
+        """(e28, A) What the steady error can still add over a blind stretch (the error model): the values in force on the
+        robot against the estimate, plus twice its sd (steady_learn.Learner.extra_cm). 0 without a learner."""
+        st = self.__dict__.get("steady") or {}
+        L = st.get(r.name)
+        if L is None or L.A.n == 0:
+            return 0.0
+        return L.extra_cm(drive_cm, turn_deg, self.params.get(r.name))
+
+    def slipping(self, r):
+        """(e28, 1) r is slipping now: its wheels turn while the camera sees it stand at its last fix (slip_watch), seen
+        within the robot's own lost-after time."""
+        sl = r.__dict__.get("slip")
+        if not SLIP_WATCH or sl is None:
+            return False
+        if self.t - sl["t"] <= self.lost_after(r) + self.fix_delay(r):
+            return True
+        # (e28) between pictures the slip lasts while its own sign of it lasts (still tilted, or a move that did not
+        # move): a stuck body does not leave its spot because a picture is late; a sighting elsewhere ends it
+        return self.slip_sign(r) is not None
+
+    def slip_sign(self, r):
+        """(e28, 1) Its own sign that wheels may turn without moving it: tilted now (its RAW roll / pitch over the standing
+        limit), or a move of the last few seconds that did not move (slip_windows: the move-outcome check). None: no sign
+        (a sighting standing still while the wheels say it drove is then an identity question, as before)."""
+        if self.low_end(r) is not None:
+            return "tilted"
+        tw = r.__dict__.get("twatch")
+        if tw is not None and tw.level is not None and tw.last is not None and \
+                tw.last > SR.tilt_limits()["stand_tilt_deg"]:
+            return "tilted"
+        for a, b in self.__dict__.get("slip_windows", {}).get(r.name, []):
+            if a <= self.t <= b + self.still_pause(r):
+                return "a move that did not move"
+        return None
+
+    def slip_watch(self, r, t, x, y, th, arr):
+        """(e28, 1; 5 Dec 15:00-15:37: Center hung, its wheels turned 137 cm while the camera saw it move under 8 cm; the
+        sighting was refused as 'did not move as its wheels did', its belief walked to (145, 155), off the board, and
+        its 97 cm bubble froze Left and Right) A sighting standing at r's last accepted fix (within the camera's noise)
+        while r's own pose says its wheels drove since (at least ID_MOVE_CM, the camera's own "it moved"), for SLIP_MIN_N
+        sightings in a row, with a slip sign of its own (slip_sign) and no other robot within two bodies of the spot: a
+        SLIP. Its pose is set to the camera's spot as it is (not projected by the wheel travel that never happened), a
+        lost robot is found there, and its belief stays there while it slips (pos_raw). Returns True when the fix was
+        taken this way (on_fix then stops)."""
+        if r.cam is None or r.own is None or r.mode in ("gone", "out", "start"):
+            return False
+        sg = self.trust[r.name].cam_sd or 1.0
+        noise = 2.45 * sg * math.sqrt(2.0) + 1.0
+        sl = r.__dict__.get("slip")
+        active = sl is not None and self.slipping(r)
+        if active:
+            anchor = sl["at"]
+            if math.hypot(x - anchor[0], y - anchor[1]) > noise:
+                # one sighting elsewhere (a misnamed one, a camera glitch) does not end it while its own sign of a slip
+                # lasts: SLIP_MIN_N in a row do (the robot really drove off)
+                for o in self.R.values():
+                    q_ = self.pos(o) if o is not r else None
+                    if q_ is not None and math.hypot(q_[0] - x, q_[1] - y) < 2 * HALF + noise:
+                        # another robot's own spot (the layer gave its sighting this name): not r driving off
+                        self.counts["slip_away_other"] = self.counts.get("slip_away_other", 0) + 1
+                        return True
+                sl["away_n"] = sl.get("away_n", 0) + 1
+                if sl["away_n"] < SLIP_MIN_N and self.slip_sign(r) is not None:
+                    self.counts["slip_away_ignored"] = self.counts.get("slip_away_ignored", 0) + 1
+                    return True
+                self.slip_end(r, "the camera sees it move away from where it slipped")
+                return False
+            sl["away_n"] = 0
+        else:
+            if sl is not None:
+                self.slip_end(r, "no sighting kept it there")
+            # the run of its named sightings (the layer's, refused ones too) that stood within the camera's noise of
+            # this one, back to the first that did not
+            h = list(r.__dict__.get("idh") or [])
+            if not h or abs(h[-1][0] - t) > 1e-6:
+                h.append((t, x, y, None, None))
+            k = len(h) - 1
+            while k > 0 and math.hypot(h[k - 1][1] - x, h[k - 1][2] - y) <= noise:
+                k -= 1
+            still = h[k:]
+            if len(still) < SLIP_MIN_N:
+                return False
+            wheels = self.own_path(r, still[0][0], t)
+            if wheels < max(ID_MOVE_CM, noise):
+                return False
+            sign = self.slip_sign(r)
+            if sign != "tilted":
+                # (e28, found by carry_edge: a creep judged "did not move" on a late picture started a false slip and its
+                # pose was set back 15 cm) a slip STARTS only on its tilt; a move that did not move keeps one going
+                return False
+            anchor = (sum(e[1] for e in still) / len(still), sum(e[2] for e in still) / len(still))
+            for o in self.R.values():
+                if o is r or o.mode in ("gone",):
+                    continue
+                q = self.pos(o)
+                if q is not None and math.hypot(q[0] - anchor[0], q[1] - anchor[1]) < 2 * HALF + noise:
+                    return False                      # another robot by the spot: who stands there is not settled
+            r.slip = sl = dict(t0=self.t, t=self.t, at=anchor, wheels=wheels, sign=sign, n=0)
+            self.counts["slips_seen"] = self.counts.get("slips_seen", 0) + 1
+            self.event(r, "slip", "its wheels drove %.0f cm while the camera saw it stand at %.1f, %.1f (%s): a slip; "
+                       "that travel does not move it, its pose is set to the camera's spot%s" % (
+                           wheels, anchor[0], anchor[1], sign, " and it is found there" if r.lost is not None else ""))
+            ws_ = self.__dict__.setdefault("slip_windows", {}).setdefault(r.name, [])
+            ws_.append((self.t - 1.0, self.t + 1.0))
+            del ws_[:-20]
+        sl["t"] = self.t
+        sl["n"] += 1
+        oa = (r.own[1], r.own[2])
+        if math.hypot(oa[0] - x, oa[1] - y) > 0.5 * noise and r.move is None:
+            # (only while it stands: an fpose under a running step moves the step's own line, and a hung robot's
+            # recovery drive then runs from the wrong start; the Pi's belief is anchored either way, pos_raw)
+            if self.out(r, "fpose %.2f %.2f %.2f %.2f %.2f" % (x, y, r.own[3], max(1.0, sg), 3.0)) or \
+                    not POSE_REFUSAL_HONOURED:
+                dx, dy = x - r.own[1], y - r.own[2]
+                r.own_hist = [(a, b + dx, c + dy, d) for a, b, c, d in r.own_hist]
+                r.own = (r.own[0], x, y, r.own[3]) + tuple(r.own[4:])
+                r.fpose_t = self.t
+                if SHAPE:
+                    r.shape.anchor(self.t, x, y, r.own[3], 2.45 * sg, "slip")
+                self.counts["slip_anchors"] = self.counts.get("slip_anchors", 0) + 1
+        if r.lost is not None:
+            L = r.lost
+            self.log("lost", dict(robot=r.name, t0=round(L["t0"], 2), t1=round(arr, 2), dur_s=round(arr - L["t0"], 2),
+                                  blind_cm=round(L["drive"], 1), blind_deg=round(L["turn"], 1),
+                                  bubble_cm=round(r.bubble, 2), jump_cm=round(math.hypot(x - oa[0], y - oa[1]), 2),
+                                  within=int(math.hypot(x - oa[0], y - oa[1]) <= r.bubble), x=round(x, 1), y=round(y, 1),
+                                  fix_age_s=round(arr - t, 2)))
+            self.event(r, "seen again", "slipping in place at %.1f, %.1f: the camera has had it standing there while its "
+                       "wheels turned (bubble %.1f cm -> the camera's own)" % (x, y, r.bubble))
+            r.lost, r.bubble = None, 0.0
+            r.excursion = None
+            self.counts["slip_found"] = self.counts.get("slip_found", 0) + 1
+            if r.stopped_hard and (r.adj is None or r.adj["kind"] != "stop"):
+                self.close_break(r)
+        r.jump_n = 0
+        r.pc = None
+        r.cam = (t, x, y, th)
+        r.cam_arr = arr
+        r.cam_off = (0.0, 0.0)
+        return True
+
+    def seen_spot(self, r):
+        """(e28, 1 and 2) Where the camera has been seeing r while r's own belief is elsewhere (lost, or its sighting
+        refused): the mean of its last SLIP_MIN_N named sightings, all within the camera's noise of each other and taken
+        within its lost-after time, with no other robot within two bodies of them. None when there is no such spot."""
+        h = r.__dict__.get("idh") or []
+        if len(h) < SLIP_MIN_N:
+            return None
+        q = h[-SLIP_MIN_N:]
+        la = self.lost_after(r) + self.fix_delay(r)
+        if self.t - q[-1][0] > la + 1.0:
+            return None
+        mx, my = sum(e[1] for e in q) / len(q), sum(e[2] for e in q) / len(q)
+        sg = self.trust[r.name].cam_sd or 1.0
+        noise = 2.45 * sg * math.sqrt(2.0) + 1.0
+        if any(math.hypot(e[1] - mx, e[2] - my) > noise for e in q):
+            return None
+        for o in self.R.values():
+            if o is r or o.mode in ("gone",):
+                continue
+            p_ = self.pos(o) if o.lost is None else ((o.cam[1], o.cam[2]) if o.cam is not None else None)
+            if p_ is not None and math.hypot(p_[0] - mx, p_[1] - my) < 2 * HALF + noise:
+                return None
+        return (mx, my)
+
+    def slip_end(self, r, why):
+        sl = r.__dict__.get("slip")
+        if sl is None:
+            return
+        r.slip = None
+        r.slip_n = 0
+        self.log("slips", dict(t=round(self.t, 2), robot=r.name, x=round(sl["at"][0], 1), y=round(sl["at"][1], 1),
+                               kind="watch", L_cm=round(sl["wheels"], 1), square="", n_here=sl["n"], cam=self.cam_name(r),
+                               used=sl["sign"] + "; " + why))
+
     def pos_raw(self, r):
         p = None
+        if SLIP_WATCH and r.cam is not None and self.slipping(r):     # lost or not: a stuck body is where it slipped
+            p = (r.cam[1], r.cam[2])          # (e28, 1) slipping: the wheels' travel is not motion; the camera's spot
+            r.pc = (self.t, p)
+            return p
         if self.ekf_live(r):
             q = r.fp.pose(self.t)                   # (e09, B2) the filter's estimate now
             p = (q[0], q[1])
@@ -1873,7 +2355,9 @@ class Controller:
         (iso_only: the disc alone, the planner adding the ellipse along the path: shape_on); not lost, its own pose's
         disagreement with the camera (its moves are driven on its own pose, so they land that far off)."""
         if SHAPE:
-            if r.lost is not None:
+            if r.lost is not None and SLIP_WATCH and self.slipping(r):
+                ext = self.reflex_bubble(r)            # (e28, 1) slipping in place: the camera's own doubt
+            elif r.lost is not None:
                 ext = r.shape.iso() if (iso_only and SHAPE_PLAN) else r.bubble
             else:
                 pf = r.__dict__.get("pfuse")
@@ -1896,6 +2380,12 @@ class Controller:
 
     # -- dead reckoning --------------------------------------------------------------------------------------------
     def grow_bubble(self, r):
+        self.grow_bubble_core(r)
+        if STEADY_LEARN and r.lost is not None and r.bubble:
+            # (e28, A) the steady error's own share: what the values in force and the estimate's doubt can still add
+            r.bubble = r.bubble + self.steady_extra(r, r.lost.get("drive", 0.0), r.lost.get("turn", 0.0))
+
+    def grow_bubble_core(self, r):
         if SHAPE and self.blind_allow and not self.ekf_live(r) and r.lost is not None:
             r.bubble = r.shape.extent()           # (e21, 1) the one shape's largest reach (circle users read this)
             if DOUBT_BOUND:
@@ -2493,6 +2983,17 @@ class Controller:
                 return
         # a turn on the spot never moves its shape: its corners sweep half its body round wherever it really is, so it
         # may turn while its shape keeps half a body from every edge (no stop: it does not drive)
+        if RESCUE_EDGE and self.corner_near(r):
+            # (e28, 3; 5 Dec 15:53: two search turns sent from a belief 22 cm in, the camera having it 7 cm from the side,
+            # hung Right sideways for 2 h) a corner could reach a side at one of its estimates: a straight nudge that
+            # ends no nearer any side, never a turn
+            rs_ = r.__dict__.get("rescue") or dict(n=1)
+            if self.rescue_nudge(r, p, h, rs_) is not None:
+                se["turns"] += 1
+                r.wiggle_due = self.t + 2.0 * RESCUE_NUDGE_CM / 3.0 + 1.5
+                self.counts["search_nudges"] = self.counts.get("search_nudges", 0) + 1
+                self.why_zero(r, "search: a straight nudge (a corner could reach a side)")
+                return
         if self.shape_room(r, p, None) >= 0.0 or self.can_turn_here(r):
             mv = dict(kind="search turn", cell=None, turn=90.0, L=0.0, v=5.0, t0=self.t, p0=p, h0=h,
                       h1=wrap180(h + 90.0), end=p, phase="turn", n=r.n_moves + 1, drive_id=None, turn_id=None,
@@ -2709,7 +3210,19 @@ class Controller:
                 Dc = (x - q0[1], y - q0[2])
                 Lo = math.hypot(*Do)
                 tol = max(noise * math.sqrt(2.0), ID_TOL_SHARE * Lo)
-                if Lo >= ID_MOVE_CM:
+                turned = ID_SIG_TURNED and (r.lost is not None or r.__dict__.get("head_unknown") is not None)
+                if Lo >= ID_MOVE_CM and turned:
+                    # (e28 b; pair_hand seed 3: Left carried and turned 117 deg, its own drive's 4 cm compared as a
+                    # vector on its old heading, refused for 140 s) its heading is not known (lost, or a hand may have
+                    # turned it): its own frame is turned by an unknown angle, so only the distance can agree
+                    sig = "agree" if abs(math.hypot(*Dc) - Lo) <= tol else "disagree"
+                    self.counts["id_sig_turned"] = self.counts.get("id_sig_turned", 0) + 1
+                    if sig == "agree" and math.hypot(Dc[0] - Do[0], Dc[1] - Do[1]) > tol:
+                        # (e28 b; pair_hand seed 1: named by distance with its heading 148 deg wrong, it later drove
+                        # off on it) the direction did NOT agree: its heading is wrong, so it is not known until seen
+                        r.head_unknown = self.t
+                        self.counts["id_sig_turned_heading"] = self.counts.get("id_sig_turned_heading", 0) + 1
+                elif Lo >= ID_MOVE_CM:
                     sig = "agree" if math.hypot(Dc[0] - Do[0], Dc[1] - Do[1]) <= tol else "disagree"
                 elif math.hypot(*Dc) <= noise * math.sqrt(2.0) + ID_MOVE_CM:
                     sig = "still"
@@ -3507,6 +4020,9 @@ class Controller:
             if self.light_ask(r, why):           # (e25, D1) a lost robot's light: named with no motion, every other rung
                 rung = "l: its identity light asked (the camera finds the spot whose lights go steady)"
         hd_unknown = bool(r.__dict__.get("head_unknown")) or self.heading_doubt(r) is not None
+        if rung is None and RESCUE_EDGE and not hd_unknown and \
+                r.__dict__.get("walk_cm", 0.0) >= 2.45 * (self.trust[r.name].cam_sd or 1.0):
+            rung = self.rescue_unwalk(r, p, h)       # (e28, 3) its rescue moves walked it toward a side: back first
         if rung is not None:
             pass
         elif hd_unknown:
@@ -3563,6 +4079,58 @@ class Controller:
         self.rescue_note(r, "self-rescue", "%s: %s (self-rescue step %d)" % (why, rung, rs["n"]))
         return rung
 
+    def estimates(self, r):
+        """(e28, 3) Every place the run holds for r: its planner position, its own pose, the camera's last accepted spot
+        when fresh, and the camera's newest sighting when it differs (alt_spot)."""
+        pts = [self.pos(r)]
+        if r.own is not None:
+            pts.append((r.own[1], r.own[2]))
+        if r.cam is not None and r.lost is None and self.fresh(r):
+            pts.append((r.cam[1], r.cam[2]))
+        if EDGE_WORSE or RESCUE_EDGE:
+            q = self.alt_spot(r)
+            if q is not None:
+                pts.append(q)
+        return [q for q in pts if q is not None]
+
+    def rescue_margin(self, r):
+        """(e28, 3) The band in which a rescue move may not end nearer a side: the derived clearance at a stop with its
+        doubt (need_cm, stops), the same rule a planned move keeps."""
+        return self.need_cm(r, None, True)
+
+    def rescue_loss(self, r, dx, dy):
+        """(e28, 3) How much nearer the nearest side a straight displacement (dx, dy) would end, at the WORST of r's
+        estimates that is within the margin (0.0 or less: none ends nearer; estimates outside the band do not count)."""
+        m = self.rescue_margin(r)
+        worst = -1e9
+        for q in self.estimates(r):
+            e0 = edge_dist(self.rect, *q)
+            if e0 >= m + math.hypot(dx, dy):
+                continue
+            worst = max(worst, e0 - edge_dist(self.rect, q[0] + dx, q[1] + dy))
+        return worst
+
+    def rescue_walk(self, r, mv):
+        """(e28, 3; 5 Dec 15:13-15:21: Right's out-and-backs each 'done' within 1 cm, yet its middle walked 10 cm -> -0.5 cm
+        off the bottom side) After an out-and-back or rescue step ends within the margin, the camera's spot before
+        against after: the walk toward the nearest side adds up (r.walk_cm); once it is over the camera's noise, the next
+        rescue move is a straight step back inward by that much (rescue_nudge), and out-and-backs wait for it."""
+        if not RESCUE_EDGE or r.cam is None or not self.fresh(r) or not r.cam_hist:
+            return
+        before = [q for q in r.cam_hist if q[0] <= mv.get("t0", self.t)]
+        if not before:
+            return
+        q0 = before[-1]
+        e0, e1 = edge_dist(self.rect, q0[1], q0[2]), edge_dist(self.rect, r.cam[1], r.cam[2])
+        if e0 >= self.rescue_margin(r) + CREEP_MAX_CM:
+            r.walk_cm = 0.0
+            return
+        r.walk_cm = max(0.0, r.__dict__.get("walk_cm", 0.0) + (e0 - e1))
+        self.log("rescue", dict(t=round(self.t, 2), robot=r.name, why="walk check", rung="%s: %.1f -> %.1f cm from the "
+                                "side (walked %.1f cm in all)" % (mv.get("kind"), e0, e1, r.walk_cm), n="",
+                                x=round(r.cam[1], 1), y=round(r.cam[2], 1), lost=int(r.lost is not None), shape_cm="",
+                                room_cm=""))
+
     def corner_can_reach(self, r):
         """(e25, fix 4; 4 Dec 06:39:58: the ninth turn on the spot in 3 minutes, 8.6 cm from the edge by the camera with
         its own pose 3-8 cm away, put Center's tail over) Could a corner reach the edge if r turned on the spot here?
@@ -3574,6 +4142,10 @@ class Controller:
             pts.append((r.own[1], r.own[2]))
         if r.cam is not None:
             pts.append((r.cam[1], r.cam[2]))
+        if RESCUE_EDGE:
+            q_ = self.alt_spot(r)                  # (e28, 3) the camera's newest sighting too (5 Dec: Right's search
+            if q_ is not None:                     # turns were sent from a belief 22 cm in; the camera had it at 7 cm)
+                pts.append(q_)
         pts = [q for q in pts if q is not None]
         if not pts:
             return True
@@ -3581,6 +4153,13 @@ class Controller:
         doubt = 2.45 * (self.trust[r.name].cam_sd or 1.0) if r.lost is None else max(r.bubble, r.shape.extent() if SHAPE
                                                                                    else 0.0)
         return e < SR.clearance_cm(doubt, None, self.tracking, False, None)
+
+    def corner_near(self, r):
+        """(e28, 3) Could a corner reach a side if r turned on the spot, at ANY of its estimates (estimates: belief, own
+        pose, the camera's accepted and newest spots), each with the camera's own noise only (a lost robot's whole bubble
+        would forbid every turn and leave it standing)? The derived turning clearance, as corner_can_reach."""
+        e = min([edge_dist(self.rect, *q) for q in self.estimates(r)] or [0.0])
+        return e < SR.clearance_cm(2.45 * (self.trust[r.name].cam_sd or 1.0), None, self.tracking, False, None)
 
     def rescue_nudge(self, r, p, h, rs):
         """(e25, fix 4) The ladder's last rung where a corner can reach the edge: a straight move, never a turn.
@@ -3609,6 +4188,8 @@ class Controller:
             ex, ey = p[0] + sg * Lr * math.cos(hr), p[1] + sg * Lr * math.sin(hr)
             if edge_dist(self.rect, ex, ey) < e0:
                 continue
+            if RESCUE_EDGE and self.rescue_loss(r, ex - p[0], ey - p[1]) > 0.0:
+                continue                         # (e28, 3) nearer a side at one of its estimates
             tr = Traj.move(self.t + 0.2, p, h if not rev else wrap180(h + 180.0), 0.0, Lr, 3.0,
                            m0=self.margin0(r, iso_only=True))
             if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
@@ -3630,7 +4211,16 @@ class Controller:
         Lr = RESCUE_NUDGE_CM
         ex, ey = p[0] + Lr * math.cos(hr), p[1] + Lr * math.sin(hr)
         sg = 1.0
-        if edge_dist(self.rect, ex, ey) < e0 - 0.3:
+        if RESCUE_EDGE:
+            # (e28, 3) the out leg that does not end nearer a side at ANY of its estimates (belief, own, camera)
+            lf = self.rescue_loss(r, Lr * math.cos(hr), Lr * math.sin(hr))
+            lb = self.rescue_loss(r, -Lr * math.cos(hr), -Lr * math.sin(hr))
+            if min(lf, lb) > RESCUE_LOSS_CM:
+                self.counts["rescue_edge_refused"] = self.counts.get("rescue_edge_refused", 0) + 1
+                return None
+            if lb < lf:
+                sg, ex, ey = -1.0, p[0] - Lr * math.cos(hr), p[1] - Lr * math.sin(hr)
+        elif edge_dist(self.rect, ex, ey) < e0 - 0.3:
             sg, ex, ey = -1.0, p[0] - Lr * math.cos(hr), p[1] - Lr * math.sin(hr)     # the end that is not nearer the edge
         mv = dict(kind="rescue out-and-back", cell=None, turn=0.0, L=0.0, v=3.0, t0=self.t, p0=p, h0=h, h1=h, end=p,
                   phase="drive", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None, adj_scale=1.0, rev=False,
@@ -3646,6 +4236,41 @@ class Controller:
         self.counts["rescue_nudges"] = self.counts.get("rescue_nudges", 0) + 1
         return "e: %.0f cm out and back along its heading (no turn: a corner could reach the edge; neither way is " \
             "inward by both)" % Lr
+
+    def rescue_unwalk(self, r, p, h):
+        """(e28, 3) Its last rescue moves walked it r.walk_cm toward a side (the camera's spot before and after): a
+        straight step along its heading, forward or back, whichever gains the most at the worst of its estimates, by
+        that much plus the camera's noise. None: no way gains (along a corner's diagonal), the ladder goes on."""
+        sg_ = self.trust[r.name].cam_sd or 1.0
+        L = max(RESCUE_NUDGE_CM, r.walk_cm + 2.45 * sg_)
+        hr = math.radians(h)
+        best = None
+        for rev in (False, True):
+            k = -1.0 if rev else 1.0
+            loss = self.rescue_loss(r, k * L * math.cos(hr), k * L * math.sin(hr))
+            if best is None or loss < best[0]:
+                best = (loss, rev)
+        if best is None or best[0] >= -0.5 * r.walk_cm:
+            return None
+        rev = best[1]
+        k = -1.0 if rev else 1.0
+        ex, ey = p[0] + k * L * math.cos(hr), p[1] + k * L * math.sin(hr)
+        tr = Traj.move(self.t + 0.2, p, h if not rev else wrap180(h + 180.0), 0.0, L, 3.0,
+                       m0=self.margin0(r, iso_only=True))
+        if any(clearance_profile(tr, o.traj, now=self.t)[-1] < REFLEX_CC for o in self.others(r)):
+            return None
+        mv = dict(kind="rescue step", cell=None, turn=0.0, L=L, v=3.0, t0=self.t, p0=p, h0=h, h1=h, end=(ex, ey),
+                  phase="turn", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None, adj_scale=1.0, rev=rev)
+        mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f %d -" % (
+            p[0], p[1], ex, ey, h, 3.0, 1 if rev else 0))
+        r.move, r.traj, r.mode, r.queue = mv, tr, "move", []
+        r.n_moves += 1
+        walked = r.walk_cm
+        r.walk_cm = 0.0
+        self.pump(r)
+        self.counts["rescue_unwalks"] = self.counts.get("rescue_unwalks", 0) + 1
+        return "w: %.1f cm straight %s: its rescue moves had walked it %.1f cm toward a side (the camera)" % (
+            L, "back" if rev else "forward", walked)
 
     def rescue_probe(self, r, p, h):
         """(e22, 1a for a known heading) No move gains room or finds better ground: a short out-and-back along the
@@ -3665,6 +4290,8 @@ class Controller:
                 g = edge_dist(self.rect, ex, ey) - self.unc(r) - BLIND_PER_CM * L - HALF - room0
             if g < -self.GAIN_EPS_CM:
                 continue
+            if RESCUE_EDGE and self.rescue_loss(r, ex - p[0], ey - p[1]) > RESCUE_LOSS_CM:
+                continue                         # (e28, 3) its out end nearer a side at one of its estimates
             tr = Traj.move(self.t + 0.2, p, hh, 0.0, L, 3.0, m0=self.margin0(r, iso_only=True))
             if not self.keepout_ok(r, tr) or any(clearance(tr, o.traj, now=self.t) < REFLEX_CC for o in self.others(r)):
                 continue
@@ -3832,6 +4459,53 @@ class Controller:
                            win=float(req["win"]) + self.fix_delay(r), pts=[])
         return None
 
+    def settle_due(self, r):
+        """(e28, 2) Should r settle a belief-against-camera disagreement near an edge now? Standing (idle, no move), not
+        tilted or hung, not already proving or settling, a still pause since its last try, and its belief and the camera
+        apart (alt_spot) with either place within the edge rule's reach of a side (the band where the worse of the two
+        decides its moves)."""
+        if not EDGE_SETTLE or r.mode != "idle" or r.move is not None or getattr(r, "tilted", False) or \
+                r.__dict__.get("proof") is not None or r.silent or r.own is None:
+            return None
+        if r.lost is not None or r.__dict__.get("head_unknown") is not None or self.heading_doubt(r) is not None:
+            # (found by carry_edge on e28: a carried robot set down facing the edge, lost, drove its "inward" test leg
+            # toward the edge on the heading a hand had turned) a lost robot, or one whose heading is unknown or in
+            # doubt: the identity and heading checks see to it first
+            return None
+        if self.t < r.__dict__.get("settle_next", -1e9):
+            return None
+        q = self.alt_spot(r)
+        p = self.pos(r)
+        if q is None or p is None:
+            return None
+        band = self.need_cm(r, None, True) + CREEP_MAX_CM + math.dist(p, q)
+        if min(edge_dist(self.rect, *p), edge_dist(self.rect, *q)) > band:
+            return None
+        return q
+
+    def settle_start(self, r, q):
+        """(e28, 2; Nick 9 Dec: 'settle it with a tiny test move: whichever estimate moved the way the robot actually did
+        wins') A short out-and-back along its own heading whose out leg goes further in (or along the side) at BOTH
+        places, its belief and the camera's spot (outback's inward rule over both spots; the edge rule bounds it); the
+        camera's sighting going out and back with it proves the camera right (proof_watch corrects its pose); a sighting
+        that stays put while it drives is not r (alt_reject: its belief wins). Its length: the camera's noise over three
+        pictures (as proof_start)."""
+        sg = self.trust[r.name].cam_sd or 1.0
+        L = max(2.0, 4.0 * sg * math.sqrt(2.0 / 3.0) / 0.75)
+        v = max(2.0, min(5.0, L / 1.5))
+        p = self.pos(r)
+        req = dict(kind="outback", L=L, v=v, spots=[tuple(p), tuple(q)], sig=sg, win=2.0 * L / v + 4.0, same_body=True)
+        r.settle_next = self.t + self.still_pause(r) + 5.0 * (1 + r.__dict__.get("settle_tries", 0))
+        r.settle_tries = r.__dict__.get("settle_tries", 0) + 1
+        ok = self.outback(r, "its belief %.1f, %.1f and the camera's %.1f, %.1f are %.0f cm apart near an edge: a test "
+                          "move settles which is right" % (p[0], p[1], q[0], q[1], math.dist(p, q)), req)
+        self.counts["settles_asked"] = self.counts.get("settles_asked", 0) + 1
+        if ok:
+            self.counts["settles"] = self.counts.get("settles", 0) + 1
+            r.proof = dict(t0=self.t, x=q[0], y=q[1], sig=sg, L=float(r.move.get("ob_L", L)) if r.move else L,
+                           win=float(req["win"]) + self.fix_delay(r), pts=[], settle=True)
+        return ok
+
     def proof_watch(self, r, t, x, y):
         pf = r.__dict__.get("proof")
         if pf is None:
@@ -3866,6 +4540,12 @@ class Controller:
             self.correct_from_camera(r, t, mx, my, None, self.t, "wiggle (named far, proven by its out-and-back)")
         else:
             self.counts["proofs_failed"] = self.counts.get("proofs_failed", 0) + 1
+            if pf.get("settle") and out_ok is False and mid and mid[len(mid) // 2] < 0.25 * pf["L"]:
+                # (e28, 2) its wheels drove out and back and that sighting did not move: it is not r; its belief wins
+                r.alt_reject = (pf["x"], pf["y"])
+                self.counts["settles_belief"] = self.counts.get("settles_belief", 0) + 1
+                self.event(r, "test move", "the camera's spot %.1f, %.1f stayed put while it drove out and back: not r; "
+                           "its own belief stands" % (pf["x"], pf["y"]))
             self.event(r, "proof unclear", "its named sighting did not go out and back with its drive (middle %.1f cm, "
                        "end %.1f cm, need %.1f): no correction" % (mid[len(mid) // 2] if mid else 0.0,
                                                                      end[len(end) // 2] if end else 0.0, thr))
@@ -4577,6 +5257,18 @@ class Controller:
             need = self.need_cm(r, BACK_V, True) + L
             crowd = any(math.dist(self.pos(o), p) < PLAN_CC + L for o in self.R.values()
                         if o is not r and self.pos(o) is not None and o.mode != "gone")
+            if crowd and HEADING_HAZARD:
+                # (e28, 7; 5 Dec: Left's check waited 3 h for room beside hung Center, 24 cm away) the room a crawl in ANY
+                # direction really has: the bodies' circles, the other's doubt and the out-and-back's gap; the crawl is
+                # shortened to it down to what the camera can still measure (ID_MOVE_CM), never longer than derived above
+                room = min(math.dist(self.pos(o), p) - 2 * HALF - OB_GAP_CM - (self.unc(o) if o.lost is None else
+                                                                                 self.reflex_bubble(o))
+                           for o in self.R.values() if o is not r and self.pos(o) is not None and o.mode != "gone")
+                if room >= max(ID_MOVE_CM, 3.0):
+                    L = min(L, room)
+                    need = self.need_cm(r, BACK_V, True) + L
+                    crowd = False
+                    self.counts["hd_confirm_short"] = self.counts.get("hd_confirm_short", 0) + 1
             if crowd and self.doubt_deadlock(r):
                 r.hd_confirm = None                     # (e21) both wait for each other: this one plans as before
                 return
@@ -4603,7 +5295,10 @@ class Controller:
                       adj_scale=1.0, rev=False)
             mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f 0 -" % (
                 p[0], p[1], tr.end[0], tr.end[1], h, BACK_V))
-            hc.update(stage="crawl", c0=(sx, sy), L=L, h_own=h)
+            # (e28 b; night seed 4: shortened crawls of 3-5 cm set headings from a line the camera's noise could not
+            # resolve, 5 points of driving lost) what this crawl can resolve: its derived precision at this length
+            prec = 2.0 * math.degrees(math.atan(math.sqrt(2.0) * sig / math.sqrt(3.0) / max(L, 1e-3)))
+            hc.update(stage="crawl", c0=(sx, sy), L=L, h_own=h, prec=prec)
             r.move, r.traj, r.mode = mv, tr, "move"
             r.n_moves += 1
             self.counts["hd_confirm_crawls"] = self.counts.get("hd_confirm_crawls", 0) + 1
@@ -4633,6 +5328,14 @@ class Controller:
             err = wrap180(cam_h - hc["h_own"])
             self.log("heading", dict(t=round(self.t, 2), robot=r.name, kind="confirm crawl", err_deg=round(err, 1),
                                      moved_cm=round(moved, 1), in_a_row=hc["tries"]))
+            if HEADING_HAZARD and hc.get("prec", 0.0) > HD_CONFIRM_DEG and abs(err) <= hc["prec"]:
+                # (e28 b) a shortened crawl that cannot tell its heading from the camera's line within its own
+                # precision: neither confirmed nor set; it is checked again (a full crawl once there is room)
+                hc["stage"] = None
+                if hc["tries"] >= 3:
+                    r.hd_confirm = None                 # as the other unfinished checks: planned as before
+                self.counts["hd_confirm_unresolved"] = self.counts.get("hd_confirm_unresolved", 0) + 1
+                return
             if abs(err) <= HD_CONFIRM_DEG:
                 r.hd_confirm = None
                 r.head_unknown = None                   # (e21) the camera saw its heading
@@ -4695,6 +5398,8 @@ class Controller:
         if mv is not None and mv.get("phase") == "drive" and r.lost is None and (
                 not mv.get("curve") or abs(mv.get("k", 0.0)) < 1e-3) and r.own is not None and r.own[4] == "drive":
             sign = -1 if mv.get("rev") else 1
+        if sign and MOTION_SIGN_OWN:
+            sign = self.own_sign(r, sign)            # (e28 b) the leg it is on now, by its own track
         claim = CT.CLAIM_POS_CM.get(fc[1], 1.0)
         res = self.mheading.feed(r.name, key, t, x, y, sign, r.own[3] if r.own is not None else None, claim)
         if res is None:
@@ -5031,12 +5736,25 @@ class Controller:
         for sx, sy in spots:
             if not (OB_INWARD and sign and any(edge_dist(self.rect, a, b) - HALF - 0.5 < L for a, b in spots)):
                 room = min(room, edge_dist(self.rect, sx, sy) - HALF - 0.5)
-            for q in seen + [s_ for s_ in spots if s_ != (sx, sy)]:
+            # (e28, 2) a settle test's spots are two guesses of ONE body (its belief and the camera's): not each other's
+            for q in seen + ([s_ for s_ in spots if s_ != (sx, sy)] if not req.get("same_body") else []):
                 d = math.dist(q, (sx, sy))
                 if d > 0.5:
                     room = min(room, d - 2 * HALF - OB_GAP_CM)
         if sign == 0:
             room = -1.0
+        elif RESCUE_EDGE and r.own is not None:
+            # (e28, 3) within the margin its out leg never ends nearer a side at any of its estimates: the other way
+            # round, else not driven
+            Lc = min(L, max(room, 0.0)) if room > 0 else L
+            loss = {sg_: self.rescue_loss(r, sg_ * Lc * math.cos(math.radians(h0)), sg_ * Lc * math.sin(math.radians(h0)))
+                    for sg_ in (1, -1)}
+            if loss[sign] > RESCUE_LOSS_CM:
+                if loss[-sign] <= RESCUE_LOSS_CM and not (OB_INWARD and sign != 1):
+                    sign = -sign
+                else:
+                    self.counts["rescue_edge_refused"] = self.counts.get("rescue_edge_refused", 0) + 1
+                    room = -1.0
         need = float(req.get("L_need") or 0.0)
         if need and room < need:
             # (e19, audit H3) never shortened below what the camera's noise needs: a shorter drive cannot be told from
@@ -5306,6 +6024,28 @@ class Controller:
         corrections()); a correction that does not agree is said and left. Returns [dict] for the run's meta; the host
         saves the odometry records (odo_trust) itself."""
         done = []
+        if STEADY_LEARN and STEADY_SAVE_RUNNING:
+            # (e28, A; Nick 9 Dec: the arc calibration was never saved: ARC_FIT_CI 0.03 rejected a 7-12 % spread) the
+            # running estimate is the one owner: saved on the Pi by the host (steady_learn.json) and on each robot at the
+            # next start (corr save); nothing here is all-or-nothing
+            for r in self.R.values():
+                L = (self.__dict__.get("steady") or {}).get(r.name)
+                if L is None or r.mode == "gone":
+                    continue
+                v = L.values()
+                for param in ("wheel_scale", "gyro_scale", "arc_k_scale", "arc_d_scale"):
+                    val, sd = v[param]
+                    c = dict(param=param, robot=r.name, why=why, new=round(val, 4), sd=round(sd, 4), ok=True,
+                             now=(self.params.get(r.name) or {}).get(param), n=L.A.n if "arc" not in param else L.arc.n,
+                             pool=False, words="%s %.4f +- %.4f (running estimate, %d updates)" % (
+                                 param, val, sd, L.A.n if "arc" not in param else L.arc.n))
+                    self.log("calibration_end", dict(c, t=round(self.t, 2)))
+                    done.append(c)
+                self.event(r, "calibration", "steady error, running estimate: wheel %.4f +- %.4f (backward %.4f), gyro "
+                           "%.4f +- %.4f, curves k %.3f d %.3f: saved on the Pi, loaded on the robot at the next start"
+                           % (v["wheel_scale"][0], v["wheel_scale"][1], v["wheel_scale_rev"][0], v["gyro_scale"][0],
+                              v["gyro_scale"][1], v["arc_k_scale"][0], v["arc_d_scale"][0]))
+            return done
         for r in self.R.values():
             if r.mode in ("gone",):
                 continue
@@ -5351,6 +6091,9 @@ class Controller:
         import observe as OB
         age = (self.t - (r.cam_arr if r.cam_arr is not None else r.cam[0])) if (r.cam is not None and r.lost is None) \
             else 0.0
+        if SLIP_WATCH and r.cam is not None and self.slipping(r):
+            # (e28, 1) slipping in place: the body stays where the camera had it, whatever its wheels count
+            return OB.uncertainty_cm(PLAN_M0, 0.0, 0.0, 10.0, 0.0)
         if STAND_TRUST and STAND_UNC and r.lost is None and self.standing(r):
             # (e16, 9b; home 11 Nov: Center "cannot tell whether it is clear of the edge" 22 cm from it) a robot that
             # has not moved since its last fix cannot have gone anywhere: the fix's age adds nothing while it stands
@@ -5393,7 +6136,73 @@ class Controller:
         return SR.clearance_cm(self.unc(r) if unc is None else unc, speed, self.tracking, stops_here,
                                self.lead_tab.get(r.name))
 
-    def edge_ok(self, r, tr, speed=None, away=False, stops=True):
+    def alt_spot(self, r):
+        """(e28, 2) The camera's own idea of where r is when it differs from r's belief: a lost robot's seen spot
+        (seen_spot), else its last two named sightings (refused ones too: the identity guard refuses beyond 15 cm), each
+        moved on to now by its own motion since, agreeing with each other within the camera's noise, more than
+        REACQUIRE_CM from its belief. None when they agree, or when a settle test showed that spot is not r
+        (alt_reject, until the camera sees it somewhere else)."""
+        p = self.pos(r)
+        if p is None:
+            return None
+        if r.lost is not None:
+            q = self.seen_spot(r)
+        else:
+            h = [e for e in (r.__dict__.get("idh") or [])[-2:] if self.t - e[0] <= self.lost_after(r) +
+                 self.fix_delay(r) + 1.0]
+            if len(h) < 2:
+                return None
+            qs = [self.projected(r, e[0], e[1], e[2]) or (e[1], e[2]) for e in h]
+            sg = self.trust[r.name].cam_sd or 1.0
+            if math.dist(qs[0][:2], qs[1][:2]) > 2.45 * sg * math.sqrt(2.0) + 1.0:
+                return None
+            q = qs[1][:2]
+        if q is None or math.dist(q, p) <= REACQUIRE_CM:
+            return None
+        rj = r.__dict__.get("alt_reject")
+        if rj is not None:
+            if math.dist(q, rj) <= 2.45 * (self.trust[r.name].cam_sd or 1.0) * math.sqrt(2.0) + 1.0:
+                return None
+            r.alt_reject = None
+        return (float(q[0]), float(q[1]))
+
+    def edge_ok(self, r, tr, speed=None, away=False, stops=True, _alt=None):
+        """(e28, 2; 5 Dec: Center drove 30 cm blind to the side while its camera sighting was refused, Right drove on a
+        wrong own position, 15-24 cm apart: two of three hangs) With MIRLT_EDGE_WORSE, near an edge the move must pass
+        the edge rule at BOTH places: where r believes it is, and where the camera has it (alt_spot: the same path moved
+        there, with the camera's own doubt). Away from the edges (both places further than the rule's reach plus the
+        move) nothing changes."""
+        ok = self.edge_ok_one(r, tr, speed, away, stops)
+        if not ok or not EDGE_WORSE or self.edge_rule == "fixed":
+            return ok
+        q = self.alt_spot(r)
+        p = self.pos(r)
+        if q is None or p is None:
+            return ok
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        reach = float(np.max(np.hypot(tr.x - p[0], tr.y - p[1]))) if len(tr.x) else 0.0
+        near = self.need_cm(r, speed, True) + reach + math.hypot(dx, dy)
+        if min(edge_dist(self.rect, *p), edge_dist(self.rect, *q)) > near:
+            return ok
+        tr2 = Traj.__new__(Traj)
+        tr2.__dict__.update(tr.__dict__)
+        tr2.x, tr2.y = tr.x + dx, tr.y + dy
+        if getattr(tr, "loop_c", None) is not None:
+            tr2.loop_c = (tr.loop_c[0] + dx, tr.loop_c[1] + dy)
+        if getattr(tr, "end", None) is not None:
+            tr2.end = (tr.end[0] + dx, tr.end[1] + dy)
+        pc0 = r.pc
+        r.pc = (self.t, q)
+        try:
+            ok2 = self.edge_ok_one(r, tr2, speed, away, stops, alt=True)
+        finally:
+            r.pc = pc0
+        if not ok2:
+            self.counts["edge_worse_refused"] = self.counts.get("edge_worse_refused", 0) + 1
+            r.worse_t = self.t
+        return ok2
+
+    def edge_ok_one(self, r, tr, speed=None, away=False, stops=True, alt=False):
         """(e08, A2) Every sample of the move (turns on the spot: the body circle covers any heading; a curve's loop disc:
         its rim) keeps the derived clearance from every edge, the uncertainty growing with the plan's own execution
         margin (and the bubble when lost); the stop distance at its end (stops=False: a curve piece runs on into its
@@ -5406,14 +6215,14 @@ class Controller:
                     r.bubble if r.lost else 0.0):
                 return False
             return True
-        u0 = self.unc(r)
+        u0 = self.unc(r) if not alt else 2.45 * (self.trust[r.name].cam_sd or 1.0)   # (e28, 2) at the camera's spot
         p = self.pos(r)
         loop = getattr(tr, "loop_c", None) is not None
         xs, ys, ms = (tr.x[:-1], tr.y[:-1], tr.m[:-1]) if loop else (tr.x, tr.y, tr.m)
         grow = ms - (ms[0] if len(ms) else PLAN_M0)
         mar = []
         n = len(xs)
-        shp = SHAPE and r.lost is not None and not self.ekf_live(r)
+        shp = SHAPE and r.lost is not None and not self.ekf_live(r) and not alt
         if shp:
             # (e21, 1) lost: its error shape's reach toward each edge at every sample (the cone grown along this path),
             # not a circle of its largest reach
@@ -5467,7 +6276,7 @@ class Controller:
         else:
             # the shrink rule (observe.path_ok's, with the derived clearance): never worse, and ends better
             ok = all(m >= min(0.0, m0) - 0.5 for m in mar) and (mar[-1] >= 0 or mar[-1] > m0 + 0.5)
-        if not ok and self.blind_fallback(r, tr, xs, ys, mar, speed):
+        if not ok and not alt and self.blind_fallback(r, tr, xs, ys, mar, speed):
             ok = True                                   # (e18, 5) a blind leg its own record allows
         if not ok:
             self.counts["edge_refused"] = self.counts.get("edge_refused", 0) + 1
@@ -5917,7 +6726,8 @@ class Controller:
         if not self.pinned(r):
             return 0.0
         d = 0.0
-        if r.own is not None and r.cam is not None:
+        if r.own is not None and r.cam is not None and not (SLIP_WATCH and self.slipping(r)):
+            # ((e28, 1) slipping: its own pose walks with wheels that do not move it; the camera's spot is where it is)
             d = math.hypot(r.own[1] - r.cam[1], r.own[2] - r.cam[2])
         return max(0.0, self.unc(r) - PLAN_M0, d)
 
@@ -6418,6 +7228,8 @@ class Controller:
                 r.fp.start(r.cam[0], r.cam[1], r.cam[2], r.cam[3] if r.cam[3] is not None else self.heading(r),
                            1.0, 10.0 if r.cam[3] is not None else 30.0)
         r.fp.raw(t, v_cms, w_dps, gz_dps, still, ax, front_cm, line)
+        if STEADY_LEARN:
+            self.steady_raw(r, t, v_cms, w_dps, gz_dps)
         try:
             lv = [float(v) for v in (line or ()) if v is not None]
         except (TypeError, ValueError):
@@ -7176,6 +7988,9 @@ class Controller:
 
     def end_move(self, r):
         p = self.pos(r)
+        if RESCUE_EDGE and r.move is not None and str(r.move.get("kind", "")).startswith(
+                ("rescue out-and-back", "rescue step", "outback", "creep")):
+            self.rescue_walk(r, r.move)         # (e28, 3) did it walk toward a side?
         if r.move is not None:
             mv_ = r.move                        # (e19, H6) what it was doing, for "the opposite of what tilted it"
             r.last_mv = dict(t=self.t, rev=bool(mv_.get("rev")), turn=float(mv_.get("turn") or 0.0),
@@ -7377,6 +8192,8 @@ class Controller:
                 tries_ = ["low_end"] + list(tries_)       # (e25, D3) away from its low end first, every round
             if TILT_ROBOT_AWAY and r.__dict__.get("tilt_against_") is not None:
                 tries_ = ["away_robot"] + list(tries_)    # (e25b, N6) tilted against a robot: away from it first
+            if TILT_HEADING:
+                self.tilt_heading_check(r, cam or own or p)   # (e28 b) its tilt against its heading, every round
             rc = dict(t0=self.t, tries=tries_, i=0, n=n_, inward=inward, back_in=back_in, trail=trail_ok,
                       scale=SR.recover_scale(n_) if HANG_GROW else 1.0,
                       t_ev=(rc or {}).get("t_ev", self.t))
@@ -7388,6 +8205,16 @@ class Controller:
                                                "its trail" if trail_ok else "nothing"))
         while rc["i"] < len(rc["tries"]):
             name = rc["tries"][rc["i"]]
+            if HUNG_TRIES and rc["i"] >= 1 and not rc.get("side_small") and fw_before_e25(r.__dict__.get("fw")):
+                le_ = self.low_end(r)
+                if le_ is not None and abs(le_[0]) < TILT_PITCH_SHARE:
+                    # (e28 b; tip_corner_6.5 on firmware 2026-11-05d: hung SIDE-low, its four 14 cm reverses each ran 3 s
+                    # and none moved it, 25 s to level) a side-low hang is freed by working the low side's wheel: the
+                    # tilt-ranked small try goes before the tries planned on its heading. Only on firmware before e25: from
+                    # e25 the low-end drive and the tilt escape free it sooner (tip_corner_11.5 on e28: 10 s -> 31 s)
+                    rc["side_small"] = True
+                    if self.hung_small_try(r, rc):
+                        return
             rc["i"] += 1
             r.__dict__["recover_why"] = None
             res = self.recover_move(r, name, p, h)
@@ -7403,6 +8230,12 @@ class Controller:
             return
         # nothing safe remains: hold, said (and asked when a person is there); tried again later. (e19, H6: never give
         # up, never still) one derived pause, then a new round with longer / wider moves
+        if HUNG_TRIES and self.hung_small_try(r, rc):
+            # (e28, 4; Nick 9 Dec: "it's okay if they fall"; the home edge is a step) no 'safe' try was left: one small
+            # try anyway, ranked by its own tilt; then the brief pause and a new round
+            rc["hold_until"] = self.t + self.still_pause(r)
+            r.busy_until = self.t + 1.0
+            return
         rc["hold_until"] = self.t + (self.still_pause(r) if HANG_GROW else self.RECOVER_RETRY_S)
         r.busy_until = self.t + 1.0
         self.counts["recover_holds"] = self.counts.get("recover_holds", 0) + 1
@@ -7414,6 +8247,200 @@ class Controller:
                               % (rc["hold_until"] - self.t))
         self.ask(r, "%s is tilted at the board's edge and could not back away safely. Please lift it back onto the "
                  "board, or say it is fine." % r.name, ("I moved it back", "Leave it"))
+
+    HUNG_TRIES_ALL = (("forward", 1.0, 0.0), ("reverse", -1.0, 0.0), ("forward_left", 1.0, 1.0),
+                      ("forward_right", 1.0, -1.0), ("reverse_left", -1.0, 1.0), ("reverse_right", -1.0, -1.0),
+                      ("pivot_left", 0.0, 1.0), ("pivot_right", 0.0, -1.0))
+
+    def own_sign(self, r, sign):
+        """(e28 b; carry_edge seed 2: an out-and-back's BACK leg read as forward (the move's own rev flag is its out
+        leg's), its camera line 180 deg off, and 'heading flipped' set its heading 174 deg wrong) Forward (+1) or back
+        (-1) by its own track over the last half second against its own heading; the move's flag when it has not
+        moved 0.3 cm (the camera's own noise is larger)."""
+        h = [q for q in r.own_hist if r.own_hist and r.own_hist[-1][0] - q[0] <= 0.5]
+        if len(h) < 2:
+            return sign
+        dx, dy = h[-1][1] - h[0][1], h[-1][2] - h[0][2]
+        hr = math.radians(h[-1][3])
+        pr = dx * math.cos(hr) + dy * math.sin(hr)
+        return sign if abs(pr) < 0.3 else (1 if pr > 0 else -1)
+
+    def tilt_heading_check(self, r, p):
+        """(e28 b; carry_edge seeds 2 and 3: carried, its heading 60-120 deg wrong for minutes, hung at the edge, its
+        'forward' try (planned on that heading, called inward) drove it along or over the edge) A robot hung within half
+        its body plus the bumper's lip (and the camera's noise) of an edge has its LOW END toward that edge: its low end
+        in its own frame (hung_low_end) and the edge's outward direction at its spot give the heading it must have. Its
+        own heading more than TILT_HEADING_DEG from that: its heading is not known (head_unknown), so every try judged on
+        that heading waits and the tilt decides alone (MIRLT_HEADING_UNKNOWN_SAFE). Returns the implied heading or None."""
+        if p is None or r.own is None:
+            return None
+        sg = self.trust[r.name].cam_sd or 1.0
+        if edge_dist(self.rect, *p) > BODY_HALF_LEN + BUMPER_LIP_CM + 2.45 * sg:
+            return None
+        le = self.hung_low_end(r)
+        if le is None or le[2] <= 0.0:
+            return None                           # no tilt reading (a cause alone says nothing about the side)
+        e0 = edge_dist(self.rect, *p)
+        reach = BODY_HALF_LEN + BUMPER_LIP_CM + 2.45 * sg
+        outs = []
+        if isinstance(self.rect, (tuple, list)) and len(self.rect) == 4:
+            # (e28 b; tip_corner: hung over a CORNER, the nearest edge's normal is 45 deg from its low end) every edge
+            # within reach, and the corner between two of them, is a direction its low end may point
+            x0_, y0_, x1_, y1_ = self.rect
+            for d_, a_ in ((p[0] - x0_, 180.0), (x1_ - p[0], 0.0), (p[1] - y0_, -90.0), (y1_ - p[1], 90.0)):
+                if d_ <= reach:
+                    outs.append(a_)
+            if len(outs) == 2:
+                outs.append(wrap180(outs[0] + wrap180(outs[1] - outs[0]) / 2.0))
+        else:
+            gx = edge_dist(self.rect, p[0] + 0.5, p[1]) - edge_dist(self.rect, p[0] - 0.5, p[1])
+            gy = edge_dist(self.rect, p[0], p[1] + 0.5) - edge_dist(self.rect, p[0], p[1] - 0.5)
+            if math.hypot(gx, gy) > 1e-6:
+                outs.append(math.degrees(math.atan2(-gy, -gx)))
+        if not outs:
+            return None
+        body = math.degrees(math.atan2(le[1], le[0]))
+        imps = [wrap180(o_ - body) for o_ in outs]
+        h_imp = min(imps, key=lambda h_: abs(wrap180(r.own[3] - h_)))   # doubted only when it fits NONE of them
+        err = abs(wrap180(r.own[3] - h_imp))
+        if err > TILT_HEADING_DEG and r.__dict__.get("head_unknown") is None:
+            r.head_unknown = self.t
+            self.counts["tilt_heading_doubts"] = self.counts.get("tilt_heading_doubts", 0) + 1
+            self.event(r, "heading doubted", "hung %.1f cm from the edge with its low end at %.0f deg in its own frame: "
+                       "its heading must be about %.0f, its own says %.0f (%.0f off): its heading is not known; the tilt "
+                       "decides its tries" % (e0, body, h_imp, r.own[3], err))
+        return h_imp
+
+    def hung_tries_ranked(self, r):
+        """(e28, 4) Every small try in r's OWN frame, ranked by its best guess of where the board is: the opposite of its
+        low end (low_end: its own roll and pitch; no heading needed). A drive's score is how much its direction in the
+        body frame (ahead, left; a line ONE_SIDE_CM to one side) points away from the low end; a pivot's is a small
+        constant (it moves no wheel far, but it changes which wheels carry it), so it comes after the drives that point
+        at the board and before the ones that point at the drop. No tilt reading: the order above."""
+        le = self.hung_low_end(r)
+        out = []
+        for name, fwd, side in self.HUNG_TRIES_ALL:
+            if fwd == 0.0:
+                sc = 0.05
+            else:
+                L = BODY_HALF_LEN + BUMPER_LIP_CM
+                ax, ay = fwd * L, side * SR.ONE_SIDE_CM
+                n = math.hypot(ax, ay)
+                sc = (-(le[0] * ax + le[1] * ay) / n) if le is not None else (0.5 if fwd > 0 else 0.4)
+            out.append((sc, name, fwd, side))
+        out.sort(key=lambda q: -q[0])
+        return out
+
+    def hung_low_end(self, r):
+        """(e28 b; carry_edge seed 1: a forward drive tilted it 4.9 deg nose-low at the edge, the small try came 0.15 s
+        later, low_end's mean over its last second was mostly level rows (under the standing limit: None) and the
+        no-reading order sent it FORWARD, over the edge) Its low end for ranking the small tries: (1) low_end; (2) the
+        mean of only its TILTED rows of the last second (over the standing limit: the spell it is in now); (3) what
+        tilted it (tilt_cause): a forward drive put its nose over (low end ahead), a reverse its tail; (4) None. A
+        pitch under the standing limit takes its fore-aft part from the cause too (hung_fore_aft)."""
+        lim = SR.tilt_limits()["stand_tilt_deg"]
+        cause = r.__dict__.get("tilt_cause")
+        cs = 1.0 if cause == "forward" else -1.0 if cause == "reverse" else 0.0
+        le = self.low_end(r)
+        if le is not None:
+            return self.hung_fore_aft(le, cs, lim)
+        q = []
+        for e in r.__dict__.get("tilt_rp", []):
+            if self.t - e[0] <= 1.0:
+                nu, ll = PITCH_NOSE_UP * e[2], ROLL_LEFT_LOW * e[1]
+                if math.hypot(nu, ll) > lim:
+                    q.append((nu, ll))
+        if q:
+            nu, ll = sum(v[0] for v in q) / len(q), sum(v[1] for v in q) / len(q)
+            mag = math.hypot(nu, ll)
+            if mag > lim:
+                return self.hung_fore_aft((-nu / mag, ll / mag, mag), cs, lim)
+        if cs:
+            return (cs, 0.0, 0.0)
+        return None
+
+    @staticmethod
+    def hung_fore_aft(le, cs, lim):
+        """(e28 b; carry_edge seed 3: hung right-side low, pitch 0.2 deg, forward_left ranked over reverse_left by that
+        0.2 deg, and it drove its low front corner over) A pitch under the standing-tilt limit does not say which END is
+        low (the level jitter): the fore-aft part comes from what tilted it instead (a forward drive: its front is over,
+        half the weight of a full reading), and with no cause it counts as neither."""
+        a, l_, mag = le
+        if abs(a) * mag >= lim:
+            return le
+        a = 0.5 * cs
+        n = math.hypot(a, l_)
+        return (a / n, l_ / n, mag) if n > 1e-9 else le
+
+    def hung_small_try(self, r, rc):
+        """(e28, 4; 5 Dec: Right hung side-low on the left side for 2 h 0 min with ONE move: its low-end drive skipped by
+        TILT_PITCH_SHARE, every other try skipped as 'heading unknown') No 'safe' try is left: one small try anyway,
+        in its own frame: the best-ranked try (hung_tries_ranked) that has not failed in this round, the tilt stop raised
+        for that step as every recovery step. Its length: half the body plus the bumper's lip (the most a hung end can be
+        over while its middle is on the board). A pivot turns PIVOT_DEG. Another robot's body in the way: the next try.
+        Returns True when a try was sent."""
+        if r.own is None or r.silent or r.move is not None:
+            return False
+        import observe as OB
+        fm = r.__dict__.setdefault("fmem", OB.FailMemory())
+        x, y, th = r.own[1], r.own[2], r.own[3]
+        p = self.pos(r) or (x, y)
+        tried = rc.setdefault("small_tried", [])
+        ranked = self.hung_tries_ranked(r)
+        order = [q for q in ranked if q[1] not in tried] + [q for q in ranked if q[1] in tried]
+        L = BODY_HALF_LEN + BUMPER_LIP_CM
+        hr = math.radians(th)
+        for sc, name, fwd, side in order:
+            if fwd == 0.0:
+                if any(self.pos(o) is not None and math.dist(self.pos(o), p) < HARD_CC + 1.0 for o in self.others(r)):
+                    continue
+                h1 = wrap180(th + side * SR.PIVOT_DEG)
+                tr = Traj.move(self.t + 0.2, p, th, side * SR.PIVOT_DEG, 0.0, 5.0, m0=self.margin0(r))
+                lim, raise_to = self.tilt_raise(r)
+                self.out(r, "set tilt_stop_deg %g" % raise_to)
+                mv = self.recover_send(r, "small:" + name, p, th, side * SR.PIVOT_DEG, 0.0, tr)
+                mv["restore_tilt"] = lim
+            else:
+                ax, ay = fwd * L, side * SR.ONE_SIDE_CM
+                dx, dy = ax * math.cos(hr) - ay * math.sin(hr), ax * math.sin(hr) + ay * math.cos(hr)
+                ex, ey = x + dx, y + dy
+                hd = math.degrees(math.atan2(dy, dx)) if fwd > 0 else math.degrees(math.atan2(-dy, -dx))
+                tr = Traj.move(self.t + 0.2, p, hd if fwd > 0 else wrap180(hd + 180.0), 0.0, math.hypot(dx, dy),
+                               BACK_V, m0=self.margin0(r))
+                if self.recover_blocked(r, tr):
+                    continue
+                lim, raise_to = self.tilt_raise(r)
+                self.out(r, "set tilt_stop_deg %g" % raise_to)
+                mv = self.recover_send_own(r, "small:" + name, (x, y), hd, (ex, ey), fwd < 0, tr, p)
+                mv["restore_tilt"] = lim
+            if name in tried:
+                tried.remove(name)
+            tried.append(name)
+            self.counts["hung_small_tries"] = self.counts.get("hung_small_tries", 0) + 1
+            self.log("recovery", dict(t=round(self.t, 2), robot=r.name, n=rc.get("n", 0), attempt="small:" + name,
+                                      result="sent anyway (no 'safe' try left; ranked %.2f by its tilt)" % sc,
+                                      x=round(p[0], 1), y=round(p[1], 1),
+                                      tilt=self.tilt_dev(r) if self.tilt_dev(r) is not None else ""))
+            return True
+        return False
+
+    def recover_send_own(self, r, name, a, h, end, rev, tr, p):
+        """(e28, 4) A recovery drive given in the robot's OWN frame (its own pose a -> end, heading h of the line), so it
+        needs no heading from the camera or the run."""
+        if r.stopped_hard and (r.adj is None or r.adj["kind"] != "stop"):
+            self.close_break(r)
+        L = math.dist(a, end)
+        mv = dict(kind="recover:" + name, cell=None, turn=0.0, L=L, v=BACK_V, t0=self.t, p0=p, h0=h, h1=h,
+                  end=tr.end, phase="turn", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None,
+                  adj_scale=1.0, rev=rev)
+        mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f %d -" % (
+            a[0], a[1], end[0], end[1], h, BACK_V, 1 if rev else 0))
+        r.move, r.traj, r.mode = mv, tr, "move"
+        r.n_moves += 1
+        self.why_zero(r, "tilt recovery: " + name)
+        self.counts["recover_tries"] = self.counts.get("recover_tries", 0) + 1
+        self.pump(r)
+        return mv
 
     def recover_move(self, r, name, p, h):
         """One try: sends it and returns True, or None when that try is not safe from here."""
@@ -7907,6 +8934,8 @@ class Controller:
         if mv is not None and mv["phase"] == "drive" and r.lost is None and (not mv.get("curve") or
                                                                               abs(mv.get("k", 0.0)) < 1e-3):
             sign = -1 if mv.get("rev") else 1
+            if MOTION_SIGN_OWN:
+                sign = self.own_sign(r, sign)        # (e28 b) the leg it is on now, by its own track
         ev = w.feed(self.t, (x, y, r.own[3]), r.own[3], sign)
         if not ev:
             return
@@ -7994,9 +9023,26 @@ class Controller:
                 ux, uy = (pb[0] - pa[0]) / d, (pb[1] - pa[1]) / d
                 ra = max(0.0, a.shape.support(ux, uy)) if a.lost else 0.0
                 rb = max(0.0, b.shape.support(-ux, -uy)) if b.lost else 0.0
+                if SLIP_WATCH:                   # (e28, 1) a lost robot the camera keeps seeing: small, checked twice
+                    ra = min(ra, self.reflex_bubble(a)) if a.lost else ra
+                    rb = min(rb, self.reflex_bubble(b)) if b.lost else rb
                 return REFLEX_CC + ra + rb + self.pinned_extra(a) + self.pinned_extra(b)
-        return REFLEX_CC + (a.bubble if a.lost else 0.0) + (b.bubble if b.lost else 0.0) + \
+        return REFLEX_CC + self.reflex_bubble(a) + self.reflex_bubble(b) + \
             self.pinned_extra(a) + self.pinned_extra(b)          # (e16, 8b) a pinned robot's doubt
+
+    def reflex_bubble(self, r):
+        """A lost robot's bubble as the others' reflex counts it. (e28, 1; 5 Dec: Center's 97 cm bubble round a belief
+        off the board froze Left and Right for 36 min while the camera saw Center standing still at the left side) A
+        lost robot the camera keeps seeing at one spot (seen_spot) is checked TWICE, each time small: at its belief with
+        the camera's own reach (REACQUIRE_MAX_CM), and standing at that spot (worst_for). MIRLT_SLIP_WATCH=off: its whole
+        bubble, as e26d."""
+        if r.lost is None:
+            return 0.0
+        if SLIP_WATCH and self.slipping(r):
+            return min(r.bubble, 2.45 * (self.trust[r.name].cam_sd or 1.0))   # slipping in place where the camera had it
+        if SLIP_WATCH and self.seen_spot(r) is not None:
+            return min(r.bubble, REACQUIRE_MAX_CM)
+        return r.bubble
 
     def worst_for(self, r, mr, skip=(), hedge=True):
         """The worst predicted (gap - need) of r's motion mr against everyone else's: each other robot both as
@@ -8011,6 +9057,12 @@ class Controller:
                 d2, tm2 = self.pair_min(mr, (self.pos(o), (0.0, 0.0), 0.0, 0.0))
                 if d2 < d:
                     d, tm = d2, tm2
+            if SLIP_WATCH and o.lost is not None:
+                sp_ = self.seen_spot(o)               # (e28, 1) where the camera keeps seeing it: standing there too
+                if sp_ is not None:
+                    d3, tm3 = self.pair_min(mr, (sp_, (0.0, 0.0), 0.0, 0.0))
+                    if d3 < d:
+                        d, tm = d3, tm3
             g = d - self.need(r, o)
             if g < worst:
                 worst, who, tmin = g, o, tm
@@ -8054,11 +9106,11 @@ class Controller:
                 continue
             a = actors[0]
             if a.curve and a.move is not None and a.move.get("curve"):
-                if pred_before < HARD_CC + (r.bubble if r.lost else 0) + (o.bubble if o.lost else 0) + \
+                if pred_before < HARD_CC + self.reflex_bubble(r) + self.reflex_bubble(o) + \
                         self.pinned_extra(r) + self.pinned_extra(o) and tm <= HARD_T_S:
                     self.curve_stop(a, o if a is r else r, pred_before)
                 continue
-            hard = pred_before < HARD_CC + (r.bubble if r.lost else 0) + (o.bubble if o.lost else 0) + \
+            hard = pred_before < HARD_CC + self.reflex_bubble(r) + self.reflex_bubble(o) + \
                 self.pinned_extra(r) + self.pinned_extra(o) and tm <= HARD_T_S
             if hard:
                 self.apply(a, o if a is r else r, "stop", 0.0, None, pred_before, pred_before)
@@ -8989,6 +10041,8 @@ class Controller:
             return
         kr, dr, R = f
         r.arc_fits.append((kr, dr))
+        if STEADY_LEARN:
+            self.steady_arc(r, kr, None)                          # (e28, A) its curvature joins the running estimate
         if CURVE_LIVE:
             self.curve_live(r, kr, dr)
         self.log("arcfit", dict(t=round(self.t, 2), robot=r.name, k=round(k, 5), L=round(L, 1), v=round(mv["v"], 2),
@@ -9140,6 +10194,8 @@ class Controller:
                                cam_y=round(r.cam[2], 1) if r.cam else "", style="curve",
                                curvature=round(mv["k"], 5)))
         if state == "done":
+            if STEADY_LEARN:
+                self.steady_piece(r, mv)               # (e28, A) the piece's length, from its own wheels
             self.arc_fit(r, mv)
             if r.queue:
                 nx = r.queue.pop(0)
@@ -9655,6 +10711,10 @@ class Controller:
                 continue
             if r.__dict__.get("probe_active") is not None:
                 self.probe_over(r)                     # (e10, C2) every tick: the return before any other move
+            if EDGE_SETTLE and r.mode == "idle" and r.move is None:
+                q_ = self.settle_due(r)                # (e28, 2) belief and camera apart near an edge: a test move
+                if q_ is not None:
+                    self.settle_start(r, q_)
             plan_free = self.plan_slot(r)              # (e22, 6) planning paced by its measured cost; steering above
             pt0 = _tm.perf_counter() if plan_free else None     # and below always runs
             if half:

@@ -42,7 +42,13 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-12-05e26d"
+#define FW_VERSION "2026-12-09e28"
+// 2026-12-09e28 (the home 4-hour run of 5 Dec, Nick 9 Dec 14:10: "the tilt escape may drive past the robot's own front
+//              edge guard ONLY while the tilt says tail-low, for a capped distance; the old rule behind a switch"): a
+//              straight FORWARD drive while tilted over its stop with the tail low passes the plywood edge guard for at
+//              most tilt_escape_cm (7.2: half the body + the bumper's lip + the stop at 5 cm/s) of its own travel, when it is
+//              tilted over tilt_escape_min_deg (4.1, the most it reads driving; NOT the stop the Pi raises per step);
+//              once level the guard is back. tilt_escape_edge 0 = 2026-12-05e26d exactly. `tilt` also prints both. Includes e26d.
 // 2026-12-05e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while standing level; code and host tests
 //              only, not flashed yet; the Pi handles e25 robots without it): (1) a level is taken only when the
 //              accelerometer says the robot stands still within level_max_deg (20) of straight down; otherwise it is
@@ -288,6 +294,8 @@ bool handleCommand(const String& raw, bool running) {
               net::name, dev, tilt::dPitch, tilt::dRoll, tilt::haveLevel ? "" : " (no level taken yet: raw readings)",
               dev < 2.0f ? "level" : le < 0 ? "its tail low" : le > 0 ? "its nose low" : "a side low",
               P("tilt_pitch_sign"), P("tilt_recover"));
+    net::logf("M,%s: tilt escape past the edge guard while tail low: %s, up to %.1f cm a drive (tilt_escape_edge %.0f)",
+              net::name, (P("tilt_escape_edge") > 0 ? "on" : "off"), P("tilt_escape_cm"), P("tilt_escape_edge"));
     return false;
   }
   if (verb == "level") {
