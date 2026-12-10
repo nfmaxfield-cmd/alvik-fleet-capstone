@@ -3217,6 +3217,11 @@ class Controller:
                     # turned it): its own frame is turned by an unknown angle, so only the distance can agree
                     sig = "agree" if abs(math.hypot(*Dc) - Lo) <= tol else "disagree"
                     self.counts["id_sig_turned"] = self.counts.get("id_sig_turned", 0) + 1
+                    if sig == "agree" and math.hypot(Dc[0] - Do[0], Dc[1] - Do[1]) > tol:
+                        # (e28 b; pair_hand seed 1: named by distance with its heading 148 deg wrong, it later drove
+                        # off on it) the direction did NOT agree: its heading is wrong, so it is not known until seen
+                        r.head_unknown = self.t
+                        self.counts["id_sig_turned_heading"] = self.counts.get("id_sig_turned_heading", 0) + 1
                 elif Lo >= ID_MOVE_CM:
                     sig = "agree" if math.hypot(Dc[0] - Do[0], Dc[1] - Do[1]) <= tol else "disagree"
                 elif math.hypot(*Dc) <= noise * math.sqrt(2.0) + ID_MOVE_CM:
