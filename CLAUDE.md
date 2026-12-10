@@ -1,5 +1,21 @@
 # Standing rules for work in this repo
 
+## Current objective (Nick, 2026-12-10 10:45): these OVERRIDE any rule below that conflicts
+- **Working model first, plug and play later.** The goal now: continuous, hands-off free roam on the HOME board. Use
+  anything that gets there: saved dimensions, saved calibrations, measured board edges, known robot names. "Discover,
+  don't pre-map" and "Observe, then trust" are deferred to the plug-and-play phase, which starts after the working model.
+- **Home board: failure, not danger.** There is no risk to the home board. A fall is a FAILURE to count and fix, not a
+  safety problem. Prefer behaviour that may fail and teaches something over caution that blocks progress: holds,
+  stops and caps that exist only for safety are to be loosened or dropped at home. Nick says when we go back to the
+  school table; until then no need to ask about firmware safety.
+- **Short runs, then one proof.** Runs are as short as needed: recharge, rebuild, rerun, until the program is suitable.
+  Claude decides run length. Then one 4-hour home run proves it.
+- **Rules are Claude's to change.** Claude may edit or drop any standing rule here without asking; say what changed
+  and why in the build report.
+- **Done means:** continuous driving (no stop after every move; ≥60 % of time driving), 0 hands on the board, hang time
+  under 1 %, no tilting, within half a body of the camera 99 % of the time while seen; falls counted and driven to 0.
+- **Unattended runs** send phone pushes (ntfy) for falls, hangs and the end of a run.
+
 - **Screenshots (Nick, 2026-10-26):** every build saves screenshots of the features it adds and the problems it
   finds or fixes (live page and live lab via Playwright on dry/simulator runs, charts, terminal output where it
   helps), so Nick can show them to people. Save to `docs/screenshots/<YYYY-MM-DD>/` with descriptive file names and

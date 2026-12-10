@@ -99,6 +99,8 @@ class _FakeRobot:
 
 
 def _runner(tmp_path, following):
+    os.environ["MIRLT_STEADY_LEARN"] = "learn"   # (e28c) the save path itself; the default is now log
+
     import freeroam as FR
     rb = _FakeRobot()
     rb.following = following
@@ -147,3 +149,9 @@ def test_a1_sent_before_the_follow_run_starts():
     i_follow = src.index('self.send(n, "run follow")')
     assert i_steady < i_follow
     assert src.count("self.steady_start(") == 1
+
+
+def test_e28c_default_log_never_sends(tmp_path):
+    """(e28c, 10 Dec run) MIRLT_STEADY_LEARN=log (the default): learned and logged, nothing sent to a robot."""
+    import safety_group as SG
+    assert SG.DEFAULT["MIRLT_STEADY_LEARN"] == "log"

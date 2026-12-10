@@ -455,7 +455,7 @@ TILT_HEADING_DEG = 30.0     # CHOSEN: how far its own heading may be from the on
 TILT_ESCAPE_EDGE = SG.flag("MIRLT_TILT_ESCAPE_EDGE")       # firmware e28: the escape past its own front edge guard
 HEADING_HAZARD = SG.flag("MIRLT_HEADING_HAZARD")           # the heading check runs through hazard stops and creeps
 E28_FW = "2026-12-09e28"   # firmware with the tilt escape past the front edge guard
-STEADY_LEARN = SG.value("MIRLT_STEADY_LEARN") == "learn"   # (e28, A/B) the steady odometry error learned online
+STEADY_LEARN = SG.value("MIRLT_STEADY_LEARN") in ("learn", "log")   # (e28c: log = learn and log, never sent to a robot) (e28, A/B) the steady odometry error learned online
 STEADY_SAVE_RUNNING = SG.value("MIRLT_STEADY_SAVE") == "running"   # (e28, A) the running estimate replaces ARC_FIT_CI
 STEADY_PIECE_FOLLOW = SG.value("MIRLT_STEADY_PIECE") == "follow"   # (e28 b) a piece counted between its own start and stop
 STEADY_WAYPOINT_CM = 10.0   # (e28, B) a camera waypoint every 10 cm of wheel travel along a learning chain (the turn
