@@ -30,7 +30,7 @@ import safety_group as SG        # noqa: E402
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = ["MIRLT_SLIP_WATCH", "MIRLT_EDGE_WORSE", "MIRLT_EDGE_SETTLE", "MIRLT_RESCUE_EDGE", "MIRLT_HUNG_TRIES",
        "MIRLT_TILT_ESCAPE_EDGE", "MIRLT_HEADING_HAZARD", "MIRLT_PASS_PROFILE", "MIRLT_STEADY_LEARN",
-       "MIRLT_STEADY_SAVE", "MIRLT_TILT_HEADING", "MIRLT_STEADY_PIECE", "MIRLT_ID_SIG_TURNED"]
+       "MIRLT_STEADY_SAVE", "MIRLT_TILT_HEADING", "MIRLT_STEADY_PIECE", "MIRLT_ID_SIG_TURNED", "MIRLT_MOTION_SIGN"]
 
 
 def _ctrl(names=("Left", "Right")):
@@ -446,6 +446,7 @@ def test_a_piece_is_measured_on_its_own_pose_between_its_own_follow_rows(monkeyp
     assert seen and seen[0][0] == 5.0 and abs(seen[0][1] - 15.7) < 1.0, seen
 
 def test_a_hang_beside_an_edge_doubts_a_heading_its_low_end_contradicts(monkeypatch):
+    monkeypatch.setattr(FC, "TILT_HEADING", True)
     # (e28 b; carry_edge seed 2) hung 2 cm from the y = 0 edge, right side low: its heading must be about 0 deg; its own
     # says 45: unknown, so the heading-judged tries wait and the tilt decides
     c, out, logs = _ctrl()
@@ -465,3 +466,14 @@ def test_a_hang_beside_an_edge_doubts_a_heading_its_low_end_contradicts(monkeypa
     c.tilt_heading_check(r, (50.0, 2.0))
     assert r.head_unknown is None
     assert c.tilt_heading_check(r, (50.0, 40.0)) is None            # far from every edge: a hang says nothing
+
+
+def test_the_leg_it_is_on_comes_from_its_own_track():
+    c, out, logs = _ctrl()
+    r = c.R["Left"]
+    for k in range(6):                                  # heading 90, its own pose going DOWN in y: a back leg
+        _own(c, "Left", 1.0 + 0.1 * k, 50.0, 60.0 - 0.5 * k, 90.0)
+    assert c.own_sign(r, 1) == -1
+    for k in range(6):
+        _own(c, "Left", 2.0 + 0.1 * k, 50.0, 57.5, 90.0)   # standing: the move's flag
+    assert c.own_sign(r, 1) == 1

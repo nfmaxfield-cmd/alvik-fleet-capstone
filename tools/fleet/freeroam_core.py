@@ -445,6 +445,7 @@ EDGE_WORSE = SG.value("MIRLT_EDGE_WORSE") == "worse"      # near an edge: plan w
 EDGE_SETTLE = SG.flag("MIRLT_EDGE_SETTLE")                 # ... settled by a tiny test move
 RESCUE_EDGE = SG.value("MIRLT_RESCUE_EDGE") == "inward"   # rescue moves never end nearer a side within the margin
 HUNG_TRIES = SG.value("MIRLT_HUNG_TRIES") == "always"     # a hung robot keeps making small tries
+MOTION_SIGN_OWN = SG.value("MIRLT_MOTION_SIGN") == "own"   # (e28 b) forward / back of a camera line by its own track
 ID_SIG_TURNED = SG.value("MIRLT_ID_SIG_TURNED") == "length"   # (e28 b) a lost robot's motion signature by distance
 TILT_HEADING = SG.flag("MIRLT_TILT_HEADING")   # (e28 b) a hang's low end against the nearest edge checks its heading
 TILT_HEADING_DEG = 30.0     # CHOSEN: how far its own heading may be from the one its hang implies before it is doubted.
@@ -5381,6 +5382,8 @@ class Controller:
         if mv is not None and mv.get("phase") == "drive" and r.lost is None and (
                 not mv.get("curve") or abs(mv.get("k", 0.0)) < 1e-3) and r.own is not None and r.own[4] == "drive":
             sign = -1 if mv.get("rev") else 1
+        if sign and MOTION_SIGN_OWN:
+            sign = self.own_sign(r, sign)            # (e28 b) the leg it is on now, by its own track
         claim = CT.CLAIM_POS_CM.get(fc[1], 1.0)
         res = self.mheading.feed(r.name, key, t, x, y, sign, r.own[3] if r.own is not None else None, claim)
         if res is None:
@@ -8223,6 +8226,19 @@ class Controller:
                       ("forward_right", 1.0, -1.0), ("reverse_left", -1.0, 1.0), ("reverse_right", -1.0, -1.0),
                       ("pivot_left", 0.0, 1.0), ("pivot_right", 0.0, -1.0))
 
+    def own_sign(self, r, sign):
+        """(e28 b; carry_edge seed 2: an out-and-back's BACK leg read as forward (the move's own rev flag is its out
+        leg's), its camera line 180 deg off, and 'heading flipped' set its heading 174 deg wrong) Forward (+1) or back
+        (-1) by its own track over the last half second against its own heading; the move's flag when it has not
+        moved 0.3 cm (the camera's own noise is larger)."""
+        h = [q for q in r.own_hist if r.own_hist and r.own_hist[-1][0] - q[0] <= 0.5]
+        if len(h) < 2:
+            return sign
+        dx, dy = h[-1][1] - h[0][1], h[-1][2] - h[0][2]
+        hr = math.radians(h[-1][3])
+        pr = dx * math.cos(hr) + dy * math.sin(hr)
+        return sign if abs(pr) < 0.3 else (1 if pr > 0 else -1)
+
     def tilt_heading_check(self, r, p):
         """(e28 b; carry_edge seeds 2 and 3: carried, its heading 60-120 deg wrong for minutes, hung at the edge, its
         'forward' try (planned on that heading, called inward) drove it along or over the edge) A robot hung within half
@@ -8239,13 +8255,27 @@ class Controller:
         if le is None or le[2] <= 0.0:
             return None                           # no tilt reading (a cause alone says nothing about the side)
         e0 = edge_dist(self.rect, *p)
-        gx = edge_dist(self.rect, p[0] + 0.5, p[1]) - edge_dist(self.rect, p[0] - 0.5, p[1])
-        gy = edge_dist(self.rect, p[0], p[1] + 0.5) - edge_dist(self.rect, p[0], p[1] - 0.5)
-        if math.hypot(gx, gy) < 1e-6 or e0 is None:
+        reach = BODY_HALF_LEN + BUMPER_LIP_CM + 2.45 * sg
+        outs = []
+        if isinstance(self.rect, (tuple, list)) and len(self.rect) == 4:
+            # (e28 b; tip_corner: hung over a CORNER, the nearest edge's normal is 45 deg from its low end) every edge
+            # within reach, and the corner between two of them, is a direction its low end may point
+            x0_, y0_, x1_, y1_ = self.rect
+            for d_, a_ in ((p[0] - x0_, 180.0), (x1_ - p[0], 0.0), (p[1] - y0_, -90.0), (y1_ - p[1], 90.0)):
+                if d_ <= reach:
+                    outs.append(a_)
+            if len(outs) == 2:
+                outs.append(wrap180(outs[0] + wrap180(outs[1] - outs[0]) / 2.0))
+        else:
+            gx = edge_dist(self.rect, p[0] + 0.5, p[1]) - edge_dist(self.rect, p[0] - 0.5, p[1])
+            gy = edge_dist(self.rect, p[0], p[1] + 0.5) - edge_dist(self.rect, p[0], p[1] - 0.5)
+            if math.hypot(gx, gy) > 1e-6:
+                outs.append(math.degrees(math.atan2(-gy, -gx)))
+        if not outs:
             return None
-        out_deg = math.degrees(math.atan2(-gy, -gx))
         body = math.degrees(math.atan2(le[1], le[0]))
-        h_imp = wrap180(out_deg - body)
+        imps = [wrap180(o_ - body) for o_ in outs]
+        h_imp = min(imps, key=lambda h_: abs(wrap180(r.own[3] - h_)))   # doubted only when it fits NONE of them
         err = abs(wrap180(r.own[3] - h_imp))
         if err > TILT_HEADING_DEG and r.__dict__.get("head_unknown") is None:
             r.head_unknown = self.t
@@ -8878,6 +8908,8 @@ class Controller:
         if mv is not None and mv["phase"] == "drive" and r.lost is None and (not mv.get("curve") or
                                                                               abs(mv.get("k", 0.0)) < 1e-3):
             sign = -1 if mv.get("rev") else 1
+            if MOTION_SIGN_OWN:
+                sign = self.own_sign(r, sign)        # (e28 b) the leg it is on now, by its own track
         ev = w.feed(self.t, (x, y, r.own[3]), r.own[3], sign)
         if not ev:
             return

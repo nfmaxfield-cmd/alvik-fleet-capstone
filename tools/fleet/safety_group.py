@@ -68,7 +68,7 @@ Changelog
                  MIRLT_ZEROS_END, MIRLT_KEPT_OUT_LOUD, MIRLT_LINK_START, MIRLT_BAD_LEVEL.
   2026-12-09e28  the home 4-hour run of 5 Dec and Nick's steady-error goal (e28): MIRLT_SLIP_WATCH, MIRLT_EDGE_WORSE,
                  MIRLT_EDGE_SETTLE, MIRLT_RESCUE_EDGE, MIRLT_HUNG_TRIES, MIRLT_TILT_ESCAPE_EDGE, MIRLT_HEADING_HAZARD,
-                 MIRLT_PASS_PROFILE, MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE. e28b: MIRLT_TILT_HEADING, MIRLT_ID_SIG_TURNED, MIRLT_STEADY_PIECE.
+                 MIRLT_PASS_PROFILE, MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE. e28b: MIRLT_MOTION_SIGN, MIRLT_TILT_HEADING (off), MIRLT_ID_SIG_TURNED, MIRLT_STEADY_PIECE.
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
@@ -840,11 +840,16 @@ SWITCHES = [
      "(Nick 9 Dec: 'the arc calibration was never saved because ARC_FIT_CI 0.03 rejected a 7-12 % spread') The "
      "end-of-run save takes the running estimate (any number of pieces, weighted by its uncertainty) instead of the "
      "all-or-nothing rule. ci: e26d (at least ARC_FIT_MIN pieces and a 95 % half-width under 0.03)", "e28"),
-    ("MIRLT_TILT_HEADING", "1", "0", "F",
+    ("MIRLT_MOTION_SIGN", "own", "move", "F",
+     "(e28 b: an out-and-back's back leg read as forward made 'heading flipped' set a robot's heading 174 deg wrong) "
+     "Whether the camera's line of a robot is a forward or a backward drive comes from its own track against its own "
+     "heading over the last half second. move: e28 (the move's own reverse flag, its first leg's)", "e28"),
+    ("MIRLT_TILT_HEADING", "0", "1", "F",
      "(e28 b: carried robots hung at the edge with their heading 60-120 deg wrong drove along or over it on that "
      "heading) A robot hung beside an edge has its low end toward that edge: its tilt and the edge give the heading it "
      "must have; its own more than 30 deg (chosen; DOE: bench hangs) from that makes its heading unknown, and the tilt alone decides its "
-     "tries. 0: e28 (the heading believed while hung)", "e28"),
+     "tries. OFF by default: the simulator's corner hangs put the low end up to 73 deg from the edge's normal (tip_corner "
+     "slowed past its 20 s mark), so the premise does not hold for this body; 1 to try it", "e28"),
     ("MIRLT_ID_SIG_TURNED", "length", "vector", "F",
      "(e28 b: pair_hand seed 3, a robot carried and turned 117 deg was refused its own sightings for 140 s because its "
      "4 cm identity drive was compared as a vector on its old heading) While a robot is lost or its heading is unknown, "
