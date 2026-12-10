@@ -53,7 +53,8 @@ def test_switches_in_the_safety_group_with_the_old_way_one_value_away():
 
 
 # -- 1: the parked robot and the bridge's obstacle ------------------------------------------------------------------
-def test_bridge_polygon_obstacle_becomes_a_keepout():
+def test_bridge_polygon_obstacle_becomes_a_keepout(monkeypatch):
+    monkeypatch.setenv("MIRLT_CAMERA_OBJECTS", "keep")   # (e29c) the old way: kept out (the default now logs them)
     # the message as brickwatch._confirm builds it (5 Dec, bridge.txt: camera-2 at (92.4, 40.8), 20 cm2): no "center"
     msg = {"type": "obstacle", "id": "camera-2", "shape": "polygon", "source": "camera", "area_cm2": 20.0, "t": 5.0,
            "points": [[89.9, 38.3], [94.9, 38.3], [94.9, 43.3], [89.9, 43.3]]}
