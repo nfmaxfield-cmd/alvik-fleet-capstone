@@ -1,0 +1,121 @@
+{
+ "what": "e28 steady case (30 simulated min, seed 1, firmware 2026-12-09e28) with the injected steady errors re-assigned; driver sim_arc_d_driver.py; arc_d rel_err = learned / the case's truth formula - 1",
+ "runs": {
+  "orig": {
+   "what": "as the gate (L +3/+7/+10, C -2/-5/-6, R +1/+3/+8 % wheel/gyro/curve)",
+   "arc_d_rel_err": {
+    "Left": -0.00565,
+    "Center": 0.06256,
+    "Right": 0.01451
+   },
+   "wheel_rel_err": {
+    "Left": -0.0048,
+    "Center": 9e-05,
+    "Right": -0.00163
+   },
+   "gyro_rel_err": {
+    "Left": -0.00338,
+    "Center": -0.00102,
+    "Right": 0.00077
+   },
+   "arcs": {
+    "Left": 81,
+    "Center": 215,
+    "Right": 163
+   }
+  },
+  "swapLC": {
+   "what": "Left and Center swapped",
+   "arc_d_rel_err": {
+    "Left": 0.07368,
+    "Center": 0.03595,
+    "Right": 0.00981
+   },
+   "wheel_rel_err": {
+    "Left": -0.00316,
+    "Center": -0.00211,
+    "Right": -0.00098
+   },
+   "gyro_rel_err": {
+    "Left": 0.00126,
+    "Center": 0.0002,
+    "Right": 0.00182
+   },
+   "arcs": {
+    "Left": 256,
+    "Center": 117,
+    "Right": 224
+   }
+  },
+  "Carc": {
+   "what": "Center curve length -6 % only",
+   "arc_d_rel_err": {
+    "Left": 0.01313,
+    "Center": 0.04414,
+    "Right": 0.01173
+   },
+   "wheel_rel_err": {
+    "Left": -0.00118,
+    "Center": -0.00405,
+    "Right": 0.0
+   },
+   "gyro_rel_err": {
+    "Left": 0.00146,
+    "Center": 0.00135,
+    "Right": 0.00282
+   },
+   "arcs": {
+    "Left": 115,
+    "Center": 391,
+    "Right": 204
+   }
+  },
+  "Cwheel": {
+   "what": "Center wheel -2 % only",
+   "arc_d_rel_err": {
+    "Left": -0.01341,
+    "Center": 0.0581,
+    "Right": 0.0085
+   },
+   "wheel_rel_err": {
+    "Left": -0.00565,
+    "Center": 0.0,
+    "Right": -0.00022
+   },
+   "gyro_rel_err": {
+    "Left": -0.0007,
+    "Center": 0.00164,
+    "Right": 0.00144
+   },
+   "arcs": {
+    "Left": 84,
+    "Center": 412,
+    "Right": 239
+   }
+  },
+  "zero": {
+   "what": "no injected error on any robot",
+   "arc_d_rel_err": {
+    "Left": 0.05132,
+    "Center": 0.04293,
+    "Right": 0.04332
+   },
+   "wheel_rel_err": {
+    "Left": -0.0011,
+    "Center": -0.00073,
+    "Right": 0.00097
+   },
+   "gyro_rel_err": {
+    "Left": -1e-05,
+    "Center": 0.00077,
+    "Right": 0.00135
+   },
+   "arcs": {
+    "Left": 403,
+    "Center": 354,
+    "Right": 402
+   }
+  }
+ },
+ "note": "orig was also run with MIRLT_CURVE_LIVE=0 in the environment: identical numbers, so the switch did not reach the run (inconclusive, not reported as a result)"
+}
