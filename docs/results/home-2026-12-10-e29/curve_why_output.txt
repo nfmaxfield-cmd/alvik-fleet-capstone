@@ -1,0 +1,30 @@
+failed curve searches: 256 (Left 199, Center 37, Right 20) over 1182 s
+
+first refusal of the candidates, summed over the failed searches (curve_ok order: edge, keep-outs, robots):
+  Left   edge rule 46471 (97 %), keep-outs 1289 (3 %)
+  Center edge rule 8711 (98 %), keep-outs 169 (2 %)
+  Right  edge rule 4721 (98 %), keep-outs 79 (2 %)
+  all    edge rule 59903 (97.5 %), keep-outs 1537 (2.5 %); other robots' reservations: 0
+
+searches by what refused their candidates: {'Left': {'edge rule + keep-outs': 56, 'edge rule only': 143}, 'Center': {'edge rule + keep-outs': 12, 'edge rule only': 25}, 'Right': {'edge rule + keep-outs': 9, 'edge rule only': 11}}
+
+distance to the nearest edge where a search failed (5 cm bins, per robot):
+  Left   [(15, 1), (20, 92), (25, 91), (30, 15)]
+  Center [(20, 10), (25, 17), (30, 7), (35, 2), (40, 1)]
+  Right  [(15, 3), (20, 9), (30, 3), (35, 2), (40, 3)]
+by side: {'y=0 side': 178, 'x=122 side': 51, 'x=0 side': 15, 'y=122 side': 12}
+its doubt (unc_cm) at the failures: median 1.8, 90 % 3.7 cm
+
+nearest other robot (camera) at each failed search: median 57 cm; under 92 cm (could have refused a candidate behind the edge refusal): 256 of 256 (100 %); under 40 cm: 12
+
+creep events (events.csv 'creeps', first of each streak): {'away from another robot': 60, 'toward the middle': 18, "back along the camera's track (e29)": 20}
+  creeps 'away from' a robot: that robot was median 54 cm away (min 36, max 76)
+reflex rows: 0 (no reflex.csv)
+hard stops (events 'trophy break'): 11, {'hazard': 2, 'unsure near an edge and no direction bot': 9}; naming another robot: 0
+board cells (20 cm) with failed searches, x across, y up (row y=100-120 on top):
+      0    1    1    0    0    0    0
+      1    6    0    5    5    0    0
+      1    4    3    0    5    0    0
+      0    3    0    0    6    0    0
+      0   15   54   47   98    0    0
+      0    0    0    0    1    0    0

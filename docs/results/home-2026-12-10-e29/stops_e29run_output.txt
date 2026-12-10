@@ -1,0 +1,33 @@
+run span 1184 s (19.7 min) from 1796926567.13
+Left: moving 611 s (51.6 %), standing in stands >= 0.5 s: 565 s (47.7 %), 234 stands, median 2.4 s; idle with an empty queue 521 s of the standing
+Center: moving 686 s (58.0 %), standing in stands >= 0.5 s: 492 s (41.6 %), 207 stands, median 2.3 s; idle with an empty queue 454 s of the standing
+Right: moving 887 s (74.9 %), standing in stands >= 0.5 s: 294 s (24.8 %), 151 stands, median 1.9 s; idle with an empty queue 267 s of the standing
+Left: longest stretch without a stand 4.7 s (from run s 24)
+Center: longest stretch without a stand 32.2 s (from run s 1036)
+Right: longest stretch without a stand 110.5 s (from run s 2)
+
+| cause | Left | Center | Right | robot-s | share of standing | stands | median stand s |
+|---|---|---|---|---|---|---|---|
+| no curve fits: stands until the never-still creep, then creeps | 440 | 286 | 139 | 865 | 64.0 % | 341 | 2.5 |
+| planner horizon ran out (piece ended before the next pass) | 0 | 66 | 58 | 124 | 9.2 % | 66 | 1.8 |
+| no curve fits from a stand | 102 | 11 | 0 | 114 | 8.4 % | 48 | 2.3 |
+| coast ran out: the next piece was not queued in time | 0 | 63 | 46 | 109 | 8.1 % | 46 | 2.4 |
+| halts (off plan, timed out, bubble) | 0 | 13 | 14 | 27 | 2.0 % | 10 | 2.2 |
+| unsure near an edge: holds (belief vs camera) | 0 | 11 | 12 | 23 | 1.7 % | 10 | 2.0 |
+| self-rescue ladder (other rungs) | 11 | 6 | 3 | 20 | 1.5 % | 17 | 0.9 |
+| hazard stop after real failed moves | 0 | 15 | 0 | 15 | 1.1 % | 8 | 1.8 |
+| other (the start (standing)) | 4 | 4 | 2 | 10 | 0.8 % | 3 | 3.9 |
+| waiting for the next pass (no reason logged) | 1 | 4 | 4 | 10 | 0.7 % | 11 | 0.8 |
+| never-still creep pauses | 0 | 5 | 5 | 10 | 0.7 % | 7 | 1.3 |
+| unexplained | 0 | 5 | 4 | 9 | 0.7 % | 11 | 0.8 |
+| waiting for fixes / identity | 0 | 1 | 3 | 4 | 0.3 % | 5 | 0.6 |
+| other (trophy break) | 4 | 0 | 0 | 4 | 0.3 % | 1 | 3.7 |
+| rescue-edge (e28) ladder steps | 3 | 0 | 0 | 3 | 0.2 % | 2 | 1.7 |
+| unexplained (no reason logged) | 0 | 1 | 2 | 3 | 0.2 % | 4 | 0.6 |
+| other (back off after its own front s) | 0 | 0 | 2 | 2 | 0.1 % | 2 | 0.9 |
+| all | 565 | 492 | 294 | 1352 | 100 % | 592 | 2.3 |
+
+stand start to the next step queued on the robot: median 2.1 s, 90 % 3.2 s (591 stands); planner pass median 0.4 s, 90 % 0.7 s (pi_monitor.csv)
+
+'did not move' verdicts: 'done in 0.00 s' / all: {'Left': (0, 12), 'Center': (0, 10), 'Right': (0, 3)}
+tilt episodes (run s from T_START): {'Left': [], 'Center': [], 'Right': []}

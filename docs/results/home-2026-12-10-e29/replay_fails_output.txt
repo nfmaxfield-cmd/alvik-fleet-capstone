@@ -1,0 +1,8 @@
+failed curve searches replayed: 256
+  edge allows some; keep-outs refuse the rest                            212 (83 %)
+  edge alone refuses every candidate                                      40 (16 %)
+  edge and keep-outs allow some (refused live by something not modelled)   4 (2 %)
+  Left   {'edge allows some; keep-outs refuse the rest': 169, 'edge alone refuses every candidate': 30}
+  Center {'edge allows some; keep-outs refuse the rest': 28, 'edge alone refuses every candidate': 6, 'edge and keep-outs allow some (refused live by something not modelled)': 3}
+  Right  {'edge allows some; keep-outs refuse the rest': 15, 'edge and keep-outs allow some (refused live by something not modelled)': 1, 'edge alone refuses every candidate': 4}
+keep-outs alive at a failed search: median 29, max 41
