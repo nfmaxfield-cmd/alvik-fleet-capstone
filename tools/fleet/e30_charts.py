@@ -68,7 +68,7 @@ def driving_per_seed(runs, out):
                  color=INK)
     foot(fig, "Measured: truth body speed over 0.3 cm/s, 3 robots, 20 simulated min, faults and 46 false objects on, "
               "Pi x50, e25 hang model. Source: coord_bench.py.",
-         "e30 drives 67-77 % on seeds 1-4 (main 42-49 %) with every pass's 95th percentile under 0.65 s; seed 7 is the "
+         "e30 drives 68-72 % on seeds 1-4 (main 42-49 %) with every pass's 95th percentile under 0.6 s; seed 7 is the "
          "one weak seed.")
     fig.tight_layout(rect=(0, 0.08, 1, 0.94))
     fig.savefig(out, dpi=110)
