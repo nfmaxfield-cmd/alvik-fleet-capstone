@@ -23,6 +23,7 @@ the SSH window closes or Tailscale is switched to another account.
           the report (report.md + charts) in logs/<date-time>-freeroam/; run-fleet-pi.sh uploads it.
 """
 import argparse
+import collections
 import csv
 import datetime as dt
 import glob
@@ -47,11 +48,16 @@ for p in (HERE, TOOLS):
 
 import freeroam_core as FC   # noqa: E402
 import safety_group as _SG   # noqa: E402
+PASS_FAST = _SG.flag("MIRLT_PASS_FAST")               # (e29) speed-only changes to the pass, same results
+RAW_BATCH = _SG.value("MIRLT_RAW_BATCH") == "pass"   # (e29) a robot's RAW rows into its filter once per pass (runs)
+PASS_CLOCK = _SG.value("MIRLT_PASS_CLOCK") == "now"  # (e29) messages at their arrival, the tick after the fixes
+RAW_SPAN_S = 0.25       # (e29) CHOSEN: a merged run of RAW rows spans at most this (the motion model's integration
+                        # step: 2.5 cm at the top speed, 23 deg at the fastest turn). DOE: no (a numerical setting)
 OBSTACLE_POINTS = _SG.flag("MIRLT_OBSTACLE_POINTS")   # (e26d) the bridge's polygon obstacle message read
 KEPT_OUT_LOUD = _SG.flag("MIRLT_KEPT_OUT_LOUD")       # (e26d) robots kept out named in state.json and the status
 
 PY = sys.executable
-VERSION = "freeroam-runner-2026-12-10e28c"   # e28c (10 Dec run): MIRLT_STEADY_LEARN=log by default: learned and logged, never sent to a robot (the gyro is learned in integrated-rate units, the firmware multiplies library yaw: saving it would put back an 8 percent heading error). Before: "freeroam-runner-2026-12-10e28a"   # e28 audit (A1, A2): the steady-error values are saved on each robot BEFORE its follow run starts (the firmware refuses corr save while a run goes: e28 sent them after, none was ever saved), only inside the firmware's limits and when they differ from the value in use past their error bar, the value replaced is said, and what the robot uses is read back. Before: "freeroam-runner-2026-12-09e28"   # e28: slow passes profiled into pass_profile.txt (pass_profile.py, MIRLT_PASS_PROFILE); the steady-error learner loaded, sent and saved (steady_learn.py, MIRLT_STEADY_LEARN). Before: "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
+VERSION = "freeroam-runner-2026-12-10e29"   # e29 (10 Dec run: a 6.9 s pass, robots stood 81 %): the pass's work in pass_work, its tick at the time after the fixes (MIRLT_PASS_CLOCK) and each message handled at its arrival time, steps timed by the robot's STEP ms; a robot's RAW rows merged into its filter once per pass (merge_raw, raw_flush: MIRLT_RAW_BATCH); the clock offsets' running minimum (MIRLT_PASS_FAST); the link process's heartbeats follow the measured horizon (MIRLT_HORIZON). Before: "freeroam-runner-2026-12-10e28c"   # e28c (10 Dec run): MIRLT_STEADY_LEARN=log by default: learned and logged, never sent to a robot (the gyro is learned in integrated-rate units, the firmware multiplies library yaw: saving it would put back an 8 percent heading error). Before: "freeroam-runner-2026-12-10e28a"   # e28 audit (A1, A2): the steady-error values are saved on each robot BEFORE its follow run starts (the firmware refuses corr save while a run goes: e28 sent them after, none was ever saved), only inside the firmware's limits and when they differ from the value in use past their error bar, the value replaced is said, and what the robot uses is read back. Before: "freeroam-runner-2026-12-09e28"   # e28: slow passes profiled into pass_profile.txt (pass_profile.py, MIRLT_PASS_PROFILE); the steady-error learner loaded, sent and saved (steady_learn.py, MIRLT_STEADY_LEARN). Before: "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
 VERSION_E16 = "freeroam-runner-2026-11-11e16"   # e16 (home 11 Nov 08:48): each RAW row's accelerometer (ax, ay) and lift flag to the controller (on_raw_motion: a jolt while standing is a contact; a lift is evidence a person moved it). Before: "freeroam-runner-2026-11-10e14b"   # e14b: a dark picture holds every robot until the camera has adjusted. e14 (10 Nov): the battery floor from MIRLT_MIN_BATTERY, else Mission Control's Advanced, else the site file, said at the start
 VERSION_E13 = "freeroam-runner-2026-11-10e13"   # e13 (10 Nov): --readable-map (school: plan only where the camera reads tags; MIRLT_ROAM_READABLE=0 the old whole table)
 VERSION_E12 = "freeroam-runner-2026-11-10e12"   # e12 (10 Nov): the bridge's "camera" messages (no pictures) said and logged; one robot held at an edge parked and shown, the others roam on; orderly shutdown
@@ -126,6 +132,52 @@ def safe_cmds(safe_edge=None):
 
 def say(s=""):
     print(s, flush=True)
+
+
+def merge_raw(rows, prev_t=None, span_s=None):
+    """(e29, MIRLT_RAW_BATCH) A robot's RAW rows (tt, v, w, gz, still, ax, front, line), oldest first, as a few rows for
+    its filter: consecutive rows that are all standing or all moving, at most span_s (RAW_SPAN_S) apart from first to
+    last, become one row at the last one's time, with speeds and turn rates averaged over the rows' own intervals (the
+    distance and the angle they count are kept), the largest jolt, the last front reading and each line sensor's
+    largest reading (a drop is not missed). prev_t: the time of the row before the first (None: the rows' own spacing)."""
+    span = RAW_SPAN_S if span_s is None else span_s
+    out = []
+    i, n = 0, len(rows)
+    while i < n:
+        j = i + 1
+        while j < n and rows[j][4] == rows[i][4] and rows[j][0] - rows[i][0] <= span:
+            j += 1
+        run = rows[i:j]
+        if len(run) == 1:
+            out.append(run[0])
+        else:
+            if i > 0:
+                p = rows[i - 1][0]
+            elif prev_t is not None and 0.0 < run[0][0] - prev_t < 0.5:
+                p = prev_t
+            else:
+                p = run[0][0] - (run[-1][0] - run[0][0]) / (len(run) - 1)
+            sw = sv = swv = sg = 0.0
+            g_ok = True
+            for q in run:
+                dt = max(1e-4, q[0] - p)
+                p = q[0]
+                sw += dt
+                sv += q[1] * dt
+                swv += q[2] * dt
+                if q[3] is None:
+                    g_ok = False
+                else:
+                    sg += q[3] * dt
+            axs = [q[5] for q in run if q[5] is not None]
+            ax = max(axs, key=abs) if axs else None
+            fr = [q[6] for q in run if q[6] is not None]
+            lines = [q[7] for q in run if q[7] is not None and len(q[7]) == 3 and all(v is not None for v in q[7])]
+            line = tuple(max(L[k] for L in lines) for k in range(3)) if lines else run[-1][7]
+            out.append((run[-1][0], sv / sw, swv / sw, sg / sw if g_ok else None, run[0][4], ax,
+                        fr[-1] if fr else None, line))
+        i = j
+    return out
 
 
 class Tables:
@@ -473,13 +525,46 @@ class Runner:
     # -- in ----------------------------------------------------------------------------------------------------
     def offset(self, name, t, ms):
         o = self.offsets.setdefault(name, [])
-        o.append((t, t - ms / 1000.0))
+        v_ = t - ms / 1000.0
+        o.append((t, v_))
+        om = self.__dict__.setdefault("off_min", {})
         if len(o) > 300:
             del o[:100]
+            om[name] = min(q[1] for q in o)
+            w0 = self.__dict__.get("off_win", {}).get(name)
+            while w0 and w0[0][0] < o[0][0]:
+                w0.popleft()                  # (e29) what the kept list dropped leaves the running record too
+        elif name not in om or v_ < om[name]:
+            om[name] = v_                     # (e29, MIRLT_PASS_FAST) the minimum of every offset kept, kept running
+        if PASS_FAST:
+            # (e29) the last 30 s's minimum: its own running record (entries leave it only by age, newest last)
+            w = self.__dict__.setdefault("off_win", {}).setdefault(name, collections.deque())
+            while w and w[-1][1] >= v_:
+                w.pop()
+            w.append((t, v_))
+            while w and w[0][0] <= t - 30.0:
+                w.popleft()
+            return w[0][1] if w else None
         rec = [v for tt, v in o if tt > t - 30.0]
         return min(rec) if rec else None
 
+    def off_all(self, name):
+        """(e29) The minimum of a robot's kept clock offsets (raw_to_filter's), or None."""
+        o = self.offsets.get(name) or []
+        if not o:
+            return None
+        if PASS_FAST and name in self.__dict__.get("off_min", {}):
+            return self.off_min[name]
+        return min(q[1] for q in o)
+
     def drain(self):
+        try:
+            self._drain()
+        finally:
+            if RAW_BATCH:
+                self.raw_flush()           # (e29) each robot's RAW rows of this pass into its filter
+
+    def _drain(self):
         c = self.ctrl
         while True:
             try:
@@ -488,6 +573,8 @@ class Runner:
                 return
             if name not in c.R:
                 continue
+            if PASS_CLOCK and t > c.t:
+                c.t = t                    # (e29) handled at its own arrival time, not the pass's start
             c.on_heard(name, t)
             if kind == "M":
                 low = vals.lower()
@@ -519,7 +606,14 @@ class Runner:
                     if self.disc_drv is not None:            # (e10) the start's proof drive
                         self.disc_drv.on_step(name, int(vals[1]), vals[2], ",".join(vals[8:]))
                         continue
-                    c.on_step(name, int(vals[1]), vals[2], ",".join(vals[8:]))
+                    if PASS_CLOCK:
+                        off = self.off_all(name)       # (e29) the step's own time: its ms on this clock
+                        if RAW_BATCH and vals[2] in ("started", "done", "failed", "dropped"):
+                            self.raw_flush(name)       # its filter up to the step's end before the step is judged
+                        c.on_step(name, int(vals[1]), vals[2], ",".join(vals[8:]),
+                                  t_ev=None if off is None else min(t, float(vals[3]) / 1000.0 + off))
+                    else:
+                        c.on_step(name, int(vals[1]), vals[2], ",".join(vals[8:]))
                 elif rtype == "FOLLOW" and len(vals) >= 10:
                     ms = int(float(vals[1]))
                     self.offset(name, t, ms)
@@ -622,20 +716,38 @@ class Runner:
         self.restarts[name] += 1
 
     def raw_to_filter(self, name, t, row):
-        """(e09, B2) A RAW row to the robot's filter, in true units (raw_units), on this clock (its ms + offset)."""
+        """(e09, B2) A RAW row to the robot's filter, in true units (raw_units), on this clock (its ms + offset).
+        (e29, MIRLT_RAW_BATCH=pass) kept for raw_flush at the pass's end instead of one filter step each."""
         import fused_pose as FPm
         try:
             v, w = FPm.raw_true(row)
             ms = float(row.get("ms") or 0.0)
-            o = self.offsets.get(name) or []
-            tt = ms / 1000.0 + min(q[1] for q in o) if o else t
+            off = self.off_all(name)
+            tt = ms / 1000.0 + off if off is not None else t
             still = abs(float(row.get("wl_rpm") or 0)) < FPm.STILL_RPM and abs(float(row.get("wr_rpm") or 0)) < \
                 FPm.STILL_RPM
             line = tuple(_fnum(row.get(k)) for k in ("lineL", "lineC", "lineR"))
-            self.ctrl.on_raw_full(name, tt, v, w, _fnum(row.get("gz")), still, _fnum(row.get("ax")),
-                                  _fnum(row.get("dC_cm")), line)
+            one = (tt, v, w, _fnum(row.get("gz")), still, _fnum(row.get("ax")), _fnum(row.get("dC_cm")), line)
+            if RAW_BATCH:
+                self.__dict__.setdefault("rawb", {}).setdefault(name, []).append(one)
+                return
+            self.ctrl.on_raw_full(name, *one)
         except (TypeError, ValueError):
             pass
+
+    def raw_flush(self, name=None):
+        """(e29, MIRLT_RAW_BATCH) Each robot's RAW rows kept this pass into its filter, merged (merge_raw)."""
+        rb = self.__dict__.get("rawb")
+        if not rb:
+            return
+        prev = self.__dict__.setdefault("rawb_prev", {})
+        for n in ([name] if name is not None else list(rb)):
+            rows = rb.pop(n, None)
+            if not rows:
+                continue
+            for one in merge_raw(rows, prev.get(n)):
+                self.ctrl.on_raw_full(n, *one)
+            prev[n] = rows[-1][0]
 
     def fix_to_robot(self, name, t, x, y):
         """(e09, B2) The filter's position sent to the robot in a camera gap (its own pose drifts more)."""
@@ -863,6 +975,19 @@ class Runner:
                                                             ev.get("sigma", 1.0), ev.get("sigma_th", 3.0)))
             self.fix_last[n] = now
             c.sent(n)
+
+    def pass_work(self, now):
+        """(e29) One pass's work: the robots' messages, the camera's fixes, the planner's tick. MIRLT_PASS_CLOCK=now: the
+        tick at the time after the fixes were read (10 Dec: a pass's time taken before its 6.9 s made every step read
+        in it look 0.00 s long); start: at the pass's start (e28)."""
+        c = self.ctrl
+        self.drain()
+        self.fixes()
+        t = self.AC.now() if PASS_CLOCK else now
+        if PASS_CLOCK:
+            t = max(t, c.t)
+        self.pass_t = (now, t)
+        c.tick(t)
 
     def pump(self, s):
         end = time.time() + s
@@ -1107,12 +1232,12 @@ class Runner:
                 self.linkp, c.link_separate = None, False
             if self.linkp is not None:
                 self.linkp.alive()                     # (e26) the planner is alive: heartbeats go on
+                if FC.HORIZON_MEASURED and hasattr(self.linkp, "set_alive_s"):
+                    self.linkp.set_alive_s(c.h_s())    # (e29) for as long as the planner has booked ahead
                 if now - ips_t > 5.0:
                     ips_t = now
                     self.linkp.ips(self._robot_ips())
-            self.drain()
-            self.fixes()
-            c.tick(now)
+            self.pass_work(now)                    # (e29) drain, fixes, tick
             self.pictures()                        # (e09, B4)
             if c.all_out():
                 why = "every robot is out (battery %d %%, or silent)" % c.floor

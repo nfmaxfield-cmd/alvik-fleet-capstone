@@ -48,7 +48,7 @@ import time
 
 import numpy as np
 
-VERSION = "steady-learn-2026-12-10a"
+VERSION = "steady-learn-2026-12-10e29"   # e29: warm() (scipy.stats loaded at the start, not mid-pass). Before: "steady-learn-2026-12-10a"
 FILE = "steady_learn.json"
 PARAMS = ("wheel_scale", "wheel_scale_rev", "gyro_scale", "gyro_drift_dps", "cam_lag_s")
 GATE_D2 = 10.83      # chi-square 1 dof, 99.9 %: a statistical level, not tuned. DOE: no
@@ -85,6 +85,13 @@ def _chi2_999(dof):
             z = 3.0902
             _CHI2[dof] = dof * (1 - 2.0 / (9 * dof) + z * math.sqrt(2.0 / (9 * dof))) ** 3
     return _CHI2[dof]
+
+
+def warm():
+    """(e29) The chi-square points this learner uses, worked out now (scipy.stats takes ~1 s to load here, several on
+    the Pi: loaded at the controller's start instead of in the middle of a planner pass)."""
+    for d in range(1, 9):
+        _chi2_999(d)
 
 
 def _wrap(a):

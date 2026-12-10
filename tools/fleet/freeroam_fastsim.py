@@ -59,7 +59,8 @@ RAW_COUNTED = os.environ.get("MIRLT_SIM_RAW_COUNTED", "1") != "0"   # (e28) RAW 
 SIM_ARC_SCALES = os.environ.get("MIRLT_SIM_ARC_SCALES", "1") != "0"   # (e28 b) set arc_k_scale / arc_d_scale scale curve steps (pose.h); 0: ignored, as before
 HUNG_GUARD_S = 0.2  # (e28 model) the guard's trip after a forward drive starts (5 Dec: 0.0-0.6 s, median about 0.2). Measured
 E28_FW = "2026-12-09e28"   # (e28) firmware with the tilt escape past the front edge guard
-VERSION = "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+E29_FW = "2026-12-10e29"   # (e29) firmware whose coast slows down (arc_coast_slow)
+VERSION = "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -514,6 +515,12 @@ class Sim:
         if verb == "set" and len(parts) >= 3 and parts[1] == "follow_wd_ms":
             if b.new_fw:
                 b.wd_ms = float(parts[2])       # (e25) the Pi stretches the watchdog while its pass is slow
+            return
+        if verb == "set" and len(parts) >= 3 and parts[1] == "arc_coast_ms":
+            try:
+                b.coast_ms = float(parts[2])    # (e29) the Pi sets the coast from its measured pass (every firmware)
+            except ValueError:
+                pass
             return
         if verb == "set" and len(parts) >= 3 and parts[1] == "tilt_stop_deg":
             self.tilt_lim[name] = float(parts[2])
@@ -1215,12 +1222,16 @@ class Sim:
         """follow.h coast: on round the last curve at its speed until the next R piece; stops after arc_coast_ms, for
         the watchdog, or with something 4 cm ahead. True while it coasts."""
         c = b.coast
-        if b.q or (b.new_fw and self.t - b.last_rx > getattr(b, "wd_ms", FC.WD_MS) / 1000.0) or self.t - c["t"] > FC.COAST_S or \
+        cs = getattr(b, "coast_ms", FC.COAST_S * 1000.0) / 1000.0     # (e29) the Pi's set arc_coast_ms
+        if b.q or (b.new_fw and self.t - b.last_rx > getattr(b, "wd_ms", FC.WD_MS) / 1000.0) or self.t - c["t"] > cs or \
                 self.front_cm(b) < 4.0:
             b.coast, b.v, b.state = None, 0.0, "idle"
             return False
         b.state = "dodge" if c["dodge"] else "coast"
         b.v = c["v"]
+        if b.fw >= E29_FW and not c["dodge"] and cs > 0:
+            # (e29) firmware 2026-12-10e29 (arc_coast_slow 1): the coast slows in a straight line to arc_vmin (2 cm/s)
+            b.v = max(2.0, 2.0 + (c["v"] - 2.0) * max(0.0, 1.0 - (self.t - c["t"]) / cs))
         self.move_truth(b, b.v, math.degrees(c["k"] * b.v))
         return True
 

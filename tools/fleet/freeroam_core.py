@@ -40,6 +40,7 @@ check dodges (a tight curve away) instead of stopping. A robot on older firmware
 start, counted apart). Every moment a robot's speed reaches zero is logged with why (zeros.csv): the trophy is "never
 stops".
 """
+import bisect
 import math
 import os
 import random
@@ -57,7 +58,7 @@ import fused_pose as FP     # noqa: E402  (e09 Phase B: one filter per robot, fe
 import camera_trust as CT   # noqa: E402  (e20: learned camera trust, heading from motion)
 import error_shape as ES    # noqa: E402  (e21: ONE error shape per robot)
 
-VERSION = "freeroam-2026-12-09e28b"   # e28b: a hung robot's small tries ranked by its tilted rows or what tilted it when its mean tilt is still diluted by level rows (hung_low_end; carry_edge seed 1 drove forward over the edge); a curve piece's length measured on the robot's own pose between its own start and stop of the step (steady_follow, steady_piece_count, MIRLT_STEADY_PIECE); a lost or turned robot's motion signature compares distances, not vectors on a heading a hand may have turned (MIRLT_ID_SIG_TURNED). Before: "freeroam-2026-12-09e28"   # e28 (the home 4-hour run of 5 Dec; Nick 9 Dec 14:10 and 14:18): slip watch (slip_watch, seen_spot, reflex_bubble: MIRLT_SLIP_WATCH); the worse of belief and camera near an edge and the test move that settles it (alt_spot, edge_ok, settle_start: MIRLT_EDGE_WORSE, MIRLT_EDGE_SETTLE); rescue moves never end nearer a side (rescue_loss, rescue_walk, rescue_unwalk, corner_near: MIRLT_RESCUE_EDGE); a hung robot keeps making small tries ranked by its tilt (hung_small_try: MIRLT_HUNG_TRIES); the heading check beside a standing neighbour (MIRLT_HEADING_HAZARD); the steady odometry error learned online (steady_fix, steady_arc: MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE). Before: "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
+VERSION = "freeroam-2026-12-10e29"   # e29 (the home run of 10 Dec: robots stood 81 %, a 6.9 s planner pass): steps timed by the robot's own clock and the tick's own previous time (on_step t_ev, MIRLT_PASS_CLOCK); the horizon and the firmware's coast from the measured pass and curve-search time (h_s, coast_sync, lost_after: MIRLT_HORIZON); curve searches paused at a per-tick budget and resumed from where the robot is (pick_curve / _pick_curve_gen / veer_pick_gen, MIRLT_CURVE_BUDGET); why a search found nothing and a re-measure after two (curve_fail_why, remeasure, MIRLT_CURVE_WHY); a trusted camera heading 30 deg off resets the heading, the edge guard's trip is heading evidence (side_heading_watch, edge_guard_heading: MIRLT_SIDE_HEADING); creeps near a side go straight back along the camera's track (track_creep, MIRLT_CREEP_TRACK); the jolt check's running median and doubt worked out once per search (MIRLT_PASS_FAST). Before: "freeroam-2026-12-09e28b"   # e28b: a hung robot's small tries ranked by its tilted rows or what tilted it when its mean tilt is still diluted by level rows (hung_low_end; carry_edge seed 1 drove forward over the edge); a curve piece's length measured on the robot's own pose between its own start and stop of the step (steady_follow, steady_piece_count, MIRLT_STEADY_PIECE); a lost or turned robot's motion signature compares distances, not vectors on a heading a hand may have turned (MIRLT_ID_SIG_TURNED). Before: "freeroam-2026-12-09e28"   # e28 (the home 4-hour run of 5 Dec; Nick 9 Dec 14:10 and 14:18): slip watch (slip_watch, seen_spot, reflex_bubble: MIRLT_SLIP_WATCH); the worse of belief and camera near an edge and the test move that settles it (alt_spot, edge_ok, settle_start: MIRLT_EDGE_WORSE, MIRLT_EDGE_SETTLE); rescue moves never end nearer a side (rescue_loss, rescue_walk, rescue_unwalk, corner_near: MIRLT_RESCUE_EDGE); a hung robot keeps making small tries ranked by its tilt (hung_small_try: MIRLT_HUNG_TRIES); the heading check beside a standing neighbour (MIRLT_HEADING_HAZARD); the steady odometry error learned online (steady_fix, steady_arc: MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE). Before: "freeroam-2026-12-05e26d"   # e26d (home 5 Dec): a robot kept out at the start and parked on the board is a keep-out for everyone at its camera spot, moved by its sightings (on_parked, on_parked_seen, MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle read (obstacle_from_points, MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (end_zeros, MIRLT_ZEROS_END). Before: "freeroam-2026-12-05e26a"   # e26a (the independent audit of e26): a robot on firmware older than 2026-12-04e25 or unknown is flagged and e26's planning goes back to e25b's for the run (fw_before_e25, old_fw_fallback, MIRLT_OLD_FW); the watchdog stretch follows the runner's own link state (a failed link process hands it back). Before: "freeroam-2026-12-05e26"   # e26 (tracking and planning rebuilt, docs/build-reports/e26-tracking-and-planning.md): no watchdog stretch with the link process (LINK_SEPARATE), the identity authority (tracker_service, MIRLT_ID_AUTHORITY, off), drift from the odometry record and the safe blind distance along the path (MIRLT_DRIFT_MODEL, MIRLT_BLIND_PATH), the heading check from the camera track (heading_leg_watch, off), smooth corrections (pos_smooth, off), the receding horizon (committed_s, plan_next, MIRLT_PLANNER), the speed rule and the fastest allowed speed (speed_limit, MIRLT_SPEED_RULE, MIRLT_ROAM_SPEED), lost and held robots plan first (plan_order), creeps checked against every reservation (MIRLT_CREEP_RESERVED). Before: "freeroam-2026-12-05e25b"   # e25b (the independent audit of e25; and the overnight home run of 4 Dec, N1-N7: drop marks only on a confirmed heading, shallow and cleared by a camera track (MIRLT_DROP_MARKS), a lift seen by its line sensors (lift_watch; the board-wide search MIRLT_LIFT_SEARCH, off), a hung robot's floor-reading line sensors beat a keep-out ahead (MIRLT_HUNG_OWN_SENSORS), tilted against a robot: away from it (MIRLT_TILT_ROBOT_AWAY), a correction says how far its raw wheels drove (MIRLT_WHEELS_CHECK), no identity drive to a robot reading a hang): a tilted robot takes its tilt recovery before any rescue or identity rung, lost or not (MIRLT_TILT_FIRST); the identity drive's room over its whole heading-doubt cone, every direction where a hand may have turned it (cone_room, MIRLT_ID_DRIVE_CONE); a drive refused for tilt not re-sent (id_drive_refused, MIRLT_ID_DRIVE_REFUSED); with its heading unknown nothing near an edge driven on it (MIRLT_HEADING_UNKNOWN_SAFE); a reverse along its own track never ends nearer the edge (MIRLT_BACKOUT_ON_BOARD); pose sets: every body first, lost robots' too (pose_bodies_ok, MIRLT_POSE_SET_BODY_FIRST), a refusal honoured by every caller (refused_now, MIRLT_POSE_REFUSAL_HONOURED). Before: "freeroam-2026-12-04e25"   # e25 (home free roam 4 Dec; Nick's decisions D1-D3): tilt recovery by the low end with no 9 deg cap (low_end, tilt_raise, recover_keepout_ok), every pose set through the identity guard (pose_set_ok, on_parked_moved, id_prove), the identity light (light_ask / on_light_id, firmware 2026-12-04e25), the joint assignment and parting a touching pair (joint_step, pair_part), no turn on the spot where a corner can reach the edge (corner_can_reach, rescue_nudge), doubt / shapes / ladder waits bounded and the ladder's turns shared (unc, board_reach, rescue_dwell, the identity queue), a failed curve search not repeated every tick and the watchdog stretched to a slow pass (start_curve, pass_watch), reasons logged for skipped recovery tries and ladder ticks. Before: "freeroam-2026-11-13e22c"; (e25 14) while a robot's identity is being proven a standing sighting inside its shape does not name it (id_check, id_refused_unproven), and a far standing sighting names nobody while another robot has no fresh sighting of its own (id_refused_other_unseen)
 VERSION_E22C = "freeroam-2026-11-13e22c"   # e22c (Nick 13 Nov ~10:00, boxed into a corner): a robot with no move that gains room asks every robot in its way out to step aside, nearest first, held or not (ask_way_out, MIRLT_BOX_ASK, off by default: contacts in the 25 runs); a held robot makes room and takes the ladder. Before: "freeroam-2026-11-13e22b"   # e22b: the ladder's clock restarts only when its own pose really moved (MIRLT_RESCUE_STILL), not on moves planned and then refused. Before: "freeroam-2026-11-13e22"   # e22 (Nick 13 Nov 07:03): robots never wait for a person: a never-ending self-rescue ladder after a derived dwell (rescue_step: heading from a short out-and-back, a move that gains room for its shape, else one that keeps its room toward learned camera coverage, else a turn on the spot; questions, NEEDS A HAND and click requests become notes; MIRLT_SELF_RESCUE); a correction, re-seed, "seen again" or escape only from a sighting that is the robot's (id_check: shape exclusivity, motion signature, track continuity; MIRLT_ID_GUARD); the robots' own escape off (MIRLT_FW_ESCAPE); planning paced by its measured cost, the spatial cull, a resumable menu search, the shape fit once a tick (MIRLT_PLAN_BUDGET); a lost robot is no longer held "unsure"; a slip's re-seed not projected by wheel travel that never happened. Before: "freeroam-2026-11-12e21"   # e21 (Nick 12 Nov): ONE error shape per robot (error_shape.Shape: a cone along its own track plus a disc for the error seen and the events it reports; MIRLT_ERROR_SHAPE) read by the plans (reservations carry it: MIRLT_SHAPE_PLAN), the edge rule, the blind stop, corrections and Mission Control; Nick's four stages (run, veer, found, pause and search: MIRLT_STAGES); no creep without the edge rule (MIRLT_LOST_CREEP); the ratchet broken on the Pi (consistency escape, MIRLT_CONSISTENT_ESCAPE) with the heading from its next move; 'inward by both' with two headings (MIRLT_INWARD_TWO_HEADINGS); the firmware filter's settings derived (MIRLT_FW_FILTER_PARAMS). Before: "freeroam-2026-11-12e20"   # e20 (camera trust): every fix says its camera (on_fix cam=); the odometry record learns only from a camera trusted for position there, weighted by that trust (MIRLT_ODO_LEARN_TRUST); heading from motion on every camera (camera_trust.MotionHeading: a camera's straight-drive line with its measured noise across it) as evidence for the cameras, a heading source handed with the next fix, and a heading in doubt settled without a crawl when it is precise enough (MIRLT_MOTION_HEADING). Before: "freeroam-2026-11-12e19"   # e19 (the Fable audit, 12 Nov): 7/10 ONE owner of wheel_scale (MIRLT_WHEEL_OWNER=pool), curves live from this session's fleet estimate (MIRLT_CURVE_LIVE, curve_live). H4 a correction beyond the robot's stated doubt (stated_doubt: its record from calibration-run data, MIRLT_BLIND_BUBBLE=record for every loss) needs motion proof (MIRLT_MOTION_PROOF: named far proves itself by an out-and-back, proof_watch; an unconfirmed correction permits no reverse toward an edge and does not widen the gate until its own move confirms it); after a restart its pose is sent and a heading check asked (on_restart / boot_watch); camera_test_step while the camera is not trusted. H6 a hung robot is never given up on (MIRLT_HANG_RECOVERY): the opposite of what tilted it first (tilt_cause), forward tries with the tilt stop raised when its nose points inward (recover_forward), growing rounds one derived pause apart, the fail memory per round, the tilt keep-out at the nearest edge, no refused creeps while tilted. H5 the creep token stands only while its holder's creep is under way; a stuck robot (tilted, recovering, its last moves did not move: stuck()) never holds or takes it. Before: "freeroam-2026-11-12e18b"   # e18b (the replay of all 10 home runs): a standing robot named all along beyond its 6 cm fix gate is corrected from the camera (MIRLT_FAR_NAMED_CORRECT); a standing re-seed keeps its own heading unless the camera's is better (MIRLT_RESEED_HEADING_KEEP); curve scales logged, not saved, until Nick decides (MIRLT_CURVE_SCALE_SAVE); the trust record pooled for the fleet (odo_trust, MIRLT_TRUST_FLEET). e18 (Nick 12 Nov decisions): (1) the tracking layer's out-and-back identity drive, made only where no body can touch (outback); (3) a creep with its heading in doubt beside a robot the camera has waits for room or goes straight away when no heading can close the gap; beside one it does not have, half steps at the slowest speed away from where it was last believed to be (MIRLT_DOUBT_NEIGHBOUR); (4) a lost / stray / needs-a-hand robot goes first (reflex priority) to the nearest readable point nobody uses, and a standing robot in its way makes room (MIRLT_LOST_PRIORITY); (5) each robot's odometry trust (odo_trust: shadow dead reckoning against the camera, its own record) gives its lost bubble and allows blind legs (curves through unreadable ground, blind_excursion) only where the predicted error keeps every margin with a way back; checked against the error found when seen again (MIRLT_BLIND_ALLOW); (6) every calibration correction (curves, straight drives) saved at any end by the agreement rules (save_corrections, MIRLT_SAVE_CAL_AT_END). Every safety switch read through safety_group. Before: "freeroam-2026-11-12e17"   # e17 (home 11 Nov, the 08:26 and 08:58 runs): (1d) a camera position the tracking layer named by elimination or a wiggle is a CORRECTION: its pose set from the camera at once (fpose, never rejected by its filter), said "CORRECTED", never "moved in" / REJOINED, and a held robot rejoins on it (MIRLT_CAMERA_CORRECT=0: as e16); (1e) a re-seed is projected to now and never lands while the robot turns (the Pi's copy of its heading is ~0.3 s old: 13-15 deg median jump when it landed mid-turn, MIRLT_RESEED_TURN=0: as before); (2) no driving blind on late fixes: each robot's measured fix age and drift against the room its path has (MIRLT_LATE_FIX=0); after an off-plan heading re-set the next move waits for a short crawl the camera confirms (MIRLT_HEADING_CONFIRM=0); (6) each robot's drift per cm measured from its own corrections. Before: "freeroam-2026-11-11e16"
 VERSION_E16 = "freeroam-2026-11-11e16"   # e16 (home free roam 11 Nov 08:45-08:48, commit 4732a48: Right stopped at an edge and stood; then "REJOINED ... moved in" 1 s after NEEDS A HAND with nobody there, and Center pushed it off): (7) an edge stop reverses along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target), checked against the others' reservations, then re-plans; it holds and asks only when the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: as before); (8a) "moved in" needs evidence: a lift or a sustained camera move past its own measured noise, or its own drive out (MIRLT_REJOIN_EVIDENCE=0: as before); (8b) a robot held or stuck at an edge, or rejoined and not yet driven away, is a fixed obstacle with its uncertainty (own pose against the camera) in every plan and the reflex (MIRLT_PINNED_OBSTACLE=0); (8c) contact: a standing robot the camera sees move past its noise, or whose accelerometer jolts, stops the robots near it; a driving robot whose camera progress falls far below its wheels' stops and backs off; contact.csv (MIRLT_CONTACT_WATCH=0); (8d) a question nobody answers (ASK_WAIT_S) makes the run decide by itself, as an unattended run does (MIRLT_ASK_UNATTENDED=1: keeps asking); (9b) a standing robot's doubt no longer grows with its fix's age (home: "cannot tell whether it is clear of the edge" 22 cm in; MIRLT_STAND_UNC=0). Before: "freeroam-2026-11-10e13b"   # e13b (10 Nov, Nick 13:34): a standing robot (its own odometry shows no motion since its last fix) keeps that fix: never lost while it stands, sparse reads confirm it (MIRLT_STAND_TRUST=0: before); the lost threshold grows only for a camera slower than about 2.5 pictures a second (1.5 x the longest recent gap). e13 (10 Nov): never give up blind (BLIND_RULE edge: a lost robot drives on while its bubble + body + stop cannot reach an edge; BUBBLE_CAP behind MIRLT_BLIND_RULE=cap); stray return (a robot outside the readable area comes back along ground it drove); never give up (a robot held at an edge waits, says it needs a hand and rejoins: EDGE_PARK off); risk-based no-pictures limit per robot
 VERSION_E12 = "freeroam-2026-11-10a"   # 11-10a (e12): the curve-fit maths moved into module functions (fit_arc_points, arc_summary, arc_agree) so the calibration's curve phase uses the very same (free roam's own fitting and saving unchanged); a robot held at an edge for EDGE_PARK_S is parked and said loudly, the others roam on (MIRLT_EDGE_PARK=0: before)
@@ -223,7 +224,7 @@ LOOP_R = 10.0           # the loop-away circle's radius, cm: every piece ends wh
                         # the inner, 6.3 cm/s at the edge of the disc; DOE: yes, 8 / 10 / 14 cm against fallbacks
 LOOP_EDGE = HALF + 2.5  # a curve's samples keep their middle this far in (the corners 2.5 cm inside). Chosen = TURN_EDGE_CC
 DODGE_K = 1 / 6.0       # firmware arc_dodge_r 6 cm. Not chosen here
-COAST_S = 0.8           # firmware arc_coast_ms. Not chosen here
+COAST_S = 0.8           # firmware arc_coast_ms. Not chosen here (e29: coast_s() follows the measured pass)
 AVOID_K = (1 / 30.0, -1 / 30.0, 1 / 15.0, -1 / 15.0, 1 / 10.0, -1 / 10.0)   # the reflex's bends (farc), smallest first.
                         # Chosen; DOE with REFLEX_GAP
 ARC_FIT_MIN = 15        # (11-05d) the curves' calibration, discovered from the run: at least this many fitted curve pieces
@@ -410,6 +411,37 @@ HORIZON = SG.value("MIRLT_PLANNER") == "horizon"                   # (e26) reced
 SPEED_RULE = SG.value("MIRLT_SPEED_RULE") == "accuracy"            # (e26) speed = min(curve, accuracy, edge stop)
 ROAM_FAST = SG.value("MIRLT_ROAM_SPEED") == "fastest"             # (e26) the fastest allowed, not the menu's bin
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
+PASS_CLOCK = SG.value("MIRLT_PASS_CLOCK") == "now"                 # (e29) steps timed by the robot's own clock
+PASS_FAST = SG.flag("MIRLT_PASS_FAST")                             # (e29) speed-only changes, same results
+HORIZON_MEASURED = SG.value("MIRLT_HORIZON") == "measured"         # (e29) the horizon from the measured pass
+CURVE_BUDGET = SG.flag("MIRLT_CURVE_BUDGET")                       # (e29) a curve search paused when the tick's time is up
+CURVE_WHY = SG.flag("MIRLT_CURVE_WHY")                             # (e29) why a curve search found nothing, logged
+CURVE_BUDGET_S = 0.3     # (e29) CHOSEN: the Pi's time a tick may spend on curve searches before they pause to the next
+                         # tick (a third of the e29 gate's 1 s pass). DOE: yes (pass length against how long a search
+                         # takes to finish: horizon stops vs late plans)
+H_PASS_K = 2.0           # (e29) CHOSEN: the horizon covers this many 95th-percentile passes (the pass that books the next
+                         # piece may itself be one of the slow ones). DOE: yes (H_PASS_K x pass tail against stops / replan)
+H_LAT_S = 0.3            # (e29) CHOSEN: a piece's way to the robot and its start (WiFi 5-40 ms, the step's own start, the
+                         # pass's commands sent part-way through it). DOE: no (a small margin)
+H_MAX_S = 12.0           # (e29) CHOSEN: never more committed than this (the firmware queue holds 8 pieces). DOE: no
+H_WIN = 400              # (e29) the last this many passes measure the 95th percentile (20-200 s). DOE: no
+COAST_MAX_S = 3.0        # (e29) CHOSEN: the longest coast the Pi asks of the firmware (arc_coast_ms). DOE: yes, with
+                         # H_PASS_K (coast distance against the reservation it runs into)
+SIDE_HEADING = SG.flag("MIRLT_SIDE_HEADING")
+CREEP_TRACK = SG.flag("MIRLT_CREEP_TRACK")
+SIDE_HEADING_DEG = 30.0  # (e29) the coordinator's 30 deg: a trusted camera heading this far off its own resets it. CHOSEN;
+                         # DOE: yes (a reset on camera noise costs a small turn of belief; a missed one walked Right off)
+SIDE_HEADING_SIGMA = 10.0   # (e29) CHOSEN: the camera's motion heading counts as trusted at or under this sd (its
+                         # straight-drive line's own measured noise). DOE: no (camera_trust measures it)
+SIDE_HEADING_GAP_S = 3.0 # (e29) CHOSEN: at most one reset this often (a reset settles before it is judged again). DOE: no
+TRACK_S = 10.0           # (e29) CHOSEN: the camera's track a creep may retrace (the last 10 s). DOE: no
+TRACK_TURN_DEG = 20.0    # (e29) CHOSEN: turned less than this (its gyro) since that sighting: a reverse retraces it. DOE: no
+FOLLOW_LOOK_CM_E29 = 8.0 # freeroam.FOLLOW_LOOK_CM (the robots' own front look), for edge_guard_heading's reach
+CURVE_RESUME_CM = 3.0    # (e29) CHOSEN: a paused search goes on from where the robot is now while it is within this of
+CURVE_RESUME_DEG = 15.0  # where the search began (a coast, a fix's nudge); further: started again. DOE: no (the
+                         # candidates already refused nearby are only skipped, never taken without a check)
+CURVE_REMEASURE_N = 2    # (e29) CHOSEN (the coordinator's "re-measure after 1-2"): failed searches in a row before its
+                         # pose is measured again from the camera. DOE: no (a fresh fix costs nothing)
 H_S = 3.0                # (e26) committed time kept ahead of every curve robot: the planning audit's H (over the 1.5 s
                          # watchdog plus one slow pass). CHOSEN; DOE: yes (standing after a Pi stall against re-plan freedom)
 H_QMAX = 4               # (e26) pieces queued on the robot at most (firmware follow.h NQ holds more); CHOSEN, DOE: no
@@ -1069,6 +1101,12 @@ class Controller:
         import time as _tm
         self.tick_t0, self.plans_tick = None, 0   # (e22b) no tick running yet (a step called on its own): never deferred
         self.plan_slowdown = PLAN_SLOWDOWN       # (e22b) per controller: the simulator sets 0 (its seeds repeat)
+        if STEADY_LEARN and PASS_FAST:
+            try:                                 # (e29) scipy's statistics loaded now, not mid-run (10 s on the Pi)
+                import steady_learn as SLw
+                SLw.warm()
+            except Exception:  # noqa: BLE001
+                pass
         self.heading_watch = bool(heading_watch)
         # (e10, C2) the proven workspace: a ProvenWorkspace (a tuple of its outer limit, with the grid) in place of the
         # board rectangle; None: the rectangle, as before (the switch)
@@ -1695,10 +1733,13 @@ class Controller:
             r.lost["ms" if spot else "mc"] = r.lost.get("ms" if spot else "mc", 0.0) + dth * r.lost["drive"]
             self.grow_bubble(r)
 
-    def on_step(self, name, sid, state, info=""):
+    def on_step(self, name, sid, state, info="", t_ev=None):
+        """A STEP report. t_ev (e29, MIRLT_PASS_CLOCK): the report's own time (the robot's ms on the Pi's clock): a
+        step's start and end are timed by it, not by when the pass read them."""
         r = self.R.get(name)
         if r is None:
             return
+        te = t_ev if (PASS_CLOCK and t_ev is not None) else self.t
         if state in ("held", "halted"):
             r.controls = [c for c in r.controls if c["kind"] not in ("halt", "hold")]
             return
@@ -1725,7 +1766,7 @@ class Controller:
             st["status"] = "started"
             for q in r.queue:
                 if q["drive_id"] == sid and q.get("t_drive") is None:
-                    q["t_drive"] = self.t
+                    q["t_drive"] = te
             # (11-05d) a queued piece started: the one before it is over even if its own report was lost
             while r.move is not None and r.move.get("curve") and any(q["drive_id"] == sid for q in r.queue) and \
                     r.move.get("drive_id") != sid:
@@ -1735,9 +1776,11 @@ class Controller:
                 self.curve_step_over(r, r.move["drive_id"], "done", "")
             if r.move and sid == r.move.get("drive_id"):
                 r.move["phase"] = "drive"
-                r.move["t_drive"] = self.t
+                r.move["t_drive"] = te
         elif state in ("done", "failed", "dropped"):
             st["status"] = state
+            if r.move is not None and PASS_CLOCK and t_ev is not None:
+                r.move.setdefault("t_ends", {})[sid] = te  # (e29) when the robot ended this step
             self.step_over(r, sid, state, info)
 
     def on_fspd(self, name):
@@ -1776,14 +1819,21 @@ class Controller:
         least LOST_AFTER_S, and never under LOST_GAPS times this robot's longest recent gap between fixes (its last 40),
         so a camera much slower in the dark (under about 2.5 pictures a second) does not call a robot lost between two
         of its pictures; at 7 a second LOST_AFTER_S already covers it."""
+        base = LOST_AFTER_S
+        if HORIZON_MEASURED:
+            # (e29) fixes are read once a pass: a pass as slow as the 95th percentile is not a camera loss (10 Dec: every
+            # robot read as lost between two slow passes, then crept)
+            p95 = self.pass_p95()
+            if p95 is not None:
+                base = LOST_AFTER_S + p95
         h = r.cam_hist
         if len(h) < 10:
-            return LOST_AFTER_S
+            return base
         hh = h[-41:]
         gaps = sorted(b[0] - a[0] for a, b in zip(hh, hh[1:]) if b[0] > a[0])
         if not gaps:
-            return LOST_AFTER_S
-        return max(LOST_AFTER_S, LOST_GAPS * gaps[-1])
+            return base
+        return max(base, LOST_GAPS * gaps[-1])
 
     def own_at(self, r, t):
         """The robot's own pose (x, y, th) at time t, from its FOLLOW records (interpolated); None if t is older than
@@ -2797,9 +2847,19 @@ class Controller:
         return best if best > 0 else 0.5            # a square with no checks yet: an even chance
 
     def veer_pick(self, r, x, y, h, tr_for):
+        """(e21, 2) veer_pick_gen run to its end (no budget)."""
+        g = self.veer_pick_gen(r, x, y, h, tr_for)
+        while True:
+            try:
+                next(g)
+            except StopIteration as e:
+                return e.value
+
+    def veer_pick_gen(self, r, x, y, h, tr_for):
         """(e21, 2) Veer: every menu piece scored by the room it leaves at its end, as expected: the chance the cameras
         find it there (found_chance) x the room with a fresh fix + the rest x the room with its shape grown along the
-        piece; the best feasible piece is taken. Turning away from the edge also swings the cone's long axis away."""
+        piece; the best feasible piece is taken. Turning away from the edge also swings the cone's long axis away.
+        (e29) A generator (pick_curve's budget): it yields every few scored cells and after each refused candidate."""
         sg = self.trust[r.name].cam_sd or 1.0
         cands = []
         for cell in self.cmenu.cells:
@@ -2813,6 +2873,8 @@ class Controller:
                                     0.0) - HALF - stop      # found: where the camera would put it
             P = self.found_chance(float(ex), float(ey))
             cands.append((P * room_f + (1.0 - P) * room_b, cell, k, L, v, float(ex), float(ey), float(eh)))
+            if len(cands) % 4 == 0:
+                yield None
         cands.sort(key=lambda c: -c[0])
         for sc, cell, k, L, v, ex, ey, eh in cands[:24]:
             for side in self.sides(ex, ey, eh):
@@ -2820,6 +2882,7 @@ class Controller:
                 if self.curve_ok(r, tr):
                     self.counts["veers"] = self.counts.get("veers", 0) + 1
                     return "veer", cell, k, L, v, side, tr
+                yield None
         return None
 
     def gain_move(self, r, p, h):
@@ -4989,6 +5052,8 @@ class Controller:
         p = (r.cam[1], r.cam[2]) if (r.cam is not None and r.lost is None and self.fresh(r)) else self.pos(r)
         if p is None or r.silent:
             return False
+        if CREEP_TRACK and self.track_creep(r, p, why):
+            return True                     # (e29) near a side: straight back along the camera's track
         h = self.heading(r)
         tgt, words = self.creep_target(r, p)
         dist = math.dist(p, tgt)
@@ -5128,6 +5193,123 @@ class Controller:
         if self.recovering(r):
             self.ask_room(r, p, tgt)                    # (e18, 4) a lost robot first: the one in its way moves
         return False
+
+    def track_creep(self, r, p, why):
+        """(e29, MIRLT_CREEP_TRACK; 10 Dec: Right's heading was 90-135 deg wrong near a side and its never-still creeps,
+        aimed by that heading, walked it 43 cm to the bottom side where it hung 20 min) Near a side, a creep goes back
+        the way the CAMERA saw it come: a straight reverse with no turn retraces the robot's last forward drive whatever
+        its heading belief, because the robot reverses along its own body. Taken only when (1) the camera's track over
+        the last TRACK_S shows it came from further in, (2) its own wheels drove forward over that stretch and its gyro
+        turned under TRACK_TURN_DEG (so the reverse runs back over it), (3) the reversed stretch keeps the others'
+        reservations. Returns True when sent."""
+        if r.lost is not None or r.cam is None or not self.fresh(r) or r.own is None:
+            return False
+        e_now = edge_dist(self.rect, *p)
+        unc = self.unc(r)
+        f = CREEP_UNC0_CM / (CREEP_UNC0_CM + max(0.0, unc))
+        if e_now > self.need_cm(r, None, True) + CREEP_MAX_CM:
+            return False                    # not near a side: the usual creep
+        hist = [q for q in r.cam_hist if self.t - TRACK_S <= q[0] <= r.cam[0] - 0.3]
+        best = None
+        for q in hist:                      # the oldest sighting further in that its last straight stretch reaches
+            oa, ob = self.own_at(r, q[0]), r.own[1:4]
+            if oa is None or oa[2] is None:
+                continue
+            if abs(wrap180(ob[2] - oa[2])) > TRACK_TURN_DEG:
+                continue                    # it turned since: a reverse would not retrace it
+            hr = math.radians(ob[2])
+            fwd = (ob[0] - oa[0]) * math.cos(hr) + (ob[1] - oa[1]) * math.sin(hr)
+            if fwd < CREEP_MIN_CM or edge_dist(self.rect, q[1], q[2]) <= e_now + 1.0:
+                continue                    # it did not drive forward to here, or that spot is no further in
+            best = q
+            break
+        if best is None:
+            return False
+        d = math.dist(p, best[1:3])
+        L = max(CREEP_MIN_CM, min(CREEP_MAX_CM * f, d))
+        v = max(CREEP_V_MIN, BACK_V * f)
+        ux, uy = (best[1] - p[0]) / d, (best[2] - p[1]) / d
+        bear = math.degrees(math.atan2(uy, ux))
+        tr = Traj.move(self.t + 0.2, p, bear, 0.0, L, v, m0=self.margin0(r))
+        if any(clearance(tr, o.traj, now=self.t) < REFLEX_CC for o in self.others(r)):
+            self.counts["track_creep_blocked"] = self.counts.get("track_creep_blocked", 0) + 1
+            return False
+        q0 = self.pos(r) or p
+        h = self.heading(r)
+        hr = math.radians(h)
+        x1, y1 = q0[0] - L * math.cos(hr), q0[1] - L * math.sin(hr)   # in its own frame: straight back, no turn
+        mv = dict(kind="creep back", cell=None, turn=0.0, L=L, v=v, t0=self.t, p0=p, h0=h, h1=h, end=tr.end,
+                  phase="turn", n=r.n_moves + 1, drive_id=None, turn_id=None, t_drive=None, adj_scale=1.0, rev=True,
+                  track=True)
+        mv["drive_id"] = self.send_step(r, "fs %%d D %.2f %.2f %.2f %.2f %.2f %.2f 1 -" % (q0[0], q0[1], x1, y1, h, v))
+        r.move, r.traj, r.mode, r.queue = mv, tr, "move", []
+        r.n_moves += 1
+        self.counts["creeps"] = self.counts.get("creeps", 0) + 1
+        self.counts["track_creeps"] = self.counts.get("track_creeps", 0) + 1
+        self.log("creep", dict(t=round(self.t, 2), robot=r.name, why=why, L_cm=round(L, 1), v=round(v, 1),
+                               unc_cm=round(unc, 1), x=round(p[0], 1), y=round(p[1], 1), tx=round(best[1], 1),
+                               ty=round(best[2], 1), off_deg="track", back=1, doubt="camera track"))
+        if self.t - r.__dict__.get("creep_said", -1e9) >= 30.0:
+            r.creep_said = self.t
+            self.event(r, "creeps", "%s: %.0f cm straight back along the camera's track (to %.0f, %.0f; %.1f cm from "
+                       "the side), whatever its heading" % (why, L, best[1], best[2], e_now))
+        self.why_zero(r, "creep (%s)" % why)
+        self.pump(r)
+        return True
+
+    def side_heading_watch(self, r):
+        """(e29, MIRLT_SIDE_HEADING; 10 Dec: Right's heading 90-135 deg wrong near a side) A trusted camera's heading
+        (the motion heading of a camera trusted for heading, r.mh, moved on by its own turn since) more than
+        SIDE_HEADING_DEG off its own: its heading is set from the camera (fpose at the camera's spot) at once, not left
+        to the firmware's filter, which refuses a fix that far off."""
+        mh = r.__dict__.get("mh")
+        if mh is None or mh.get("hd_checked") or self.t - mh.get("t_ctrl", -1e9) > 1.0 or r.own is None or \
+                r.lost is None and r.cam is None:
+            return
+        mh["hd_checked"] = True
+        o_then = self.own_at(r, mh["t"])
+        if o_then is None or o_then[2] is None or float(mh.get("sigma") or 99.0) > SIDE_HEADING_SIGMA:
+            return
+        cam_now = wrap180(mh["th"] + wrap180(r.own[3] - o_then[2]))
+        d = wrap180(cam_now - self.heading(r))
+        if abs(d) <= SIDE_HEADING_DEG or self.t - r.__dict__.get("hd_reset_t", -1e9) < SIDE_HEADING_GAP_S:
+            return
+        r.hd_reset_t = self.t
+        self.counts["heading_resets"] = self.counts.get("heading_resets", 0) + 1
+        x, y = (r.cam[1], r.cam[2]) if (r.cam is not None and r.lost is None) else self.pos(r)
+        tp = r.cam[0] if r.cam is not None else self.t
+        e_ = edge_dist(self.rect, x, y)
+        if self.send_fpose(r, tp, x, y, cam_now, 1.0, max(3.0, float(mh.get("sigma") or 5.0)), "heading reset"):
+            r.__dict__.pop("head_unknown", None)
+            self.event(r, "heading reset", "the camera sees it head %.0f deg, its own heading said %.0f (%.0f deg off, "
+                       "%.0f cm from the nearest side): set from the camera" % (cam_now, self.heading(r), d, e_))
+
+    def edge_guard_heading(self, r, info):
+        """(e29, MIRLT_SIDE_HEADING) Its own edge guard saw a drop AHEAD (a step failed 'plywood edge'): its nose points
+        at a side. When its heading points away from the nearest side (over 90 deg from that side's outward direction)
+        its heading is wrong: set to face that side (doubt 45 deg) and confirmed by a camera crawl before it plans on it."""
+        p = (r.cam[1], r.cam[2]) if (r.cam is not None and r.lost is None) else self.pos(r)
+        if p is None:
+            return
+        x0, y0, x1, y1 = float(self.rect[0]), float(self.rect[1]), float(self.rect[2]), float(self.rect[3])
+        sides = [(p[0] - x0, 180.0), (x1 - p[0], 0.0), (p[1] - y0, -90.0), (y1 - p[1], 90.0)]
+        dist, normal = min(sides)
+        if dist > BODY + FOLLOW_LOOK_CM_E29:
+            return                          # no side within its guard's reach: not a board edge it saw
+        h = self.heading(r)
+        off = wrap180(h - normal)
+        self.counts["edge_guard_evidence"] = self.counts.get("edge_guard_evidence", 0) + 1
+        if abs(off) <= 90.0:
+            return                          # its heading agrees: facing that side
+        self.counts["edge_guard_heading"] = self.counts.get("edge_guard_heading", 0) + 1
+        if self.send_fpose(r, r.cam[0] if r.cam is not None else self.t, p[0], p[1], normal, 1.0, 45.0,
+                           "edge guard heading"):
+            if r.__dict__.get("hd_confirm") is None:
+                r.hd_confirm = dict(t=self.t, why="its edge guard saw a drop ahead while its heading pointed %.0f deg "
+                                    "away from the nearest side" % abs(off), tries=0, stage=None)
+            self.event(r, "heading doubted", "its edge guard saw a drop ahead (%s) %.0f cm from a side, but its heading "
+                       "%.0f pointed %.0f deg away from it: set to face that side (%.0f), confirmed by the camera next" % (
+                           info[:40], dist, h, abs(off), normal))
 
     STUCK_N = 2              # (e19, H5) this many moves in a row that did not move = stuck (one can be the camera's
                              # noise). Chosen; DOE: no (any small count works: it only decides who may take the token)
@@ -6087,7 +6269,17 @@ class Controller:
 
     def unc(self, r):
         """(11-05h) Its pose uncertainty now (cm): the camera's error, the bubble when lost, the camera's staleness
-        and the clock's doubt (the measured delay's upper end) at its planned speed."""
+        and the clock's doubt (the measured delay's upper end) at its planned speed. (e29, MIRLT_PASS_FAST) worked out
+        once per robot during a curve search (nothing it reads changes while the candidates are checked)."""
+        um = self.__dict__.get("_unc_memo")
+        if um is not None:
+            v = um.get(r.name)
+            if v is None:
+                v = um[r.name] = self._unc(r)
+            return v
+        return self._unc(r)
+
+    def _unc(self, r):
         import observe as OB
         age = (self.t - (r.cam_arr if r.cam_arr is not None else r.cam[0])) if (r.cam is not None and r.lost is None) \
             else 0.0
@@ -6688,19 +6880,59 @@ class Controller:
         hist = r.__dict__.setdefault("acc_hist", [])
         if r.mode != "idle" or r.move is not None:
             del hist[:]
+            r.__dict__.pop("acc_sorted", None)
             return
         a = math.hypot(ax, ay)
-        hist.append(a)
-        del hist[:-200]
-        if len(hist) < 30:
-            return
-        base = sorted(hist[:-1])
-        med = base[len(base) // 2]
-        dev = sorted(abs(v - med) for v in base)
-        sig = 1.4826 * dev[len(dev) // 2]
+        if PASS_FAST:
+            srt = r.__dict__.get("acc_sorted")
+            if srt is None or len(srt) != len(hist):
+                srt = r.acc_sorted = sorted(hist)
+            while len(hist) > 199:                      # e28's base: the last 199 rows before this one
+                old_ = hist.pop(0)
+                del srt[bisect.bisect_left(srt, old_)]
+            med, sig = self._acc_stats(r, hist)        # (e29) the same median and MAD, kept sorted as rows come
+            hist.append(a)
+            bisect.insort(srt, a)
+            if med is None:
+                return
+        else:
+            hist.append(a)
+            del hist[:-200]
+            if len(hist) < 30:
+                return
+            base = sorted(hist[:-1])
+            med = base[len(base) // 2]
+            dev = sorted(abs(v - med) for v in base)
+            sig = 1.4826 * dev[len(dev) // 2]
         if abs(a - med) > max(IMPACT_K * sig, IMPACT_FLOOR_G):
             del hist[:]
+            r.__dict__.pop("acc_sorted", None)
             self.contact(r, "a jolt of %.2f g while standing (its noise %.3f g)" % (abs(a - med), sig), "accelerometer")
+
+    @staticmethod
+    def _acc_stats(r, hist):
+        """(e29, MIRLT_PASS_FAST) The standing jolt check's median and 1.4826 x MAD of the rows kept so far (before the
+        new one), as e28's sorts give them, from a list kept sorted: the median by index, the MAD by walking out from
+        it. None before 29 rows."""
+        srt = r.__dict__.get("acc_sorted")
+        if srt is None or len(srt) != len(hist):
+            srt = r.acc_sorted = sorted(hist)
+        n = len(srt)
+        if n < 29:
+            return None, None
+        med = srt[n // 2]
+        # the k-th smallest |v - med| (k = n // 2): merge the two sides of the median
+        k = n // 2
+        lo, hi = n // 2 - 1, n // 2
+        d = 0.0
+        for _ in range(k + 1):
+            dl = med - srt[lo] if lo >= 0 else float("inf")
+            dh = srt[hi] - med if hi < n else float("inf")
+            if dl <= dh:
+                d, lo = dl, lo - 1
+            else:
+                d, hi = dh, hi + 1
+        return med, 1.4826 * d
 
     def pinned(self, r):
         """(e16, 8b) Held or stuck at an edge (waiting for a hand, unsure and holding, tilted), or rejoined and not yet
@@ -7827,6 +8059,8 @@ class Controller:
             elif "obstacle" in info or "plywood edge" in info:
                 self.event(r, "front stop", "its own %s stopped the step: %s" % (
                     "front sensor" if "obstacle" in info else "edge guard", info))
+                if SIDE_HEADING and "plywood edge" in info and not mv.get("rev"):
+                    self.edge_guard_heading(r, info)        # (e29) the guard's drop ahead says where its nose points
                 self.felt(r, info)
             elif "watchdog" in info:
                 self.event(r, "watchdog", "its watchdog stopped the step (nothing heard from the Pi)")
@@ -7847,7 +8081,9 @@ class Controller:
         escalate. Moved with the camera blind but its own sensors agreeing: accepted, the bubble grown."""
         import observe as OB
         est = turn_s(mv["turn"]) + (drive_s(mv["L"], mv["v"]) if mv["L"] else 0.0)
-        took = self.t - mv.get("t_drive", mv["t0"]) if mv.get("t_drive") else self.t - mv["t0"]
+        t_end = (mv.get("t_ends") or {}).get(mv.get("drive_id") or mv.get("turn_id")) if PASS_CLOCK else None
+        t_end = self.t if t_end is None else t_end      # (e29) the robot's own end of its last step
+        took = t_end - mv.get("t_drive", mv["t0"]) if mv.get("t_drive") else t_end - mv["t0"]
         if not mv["L"]:
             return False
         own0 = self.own_at(r, mv.get("t_drive") or mv["t0"])
@@ -9320,10 +9556,10 @@ class Controller:
         close to an edge or another robot may take it if it never gets closer and ends clear."""
         if self.edge_rule != "fixed":
             if not self.edge_ok(r, tr, getattr(tr, "v", None), away=(away or edge_away), stops=False):
-                return False
+                return self._why("edge rule")
         else:
             if not self.invariant_ok(r, tr):
-                return False
+                return self._why("keep-outs / possible places")
             x0, y0, x1, y1 = self.rect
             bub = r.bubble if r.lost else 0.0
             xs, ys, ms = tr.x[:-1], tr.y[:-1], tr.m[:-1]
@@ -9333,34 +9569,134 @@ class Controller:
                 if away or edge_away:
                     need = np.minimum(need, ed[0] - 0.5)
                 if (ed < need).any():
-                    return False
+                    return self._why("edge (fixed rule)")
             c = tr.loop_c
             if c is not None and edge_dist(self.rect, *c) - (tr.m[-1] - LOOP_R - PLAN_M0) < LOOP_R + LOOP_EDGE + bub:
-                return False
+                return self._why("loop disc at the edge")
         if not self.keepout_ok(r, tr):
-            return False
+            return self._why("keep-outs")
         for o in self.others(r):
             if o.name in ignore:
                 continue
             need = PLAN_CC - gap_relax
             if not away:
                 if clearance(tr, o.traj, now=self.t) < need:
-                    return False
+                    return self._why("robot " + o.name)
                 continue
             prof = clearance_profile(tr, o.traj, now=self.t)
             if prof[-1] < need or (prof < np.minimum(need, prof[0] - 0.5)).any():
-                return False
+                return self._why("robot " + o.name)
         return True
+
+    def _why(self, what):
+        """(e29, MIRLT_CURVE_WHY) A candidate curve refused: counted for the search in progress (pick_curve). False."""
+        cw = self.__dict__.get("_cw")
+        if cw is not None:
+            cw[what] = cw.get(what, 0) + 1
+        return False
 
     def sides(self, x, y, h):
         """Loop sides, the one whose loop centre is further from the edges first."""
         a, b = loop_centre(x, y, h, 1), loop_centre(x, y, h, -1)
         return (1, -1) if edge_dist(self.rect, *a) >= edge_dist(self.rect, *b) else (-1, 1)
 
-    def pick_curve(self, r, x, y, h, t0, v0=0.0, loop_side=None):
+    def pick_curve(self, r, x, y, h, t0, v0=0.0, loop_side=None, budget=False):
+        """The next piece from (x, y, h) at t0 (_pick_curve_gen). (e29, MIRLT_CURVE_BUDGET; 10 Dec: a robot for which
+        nothing fitted searched ~500 candidates in one pass, 9-40 s of the Pi's time while every other robot waited)
+        budget=True: the search stops when this tick's planning time (CURVE_BUDGET_S of the Pi's time) is used up and
+        returns DEFER; the next call from the same spot goes on where it stopped (its candidate order kept). (e29,
+        MIRLT_CURVE_WHY) a search that ends with nothing logs why every candidate failed (curve_search.csv)."""
+        key = (loop_side, r.lost is not None, r.mode)
+        st = r.__dict__.get("pc_gen")
+        if not (budget and CURVE_BUDGET) or st is None or st[0] != key or math.hypot(x - st[5][0], y - st[5][1]) > \
+                CURVE_RESUME_CM or abs(wrap180(h - st[5][2])) > CURVE_RESUME_DEG:
+            st = [key, None, [x, y, h, t0], {}, 0, (x, y, h), self.t]
+            st[1] = self._pick_curve_gen(r, st[2], v0, loop_side)
+        st[2][:] = [x, y, h, t0]
+        cw0, self._cw = self.__dict__.get("_cw"), st[3]
+        um0 = self.__dict__.get("_unc_memo")
+        if PASS_FAST:
+            self._unc_memo = {}
+        try:
+            while True:
+                try:
+                    out = next(st[1])
+                except StopIteration as e:
+                    r.pc_gen = None
+                    if budget and CURVE_BUDGET:
+                        sh = self.__dict__.get("search_hist")
+                        if sh is None:
+                            import collections as _co
+                            sh = self.search_hist = _co.deque(maxlen=200)
+                        sh.append(self.t - st[6])         # (e29) how long a search took, pauses and all (h_s)
+                    if e.value is None:
+                        self.curve_fail_why(r, x, y, h, st[4] + 1, st[3])
+                    return e.value
+                st[4] += 1
+                if budget and CURVE_BUDGET and self.search_over():
+                    r.pc_gen = st
+                    self.counts["curve_search_paused"] = self.counts.get("curve_search_paused", 0) + 1
+                    return DEFER
+        finally:
+            self._cw = cw0
+            self._unc_memo = um0
+
+    def search_over(self):
+        """(e29) This tick's planning time is used up: CURVE_BUDGET_S of the Pi's time since the tick started (work_clock:
+        this machine's clock x plan_slowdown; 0 in the simulators: never over)."""
+        if not self.plan_slowdown or self.__dict__.get("tick_w0") is None:
+            return False
+        return self.work_clock() - self.tick_w0 > CURVE_BUDGET_S
+
+    def work_clock(self):
+        """(e29) The Pi's time for budgets: this machine's perf_counter x plan_slowdown (the timing bench sets its own)."""
+        import time as _tm
+        return _tm.perf_counter() * (self.plan_slowdown or 1.0)
+
+    def curve_fail_why(self, r, x, y, h, n, why):
+        """(e29, MIRLT_CURVE_WHY) A curve search that found nothing: how many candidates, and why each failed (edge rule,
+        keep-outs, which robot's reservation), with the robot's doubt; logged and counted. After CURVE_REMEASURE_N such
+        searches in a row, its pose is measured again from a fresh camera fix (remeasure)."""
+        self.counts["curve_search_failed"] = self.counts.get("curve_search_failed", 0) + 1
+        if not CURVE_WHY:
+            return
+        top = sorted(why.items(), key=lambda kv: -kv[1])
+        self.log("curve_search", dict(t=round(self.t, 2), robot=r.name, x=round(x, 1), y=round(y, 1), h=round(h, 1),
+                                      candidates=n, unc_cm=round(self.unc(r), 2), lost=r.lost is not None,
+                                      edge_cm=round(edge_dist(self.rect, x, y), 1),
+                                      why="; ".join("%s %d" % kv for kv in top) or "none checked"))
+        r.curve_fails = r.__dict__.get("curve_fails", 0) + 1
+        if r.curve_fails >= CURVE_REMEASURE_N:
+            r.curve_fails = 0
+            self.remeasure(r, "%d curve searches in a row found nothing (%s)" % (
+                CURVE_REMEASURE_N, ", ".join(k for k, _ in top[:2]) or "none checked"))
+
+    def remeasure(self, r, why):
+        """(e29) Its pose measured again before the next search: a fresh, trusted camera fix sets position (and the
+        camera's heading when it has one) through the usual guarded pose set; no fresh fix: a picture is asked for."""
+        self.counts["remeasures"] = self.counts.get("remeasures", 0) + 1
+        r.__dict__.pop("curve_fail", None)
+        if r.cam is not None and self.fresh(r) and r.lost is None and r.mode == "idle" and r.move is None:
+            th = r.cam[3] if r.cam[3] is not None else None
+            if self.send_fpose(r, r.cam[0], r.cam[1], r.cam[2], th, 1.0, 3.0 if th is not None else 10.0,
+                               "re-measure"):
+                self.event(r, "re-measured", "%s: its pose set from the camera (%.1f, %.1f%s)" % (
+                    why, r.cam[1], r.cam[2], "" if th is None else ", %.0f deg" % th))
+                return True
+        self.event(r, "re-measure", "%s: no fresh camera fix to set it from; a picture asked for" % why)
+        try:
+            self.want_picture(r, "re-measure: " + why[:40])
+        except Exception:  # noqa: BLE001
+            pass
+        return False
+
+    def _pick_curve_gen(self, r, P, v0=0.0, loop_side=None):
         """The next piece from (x, y, h) at t0: the menu (least-used first), then off-menu (gentler / shorter), then
         the loop in its own reserved disc (loop_side: the side reserved now), then an escape that never gets closer.
-        Returns (kind, cell, k, L, v, side, traj) or None."""
+        Returns (kind, cell, k, L, v, side, traj) or None. (e29) A generator: it yields after every candidate it
+        checks (pick_curve may stop there and go on next pass); P: [x, y, h, t0], read afresh after every pause (a
+        robot that coasts on or whose fix moved it a little goes on with the candidates not yet tried, from where it is)."""
+        x, y, h = P[0], P[1], P[2]
         shp = SHAPE and SHAPE_PLAN and r.lost is not None    # (e21, 3) the shape grows along each piece
         m0 = self.margin0(r, iso_only=shp)
         grow = BLIND_PER_CM if (r.lost is not None and not shp) else 0.0
@@ -9372,10 +9708,10 @@ class Controller:
             (r.bubble if r.lost else 0.0)
 
         def tr_for(k, L, v, side):
-            tr_ = curve_traj(t0, [(x, y, h, k, L, v)], side, m0=m0, bubble_grow=grow)
+            tr_ = curve_traj(P[3], [(x, y, h, k, L, v)], side, m0=m0, bubble_grow=grow)
             return self.shape_on(r, tr_, h) if shp else tr_
         if not find_me and STAGES and r.lost is not None and self.stage_of(r) == "veer":
-            res_v = self.veer_pick(r, x, y, h, tr_for)        # (e21, 2) veer: the move that gains the most room
+            res_v = yield from self.veer_pick_gen(r, x, y, h, tr_for)   # (e21, 2) veer: the move that gains the most room
             if res_v is not None:
                 return res_v
         if not find_me:
@@ -9387,7 +9723,11 @@ class Controller:
                 ex, ey, eh = arc_at(x, y, h, k, L)
                 for side in self.sides(float(ex), float(ey), float(eh)):
                     tr = tr_for(k, L, v, side)
-                    if self.curve_ok(r, tr, edge_away=ea):
+                    ok_ = self.curve_ok(r, tr, edge_away=ea)
+                    if not ok_:
+                        yield None
+                        x, y, h = P[0], P[1], P[2]
+                    if ok_:
                         return ("free" if free else "menu"), cell, k, L, v, side, tr
             for L in (14.0, 8.0):
                 ks = [kk * sg for kk in (1 / 40.0, 1 / 20.0, 1 / 12.0) for sg in (1, -1)]
@@ -9396,7 +9736,11 @@ class Controller:
                     ex, ey, eh = arc_at(x, y, h, k, L)
                     for side in self.sides(float(ex), float(ey), float(eh)):
                         tr = tr_for(k, L, 5.0, side)
-                        if self.curve_ok(r, tr, edge_away=ea):
+                        ok_ = self.curve_ok(r, tr, edge_away=ea)
+                        if not ok_:
+                            yield None
+                            x, y, h = P[0], P[1], P[2]
+                        if ok_:
                             self.fallback(r, 1, "off-menu curve", "no menu curve fits")
                             return "off-menu", None, k, L, 5.0, side, tr
         # the loop: round its own reserved disc (the last piece's end reserved it), a quarter circle at a time
@@ -9406,7 +9750,11 @@ class Controller:
             L = math.pi * LOOP_R / 2
             v = min(5.0 if not find_me else 4.0, v_cap(k))
             tr = tr_for(k, L, v, side)
-            if loop_side or self.curve_ok(r, tr, gap_relax=PLAN_CC - REFLEX_CC, away=True):
+            ok_ = bool(loop_side) or self.curve_ok(r, tr, gap_relax=PLAN_CC - REFLEX_CC, away=True)
+            if not ok_:
+                yield None
+                x, y, h = P[0], P[1], P[2]
+            if ok_:
                 self.counts["loops"] += 1
                 self.fallback(r, 4 if not find_me else 6, "find-me loop" if find_me else "loop",
                               "lost, bubble %.1f cm: circles in its own disc until seen" % r.bubble if find_me else
@@ -9418,7 +9766,11 @@ class Controller:
                 ex, ey, eh = arc_at(x, y, h, k, L)
                 for side in self.sides(float(ex), float(ey), float(eh)):
                     tr = tr_for(k, L, 4.0, side)
-                    if self.curve_ok(r, tr, gap_relax=PLAN_CC - REFLEX_CC, away=True):
+                    ok_ = self.curve_ok(r, tr, gap_relax=PLAN_CC - REFLEX_CC, away=True)
+                    if not ok_:
+                        yield None
+                        x, y, h = P[0], P[1], P[2]
+                    if ok_:
                         self.fallback(r, 2, "escape curve", "nothing else fits: a curve that only moves away")
                         return "escape", None, k, L, 4.0, side, tr
         return None
@@ -9446,6 +9798,73 @@ class Controller:
             # limits allow, not the menu's speed bin (the menu still balances curvature and length)
             return max(CREEP_V_MIN, lim)
         return max(CREEP_V_MIN, min(v, lim))
+
+    def pass_p95(self):
+        """(e29) The 95th percentile of the last H_WIN passes (the time between ticks), refreshed once a second; None
+        before 20 passes."""
+        ph = self.__dict__.get("pass_hist")
+        if not ph or len(ph) < 20:
+            return None
+        c_ = self.__dict__.get("p95_c")
+        if c_ is None or self.t - c_[0] >= 1.0:
+            v = sorted(ph)
+            c_ = self.p95_c = (self.t, v[int(0.95 * (len(v) - 1))])
+        return c_[1]
+
+    def pass_p95_or0(self):
+        p = self.pass_p95()
+        return 0.0 if p is None else p
+
+    def h_s(self):
+        """(e29, MIRLT_HORIZON) The committed time kept ahead of every curve robot. measured: H_PASS_K x the 95th
+        percentile pass + the 90th percentile of how long a curve search takes (search_p90) + H_LAT_S, never under the robots' watchdog (WD_MS) nor over H_MAX_S; fixed: H_S (e26)."""
+        if not HORIZON_MEASURED:
+            return H_S
+        p = self.pass_p95()
+        if p is None:
+            return H_S
+        return min(H_MAX_S, max(WD_MS / 1000.0, H_PASS_K * p + self.search_p90() + H_LAT_S))
+
+    def search_p90(self):
+        """(e29) The 90th percentile of how long the last 200 curve searches took, pauses included (a paused search
+        books the next piece that much later), refreshed once a second; 0 before 10 searches."""
+        sh = self.__dict__.get("search_hist")
+        if not sh or len(sh) < 10:
+            return 0.0
+        c_ = self.__dict__.get("s90_c")
+        if c_ is None or self.t - c_[0] >= 1.0:
+            v = sorted(sh)
+            c_ = self.s90_c = (self.t, v[int(0.9 * (len(v) - 1))])
+        return c_[1]
+
+    def h_qmax(self):
+        """(e29) Pieces queued at most: H_QMAX, more for a long horizon (the firmware's queue holds 8)."""
+        h = self.h_s()
+        return H_QMAX if h <= H_S else min(7, H_QMAX + int(math.ceil((h - H_S) / 1.5)))
+
+    def coast_s(self):
+        """(e29, MIRLT_HORIZON) How long a robot coasts on at the end of what it was sent (the firmware's arc_coast_ms,
+        set by coast_sync): a slow pass's 95th percentile + H_LAT_S, between the firmware's 0.8 s and COAST_MAX_S."""
+        return self.__dict__.get("coast_now", COAST_S)
+
+    def coast_sync(self):
+        """(e29) The coast follows the measured pass: each robot told (set arc_coast_ms) when it changes by a quarter."""
+        if not HORIZON_MEASURED:
+            return
+        p = self.pass_p95()
+        if p is None:
+            return
+        want = min(COAST_MAX_S, max(COAST_S, p + H_LAT_S))
+        now_ = self.coast_s()
+        if abs(want - now_) < 0.25 * now_:
+            return
+        self.coast_now = want
+        self.counts["coast_set"] = self.counts.get("coast_set", 0) + 1
+        for r in self.R.values():
+            if r.mode not in ("out", "gone"):
+                self.out(r, "set arc_coast_ms %d" % int(round(want * 1000.0)))
+        self.log("pose", dict(t=round(self.t, 2), robot="", cam="", what="coast and horizon from the measured pass",
+                              d_cm=round(self.h_s(), 2), unc_cm=round(want, 2)))
 
     def committed_s(self, r):
         """(e26) Seconds of planned motion still on the robot: the rest of the running piece and the queued ones."""
@@ -9507,7 +9926,7 @@ class Controller:
                 if not r.stopped_hard:
                     self.trophy_break(r, "tilted and no room to back away: stands until it can back off")
                 return
-        co = r.coast if (r.coast and self.t - r.coast["t"] < COAST_S) else None
+        co = r.coast if (r.coast and self.t - r.coast["t"] < self.coast_s()) else None
         lead = 0.3
         if r.__dict__.get("probe_ret"):
             res_r = self.probe_return(r)               # (e10, C2) back from a probe
@@ -9544,10 +9963,14 @@ class Controller:
                 self.counts["curve_search_skipped"] = self.counts.get("curve_search_skipped", 0) + 1
                 res = None
             else:
-                res = self.pick_curve(r, x, y, h1, self.t + lead, v0)
-                r.curve_fail = (memo_key, self.t) if res is None else None
+                res = self.pick_curve(r, x, y, h1, self.t + lead, v0, budget=True)
+                if res is not DEFER:
+                    r.curve_fail = (memo_key, self.t) if res is None else None
         else:
-            res = self.pick_curve(r, x, y, h1, self.t + lead, v0)
+            res = self.pick_curve(r, x, y, h1, self.t + lead, v0, budget=True)
+        if res is DEFER:
+            r.busy_until = self.t              # (e29) its search goes on next tick, where it stopped
+            return
         if res is None:
             if co is not None:
                 # nothing fits from the coast: a loop the way it is curving (it is rolling; stopping is worse)
@@ -9868,7 +10291,9 @@ class Controller:
             t_end += sum(q["L"] / max(0.5, q["v"]) for q in r.queue)     # (e26) after every piece already queued
         last = r.queue[-1] if r.queue else mv
         x, y, h = last["end"][0], last["end"][1], last["h1"]
-        res = self.pick_curve(r, x, y, h, t_end, mv["v"], loop_side=None)
+        res = self.pick_curve(r, x, y, h, t_end, mv["v"], loop_side=None, budget=True)
+        if res is DEFER:
+            return                  # (e29) the search goes on next tick (the robot still has its horizon to drive)
         if res is None:
             side = last["side"]
             k, L = side / LOOP_R, math.pi * LOOP_R / 2
@@ -9890,8 +10315,8 @@ class Controller:
         sc = r.scale if scale is None else scale
         if mv is None:
             co = r.coast
-            if co and self.t - co["t"] < COAST_S:
-                return [(p[0], p[1], h, co["k"], co["v"] * max(0.0, COAST_S - (self.t - co["t"])), co["v"])], \
+            if co and self.t - co["t"] < self.coast_s():
+                return [(p[0], p[1], h, co["k"], co["v"] * max(0.0, self.coast_s() - (self.t - co["t"])), co["v"])], \
                     (1 if co["k"] >= 0 else -1)
             return [], 1
         v = mv["v"] * sc
@@ -9919,14 +10344,14 @@ class Controller:
         ts = np.arange(0.0, H + 1e-9, dt)
         p, h = self.pos(r), self.heading(r)
         mv = r.move
-        coasting = bool(r.coast and self.t - r.coast["t"] < COAST_S)
+        coasting = bool(r.coast and self.t - r.coast["t"] < self.coast_s())
         if (mv is None and not coasting) or (mv is not None and mv["phase"] != "drive" and not coasting) or \
                 r.lost_hold:
             return np.tile(np.array(p, float), (len(ts), 1)), 0.0
         sc = r.scale if scale is None else scale
         if mv is None or mv["phase"] != "drive":
             v = r.coast["v"]
-            sched = [(r.coast["k"], v * max(0.0, COAST_S - (self.t - r.coast["t"])))]
+            sched = [(r.coast["k"], v * max(0.0, self.coast_s() - (self.t - r.coast["t"])))]
             side = 1 if r.coast["k"] >= 0 else -1
         else:
             v = mv["v"] * sc
@@ -10145,7 +10570,7 @@ class Controller:
     def moving(self, o):
         if o.curve and (o.move is None or o.move.get("curve")):
             return o.move is not None and o.move["phase"] == "drive" and o.scale > 0 or bool(
-                o.coast and self.t - o.coast["t"] < COAST_S)
+                o.coast and self.t - o.coast["t"] < self.coast_s())
         return self.motion(o)[2] > 0
 
     def stopturn_move(self, r, res):
@@ -10225,6 +10650,8 @@ class Controller:
             elif "obstacle" in info or "plywood edge" in info:
                 self.event(r, "front stop", "its own %s stopped the step: %s" % (
                     "front sensor" if "obstacle" in info else "edge guard", info))
+                if SIDE_HEADING and "plywood edge" in info and not mv.get("rev"):
+                    self.edge_guard_heading(r, info)        # (e29) the guard's drop ahead says where its nose points
                 self.felt(r, info)
                 self.why_zero(r, "its own %s" % ("front stop" if "obstacle" in info else "edge guard"))
             elif "watchdog" in info:
@@ -10663,9 +11090,18 @@ class Controller:
     def tick(self, t):
         import time as _tm
         self.tick_t0 = _tm.perf_counter()           # (e22, 6) this tick's own clock: planning is paced by it
+        self.tick_w0 = self.work_clock()            # (e29) the curve searches' budget (search_over)
         self.plans_tick = 0
         ES.EPOCH[0] += 1                             # (e22, 6) the shape fit is read once a tick
-        dt_ = t - self.t if self.t_start is not None else 0.0
+        tp_ = self.__dict__.get("t_tick_prev", self.t) if PASS_CLOCK else self.t
+        dt_ = t - tp_ if self.t_start is not None else 0.0     # (e29) the time since the last TICK (drain moves self.t)
+        self.t_tick_prev = t
+        if dt_ > 0 and self.t_start is not None:
+            ph = self.__dict__.get("pass_hist")
+            if ph is None:
+                import collections as _co
+                ph = self.pass_hist = _co.deque(maxlen=H_WIN)
+            ph.append(dt_)                          # (e29) the passes measured for the horizon
         self.t = t
         if WD_STRETCH and dt_ > 0:
             self.pass_watch(dt_)
@@ -10719,6 +11155,8 @@ class Controller:
             pt0 = _tm.perf_counter() if plan_free else None     # and below always runs
             if half:
                 self.edge_watch(r)                     # (e08, A2) sure / unsure near an edge
+                if SIDE_HEADING:
+                    self.side_heading_watch(r)         # (e29) a trusted camera heading 30 deg off: reset
                 self.felt_mark(r)                      # (e10, C2) the proven workspace grows under its wheels
                 if NOPIC_RULE and self.__dict__.get("nopic_since") is not None:
                     self.no_picture_watch(r)           # (e13) no pictures: this robot's own risk-based limit
@@ -10804,7 +11242,7 @@ class Controller:
             if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.silent:
                 self.queue_watch(r)                    # (e10, run 2 incident a, c) every tick: still on plan?
             if r.curve and r.mode == "move" and r.move is not None and r.move.get("curve") and not r.silent and \
-                    (not r.queue or (HORIZON and len(r.queue) < H_QMAX and self.committed_s(r) < H_S and
+                    (not r.queue or (HORIZON and len(r.queue) < self.h_qmax() and self.committed_s(r) < self.h_s() and
                                      r.move.get("t_drive") is not None)):
                 self.plan_next(r)                      # (11-05d) the next piece queued while this one runs; (e26) and
                                                        # more, until H_S of motion is committed
@@ -10817,6 +11255,8 @@ class Controller:
             elif r.mode not in ("gone", "start") and t - r.last_status > STATUS_S:
                 self.out(r, "status")
                 r.last_status = t
+        if HORIZON_MEASURED and int(t) != int(t - max(dt_, 0.05)):
+            self.coast_sync()                          # (e29) once a second
         if t - self.last_motion >= 0.5:
             self.last_motion = t
             self.motion_row()

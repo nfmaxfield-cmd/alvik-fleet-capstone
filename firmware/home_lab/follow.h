@@ -517,6 +517,12 @@ void run() {
       } else {
         state = dodging ? "dodge" : "coast";
         float v = fmaxf(P("arc_vmin"), gCurveV);      // fspd 0 brakes a coast (the fspd command)
+        if (P("arc_coast_slow") > 0 && !dodging && P("arc_coast_ms") > 0) {
+          // (2026-12-10e29) a slow pass on the Pi: slow down along the same curve (the speed falls in a straight line
+          // to arc_vmin at arc_coast_ms), so the next piece starts from a rolling robot and the coast ends gently
+          float f = 1.0f - (float)(millis() - coastT0) / P("arc_coast_ms");
+          v = fmaxf(P("arc_vmin"), P("arc_vmin") + (gCurveV - P("arc_vmin")) * fmaxf(0.0f, f));
+        }
         setDrive(v, gCurveK * v / pose::DEG2RAD);
         delay(5);
         continue;

@@ -109,6 +109,8 @@ Param PARAMS[] = {
   {"arc_kct",          3,   "curves (step R, straight pieces): degrees of steering per cm off the path (at most 20)"},
   {"arc_coast_ms",   800,   "curves: nothing queued at an R piece's end: go on round the same curve this long, then brake (0 = brake at once)"},
   {"arc_vmin",         2,   "curves: slowest coast speed, cm/s"},
+  // firmware 2026-12-10e29 (the 10 Dec home run: robots stopped after every move when the Pi's pass outlasted the horizon)
+  {"arc_coast_slow",   1,   "curves: 1 = the coast slows from the piece's speed to arc_vmin over arc_coast_ms instead of running at full speed, then brakes from arc_vmin (0 = 2026-11-05c: full speed, then brake)"},
   {"arc_dodge_r",      6,   "curves: front check in an R piece: dodge on a curve of this radius (cm) away from the nearer side instead of stopping (0 = stop as before)"},
   {"arc_dodge_cms",    4,   "curves: dodge speed, cm/s"},
   {"arc_dodge_stop_cm", 4,  "curves: while dodging or coasting, brake if anything is this close ahead (cm)"},

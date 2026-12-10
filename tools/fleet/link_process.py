@@ -32,7 +32,7 @@ import signal
 import socket
 import time
 
-VERSION = "link-process-2026-12-05e26d"
+VERSION = "link-process-2026-12-10e29"   # e29: the heartbeats go on for the planner's measured horizon (set_alive_s, MIRLT_HORIZON), never under ALIVE_S. Before: "link-process-2026-12-05e26d"
 CMD_PORT = 5006          # alvik_console.CMD_PORT (laptop -> robot)
 HEARTBEAT_S = 0.5        # freeroam_core.HEARTBEAT_S (not chosen anew)
 ALIVE_S = 3.0            # CHOSEN = the planning horizon H (planning audit: 3 s, over the 1.5 s watchdog plus one slow pass);
@@ -67,7 +67,8 @@ def _serve(ips, alive, on, q, ppid=None, up=None, passes=None, alive_s=ALIVE_S, 
         except Exception:      # noqa: BLE001
             pass
         first = passes is not None and first_s > 0 and passes.value < 2 and t - t_up <= first_s
-        if t - alive.value <= alive_s or first:
+        a_s = alive_s.value if hasattr(alive_s, "value") else alive_s    # (e29) the planner's horizon, as it changes
+        if t - alive.value <= a_s or first:
             for ip in ips.values():
                 try:
                     tx.sendto(b"status", (ip, port))
@@ -95,10 +96,11 @@ class LinkProcess:
         self._on = ctx.Value("b", 1)
         self._up = ctx.Value("b", 0)
         self._passes = ctx.Value("i", 0)
+        self._alive_s = ctx.Value("d", float(alive_s))   # (e29) the horizon the planner keeps (set_alive_s)
         self._q = ctx.Queue()
         start = self.mode == "start"
         self.p = ctx.Process(target=_serve, args=(dict(ips), self._alive, self._on, self._q, os.getpid()), daemon=True,
-                             kwargs=dict(up=self._up, passes=self._passes, alive_s=alive_s,
+                             kwargs=dict(up=self._up, passes=self._passes, alive_s=self._alive_s,
                                          first_s=first_s if start else 0.0, hb_s=hb_s, port=port), name="link")
         self.p.start()
         self.parent_sent = 0
@@ -132,6 +134,14 @@ class LinkProcess:
         self._alive.value = time.time()
         with self._passes.get_lock():
             self._passes.value += 1
+
+    def set_alive_s(self, s):
+        """(e29, MIRLT_HORIZON) Heartbeats go on this long after a pass started: the horizon the planner keeps booked
+        (a pass longer than its 95th percentile no longer lets the watchdogs cut moves the planner already booked)."""
+        try:
+            self._alive_s.value = max(ALIVE_S, float(s))
+        except Exception:      # noqa: BLE001
+            pass
 
     def ips(self, ips):
         try:

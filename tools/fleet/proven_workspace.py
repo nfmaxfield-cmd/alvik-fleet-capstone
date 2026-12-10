@@ -28,7 +28,13 @@ import os
 
 import numpy as np
 
-VERSION = "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
+try:
+    import safety_group as _SG
+    PASS_FAST = _SG.flag("MIRLT_PASS_FAST")     # (e29) dist_v from per-cell coefficients (same values)
+except ImportError:      # pragma: no cover
+    PASS_FAST = False
+
+VERSION = "proven-workspace-2026-12-10e29"   # e29: dist_v from per-cell coefficients (same values; 13.9 % of the 10 Dec slow passes were in it), MIRLT_PASS_FAST. Before: "proven-workspace-2026-12-05e25b"   # e25b (the night run of 4 Dec, N1): clear_drops (a camera track through drop cells clears them), reset_site (the launcher's ws-reset). Before: "proven-workspace-2026-11-12e19"   # e19 (audit H2): save() records who saved it (saved_by: run, dry). Before: "proven-workspace-2026-11-10e13"   # e13 (10 Nov): limit_to() a readable area (school free roam plans
                                             # only where the camera reads tags); field(raw=True) ignores the limit
 VERSION_A = "proven-workspace-2026-11-07a"
 
@@ -336,7 +342,35 @@ class ProvenWorkspace(tuple):
              f[i0 + 1, j0 + 1] * ax * ay)
         return float(v)
 
+    def _coef(self):
+        """(e29, MIRLT_PASS_FAST) The bilinear field as per-cell coefficients a + b ax + c ay + d ax ay (flat, (nx-1) x
+        (ny-1) cells), rebuilt only when the field changes: dist_v then reads one cell per point."""
+        f = self.field()
+        cf = self.__dict__.get("_cf")
+        if cf is not None and cf[0] is f:
+            return cf[1]
+        f00, f10, f01, f11 = f[:-1, :-1], f[1:, :-1], f[:-1, 1:], f[1:, 1:]
+        co = (f00.ravel().copy(), (f10 - f00).ravel().copy(), (f01 - f00).ravel().copy(),
+              (f11 - f10 - f01 + f00).ravel().copy())
+        self._cf = (f, co)
+        return co
+
     def dist_v(self, xs, ys):
+        if PASS_FAST:
+            a, b, c, d = self._coef()
+            fx = (np.asarray(xs, float) - self[0]) * (1.0 / self.cell) - 0.5
+            fy = (np.asarray(ys, float) - self[1]) * (1.0 / self.cell) - 0.5
+            i0 = np.floor(fx)
+            j0 = np.floor(fy)
+            bad = (i0 < 0) | (j0 < 0) | (i0 >= self.nx - 1) | (j0 >= self.ny - 1)
+            i0c = np.clip(i0, 0, self.nx - 2)
+            j0c = np.clip(j0, 0, self.ny - 2)
+            ax = np.clip(fx - i0c, 0.0, 1.0)
+            ay = np.clip(fy - j0c, 0.0, 1.0)
+            k = (i0c * (self.ny - 1) + j0c).astype(np.intp)
+            v = a[k] + b[k] * ax + c[k] * ay + d[k] * (ax * ay)
+            v[bad] = -self.cell
+            return v
         f = self.field()
         fx = (np.asarray(xs, float) - self[0]) / self.cell - 0.5
         fy = (np.asarray(ys, float) - self[1]) / self.cell - 0.5

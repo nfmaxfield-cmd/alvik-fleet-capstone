@@ -42,7 +42,12 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-12-09e28"
+#define FW_VERSION "2026-12-10e29"
+// 2026-12-10e29 (the home run of 10 Dec: the Pi's planner pass took 6.9 s, the booked curve pieces ran out and every robot
+//              stopped after each move): at the end of what was booked, the coast round the same curve now SLOWS DOWN
+//              from the piece's speed to arc_vmin over arc_coast_ms (follow.h; arc_coast_slow 1), then brakes from
+//              arc_vmin, instead of running at full speed and braking from it. The Pi sets arc_coast_ms from its measured
+//              pass (0.8-3 s). A dodge's coast is unchanged. arc_coast_slow 0 = 2026-12-09e28 exactly. Includes e28.
 // 2026-12-09e28 (the home 4-hour run of 5 Dec, Nick 9 Dec 14:10: "the tilt escape may drive past the robot's own front
 //              edge guard ONLY while the tilt says tail-low, for a capped distance; the old rule behind a switch"): a
 //              straight FORWARD drive while tilted over its stop with the tail low passes the plywood edge guard for at

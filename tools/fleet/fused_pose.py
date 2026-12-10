@@ -43,7 +43,7 @@ import numpy as np   # noqa: E402
 
 from ekf import EKF, Noise   # noqa: E402
 
-VERSION = "fused-pose-2026-11-12e21"   # e21: a negative covariance from rounding is the floor, not a crash (math domain error in the hard simulator, harsh seed 3). Before: "fused-pose-2026-11-07d"   # d (e10, the coordinator 7 Nov): the uncertainty learns its own shortfall at the end of every camera gap (UNC_LEARN)
+VERSION = "fused-pose-2026-12-10e29"   # e29: the filter's closed-form updates (ekf.EKF.fast) under MIRLT_PASS_FAST. Before: "fused-pose-2026-11-12e21"   # e21: a negative covariance from rounding is the floor, not a crash (math domain error in the hard simulator, harsh seed 3). Before: "fused-pose-2026-11-07d"   # d (e10, the coordinator 7 Nov): the uncertainty learns its own shortfall at the end of every camera gap (UNC_LEARN)
 VERSION_C = "fused-pose-2026-11-07c"   # c (e10): late RAW rows used, 95 % uncertainty (K 8)
 D2R = math.pi / 180.0
 
@@ -53,6 +53,11 @@ POSE_SOURCE = os.environ.get("MIRLT_POSE_SOURCE", "blend")    # "ekf": the filte
                                                                # filter in the loop a hung robot stood after its recovery
                                                                # and two robots touched once (see the e09 report)
 GYRO_HEADING = os.environ.get("MIRLT_GYRO_HEADING", "0") == "1"   # B3: OFF by default (Nick, 7 Nov)
+try:
+    import safety_group as _SG
+    PASS_FAST = _SG.flag("MIRLT_PASS_FAST")    # (e29) the filter's closed-form updates (same results, faster)
+except ImportError:          # pragma: no cover  (a copy of this file without tools/fleet beside it)
+    PASS_FAST = False
 
 # ---------------------------------------------------------------------------------------------- numbers, and whence
 K_SIGMA = 8.0           # MEASURED for a CHOSEN 95 % coverage (Nick, 7 Nov: 95 %, not e09's 90 %): the uncertainty handed
@@ -195,6 +200,7 @@ class FusedPose:
     def start(self, t, x, y, th_deg, sxy=1.0, sth_deg=10.0):
         self.k = EKF(float(x), float(y), float(th_deg) * D2R, float(t), self.noise, sigma_xy=sxy,
                      sigma_th=sth_deg * D2R, scale=self.scale)
+        self.k.fast = PASS_FAST                # (e29) closed-form updates (MIRLT_PASS_FAST)
         if self.gh.bias is not None:
             self.k.s[5] = self.gh.bias * D2R * (self.gsign or 1.0)
         self.gh.set(th_deg)

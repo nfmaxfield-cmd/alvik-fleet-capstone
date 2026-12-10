@@ -46,6 +46,12 @@ import math
 
 import numpy as np
 
+VERSION = "ekf-2026-12-10e29"   # e29 (10 Dec home run: the Pi's planner pass spent 46 % of its time in RAW rows into this
+                                # filter): EKF.fast, closed-form updates for one-row readings (no matrix inverse, no
+                                # identity matrices; predict unchanged: numpy's two products were already the fastest
+                                # here). Same maths (the optimal-gain form of Joseph's update, which equals it
+                                # exactly for the optimal gain; diagonal R handled one row at a time). Off: as before.
+                                # No version string before.
 D2R = math.pi / 180.0
 
 
@@ -150,6 +156,11 @@ class EKF:
         self.N = len(self.s)
 
     # ---- motion ----
+    fast = False    # (e29) set by the caller (fused_pose: the Safety group's MIRLT_PASS_FAST)
+
+    def _fast_ok(self):
+        return self.fast and self.N == self.n_base
+
     def predict(self, t):
         dt = t - self.t
         if dt <= 0:
@@ -189,6 +200,24 @@ class EKF:
         self.P = F @ self.P @ F.T + Q
         self.t = t
 
+    def _scalar(self, z, h, idx, coef, r2, angle=False):
+        """(e29) One reading z = sum(coef[i] * s[idx[i]]) + noise (variance r2), predicted h: the closed-form update.
+        Returns the squared Mahalanobis distance, as _update."""
+        P = self.P
+        if len(idx) == 1:
+            pht = P[:, idx[0]] * coef[0]
+        else:
+            pht = P[:, idx[0]] * coef[0] + P[:, idx[1]] * coef[1]
+        S = float(sum(coef[k] * pht[i] for k, i in enumerate(idx))) + r2
+        y = z - h
+        if angle:
+            y = wrap(y)
+        K = pht / S
+        self.s = self.s + K * y
+        self.s[2] = wrap(self.s[2])
+        self.P = P - np.outer(pht, K)
+        return y * y / S
+
     def predicted(self, t):
         """State and covariance at time t, without changing the filter."""
         snap = self.snapshot()
@@ -216,12 +245,22 @@ class EKF:
 
     def wheel_v(self, v):
         r = self.n.v_base + self.n.v_rel * abs(v)
+        if self._fast_ok():
+            self._scalar(float(v), float(self.s[3]), (3,), (1.0,), r * r)
+            return
         H = np.zeros((1, self.N))
         H[0, 3] = 1                          # (with wheel size on, v is the wheels' own speed: same reading)
         self._update(np.array([v]), np.array([self.s[3]]), H, np.array([[r * r]]))
 
     def wheel_w(self, w):
         r = self.n.w_base + self.n.w_rel * abs(w)
+        if self._fast_ok():
+            if self.scale:
+                self._scalar(float(w), float(self.s[7] * self.s[4]), (4, 7), (float(self.s[7]), float(self.s[4])),
+                             r * r)
+            else:
+                self._scalar(float(w), float(self.s[4]), (4,), (1.0,), r * r)
+            return
         H = np.zeros((1, self.N))
         if self.scale:                       # the wheels' turn rate is kw x the true one
             H[0, 4] = self.s[7]
@@ -233,12 +272,21 @@ class EKF:
 
     def gyro(self, g):
         r = self.n.g_base + self.n.g_rel * abs(g)
+        if self._fast_ok():
+            self._scalar(float(g), float(self.s[4] + self.s[5]), (4, 5), (1.0, 1.0), r * r)
+            return
         H = np.zeros((1, self.N))
         H[0, 4] = 1
         H[0, 5] = 1
         self._update(np.array([g]), np.array([self.s[4] + self.s[5]]), H, np.array([[r * r]]))
 
     def zupt(self):
+        if self._fast_ok():
+            # (e29) two uncorrelated readings (diagonal R): one after the other is the same update
+            r = self.n.zupt
+            self._scalar(0.0, float(self.s[3]), (3,), (1.0,), r * r)
+            self._scalar(0.0, float(self.s[4]), (4,), (1.0,), (r * D2R) ** 2)
+            return
         H = np.zeros((2, self.N))
         H[0, 3] = 1
         H[1, 4] = 1
