@@ -30,7 +30,7 @@ import safety_group as SG        # noqa: E402
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = ["MIRLT_SLIP_WATCH", "MIRLT_EDGE_WORSE", "MIRLT_EDGE_SETTLE", "MIRLT_RESCUE_EDGE", "MIRLT_HUNG_TRIES",
        "MIRLT_TILT_ESCAPE_EDGE", "MIRLT_HEADING_HAZARD", "MIRLT_PASS_PROFILE", "MIRLT_STEADY_LEARN",
-       "MIRLT_STEADY_SAVE", "MIRLT_TILT_HEADING", "MIRLT_STEADY_PIECE"]
+       "MIRLT_STEADY_SAVE", "MIRLT_TILT_HEADING", "MIRLT_STEADY_PIECE", "MIRLT_ID_SIG_TURNED"]
 
 
 def _ctrl(names=("Left", "Right")):
@@ -419,7 +419,7 @@ def test_counted_wheels_between_two_times_prorate_the_straddling_rows():
     assert abs(FC.Controller.steady_counted(buf, 0.0, 0.35) - 4.0) < 1e-9
 
 
-def test_a_piece_is_counted_between_its_own_follow_rows(monkeypatch):
+def test_a_piece_is_measured_on_its_own_pose_between_its_own_follow_rows(monkeypatch):
     monkeypatch.setattr(FC, "STEADY_LEARN", True)
     monkeypatch.setattr(FC, "STEADY_PIECE_FOLLOW", True)
     c, out, logs = _ctrl()
@@ -427,23 +427,23 @@ def test_a_piece_is_counted_between_its_own_follow_rows(monkeypatch):
     seen = []
     monkeypatch.setattr(c, "steady_piece_ratio", lambda r_, L, cnt: seen.append((L, cnt)))
     monkeypatch.setattr(c, "steady_gate", lambda r_: None)
-    r.sl_buf = [(0.05 * k, 0.5, 0.0, 0.0) for k in range(1, 61)]     # 10 cm/s counted, a row every 0.05 s
-    for k in range(30):                                              # FOLLOW 10 a second: step 7 from 1.0 to 2.0 s
+    for k in range(30):           # FOLLOW 10 a second, 10 cm/s straight along x; step 7 runs from 1.0 to 2.0 s
         t = 0.1 * k
-        c.steady_follow(r, t, 7 if 1.0 <= t < 2.0 else 0)
-    c.t = 2.0
-    c.steady_piece(r, dict(kind="curve", L=10.0, drive_id=7))        # its report after its span closed
+        c.t = t
+        c.on_follow("Left", t, "drive", 20.0 + 10.0 * t, 50.0, 0.0, 7 if 1.0 <= t < 1.95 else 0)
+    c.steady_piece(r, dict(kind="curve", L=10.0, drive_id=7))       # its report after its span closed
     assert seen and abs(seen[0][1] - 10.0) < 0.6, seen
     seen.clear()
-    for k in range(30, 50):                                          # a report before the span closes waits for it
+    for k in range(30, 50):       # a report before its span closes waits for it; a quarter circle of radius 10
         t = 0.1 * k
+        c.t = t
         if k == 41:
-            c.t = t
             c.steady_piece(r, dict(kind="curve", L=5.0, drive_id=8))
             assert not seen
-        c.steady_follow(r, t, 8 if 3.5 <= t < 4.4 else 0)
-    assert seen and seen[0][0] == 5.0
-
+        u = min(max(t - 3.45, 0.0), 0.9) / 0.9 * math.pi / 2       # 3.45-4.35 s: 90 deg, arc 15.7 cm
+        c.on_follow("Left", t, "drive", 60.0 + 10.0 * math.sin(u), 60.0 - 10.0 * math.cos(u), math.degrees(u),
+                    8 if 3.5 <= t < 4.35 else 0)
+    assert seen and seen[0][0] == 5.0 and abs(seen[0][1] - 15.7) < 1.0, seen
 
 def test_a_hang_beside_an_edge_doubts_a_heading_its_low_end_contradicts(monkeypatch):
     # (e28 b; carry_edge seed 2) hung 2 cm from the y = 0 edge, right side low: its heading must be about 0 deg; its own

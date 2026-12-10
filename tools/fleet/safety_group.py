@@ -68,7 +68,7 @@ Changelog
                  MIRLT_ZEROS_END, MIRLT_KEPT_OUT_LOUD, MIRLT_LINK_START, MIRLT_BAD_LEVEL.
   2026-12-09e28  the home 4-hour run of 5 Dec and Nick's steady-error goal (e28): MIRLT_SLIP_WATCH, MIRLT_EDGE_WORSE,
                  MIRLT_EDGE_SETTLE, MIRLT_RESCUE_EDGE, MIRLT_HUNG_TRIES, MIRLT_TILT_ESCAPE_EDGE, MIRLT_HEADING_HAZARD,
-                 MIRLT_PASS_PROFILE, MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE. e28b: MIRLT_TILT_HEADING, MIRLT_STEADY_PIECE.
+                 MIRLT_PASS_PROFILE, MIRLT_STEADY_LEARN, MIRLT_STEADY_SAVE. e28b: MIRLT_TILT_HEADING, MIRLT_ID_SIG_TURNED, MIRLT_STEADY_PIECE.
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
@@ -845,6 +845,11 @@ SWITCHES = [
      "heading) A robot hung beside an edge has its low end toward that edge: its tilt and the edge give the heading it "
      "must have; its own more than 30 deg (chosen; DOE: bench hangs) from that makes its heading unknown, and the tilt alone decides its "
      "tries. 0: e28 (the heading believed while hung)", "e28"),
+    ("MIRLT_ID_SIG_TURNED", "length", "vector", "F",
+     "(e28 b: pair_hand seed 3, a robot carried and turned 117 deg was refused its own sightings for 140 s because its "
+     "4 cm identity drive was compared as a vector on its old heading) While a robot is lost or its heading is unknown, "
+     "the motion signature compares how far its sightings moved with how far its own wheels say it drove, not the "
+     "direction. vector: e28 (always the direction too)", "e28"),
     ("MIRLT_STEADY_PIECE", "follow", "pi", "F",
      "(e28 b: arc_d_scale did not converge, 0.1-8.8 % off after 30 min) A curve piece's length is counted from its "
      "wheels between the robot's OWN start and stop of that step (its FOLLOW rows' current step), not between the "
