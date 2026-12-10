@@ -438,6 +438,7 @@ TRACK_S = 10.0           # (e29) CHOSEN: the camera's track a creep may retrace 
 TRACK_AGREE_CM = 2.0     # (e29) CHOSEN: the camera's stretch and its wheels' forward travel agree within this (or 30 %)
                          # before a reverse is taken to retrace it (a hand move or a slip breaks it). DOE: no
 TRACK_TURN_DEG = 20.0    # (e29) CHOSEN: turned less than this (its gyro) since that sighting: a reverse retraces it. DOE: no
+TICK_S_CORE = 0.05       # freeroam.TICK_S (the loop's aim), not chosen here
 FOLLOW_LOOK_CM_E29 = 8.0 # freeroam.FOLLOW_LOOK_CM (the robots' own front look), for edge_guard_heading's reach
 CURVE_RESUME_CM = 3.0    # (e29) CHOSEN: a paused search goes on from where the robot is now while it is within this of
 CURVE_RESUME_DEG = 15.0  # where the search began (a coast, a fix's nudge); further: started again. DOE: no (the
@@ -1827,7 +1828,7 @@ class Controller:
             # robot read as lost between two slow passes, then crept)
             p95 = self.pass_p95()
             if p95 is not None:
-                base = LOST_AFTER_S + p95
+                base = LOST_AFTER_S + max(0.0, p95 - 2 * TICK_S_CORE)   # a fast pass changes nothing
         h = r.cam_hist
         if len(h) < 10:
             return base
@@ -5279,6 +5280,8 @@ class Controller:
                 r.lost is None and r.cam is None:
             return
         mh["hd_checked"] = True
+        if getattr(r, "tilted", False) or r.__dict__.get("recover") is not None:
+            return                          # hung: its tilt recovery's own rules
         o_then = self.own_at(r, mh["t"])
         if o_then is None or o_then[2] is None or float(mh.get("sigma") or 99.0) > SIDE_HEADING_SIGMA:
             return
@@ -5303,11 +5306,14 @@ class Controller:
         p = (r.cam[1], r.cam[2]) if (r.cam is not None and r.lost is None) else self.pos(r)
         if p is None:
             return
+        if getattr(r, "tilted", False) or r.__dict__.get("recover") is not None:
+            return                          # hung: its tilt recovery's own rules (a corner hang's low end is not a side's)
         x0, y0, x1, y1 = float(self.rect[0]), float(self.rect[1]), float(self.rect[2]), float(self.rect[3])
-        sides = [(p[0] - x0, 180.0), (x1 - p[0], 0.0), (p[1] - y0, -90.0), (y1 - p[1], 90.0)]
-        dist, normal = min(sides)
-        if dist > BODY + FOLLOW_LOOK_CM_E29:
-            return                          # no side within its guard's reach: not a board edge it saw
+        sides = sorted([(p[0] - x0, 180.0), (x1 - p[0], 0.0), (p[1] - y0, -90.0), (y1 - p[1], 90.0)])
+        dist, normal = sides[0]
+        reach = BODY + FOLLOW_LOOK_CM_E29
+        if dist > reach or sides[1][0] <= reach:
+            return                          # no side within its guard's reach, or a corner (two sides: which one?)
         h = self.heading(r)
         off = wrap180(h - normal)
         self.counts["edge_guard_evidence"] = self.counts.get("edge_guard_evidence", 0) + 1
@@ -9688,6 +9694,13 @@ class Controller:
         camera's heading when it has one) through the usual guarded pose set; no fresh fix: a picture is asked for."""
         self.counts["remeasures"] = self.counts.get("remeasures", 0) + 1
         r.__dict__.pop("curve_fail", None)
+        if getattr(r, "tilted", False) or r.__dict__.get("recover") is not None or getattr(r, "held", None):
+            return False                    # hung or held: its own rules (the camera's spot of a tilted body is not it)
+        oa = r.own[1:3] if r.own is not None else None
+        sg = self.trust[r.name].cam_sd or 1.0
+        if r.cam is not None and oa is not None and math.dist(oa, r.cam[1:3]) <= 2.45 * sg:
+            self.event(r, "re-measure", "%s: the camera agrees with its pose (within its noise): nothing to set" % why)
+            return False
         if r.cam is not None and self.fresh(r) and r.lost is None and r.mode == "idle" and r.move is None:
             th = r.cam[3] if r.cam[3] is not None else None
             if self.send_fpose(r, r.cam[0], r.cam[1], r.cam[2], th, 1.0, 3.0 if th is not None else 10.0,
@@ -9829,13 +9842,14 @@ class Controller:
 
     def h_s(self):
         """(e29, MIRLT_HORIZON) The committed time kept ahead of every curve robot. measured: H_PASS_K x the 95th
-        percentile pass + the 90th percentile of how long a curve search takes (search_p90) + H_LAT_S, never under the robots' watchdog (WD_MS) nor over H_MAX_S; fixed: H_S (e26)."""
+        percentile pass + the 90th percentile of how long a curve search takes (search_p90) + H_LAT_S, never under e26's H_S
+        (3 s: a fast Pi plans exactly as before) nor over H_MAX_S; fixed: H_S (e26)."""
         if not HORIZON_MEASURED:
             return H_S
         p = self.pass_p95()
         if p is None:
             return H_S
-        return min(H_MAX_S, max(WD_MS / 1000.0, H_PASS_K * p + self.search_p90() + H_LAT_S))
+        return min(H_MAX_S, max(H_S, H_PASS_K * p + self.search_p90() + H_LAT_S))
 
     def search_p90(self):
         """(e29) The 90th percentile of how long the last 200 curve searches took, pauses included (a paused search

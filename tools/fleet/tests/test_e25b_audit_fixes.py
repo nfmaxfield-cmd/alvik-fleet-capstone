@@ -9,7 +9,7 @@
        HONOURED); pair_hand seed 6.
   minor: slow_pi counts contacts; the tip cases exercise the low-end drive; hand moves turn the robot.
 
-Changelog: e25b-2026-12-05a first version. e25b-2026-12-05b the overnight run's items (N1-N4, N6, N7).
+Changelog: e25b-2026-12-05a first version. e25b-2026-12-05b the overnight run's items (N1-N4, N6, N7). e29-2026-12-10: the carry_edge baseline turns e29's switches off too.
 """
 import json
 import math
@@ -142,7 +142,8 @@ def test_a_drive_refused_for_tilt_is_a_failed_try_and_not_sent_again():
 def test_the_carried_robot_put_down_facing_the_edge_is_not_left_hung():
     """The audit's out/custom carryrot, now the carry_edge case: e25 + firmware 2026-11-05d seed 1 hung 248 s."""
     # (e28 b) e25's way: e26's and e28's parts off too (e28's small tries and heading fixes free this hang as well)
-    e28_old = {s_[0]: s_[2] for s_ in SG.SWITCHES if s_[-1] == "e28" and s_[0] != "MIRLT_TILT_HEADING"}
+    e28_old = {s_[0]: s_[2] for s_ in SG.SWITCHES if s_[-1] in ("e28", "e29") and s_[0] != "MIRLT_TILT_HEADING"}
+    # ((e29) e29's parts off too: its re-measure after two failed curve searches frees this hang as well)
     old = _case("carry_edge", 1, "2026-11-05d", env=dict(OLD_F15, **E26_OLD, **e28_old))
     assert old["pass"] is False and old["longest_hang_s"] > 200.0, old["why"]
     new = _case("carry_edge", 1, "2026-11-05d")
