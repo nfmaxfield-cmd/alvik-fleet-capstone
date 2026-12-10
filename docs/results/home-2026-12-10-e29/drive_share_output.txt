@@ -1,0 +1,12 @@
+# e29 run, first 1200 s (whole roam)
+/20261210-131258-freeroam Center driving 49.1% turning-on-spot 8.8% speed while driving median 3.3 cm/s
+/20261210-131258-freeroam Left driving 36.9% turning-on-spot 14.7% speed while driving median 3.1 cm/s
+/20261210-131258-freeroam Right driving 68.3% turning-on-spot 6.6% speed while driving median 7.7 cm/s
+# e28 run, first 1200 s
+/20261210-090937-freeroam Center driving 10.1% turning-on-spot 2.8% speed while driving median 3.3 cm/s
+/20261210-090937-freeroam Left driving 14.3% turning-on-spot 5.1% speed while driving median 4.3 cm/s
+/20261210-090937-freeroam Right driving 8.9% turning-on-spot 3.0% speed while driving median 3.0 cm/s
+# e28 run, whole roam
+/20261210-090937-freeroam Center driving 9.0% turning-on-spot 4.6% speed while driving median 2.5 cm/s
+/20261210-090937-freeroam Left driving 17.8% turning-on-spot 4.2% speed while driving median 3.5 cm/s
+/20261210-090937-freeroam Right driving 11.9% turning-on-spot 8.6% speed while driving median 4.3 cm/s

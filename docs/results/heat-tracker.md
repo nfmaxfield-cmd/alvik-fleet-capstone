@@ -54,8 +54,16 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261205-113832-freeroam | none (no cover) | 75.5 / 78.9 | 0 | 100 / 0 / 0 % | 20.0 / - / - | 13.74 | 0.20 |
 | 20261205-134837-freeroam | none (no cover) | 78.9 / 81.3 | 7 | 100 / 0 / 0 % | 18.5 / - / - | 9.94 | 0.05 |
 | 20261210-090937-freeroam | none (no cover) | 79.4 / 81.8 | 8 | 100 / 0 / 0 % | 16.5 / - / - | 10.71 | 0.04 |
+| 20261210-131258-freeroam | none (bare Pi) | 76.9 / 79.9 | 0 | 100 / 0 / 0 % | 18.0 / - / - | 7.87 | -0.10 |
 
 ## Readings (newest first)
+- **20261210-131258-freeroam (home free roam, 13:15-13:35, 20 min, three robots, home Pi with no cover, Pi code e29
+  a5764c8, robots on firmware 2026-12-09e28):** 76.9 C median, 79.9 C max, no minutes at 80 C, never throttled (cooling
+  unknown, logged as the default). Heat did not decide this run either: the planner's and recorder's cores were at
+  100 % throughout, but the planner's pass fell from e28's median 5.9 s to about 0.4 s (time-weighted), and the Pi ran
+  about 2.5 C cooler than the e28 run of the same morning.
+  ![Pi temperature and camera speed, 2026-12-10 13:12](heat/20261210-131258-freeroam.png)
+  The Pi's temperature and the pictures the camera handled each second over the run; data: the run's cpu.csv and perf.csv.
 - **20261210-090937-freeroam (home free roam, 09:15-10:18, 63 min, three robots, home Pi with no cover, Pi code e28
   34424cc, robots on firmware 2026-12-09e28):** 79.4 C median, 81.8 C max, 8 minutes at 80 C or more, never throttled.
   Heat did not decide this run: the planner's core was at 100 % from start to end and its pass took a median 5.9 s,

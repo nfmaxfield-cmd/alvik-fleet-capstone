@@ -1,0 +1,8 @@
+real (pass_profile.txt): 2287 passes per 10 min, 15.0 % of passes over 0.5 s, 44.0 % of the time inside them
+factor  passes/10min  over0.5s  time-in-them  median  t-w median  95 %  driving  watchdog  refused %
+ 31.35      3336      4.9 %      23.6 %   0.034   0.398   0.495   60.4 %   0.0   17.3
+ 50.00      2303     14.3 %      47.2 %   0.062   0.518   0.689   52.5 %   0.0   27.1
+ 75.00      1438     32.8 %      69.3 %   0.256   0.669   1.159   39.5 %   0.0   37.9
+100.00       932     47.7 %      83.7 %   0.466   0.984   2.022   34.8 %   0.5   54.4
+150.00       356     80.6 %      93.9 %   1.296   2.413   4.503   19.4 %   0.0   89.0
+crossings: {'passes_10min': 50.5, 'frac_slow': 50.9, 'time_slow': 47.5} -> refitted factor 50 (x1.61 of 31.35)

@@ -1,0 +1,191 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1796912099.3,
+ "t_end": 1796913283.3,
+ "moving_s": {
+  "Left": 227.6188998222351,
+  "Center": 154.36719870567322,
+  "Right": 142.38869857788086
+ },
+ "standing_s": {
+  "Left": 961.2061996459961,
+  "Center": 1031.844101190567,
+  "Right": 1042.6432003974915
+ },
+ "n_stands": {
+  "Left": 89,
+  "Center": 64,
+  "Right": 64
+ },
+ "causes": {
+  "waiting for the next pass (no reason logged)": {
+   "Left": 393.989000082016,
+   "Center": 372.632200717926,
+   "Right": 353.08290100097656
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 175.74689936637878,
+   "Center": 194.1152000427246,
+   "Right": 303.79209995269775
+  },
+  "no curve fits from a stand": {
+   "Left": 43.88609981536865,
+   "Center": 222.8742003440857,
+   "Right": 146.15319991111755
+  },
+  "watchdog cut (pass longer than the link's grace)": {
+   "Left": 209.43480014801025,
+   "Center": 62.8831000328064,
+   "Right": 101.9388997554779
+  },
+  "hazard stop after moves miscounted 'done in 0.00 s'": {
+   "Left": 7.365000009536743,
+   "Center": 105.6054003238678,
+   "Right": 22.23259997367859
+  },
+  "never-still creep pauses": {
+   "Left": 92.6274003982544,
+   "Center": 19.418099880218506
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Center": 12.730799913406372,
+   "Right": 40.485899925231934
+  },
+  "other (veer step (its shape near an e)": {
+   "Right": 30.311000108718872
+  },
+  "other (the start (standing))": {
+   "Left": 4.321899890899658,
+   "Center": 10.543200016021729,
+   "Right": 14.180499792098999
+  },
+  "waiting for fixes / identity": {
+   "Left": 22.694299936294556,
+   "Right": 5.4923999309539795
+  },
+  "self-rescue ladder (other rungs)": {
+   "Center": 21.95799994468689
+  },
+  "heading checks": {
+   "Left": 5.327000141143799,
+   "Right": 10.959399938583374
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Right": 14.014300107955933
+  },
+  "other (back off after its own front s)": {
+   "Center": 7.066400051116943
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 5.813799858093262
+  },
+  "other full stops (reflex hard stop)": {
+   "Center": 2.0174999237060547
+  }
+ },
+ "counts": {
+  "waiting for the next pass (no reason logged)": {
+   "Left": 46,
+   "Center": 29,
+   "Right": 28
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 15,
+   "Center": 15,
+   "Right": 15
+  },
+  "no curve fits from a stand": {
+   "Left": 3,
+   "Center": 8,
+   "Right": 6
+  },
+  "watchdog cut (pass longer than the link's grace)": {
+   "Left": 12,
+   "Center": 2,
+   "Right": 5
+  },
+  "hazard stop after moves miscounted 'done in 0.00 s'": {
+   "Left": 1,
+   "Center": 3,
+   "Right": 3
+  },
+  "never-still creep pauses": {
+   "Left": 7,
+   "Center": 2
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Center": 1,
+   "Right": 1
+  },
+  "other (veer step (its shape near an e)": {
+   "Right": 2
+  },
+  "other (the start (standing))": {
+   "Left": 1,
+   "Center": 1,
+   "Right": 1
+  },
+  "waiting for fixes / identity": {
+   "Left": 2,
+   "Right": 1
+  },
+  "self-rescue ladder (other rungs)": {
+   "Center": 1
+  },
+  "heading checks": {
+   "Left": 1,
+   "Right": 1
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Right": 1
+  },
+  "other (back off after its own front s)": {
+   "Center": 1
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 1
+  },
+  "other full stops (reflex hard stop)": {
+   "Center": 1
+  }
+ },
+ "median_s": {
+  "waiting for the next pass (no reason logged)": 6.51609992980957,
+  "planner horizon ran out (piece ended before the next pass)": 12.83299994468689,
+  "no curve fits from a stand": 24.0100998878479,
+  "watchdog cut (pass longer than the link's grace)": 14.307000160217285,
+  "hazard stop after moves miscounted 'done in 0.00 s'": 13.06029987335205,
+  "never-still creep pauses": 10.760900020599365,
+  "halts (off plan, timed out, bubble)": 26.608349919319153,
+  "other (veer step (its shape near an e)": 15.155500054359436,
+  "other (the start (standing))": 10.543200016021729,
+  "waiting for fixes / identity": 5.4923999309539795,
+  "self-rescue ladder (other rungs)": 21.95799994468689,
+  "heading checks": 8.143200039863586,
+  "rescue-edge (e28) ladder steps": 14.014300107955933,
+  "other (back off after its own front s)": 7.066400051116943,
+  "no curve fits: stands until the never-still creep, then creeps": 5.813799858093262,
+  "other full stops (reflex hard stop)": 2.0174999237060547
+ },
+ "idle_empty_queue_s": {
+  "Left": 946.1002745407187,
+  "Center": 1020.8546888517508,
+  "Right": 1033.5385547682783
+ },
+ "did_not_move": {
+  "Left": [
+   37,
+   38
+  ],
+  "Center": [
+   65,
+   71
+  ],
+  "Right": [
+   22,
+   61
+  ]
+ },
+ "wait_to_next_step_median_s": 9.458799839019775,
+ "pass_median_s": 7.05003
+}

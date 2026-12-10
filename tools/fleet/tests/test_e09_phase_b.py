@@ -275,7 +275,8 @@ def test_blend_switch_keeps_the_old_pose():
     assert c.R["A"].fp is not None and not c.ekf_live(c.R["A"])     # running beside, not in charge
 
 
-def test_unsure_near_an_edge_alone_asks_for_a_picture_and_camera_objects_are_kept_out():
+def test_unsure_near_an_edge_alone_asks_for_a_picture_and_camera_objects_are_kept_out(monkeypatch):
+    monkeypatch.setenv("MIRLT_CAMERA_OBJECTS", "keep")   # (e29c) the old way: kept out (the default now logs them)
     c, out, rows = ctrl()
     r = c.R["A"]
     c.want_picture(r, "unsure near an edge (test)")
