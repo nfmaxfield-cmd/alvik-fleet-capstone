@@ -75,13 +75,19 @@ Changelog
                  MIRLT_STALE_DOUBT (path by default; odo: a late fix's doubt from the odometry's drift),
                  MIRLT_FLOW_FIXES (0 by default; 1: the e29 home run's three continuous-driving fixes), MIRLT_PHANTOM_CHECK
                  (0 by default; 1: camera objects are suspects the robots look at and touch; phantom.py).
+  2026-12-10e30  e30 (Claude's decision under Nick's 10 Dec hand-over, docs/build-reports/coord-analysis.md): the home
+                 defaults become MIRLT_COORD=train, MIRLT_FLOW_FIXES=1, MIRLT_STALE_DOUBT=odo (old: menu, 0, path);
+                 odo's drift is the 10 Dec runs' measured slope (tools/analysis/drift_rate.py). New: MIRLT_TRAIN_LANES
+                 (the loop's inner lanes, a way round, the slow crawl), MIRLT_TRAIN_PURSUIT (a train robot with no
+                 piece pursues the loop instead of creeping; a paused search is planned first), MIRLT_SIDE_STALL (a
+                 stall near a side tracks back at once; a failed tail-low recovery tries reverse and pivots next).
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-10coord"   # coord: MIRLT_COORD (how the robots are coordinated: menu / spread / train / lanes / pvd), MIRLT_STALE_DOUBT, MIRLT_FLOW_FIXES, MIRLT_PHANTOM_CHECK. Before: "safety-group-2026-12-10e29c"   # e29c: MIRLT_CAMERA_OBJECTS (camera new objects logged, not kept out). Before: "safety-group-2026-12-10e29"   # e29: the pass's speed and clock (MIRLT_PASS_FAST, MIRLT_RAW_BATCH, MIRLT_PASS_CLOCK), the horizon sized from the measured pass (MIRLT_HORIZON), heading near a side (MIRLT_SIDE_HEADING), creeps along the camera's track (MIRLT_CREEP_TRACK), curve-search reasons (MIRLT_CURVE_WHY). Before: "safety-group-2026-12-10e28c"   # e28c: MIRLT_STEADY_LEARN defaults to log (learn and log, never sent to a robot) after the 10 Dec run found the gyro learned in the wrong units. Before: "safety-group-2026-12-09e28b"   # e28b: MIRLT_TILT_HEADING (a hang's tilt checks its heading), MIRLT_STEADY_PIECE (a curve piece counted between the robot's own start and stop). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-10e30"   # e30: train / flow fixes / odo doubt by default at home; MIRLT_TRAIN_LANES, MIRLT_TRAIN_PURSUIT, MIRLT_SIDE_STALL. Before: "safety-group-2026-12-10coord"   # coord: MIRLT_COORD (how the robots are coordinated: menu / spread / train / lanes / pvd), MIRLT_STALE_DOUBT, MIRLT_FLOW_FIXES, MIRLT_PHANTOM_CHECK. Before: "safety-group-2026-12-10e29c"   # e29c: MIRLT_CAMERA_OBJECTS (camera new objects logged, not kept out). Before: "safety-group-2026-12-10e29"   # e29: the pass's speed and clock (MIRLT_PASS_FAST, MIRLT_RAW_BATCH, MIRLT_PASS_CLOCK), the horizon sized from the measured pass (MIRLT_HORIZON), heading near a side (MIRLT_SIDE_HEADING), creeps along the camera's track (MIRLT_CREEP_TRACK), curve-search reasons (MIRLT_CURVE_WHY). Before: "safety-group-2026-12-10e28c"   # e28c: MIRLT_STEADY_LEARN defaults to log (learn and log, never sent to a robot) after the 10 Dec run found the gyro learned in the wrong units. Before: "safety-group-2026-12-09e28b"   # e28b: MIRLT_TILT_HEADING (a hang's tilt checks its heading), MIRLT_STEADY_PIECE (a curve piece counted between the robot's own start and stop). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -913,19 +919,21 @@ SWITCHES = [
      "(e29) A curve search that found nothing writes why (curve_search.csv: candidates, refusals by the edge rule, keep-"
      "outs or which robot, its doubt and edge distance), and after 2 such searches in a row (chosen) its pose is "
      "measured again from a fresh camera fix before the next. 0: e28 (nothing logged, no re-measure)", "e29"),
-    ("MIRLT_COORD", "menu", "menu", "F",
+    ("MIRLT_COORD", "train", "menu", "F",
      "(coord analysis, Nick 10 Dec: continuous full-speed movement first) How the robots' next pieces are chosen before "
      "the planner's own checks: menu (the balanced menu, as before), spread (a fan of pieces scored by the room they "
-     "leave the others and the edges), train (one shared loop 24 cm in, same direction, spacing kept by speed), lanes "
+     "leave the others and the edges), train (one shared loop 20 cm in, counter-clockwise, same direction, spacing kept by speed), lanes "
      "(each robot its own small circle), pvd (each robot its own crossing ellipse, coordinated by speed only). Every "
      "piece still passes the edge rule and the reservations; when none fits, the menu takes over for that piece. "
-     "menu: before the coord analysis", "coord"),
-    ("MIRLT_STALE_DOUBT", "path", "path", "F",
+     "(e30) train by default (the coord analysis: the loop drove most). menu: before the coord analysis", "coord"),
+    ("MIRLT_STALE_DOUBT", "odo", "path", "F",
      "(coord analysis; 10 Dec: searches failed on the edge rule 23-29 cm from a side) How much a late camera fix adds to "
      "a robot's doubt: path (as before) counts every cm its wheels drove since the picture, as if odometry told nothing; "
-     "odo counts only the odometry's measured drift over that path (0.07 cm per cm, p95) plus what its newest rows have "
-     "not shown yet at top speed, since its position is the fix moved on by its own odometry", "coord"),
-    ("MIRLT_FLOW_FIXES", "0", "0", "F",
+     "odo counts only the odometry's measured drift over that path plus what its newest rows have not shown yet at top "
+     "speed, since its position is the fix moved on by its own odometry. (e30) odo by default; its drift is the 10 Dec "
+     "home runs' measured slope (95th percentile error against distance, tools/analysis/drift_rate.py), and the late-fix "
+     "rule's own running rate takes the camera's noise floor off each correction first", "coord"),
+    ("MIRLT_FLOW_FIXES", "1", "0", "F",
      "(coord analysis; the e29 home run of 10 Dec) 1: three fixes for continuous driving together: a late-fix 'slow to "
      "100 %' sets nothing and a slowed robot still gets its next piece queued; the next piece is chained unless the "
      "robot is off its path ACROSS it (along it is timing: 84 % of the simulator's off-plan stops); a creep never ends "
@@ -937,6 +945,24 @@ SWITCHES = [
      "drives that piece at 4 cm/s: blocked (wheels turn, camera sees no progress) = confirmed, a clean pass = phantom, "
      "deleted. A dismissed object that is bumped later is confirmed then. Overrides MIRLT_CAMERA_OBJECTS while on. 0: "
      "MIRLT_CAMERA_OBJECTS decides (log or keep)", "coord"),
+    ("MIRLT_TRAIN_LANES", "1", "0", "F",
+     "(e30; coord analysis: robots were on the loop only 40-50 % of the time, a robot standing on it blocked the one "
+     "behind, and loop pieces were refused by the edge rule at a doubt of 3-8 cm) The train's loop has inner lanes 6, 12 "
+     "and 18 cm further in (chosen): when the loop piece is refused, the same pursuit on the nearest inner lane that fits "
+     "(a way round a stood robot, room for a larger doubt), back on the loop as soon as it fits; last, a 6 cm crawl at "
+     "3 cm/s that never gets nearer an edge or a robot, before the menu's long search. 0: coord (the loop alone, then "
+     "the menu)", "e30"),
+    ("MIRLT_TRAIN_PURSUIT", "1", "0", "F",
+     "(e30; coord analysis: 36-58 % of the stops were stand-then-creep) A train robot with no piece is never sent a "
+     "never-still creep while its search for the next piece is still going (a paused search is planned first, next "
+     "tick); when the search finds nothing its next move is the crawl back onto the loop, and a creep only when the "
+     "edge rule refuses every crawl. 0: coord (creeps after the still pause whatever the search is doing)", "e30"),
+    ("MIRLT_SIDE_STALL", "1", "0", "F",
+     "(e30; home 10 Dec run 2: Center 'stuck' 13 times near the right side, then hung tail-low over it for minutes) A "
+     "stall within 15 cm of a side (chosen: wheels turning, the camera sees under 1 cm of motion in 3 s) backs straight "
+     "out along the camera's track at once, before a hang; and a tail-low recovery that did not free the robot tries a "
+     "reverse and pivots next instead of the same forward move. 0: e29 (the stuck check's own rung; the same tilt "
+     "recovery again)", "e30"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

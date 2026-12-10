@@ -24,6 +24,11 @@ ahead when it is off the route, so it merges back smoothly), at most PIECE_CM lo
 a TURN_R arc first.
 
 Version / changelog:
+  coord-2026-12-10e30 (e30) train lanes (MIRLT_TRAIN_LANES): the shared loop has inner lanes (TRAIN_LANES cm further
+                     in); a robot whose loop piece is refused (the edge rule at its doubt, or a robot standing or slow
+                     ahead) takes the same pursuit on the nearest inner lane that fits (a way round, kept inside the
+                     inset), and back on the loop as soon as the loop piece fits again; last, a short slow pursuit that
+                     never gets nearer an edge or a robot (relaxed like the planner's escape) instead of the menu's search.
   coord-2026-12-10b  the train loop 20 cm in (was 24: the inset sweep).
   coord-2026-12-10a  first version (coord analysis, branch coord); spread scores a piece that ends looking at a
                      camera suspect (MIRLT_PHANTOM_CHECK) higher.
@@ -32,7 +37,7 @@ import math
 
 import numpy as np
 
-VERSION = "coord-2026-12-10b"
+VERSION = "coord-2026-12-10e30"
 STRATEGIES = ("menu", "spread", "train", "lanes", "pvd")
 
 INSET = 20.0        # chosen from the coord analysis' sweep (train, fixes on, 16-32 cm, 3 seeds x 20 min each): 20 cm drove
@@ -56,6 +61,11 @@ SPREAD_K = (0.0, 1 / 60.0, -1 / 60.0, 1 / 30.0, -1 / 30.0, 1 / 18.0, -1 / 18.0, 
 SPREAD_L = (20.0, 32.0)
 SPREAD_TRY = 8      # chosen: best-scored spread pieces checked before the menu. DOE: no (Pi cost cap)
 CELL_CM = 15.0      # spread's visit grid
+TRAIN_LANES = (0.0, 6.0, 12.0, 18.0)   # (e30) chosen: the train's lanes, cm inside the loop. 18 cm = PLAN_CC (17.4)
+                    # + a little: on the innermost lane a robot passes one standing on the loop. 6 and 12: the room a doubt
+                    # of 6-12 cm more needs (the edge rule's refusals on the loop came at a doubt of 3-8 cm). DOE: yes,
+                    # with INSET (lane spacing against passes and edge refusals)
+CRAWL_L, CRAWL_V = 6.0, 3.0   # (e30) chosen: the last-resort pursuit piece (6 cm at 3 cm/s, two seconds). DOE: no
 LOOK_BONUS = 12.0   # chosen (spread, MIRLT_PHANTOM_CHECK): score for a piece that ends with a suspect in front. DOE: no
 
 
@@ -159,11 +169,15 @@ def routes_for(strategy, rect, names):
 class Coordinator:
     """One per controller: the strategy's routes and the candidate pieces for a robot."""
 
-    def __init__(self, strategy, rect, names):
+    def __init__(self, strategy, rect, names, lanes=False):
         self.strategy = strategy
         self.rect = tuple(float(v) for v in getattr(rect, "board", rect)[:4])   # a proven workspace: its board outline
         self.names = list(names)
         self.routes = routes_for(strategy, self.rect, self.names)
+        self.lanes = []             # (e30, MIRLT_TRAIN_LANES) the loop's inner lanes, the loop itself first
+        if strategy == "train" and lanes:
+            self.lanes = [Route(rounded_rect(self.rect, INSET + o, max(10.5, LOOP_RC - o)), "loop+%g" % o)
+                          for o in TRAIN_LANES]
         self.s_hint = {}
         self.visits = {}
         self.counts = {}
@@ -175,6 +189,9 @@ class Coordinator:
     def pursuit(self, route, x, y, h, name):
         s, e, dh, d = route.project(x, y, h, self.s_hint.get(name))
         self.s_hint[name] = s
+        return self._pursue(route, x, y, h, s, d)
+
+    def _pursue(self, route, x, y, h, s, d):
         look = LOOK_CM if d < 4.0 else min(45.0, LOOK_CM + 1.0 * d)
         tx, ty, _, _ = route.at(s + look)
         D = math.hypot(tx - x, ty - y)
@@ -269,6 +286,8 @@ class Coordinator:
         route = self.routes.get(r.name)
         if route is None:
             return out
+        if self.lanes:
+            return self.train_lanes(ctl, r, x, y, h, vfun)
         k, L, s, d = self.pursuit(route, x, y, h, r.name)
         v = vfun(k, L)
         f = self.train_factor(ctl, r, route) if st == "train" else 1.0
@@ -281,4 +300,34 @@ class Coordinator:
                 continue
             out.append((kind, k, L, max(2.0, vv), side))
         out.append((kind, k, max(4.0, L / 2), max(2.0, v * 0.25), side))
+        return out
+
+    def train_lanes(self, ctl, r, x, y, h, vfun):
+        """(e30, MIRLT_TRAIN_LANES) The train's candidates: the loop piece at the spacing speed; the same pursuit on each
+        inner lane (a way round a robot standing or slow ahead, or room for a larger doubt near the edge); the loop piece
+        slower; last, a short slow crawl on each lane that may be taken like the planner's escape (relaxed: never nearer
+        an edge or a robot, ends clear). [(kind, k, L, v, side, relaxed)]."""
+        loop = self.lanes[0]
+        f = self.train_factor(ctl, r, loop)
+        out = []
+        first = []
+        for i, lane in enumerate(self.lanes):
+            s, _, _, d = lane.project(x, y, h, self.s_hint.get((r.name, i)))
+            self.s_hint[(r.name, i)] = s
+            if i == 0:
+                self.s_hint[r.name] = s
+            k, L, s, d = self._pursue(lane, x, y, h, s, d)
+            _, _, _, k_end = lane.at(s + LOOK_CM)
+            side = (1 if k_end >= 0 else -1) if (d < 6.0 and abs(k_end) > 1e-3) else None
+            v = vfun(k, L)
+            kind = ("route" if i == 0 else "route lane") if d < 6.0 else ("route join" if i == 0 else "lane join")
+            first.append((kind, k, L, v, side))
+            out.append((kind, k, L, max(2.0, v * f), side, False))
+        lk, lL, lv, ls = first[0][1], first[0][2], first[0][3], first[0][4]
+        for m in SPEED_LADDER[1:]:
+            vv = lv * min(f, m)
+            if vv < out[0][3] - 0.05:
+                out.append((first[0][0], lk, lL, max(2.0, vv), ls, False))
+        for kind, k, L, v, side in first:
+            out.append(("route crawl", k, min(CRAWL_L, L), min(CRAWL_V, max(2.0, v)), side, True))
         return out

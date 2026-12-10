@@ -134,6 +134,11 @@ LOST_GAPS = 1.5         # (e13) ... and never under 1.5 x the robot's longest re
                         # DOE row (the dark-room rate, e13)
 BLIND_BASE = 2.0        # bubble p95 = 2.0 cm + 0.07 cm per cm driven blind: MEASURED, 29 Oct logs, 22,000 stretches,
 BLIND_PER_CM = 0.07     # straight drives up to 40 cm (run_plan.BLIND_ERR_*). Beyond 40 cm extrapolated
+STALE_PER_CM = 0.113    # (e30) MEASURED: own-pose error against the camera between fixes, the slope of its 95th percentile
+STALE_BASE_CM = 1.66    # against distance driven (and its intercept: the camera's own noise and clocks), the two home
+                        # runs of 10 Dec on firmware e29, 53,520 windows (tools/analysis/drift_rate.py; 95 % range of the
+                        # slope 0.109-0.117). The morning e28 run (before the e28c gyro-unit fix) gave 0.25-0.44. DOE: no
+                        # (a measurement; re-measure after a firmware or calibration change)
 BLIND_TURN_FRAC = 0.03  # heading error 3 % of the degrees turned blind (the e03 rerun: 0.85-0.90 deg per turn after the
                         # fit, 6 deg on a 173 deg turn before it): CHOSEN between the two, its lateral effect added
 BUBBLE_CAP = 8.0        # BEFORE e13 (now MIRLT_BLIND_RULE=cap): over this the robot eased to a stop and wiggled
@@ -414,6 +419,10 @@ FLOW_FIXES = SG.flag("MIRLT_FLOW_FIXES")   # (coord) the e29 home run's fixes: n
 PHANTOM_CHECK = SG.flag("MIRLT_PHANTOM_CHECK")   # (coord, Nick 10 Dec 14:22) camera objects are suspects the robots check
 STALE_DOUBT = SG.value("MIRLT_STALE_DOUBT")   # (coord) a late fix's doubt: path (before) or odo (odometry drift)
 COORD = SG.value("MIRLT_COORD")   # (coord) how the robots are coordinated: menu (before), spread, train, lanes, pvd
+TRAIN_PURSUIT = SG.flag("MIRLT_TRAIN_PURSUIT")   # (e30) a train robot pursues the loop, never creeps mid-search
+SIDE_STALL = SG.flag("MIRLT_SIDE_STALL")   # (e30) a stall near a side tracks back at once; tail-low tries other moves
+URGENT_SEARCH = TRAIN_PURSUIT   # (e30) a robot with nothing to drive searches on its own budget (part of TRAIN_PURSUIT)
+TRAIN_LANES = SG.flag("MIRLT_TRAIN_LANES")   # (e30) the train's inner lanes (a way round) and its slow crawl before the menu
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
 PASS_CLOCK = SG.value("MIRLT_PASS_CLOCK") == "now"                 # (e29) steps timed by the robot's own clock
 PASS_FAST = SG.flag("MIRLT_PASS_FAST")                             # (e29) speed-only changes, same results
@@ -755,6 +764,19 @@ class Traj:
         tr.t_end, tr.end, tr.h_end = t1, (p0[0] + ux * L, p0[1] + uy * L), h1
         tr.v = v
         return tr
+
+
+def _after_t(rows, t):
+    """(e30) The index of the first row whose time (q[0]) is after t, in rows kept in time order (bisect_right on the
+    first field; any Python 3)."""
+    lo, hi = 0, len(rows)
+    while lo < hi:
+        m = (lo + hi) // 2
+        if rows[m][0] <= t:
+            lo = m + 1
+        else:
+            hi = m
+    return lo
 
 
 def curve_traj(t0, segs, side, m0=PLAN_M0, bubble_grow=0.0, slack0=SLACK0_S, tail=True):
@@ -1962,9 +1984,13 @@ class Controller:
             oa = self.own_at(r, t)
             r.sl_chain = dict(fixes=[(t, x, y)], h0=oa[2] if oa else (r.own[3] if r.own else 0.0))
             return
-        seg = [q for q in buf if ch["fixes"][0][0] < q[0] <= t]
-        path = sum(abs(q[1]) for q in seg)
-        since = sum(abs(q[1]) for q in seg if q[0] > ch["fixes"][-1][0])
+        # (e30) the buffer is in time order (steady_raw appends only later rows): the chain's rows found by bisection,
+        # not a scan of up to 4,000 rows at every fix (the e30 bench: 0.2-3 s of the Pi's time in slow passes)
+        i0 = _after_t(buf, ch["fixes"][0][0])
+        i1 = _after_t(buf, t)
+        i2 = max(i0, _after_t(buf, ch["fixes"][-1][0]))
+        path = sum(abs(buf[j][1]) for j in range(i0, i1))
+        since = sum(abs(buf[j][1]) for j in range(i2, i1))
         if since >= STEADY_WAYPOINT_CM:
             ch["fixes"].append((t, x, y))
         if path >= SLm.LEG_MAX_CM or (path >= SLm.LEG_MIN_CM and since < 0.5 * STEADY_WAYPOINT_CM and
@@ -2733,6 +2759,14 @@ class Controller:
         """(cm of own-pose error per cm driven at its 90th percentile, corrections used); the measured prior
         BLIND_PER_CM (29 Oct, 22,000 stretches) until LATE_REC_MIN corrections after 5 cm or more of driving."""
         rec = [q for q in r.__dict__.get("drift_rec", []) if q[2] >= 5.0 and self.t - q[0] <= 900.0]
+        if STALE_DOUBT == "odo":
+            # (e30) one correction over the few cm since the last fix is mostly the camera's noise over a short distance
+            # (that ratio's p90 is 0.34-0.41 on the 10 Dec runs while the true slope is 0.11): the noise floor
+            # (STALE_BASE_CM) comes off each correction first, and the measured slope is the floor
+            if len(rec) < LATE_REC_MIN:
+                return STALE_PER_CM, len(rec)
+            v = sorted(max(0.0, q[1] - STALE_BASE_CM) / q[2] for q in rec)
+            return min(1.0, max(STALE_PER_CM, v[min(len(v) - 1, int(0.9 * len(v)))])), len(rec)
         if len(rec) < LATE_REC_MIN:
             return BLIND_PER_CM, len(rec)
         v = sorted(q[1] / q[2] for q in rec)
@@ -5389,6 +5423,12 @@ class Controller:
             # (e18, found by the identity batch) while ANY robot's identity move is watched, no other unaccounted robot
             # creeps: its moving sighting read as "the one that turned" and named the wrong robot (a swap)
             return
+        if TRAIN_PURSUIT and COORD == "train" and r.curve and r.__dict__.get("pc_gen") is not None and \
+                r.lost is None and not getattr(r, "tilted", False):
+            # (e30, MIRLT_TRAIN_PURSUIT) its search for the next piece is still going (paused for the tick's budget):
+            # it is planned first next tick; a creep now would throw that search away and stand it again
+            self.counts["creep_waits_search"] = self.counts.get("creep_waits_search", 0) + 1
+            return
         if self.t - r.still_since < self.still_pause(r):
             return
         why = self.edge_stuck_why(r) or self.unaccounted_why(r) or (
@@ -5427,6 +5467,10 @@ class Controller:
                 first = min(able or [r], key=lambda o: (o.__dict__.get("creep_last", -1e9), o.rank))
                 if first is not r and self.t - r.still_since < 3.0 * self.still_pause(r):
                     return
+        if TRAIN_PURSUIT and COORD == "train" and r.curve and r.lost is None and not getattr(r, "tilted", False) and \
+                r.__dict__.get("recover") is None and self.train_crawl(r):
+            r.still_since = None                # (e30) back onto the loop by pursuit, not a creep
+            return
         if self.creep_step(r, why):
             r.still_since = None
             r.creep_last = self.t
@@ -6329,7 +6373,8 @@ class Controller:
                 # (coord, MIRLT_STALE_DOUBT) its position is the fix moved on by its own odometry (projected): what can
                 # be wrong is the odometry's drift over the path since the fix (BLIND_PER_CM, measured p95) and the
                 # motion its rows have not shown yet (the age of its own pose at its top speed), not the whole path
-                trav = BLIND_PER_CM * self.own_path(r, r.cam[0], self.t) + V_MAX * min(age, max(0.0, self.t - r.own[0]))
+                trav = STALE_PER_CM * self.own_path(r, r.cam[0], self.t) + V_MAX * min(age, max(0.0, self.t - r.own[0]))
+                # (e30) the measured slope (STALE_PER_CM, 10 Dec runs) in place of the 29 Oct record (0.07)
             u = min(u, OB.uncertainty_cm(PLAN_M0, 0.0, 0.0, 10.0, 0.0) + trav)
         if self.ekf_live(r):
             u = r.fp.unc_cm(self.t)                 # (e09, B2) the filter's: staleness and blind driving inside it
@@ -9710,6 +9755,7 @@ class Controller:
             st[1] = self._pick_curve_gen(r, st[2], v0, loop_side)
         st[2][:] = [x, y, h, t0]
         cw0, self._cw = self.__dict__.get("_cw"), st[3]
+        urgent_w0 = self.work_clock() if (URGENT_SEARCH and budget and r.move is None) else None
         um0 = self.__dict__.get("_unc_memo")
         if PASS_FAST:
             self._unc_memo = {}
@@ -9729,7 +9775,10 @@ class Controller:
                         self.curve_fail_why(r, x, y, h, st[4] + 1, st[3])
                     return e.value
                 st[4] += 1
-                if budget and CURVE_BUDGET and self.search_over():
+                if budget and CURVE_BUDGET and (self.search_over() if urgent_w0 is None else
+                                                self.work_clock() - urgent_w0 > CURVE_BUDGET_S):
+                    # (e30, MIRLT_TRAIN_PURSUIT) a robot with nothing to drive (start_curve) is urgent: its own budget
+                    # from where its search starts in this tick, not what is left of the tick's
                     r.pc_gen = st
                     self.counts["curve_search_paused"] = self.counts.get("curve_search_paused", 0) + 1
                     return DEFER
@@ -9822,7 +9871,9 @@ class Controller:
             if res_c is not None:
                 return res_c
             x, y, h = P[0], P[1], P[2]
-        if not find_me:
+        if not find_me and not (TRAIN_LANES and COORD == "train" and r.lost is None):
+            # (e30, MIRLT_TRAIN_LANES) a train robot that is not lost skips the menu's long search (its lanes and crawl
+            # were tried): the loop in its own disc and the escape below are its last tries
             free = self.rng.random() < FREE_SHARE
             for cell in self.cmenu.order(r.name, free=free):
                 k, L, v = self.cmenu.draw(cell)
@@ -9883,6 +9934,42 @@ class Controller:
                         return "escape", None, k, L, 4.0, side, tr
         return None
 
+    def train_crawl(self, r):
+        """(e30, MIRLT_TRAIN_PURSUIT) A train robot that stood its still pause: the coordinator's pieces from where it
+        is (the loop, its inner lanes, the slow crawl that never gets nearer an edge or a robot), checked in full now
+        (no budget: one robot's few candidates). True when a piece was sent."""
+        p, h = self.pos(r), self.heading(r)
+        if p is None or h is None or r.silent:
+            return False
+        P = [p[0], p[1], h, self.t + 0.2]
+        m0 = self.margin0(r)
+
+        def tr_for(k, L, v, side):
+            return curve_traj(P[3], [(p[0], p[1], h, k, L, v)], side, m0=m0)
+        ea = EDGE_AWAY and edge_dist(self.rect, *p) < self.turn_need(r) + 3.0
+        g = self.coord_pick_gen(r, P, tr_for, ea)
+        try:
+            while True:
+                next(g)
+        except StopIteration as e:
+            res = e.value
+        if res is None:
+            self.counts["train_crawl_none"] = self.counts.get("train_crawl_none", 0) + 1
+            return False
+        kind, cell, k, L, v, side, tr = res
+        if r.stopped_hard and (r.adj is None or r.adj["kind"] != "stop"):
+            self.close_break(r)
+        r.coast = None
+        r.pc_gen = None
+        mv = self.send_piece(r, kind, cell, k, L, v, side, p[0], p[1], h, self.t + 0.2)
+        r.move, r.queue, r.mode = mv, [], "move"
+        r.hold_n = 0
+        self.retraj_curve(r)
+        self.pump(r)
+        self.counts["train_crawls"] = self.counts.get("train_crawls", 0) + 1
+        self.why_zero(r, "train: back onto the loop after a stand")
+        return True
+
     def coord_pick_gen(self, r, P, tr_for, ea):
         """(coord, MIRLT_COORD) The coordination strategy's candidate pieces (coord.Coordinator.candidates: a route
         piece at the strategy's speed, then slower; or spread's best-scored fan), each checked as every piece is
@@ -9890,7 +9977,7 @@ class Controller:
         import coord as CO
         cz = self.__dict__.get("coord")
         if cz is None:
-            cz = self.coord = CO.Coordinator(COORD, self.rect, list(self.R))
+            cz = self.coord = CO.Coordinator(COORD, self.rect, list(self.R), lanes=TRAIN_LANES)
         x, y, h = P[0], P[1], P[2]
 
         def vfun(k, L):
@@ -9898,11 +9985,15 @@ class Controller:
             if SPEED_RULE:
                 v_ = min(v_, self.speed_limit(r, x, y, h, k, L, v_))
             return v_
-        for kind, k, L, v, side in cz.candidates(self, r, x, y, h, vfun, arc_at, edge_dist):
+        for cand in cz.candidates(self, r, x, y, h, vfun, arc_at, edge_dist):
+            kind, k, L, v, side = cand[:5]
+            relaxed = len(cand) > 5 and cand[5]        # (e30, MIRLT_TRAIN_LANES) the crawl: taken like the escape
             ex, ey, eh = arc_at(x, y, h, k, L)
             sd = side if side else self.sides(float(ex), float(ey), float(eh))[0]
             tr = tr_for(k, L, v, sd)
-            if self.curve_ok(r, tr, edge_away=ea):
+            ok_ = self.curve_ok(r, tr, gap_relax=PLAN_CC - REFLEX_CC, away=True) if relaxed else \
+                self.curve_ok(r, tr, edge_away=ea)
+            if ok_:
                 self.counts["coord_pieces"] = self.counts.get("coord_pieces", 0) + 1
                 return kind, None, k, L, v, sd, tr
             yield None
