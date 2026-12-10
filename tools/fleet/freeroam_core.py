@@ -410,6 +410,7 @@ CREEP_RESERVED = SG.flag("MIRLT_CREEP_RESERVED")                   # (e26) creep
 HORIZON = SG.value("MIRLT_PLANNER") == "horizon"                   # (e26) receding horizon: ~H_S committed ahead
 SPEED_RULE = SG.value("MIRLT_SPEED_RULE") == "accuracy"            # (e26) speed = min(curve, accuracy, edge stop)
 ROAM_FAST = SG.value("MIRLT_ROAM_SPEED") == "fastest"             # (e26) the fastest allowed, not the menu's bin
+COORD = SG.value("MIRLT_COORD")   # (coord) how the robots are coordinated: menu (before), spread, train, lanes, pvd
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
 PASS_CLOCK = SG.value("MIRLT_PASS_CLOCK") == "now"                 # (e29) steps timed by the robot's own clock
 PASS_FAST = SG.flag("MIRLT_PASS_FAST")                             # (e29) speed-only changes, same results
@@ -9739,6 +9740,11 @@ class Controller:
             res_v = yield from self.veer_pick_gen(r, x, y, h, tr_for)   # (e21, 2) veer: the move that gains the most room
             if res_v is not None:
                 return res_v
+        if not find_me and COORD != "menu":
+            res_c = yield from self.coord_pick_gen(r, P, tr_for, ea)   # (coord) the strategy's pieces first
+            if res_c is not None:
+                return res_c
+            x, y, h = P[0], P[1], P[2]
         if not find_me:
             free = self.rng.random() < FREE_SHARE
             for cell in self.cmenu.order(r.name, free=free):
@@ -9798,6 +9804,32 @@ class Controller:
                     if ok_:
                         self.fallback(r, 2, "escape curve", "nothing else fits: a curve that only moves away")
                         return "escape", None, k, L, 4.0, side, tr
+        return None
+
+    def coord_pick_gen(self, r, P, tr_for, ea):
+        """(coord, MIRLT_COORD) The coordination strategy's candidate pieces (coord.Coordinator.candidates: a route
+        piece at the strategy's speed, then slower; or spread's best-scored fan), each checked as every piece is
+        (curve_ok: the edge rule, the keep-outs, everyone's reservations). None: none fits, the menu goes on."""
+        import coord as CO
+        cz = self.__dict__.get("coord")
+        if cz is None:
+            cz = self.coord = CO.Coordinator(COORD, self.rect, list(self.R))
+        x, y, h = P[0], P[1], P[2]
+
+        def vfun(k, L):
+            v_ = min(V_ACC_CMS, v_cap(k))
+            if SPEED_RULE:
+                v_ = min(v_, self.speed_limit(r, x, y, h, k, L, v_))
+            return v_
+        for kind, k, L, v, side in cz.candidates(self, r, x, y, h, vfun, arc_at, edge_dist):
+            ex, ey, eh = arc_at(x, y, h, k, L)
+            sd = side if side else self.sides(float(ex), float(ey), float(eh))[0]
+            tr = tr_for(k, L, v, sd)
+            if self.curve_ok(r, tr, edge_away=ea):
+                self.counts["coord_pieces"] = self.counts.get("coord_pieces", 0) + 1
+                return kind, None, k, L, v, sd, tr
+            yield None
+        self.counts["coord_miss"] = self.counts.get("coord_miss", 0) + 1
         return None
 
     def speed_limit(self, r, x, y, h, k, L, v):
