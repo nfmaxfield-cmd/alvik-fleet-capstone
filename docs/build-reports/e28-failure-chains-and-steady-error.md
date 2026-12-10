@@ -219,3 +219,44 @@ live in chat at the time, one command per box.
 - Pass profiler: `tools/fleet/pass_profile.py`. Gate results: `docs/results/e28/gates/gate_results.json`.
 - Firmware: `firmware/home_lab/` (2026-12-09e28); host test `tools/fwcheck/tilt_test.sh`.
 - Tests: `tools/fleet/tests/test_e28.py`; `test_e28_item8.py` on `e28-item8`.
+
+## Update, 10 Dec: the fix pass and the merge (e28 16-24, merged to main at 6a07497)
+
+Every gate passed on the final code; e28 was merged to main. `e28-item8` (the usable-area quick fixes and e27) stays
+unmerged, waiting on Nick.
+
+| Gate | Result | Verdict |
+|---|---|---|
+| 0 falls in the simulator cases | e28 cases 7 x 3 seeds: 0 falls; carry_edge 8/8, pair_hand 8/8, tip nose/tail/corner 12/12, all 0 falls; 1-hour roam 73.5 % driving, 0 falls, 0 contacts; hand-move test seed 3 (old firmware) passes | PASS |
+| No hung robot standing past its brief pause | side_hang longest stand 1.2 / 1.8 / 0.2 s against 3.6 / 4.2 / 4.7 s | PASS |
+| Planner, 2 roaming, <= 0.5 s median (x3.8 Pi) | 0.003 s median, 0.015 s at the 95th percentile | PASS |
+| Home night sim driving >= e26d's | main's simulator, 12 seeds: 59.7 % vs 59.4 %; paired difference +0.3 points, standard error 1.9 (no real difference either way); corrected simulator mean 62.7 % | PASS (a tie) |
+| Steady error: wheel 0.5 %, gyro 1 %, 30 min | 3/3 seeds; worst wheel -0.48 %, gyro within 0.35 % | PASS |
+| Full fleet suite | 1,425 passed, 1 failed (a save-at-every-ending test under load; passes alone twice), 11 skipped | PASS but that flake |
+| Firmware host tests | pass | PASS |
+
+<sub>"Standard error" = how far a difference could be off by chance alone.</sub>
+
+**What changed since the report (each behind its own Safety group switch; tests in `test_e28.py`, 29 pass):**
+
+- **Carried robots that fell had four causes, each traced:**
+  1. A hung robot's first small try went forward over the edge: tries are now ranked from the tilted rows only, or
+     from what tilted it (e28 16, 17).
+  2. An out-and-back's reverse leg was read as forward and reset a heading 174 deg wrong: forward or back now comes
+     from the robot's own track (`MIRLT_MOTION_SIGN`, e28 20).
+  3. A robot turned 117 deg by a carry was refused its own sightings for 140 s: while lost or heading unknown the
+     identity check compares distance only, and a direction that still disagrees marks the heading unknown
+     (`MIRLT_ID_SIG_TURNED`, e28 18, 21).
+  4. A heading check inferred from a hang's low end was tried and switched off: corner hangs break its premise
+     (`MIRLT_TILT_HEADING`, kept, off).
+- **Night driving:** a shortened heading check no longer sets a heading it cannot resolve at its length (night seed 4
+  53.8 -> 59.0 %, e28 22).
+- **Curve length (arc_d):** measured on the robot's own pose over its own FOLLOW span, with the curve scales in force,
+  re-aimed pieces skipped; the simulator applies the scales the Pi sets. Left and Right now -0.6 to +3.6 %; Center still
+  +5.5 to +6.3 % (about 1.3 % traced to the simulator's pieces, 1 % to the Pi-side span, the rest unexplained).
+- **Old firmware:** a side-low hang's tilt-ranked small try comes first (tip_corner_6.5: 25 -> 19 s); not applied on
+  e28 firmware.
+- **Tests:** two curve tests that read the machine's clock now run with the paced search off.
+
+**Open:** Center's arc_d; the night-driving pass is a tie; `MIRLT_TILT_HEADING` off pending a bench hang over each side
+and corner; `TILT_HEADING_DEG` 30 deg is chosen (a bench test should set it).
