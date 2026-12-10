@@ -37,7 +37,7 @@ stops every robot. Everything is kept in logs/<date>-ladder/ (state.json: what p
 folder per step). --dry runs it all against the simulator (tools/sim/fleet_sim.py --persist --serve-live: the
 simulated overhead camera, robots at random spots and headings; --turn-err for a robot whose turns are off).
 """
-VERSION = "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
+VERSION = "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
 import argparse
 import csv
 import datetime as dt
@@ -1229,6 +1229,7 @@ class Ladder:
         if self.bench is None:
             self.bench = Bench(self.ips, sub)
             self.bench.wait(lambda: len(self.bench.robots()) >= len(self.ips), 10)
+            self.wake_missing()
             for n in self.bench.robots():           # the edge guard: not kept over a power-off, so every time
                 # (the simulator's robots have no real gyro under-read: dry runs keep factory values)
                 for c in SAFE + ([] if getattr(self.a, "dry", False) else corrections_cmds(n)):
@@ -1236,6 +1237,30 @@ class Ladder:
                     time.sleep(0.02)
             time.sleep(0.3)
         return self.bench
+
+    def wake_missing(self):
+        """(e29b, the home run of 10 Dec 13:53: "Robots heard: none" — the robots were asleep from the idle sleeper 10 min
+        after the 13:12 run, and L0 waited only 10 s and stopped the start) Robots not heard yet may be asleep: wake them
+        through one whole check-in (wake_robots.Waker, as freeroam's own start and missions do). MIRLT_WAKE_AT_START=0:
+        the 10 s wait only. Dry runs: their simulated robots are always awake."""
+        if os.environ.get("MIRLT_WAKE_AT_START", "1") == "0" or getattr(self.a, "dry", False):
+            return
+        names = [n.strip() for n in str(getattr(self.a, "robots", None) or "Left,Center,Right").split(",") if n.strip()]
+        if len(self.bench.robots()) >= len(self.ips) or set(names) <= set(self.bench.robots()):
+            return
+        try:
+            import wake_robots as WR
+            w = WR.Waker(self.bench.link, names, list(self.ips or ()), say=say,
+                         status_path=os.path.join(self.a.dir, "wake.json") if getattr(self.a, "dir", None) else None)
+            say("Not heard yet: %s. Asleep? Waking them (up to one check-in) ..." % ", ".join(
+                sorted(set(names) - set(self.bench.robots()))))
+            while not w.done() and not w.expired():
+                w.step()
+                time.sleep(0.3)
+            w.step()                                # `wake` by name to every robot heard (it stays awake)
+            say("Heard after waking: %s" % (", ".join(sorted(self.bench.robots())) or "none"))
+        except Exception as e:      # noqa: BLE001  (waking must never stop the start; L0 then says who is missing)
+            say("  (waking not done: %s)" % e)
 
     def drop_bench(self):
         if self.keeper is not None:
