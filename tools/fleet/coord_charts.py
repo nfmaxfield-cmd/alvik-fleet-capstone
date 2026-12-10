@@ -3,9 +3,11 @@
 
     python3 tools/fleet/coord_charts.py DIR [--png-dir docs/screenshots/2026-12-10] [--md table.md]
 
-DIR holds A_<strategy>_f<0|1>_s<seed>.json (A: false camera objects on, f0 = before, f1 = MIRLT_FLOW_FIXES=1 with
-MIRLT_STALE_DOUBT=odo), B_<strategy>_f0_s<seed>.json (B: no false objects, before) and C_train_i<inset>_s<seed>.json
-(the margin sweep, fixes on).
+DIR holds A_<strategy>_f<0|1>_s<seed>.json (A: false camera objects on, f0 = before (kept out), f1 = MIRLT_FLOW_FIXES=1
+with MIRLT_STALE_DOUBT=odo and the objects ignored), B_<strategy>_f0_s<seed>.json (B: no false objects, before),
+C_train_i<inset>_s<seed>.json (the margin sweep, fixes on), D_* (fixes on, MIRLT_LATE_FIX=0), E_<strategy>_h<keep|log|
+check>_s<seed>.json (46 phantoms + 4 real objects, fixes on, the three object handlings) and F_<strategy>_hcheck_* (the
+phantom check with phantoms only).
 
 Version / changelog:
   coord-charts-2026-12-10a  first version (coord analysis).
@@ -22,7 +24,10 @@ VERSION = "coord-charts-2026-12-10a"
 STRATS = ("menu", "spread", "train", "lanes", "pvd")
 NAMES = {"menu": "menu (now)", "spread": "spread", "train": "train (shared loop)", "lanes": "lanes", "pvd": "pvd"}
 COND = {"B_f0": "before, no false objects", "A_f0": "before, false objects", "A_f1": "fixes on",
-        "D_f1": "fixes on, no late-fix slowing"}
+        "D_f1": "fixes on, no late-fix slowing", "C_i16": "fixes on, loop 16 cm in", "C_i20": "fixes on, loop 20 cm in",
+        "C_i28": "fixes on, loop 28 cm in", "C_i32": "fixes on, loop 32 cm in",
+        "E_hkeep": "objects kept out (before e29c)", "E_hlog": "objects logged (e29c)",
+        "E_hcheck": "objects checked (phantom check)", "F_hcheck": "fixes on, phantoms checked (no real objects)"}
 COLORS = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2")
 FAULTS = ("slip", "cam_loss", "bump", "hand", "restart")
 SRC = "simulator: coord_bench.py (hard simulator, measured realism, Pi pass x50, firmware e29), 3 robots, 20 min"
@@ -31,7 +36,7 @@ SRC = "simulator: coord_bench.py (hard simulator, measured realism, Pi pass x50,
 def load(d):
     runs = []
     for p in sorted(glob.glob(os.path.join(d, "*.json"))):
-        m = re.match(r"([ABCD])_(\w+?)_(f\d|i\d+)_s(\d+)\.json", os.path.basename(p))
+        m = re.match(r"([ABCDEF])_(\w+?)_(f\d|i\d+|h[a-z]+)_s(\d+)\.json", os.path.basename(p))
         if not m:
             continue
         with open(p) as f:
@@ -48,7 +53,7 @@ def mean(xs):
 
 def table(runs):
     rows = []
-    for key in ("B_f0", "A_f0", "A_f1", "D_f1"):
+    for key in ("B_f0", "A_f0", "A_f1", "F_hcheck", "D_f1", "C_i20"):
         s_, c_ = key.split("_")
         for strat in STRATS:
             rs = [r for r in runs if r["_set"] == s_ and r["_cond"] == c_ and r["_strat"] == strat]
@@ -290,6 +295,63 @@ def chart_routes(png):
     plt.close(fig)
 
 
+def phantom_table(runs):
+    """The phantom check runs (E): per strategy and object handling."""
+    out = ["| strategy | camera objects | driving % (range) | bumps into real objects / run | real objects found "
+           "(of 4 a run) | phantoms dismissed / reported | false confirms (beside a real object) | false dismissals | "
+           "time to resolve, median s | still open at the end |", "|" + "---|" * 10]
+    for strat in STRATS:
+        for h in ("keep", "log", "check"):
+            rs = [r for r in runs if r["_set"] == "E" and r["_strat"] == strat and r["_cond"] == "h" + h]
+            if not rs:
+                continue
+            ph = [r["phantom"] for r in rs if r.get("phantom")]
+            if ph:
+                bt = lambda k, f: sum(p["by_truth"][k][f] for p in ph)
+                found = "%d of %d" % (bt("tall", "confirmed") + bt("low", "confirmed"), bt("tall", "n") + bt("low", "n"))
+                dism = "%d of %d" % (bt("phantom", "phantom"), bt("phantom", "n"))
+                fc = "%d (%d)" % (sum(p["false_confirms"] for p in ph), sum(p["false_confirm_near_real"] for p in ph))
+                fd = str(sum(p["false_dismissals"] for p in ph))
+                rv = [p["resolve_med_s"] for p in ph if p["resolve_med_s"] is not None]
+                res = str(round(st.median(rv), 1)) if rv else "-"
+                op = str(sum(p["open"] for p in ph))
+            else:
+                found = "all kept out" if h == "keep" else "none (not kept out)"
+                dism, fc, fd, res, op = ("0 (all kept out)" if h == "keep" else "-"), "-", "-", "-", "-"
+            out.append("| %s | %s | **%s** (%s-%s) | %s | %s | %s | %s | %s | %s | %s |" % (
+                NAMES[strat], COND["E_h" + h], mean(r["moving_pct"] for r in rs), min(r["moving_pct"] for r in rs),
+                max(r["moving_pct"] for r in rs), mean(r["object_contacts"] for r in rs), found, dism, fc, fd, res, op))
+    return "\n".join(out)
+
+
+def chart_phantom(runs, png):
+    """Driving share and bumps into real objects for the three ways of handling the camera's objects."""
+    plt = _plt()
+    fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.4), dpi=130)
+    hs = ("keep", "log", "check")
+    for ax, key, lab in ((axs[0], "moving_pct", "robot-time driving (%)"),
+                         (axs[1], "object_contacts", "bumps into the 4 real objects per run")):
+        for i, strat in enumerate(STRATS):
+            for j, h in enumerate(hs):
+                vs = [r[key] for r in runs if r["_set"] == "E" and r["_strat"] == strat and r["_cond"] == "h" + h]
+                if not vs:
+                    continue
+                x = j + (i - 1) * 0.12
+                ax.scatter([x] * len(vs), vs, s=20, color=COLORS[i], edgecolor="white", linewidth=0.6, zorder=3,
+                           label=NAMES[strat] if j == 0 else None)
+                ax.plot([x - 0.05, x + 0.05], [st.mean(vs)] * 2, color=COLORS[i], linewidth=2)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels(["kept out\n(before e29c)", "logged\n(e29c)", "checked\n(phantom check)"])
+        ax.set_title(lab, fontsize=9, loc="left")
+    axs[0].set_ylim(0, 80)
+    axs[0].legend(frameon=False, fontsize=7.5, loc="upper left")
+    fig.suptitle("Camera objects: 46 phantoms + 2 tall + 2 low real objects a run", fontsize=10, x=0.01, ha="left")
+    fig.text(0.01, 0.01, "Source: " + SRC + ", fixes on; dot = one seed, bar = mean.", fontsize=7, color="#666666")
+    fig.tight_layout(rect=(0, 0.05, 1, 0.93))
+    fig.savefig(png)
+    plt.close(fig)
+
+
 def chart_table_png(text, png):
     plt = _plt()
     lines = text.split("\n")
@@ -314,9 +376,11 @@ def main(argv=None):
     print("\ninset sweep (train, fixes on):")
     for q in sw:
         print(q)
+    pt = phantom_table(runs)
+    print("\n" + pt)
     if a.md:
         with open(a.md, "w") as f:
-            f.write(t + "\n")
+            f.write(t + "\n\n" + pt + "\n")
     if a.png_dir:
         d = a.png_dir
         chart_driving(runs, os.path.join(d, "coord-driving-by-strategy.png"))
@@ -326,6 +390,8 @@ def main(argv=None):
             chart_sweep(sw, os.path.join(d, "coord-train-inset-sweep.png"))
         chart_timeline(runs, os.path.join(d, "coord-driving-over-time.png"))
         chart_routes(os.path.join(d, "coord-routes.png"))
+        if any(r["_set"] == "E" for r in runs):
+            chart_phantom(runs, os.path.join(d, "coord-phantom-check.png"))
     return 0
 
 

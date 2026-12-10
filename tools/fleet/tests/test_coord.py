@@ -150,7 +150,7 @@ def test_spread_prefers_room():
 
 
 # ------------------------------------------------------------------------------------------- the fixes bundle
-def test_flow_fixes_ignore_camera_objects(monkeypatch):
+def test_phantom_check_makes_camera_objects_suspects_not_keepouts(monkeypatch):
     class _C:
         keepouts, counts = [], {}
         t, rect = 10.0, BOARD
@@ -161,13 +161,17 @@ def test_flow_fixes_ignore_camera_objects(monkeypatch):
 
         def event(self, *a, **k):
             pass
+
+        def phantom_checker(self):
+            return FC.Controller.phantom_checker(self)
     c = _C()
-    monkeypatch.setattr(FC, "FLOW_FIXES", True)
+    monkeypatch.setattr(FC, "PHANTOM_CHECK", True)
     FC.Controller.on_obstacle(c, dict(x=40.0, y=40.0, r=3.0))
-    assert c.keepouts == [] and c.counts["camera_objects_ignored"] == 1
-    monkeypatch.setattr(FC, "FLOW_FIXES", False)
+    assert c.keepouts == [] and len(c.phantom.open()) == 1
+    monkeypatch.setattr(FC, "PHANTOM_CHECK", False)
+    monkeypatch.setenv("MIRLT_CAMERA_OBJECTS", "keep")
     FC.Controller.on_obstacle(c, dict(x=40.0, y=40.0, r=3.0))
-    assert len(c.keepouts) == 1
+    assert len(c.keepouts) == 1                         # the old way, kept
 
 
 # ------------------------------------------------------------------------------------------- the bench, short
@@ -182,3 +186,83 @@ def test_a_short_bench_run_drives_route_pieces_without_contact(monkeypatch, coor
     assert out["coord"] == coord
     assert out["contacts"] == 0 and out["falls"] == 0
     assert out["moving_pct"] > 30.0 and out["coord_pieces"] > 10
+
+
+# ------------------------------------------------------------------------------------------- the phantom check
+import phantom as PH            # noqa: E402
+
+
+def test_phantom_switch_defaults_off_and_is_documented(monkeypatch):
+    monkeypatch.delenv("MIRLT_PHANTOM_CHECK", raising=False)
+    assert SG.flag("MIRLT_PHANTOM_CHECK") is False
+    assert "`MIRLT_PHANTOM_CHECK`" in open(os.path.join(REPO, "docs", "how-to", "safety-group.md")).read()
+
+
+def _look_n(pc, n, front, x=40.0, dt=0.3, others=()):
+    out = []
+    for i in range(n):
+        out += pc.look(10.0 + i * dt, x, 50.0, 0.0, front, others=others)
+    return out
+
+
+def test_a_front_reading_where_the_suspect_is_confirms_it():
+    pc = PH.Checker()
+    s = pc.add(60.0, 50.0, 4.0, 0.0)
+    exp = 60.0 - 40.0 - 4.0 - 4.75
+    res = _look_n(pc, PH.LOOK_HITS, exp + 1.0)
+    assert s.state == "confirmed" and res[-1][1] == "confirmed"
+
+
+def test_a_clear_reading_sends_it_to_the_touch_then_a_clean_pass_deletes_it():
+    pc = PH.Checker()
+    s = pc.add(60.0, 50.0, 4.0, 0.0)
+    _look_n(pc, PH.LOOK_CLEARS, 200.0)
+    assert s.state == "touch"
+    assert pc.near_touch([55.0, 60.0], [50.0, 50.0])
+    pc.touch(20.0, 60.5, 50.0, wheels_cm=6.0, camera_cm=6.0, h=0.0)
+    assert s.state == "phantom"
+
+
+def test_a_sustained_block_beside_it_confirms_a_low_object_and_one_slip_does_not():
+    pc = PH.Checker()
+    s = pc.add(60.0, 50.0, 4.0, 0.0)
+    pc.touch(20.0, 52.0, 50.0, wheels_cm=6.0, camera_cm=0.5, h=0.0)
+    assert s.state == "suspect"                       # one blocked moment: could be a wheel slip
+    for k in range(1, PH.BUMPS_N):
+        pc.touch(20.0 + 0.25 * k, 52.0, 50.0, wheels_cm=6.0, camera_cm=0.5, h=0.0)
+    assert s.state == "confirmed"
+
+
+def test_a_block_behind_it_or_against_another_robot_says_nothing():
+    pc = PH.Checker()
+    s = pc.add(60.0, 50.0, 4.0, 0.0)
+    for k in range(5):
+        pc.touch(20.0 + 0.25 * k, 52.0, 50.0, 6.0, 0.5, h=180.0)                 # driving away from it
+        pc.touch(30.0 + 0.25 * k, 52.0, 50.0, 6.0, 0.5, h=0.0, others=[(42.0, 50.0)])   # pushing a robot
+    assert s.state == "suspect"
+
+
+def test_another_robot_in_the_beam_is_not_a_look():
+    pc = PH.Checker()
+    s = pc.add(60.0, 50.0, 4.0, 0.0)
+    _look_n(pc, 5, 3.0, others=[(50.0, 50.0)])
+    assert s.state == "suspect" and s.hits == 0 and s.clears == 0
+
+
+def test_an_area_of_phantoms_dismisses_on_the_look_alone():
+    pc = PH.Checker()
+    for i in range(PH.AREA_MIN + 1):
+        q = pc.add(65.0 + i, 55.0, 2.0, 0.0)
+        pc.resolve(q, "phantom", 1.0, "test")
+    s = pc.add(60.0, 50.0, 4.0, 2.0)
+    _look_n(pc, PH.LOOK_CLEARS, 200.0)
+    assert s.state == "phantom"
+
+
+def test_a_false_dismissal_heals_when_it_is_bumped():
+    pc = PH.Checker()
+    s = pc.add(60.0, 50.0, 4.0, 0.0)
+    pc.resolve(s, "phantom", 1.0, "test")
+    for k in range(PH.BUMPS_N):
+        pc.touch(20.0 + 0.25 * k, 52.0, 50.0, 6.0, 0.5, h=0.0)
+    assert s.state == "confirmed"

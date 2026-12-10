@@ -410,7 +410,8 @@ CREEP_RESERVED = SG.flag("MIRLT_CREEP_RESERVED")                   # (e26) creep
 HORIZON = SG.value("MIRLT_PLANNER") == "horizon"                   # (e26) receding horizon: ~H_S committed ahead
 SPEED_RULE = SG.value("MIRLT_SPEED_RULE") == "accuracy"            # (e26) speed = min(curve, accuracy, edge stop)
 ROAM_FAST = SG.value("MIRLT_ROAM_SPEED") == "fastest"             # (e26) the fastest allowed, not the menu's bin
-FLOW_FIXES = SG.flag("MIRLT_FLOW_FIXES")   # (coord) the e29 home run's fixes: camera objects not kept out, no no-op late hold, off plan across only, net-inward creeps
+FLOW_FIXES = SG.flag("MIRLT_FLOW_FIXES")   # (coord) the e29 home run's fixes: no no-op late hold, off plan across only, net-inward creeps
+PHANTOM_CHECK = SG.flag("MIRLT_PHANTOM_CHECK")   # (coord, Nick 10 Dec 14:22) camera objects are suspects the robots check
 STALE_DOUBT = SG.value("MIRLT_STALE_DOUBT")   # (coord) a late fix's doubt: path (before) or odo (odometry drift)
 COORD = SG.value("MIRLT_COORD")   # (coord) how the robots are coordinated: menu (before), spread, train, lanes, pvd
 HELD_FIRST = SG.value("MIRLT_PLAN_ORDER") == "held-first"          # (e26) lost / held robots plan first
@@ -7652,15 +7653,66 @@ class Controller:
         else:
             r.want_wiggle = self.t
 
+    def phantom_checker(self):
+        """(coord, MIRLT_PHANTOM_CHECK) The run's phantom-object checker (phantom.Checker), made on first use."""
+        pc = self.__dict__.get("phantom")
+        if pc is None:
+            import phantom as PH
+            pc = self.phantom = PH.Checker()
+        return pc
+
+    def phantom_watch(self, r):
+        """(coord, MIRLT_PHANTOM_CHECK) Every tick, for a robot the camera has: its front reading against the suspects
+        in front of it (LOOK), and its wheels against the camera beside a suspect (TOUCH). A confirmed suspect becomes a
+        keep-out for everyone (as a camera object was before); a phantom is deleted."""
+        pc = self.__dict__.get("phantom")
+        if pc is None or not pc.sus or r.lost is not None or r.mode in ("out", "gone", "start") or r.silent:
+            return
+        p = self.pos(r)
+        if p is None:
+            return
+        res = []
+        oth = [q for q in (self.pos(o) for o in self.R.values() if o is not r and o.mode != "gone") if q is not None]
+        if r.__dict__.get("front_now") is not None and r.mode == "move":
+            res += pc.look(self.t, p[0], p[1], self.heading(r), r.front_now, unc=min(3.0, self.unc(r)), others=oth)
+        if int(self.t * 4) != int((self.t - 0.05) * 4):
+            import phantom as PH
+            # the wheels and the camera over the SAME moments (the pictures' own times: a fix is ~0.5-1 s old), as
+            # displacements (a curve's chord for both)
+            h_ = [q for q in r.cam_hist if q[0] >= self.t - PH.TOUCH_S - self.fix_delay(r)]
+            wh = cam = 0.0
+            if len(h_) >= 2 and h_[-1][0] - h_[0][0] >= 0.8 * PH.TOUCH_S:
+                oa, ob = self.own_at(r, h_[0][0]), self.own_at(r, h_[-1][0])
+                if oa is not None and ob is not None:
+                    wh, cam = math.dist(oa[:2], ob[:2]), math.dist(h_[0][1:], h_[-1][1:])
+                    if wh > 1.2 * V_MAX * (h_[-1][0] - h_[0][0]):
+                        wh = cam = 0.0          # faster than its wheels can go: a pose set, not driving
+            mv_ = r.move
+            back = bool(mv_ and (mv_.get("rev") or str(mv_.get("kind", "")).startswith(("back", "reverse", "creep back"))))
+            res += pc.touch(self.t, p[0], p[1], wh, cam, slipping=self.slipping(r),
+                            h=wrap180(self.heading(r) + (180.0 if back else 0.0)), others=oth)
+        for sp, st in res:
+            self.counts["phantom_" + st] = self.counts.get("phantom_" + st, 0) + 1
+            self.log("keepouts", dict(x=round(sp.x, 1), y=round(sp.y, 1), r=sp.r, t=round(self.t, 2), robot=r.name,
+                                      src=sp.src, what="suspect %d %s (%s)" % (sp.id, st, sp.how)))
+            if st == "confirmed":
+                q = dict(x=sp.x, y=sp.y, r=sp.r, t=round(self.t, 2), robot=r.name, src="camera object confirmed by "
+                         + r.name, edge_cm=round(edge_dist(self.rect, sp.x, sp.y), 1), d_cm=0.0, owner=None,
+                         confirmed=True)
+                self.keepouts.append(q)
+                self.event(r, "camera object", "suspect %d at %.0f, %.0f confirmed (%s): kept out" % (
+                    sp.id, sp.x, sp.y, sp.how))
+
     def on_obstacle(self, ob):
         """(e09, B1 brick watch) Something new stands on the table (the camera's "what changed" watch): a confirmed
         keep-out for every robot (the camera saw it: safety_rules.keepout_confirmed)."""
-        if FLOW_FIXES:
-            # (coord, MIRLT_FLOW_FIXES; home 10 Dec e29: 46 "new objects" from wood grain, ~29 alive, refused 83 % of the
-            # failed searches) at home a camera object is logged, never kept out
-            self.counts["camera_objects_ignored"] = self.counts.get("camera_objects_ignored", 0) + 1
-            self.log("keepouts", dict(x=float(ob["x"]), y=float(ob["y"]), r=float(ob.get("r", 6.0)), t=round(self.t, 2),
-                                      robot="-", src="camera: new object (ignored: MIRLT_FLOW_FIXES)", what="ignored"))
+        if PHANTOM_CHECK:
+            # (coord, MIRLT_PHANTOM_CHECK; Nick 10 Dec 14:22) a suspect the robots check (phantom.py), not a keep-out
+            sp = self.phantom_checker().add(float(ob["x"]), float(ob["y"]), float(ob.get("r", 6.0)), self.t,
+                                            str(ob.get("src", "camera: new object")))
+            self.counts["camera_objects"] = self.counts.get("camera_objects", 0) + 1
+            self.log("keepouts", dict(x=round(sp.x, 1), y=round(sp.y, 1), r=sp.r, t=round(self.t, 2), robot="-",
+                                      src=sp.src, what="suspect %d: the robots check it (MIRLT_PHANTOM_CHECK)" % sp.id))
             return
         q = dict(x=float(ob["x"]), y=float(ob["y"]), r=float(ob.get("r", 6.0)), t=round(self.t, 2), robot="-",
                  src=str(ob.get("src", "camera: new object")), edge_cm=round(edge_dist(self.rect, ob["x"], ob["y"]), 1),
@@ -9871,6 +9923,11 @@ class Controller:
             a_, b_ = 1.0 / (2.0 * ACCEL), 0.05
             ve = (-b_ + math.sqrt(b_ * b_ + 4.0 * a_ * room)) / (2.0 * a_)
         lim = min(v_cap(k), V_ACC_CMS, ve)
+        pc = self.__dict__.get("phantom") if PHANTOM_CHECK else None
+        if pc is not None and pc.near_touch(np.atleast_1d(xs), np.atleast_1d(ys)):
+            import phantom as PH
+            lim = min(lim, PH.TOUCH_V)                 # (coord) the touch pass over a suspect: slowly
+            self.counts["phantom_touch_pieces"] = self.counts.get("phantom_touch_pieces", 0) + 1
         if v > lim:
             self.counts["speed_limited"] = self.counts.get("speed_limited", 0) + 1
         if ROAM_FAST and (r.fw or "") >= E25_FW:
@@ -11216,6 +11273,8 @@ class Controller:
                 self.fpose_pending_watch(r)            # (e17, 1e) a re-seed waiting for the turn to end
             self.boot_watch(r)                         # (e19) after a restart: its pose sent, its heading checked
             self.late_fix_watch(r)                     # (e17, 2) late fixes: slow or wait
+            if PHANTOM_CHECK:
+                self.phantom_watch(r)                  # (coord) look at / touch the camera's suspect objects
             self.gap_forward(r)                        # (e09, B2) the filter's position to the robot in camera gaps
             self.gyro_watch(r)                         # (e09, B3) switch, off by default
             if getattr(r, "want_wiggle", None) is not None and r.mode == "idle" and self.pos(r) is not None:

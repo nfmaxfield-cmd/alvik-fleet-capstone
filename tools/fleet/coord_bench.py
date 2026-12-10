@@ -24,7 +24,8 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
-  coord-bench-2026-12-10a  first version (coord analysis).
+  coord-bench-2026-12-10a  first version (coord analysis); --real-objects: tall and low real objects (bodies stop at
+                           them, the front sensor sees the tall ones) for the phantom check, its truth and its measures.
 """
 import argparse
 import json
@@ -90,6 +91,23 @@ def body_edge(rect, x, y, th):
     return m
 
 
+REAL_OBJECTS = (2, 2, 4.0, 60.0, 240.0)   # chosen: (tall, low, radius cm, from s, to s): real objects put on the board,
+                        # the camera reports each; tall ones the front sensor sees, low ones only a bump finds. DOE: no
+
+
+def real_objects(s, spec=REAL_OBJECTS, seed=0):
+    """Real objects for the phantom check: [(t, x, y, r, kind)] at random spots 20 cm or more from the edges."""
+    import random
+    rng = random.Random(seed * 577 + 11)
+    x0, y0, x1, y1 = s.board
+    out = []
+    for kind, n in (("tall", spec[0]), ("low", spec[1])):
+        for _ in range(int(n)):
+            out.append((rng.uniform(spec[3], spec[4]), rng.uniform(x0 + 20, x1 - 20), rng.uniform(y0 + 20, y1 - 20),
+                        float(spec[2]), kind))
+    return sorted(out)
+
+
 def false_objects(s, spec=FALSE_OBJECTS, seed=0):
     """The camera's false 'new objects' (wood grain): spec[0] keep-outs at random times in the first spec[1] s, at random
     spots on the board, through the controller's own on_obstacle (as the bridge's brick watch sends them)."""
@@ -106,6 +124,27 @@ class Recorder:
         self.s = s
         self.prev = {}
         self.series = {n: [] for n in s.names}     # (moving, at_speed, edge_body, route_err or -1)
+        self.real = []                              # real objects on the board: (x, y, r, "tall" | "low")
+        self.obj_truth = []                         # every object the camera reported: (x, y, kind)
+        self.ok_pos = {}                            # each body's last spot clear of every real object
+        self.touching = {}
+        self.contacts = 0
+        self.contact_s = 0.0
+        f0 = s.front_cm
+
+        def front_cm(b, lat_max=6.0 + 4.75):
+            """The sim's front sensor, plus the TALL real objects ahead (the low ones are under its beam)."""
+            best = f0(b, lat_max)
+            c, sn = math.cos(math.radians(b.th)), math.sin(math.radians(b.th))
+            for (x_, y_, r_, k_) in self.real:
+                if k_ != "tall":
+                    continue
+                dx, dy = x_ - b.x, y_ - b.y
+                fwd, lat = dx * c + dy * sn, -dx * sn + dy * c
+                if fwd > 0 and abs(lat) < r_ + 4.0:
+                    best = min(best, fwd - r_ - 4.75)
+            return best
+        s.front_cm = front_cm
         import freeroam_core as FC
         self.FC = FC
 
@@ -116,7 +155,16 @@ class Recorder:
         fo = getattr(s, "_fobj", None)
         while fo and fo[0][0] <= s.t:
             t_, x_, y_, r_ = fo.pop(0)
+            self.obj_truth.append((x_, y_, "phantom"))
             s.ctrl.on_obstacle(dict(x=x_, y=y_, r=r_, src="camera: new object (sim: wood grain)"))
+        ro = getattr(s, "_robj", None)
+        while ro and ro[0][0] <= s.t:
+            t_, x_, y_, r_, k_ = ro.pop(0)
+            self.real.append((x_, y_, r_, k_))
+            self.obj_truth.append((x_, y_, k_))
+            s.ctrl.on_obstacle(dict(x=x_, y=y_, r=r_, src="camera: new object (sim: a real %s object)" % k_))
+        if self.real:
+            self.block()
         hd = getattr(s, "_hand_due", None)
         if hd and s.t >= hd[1]:
             s._hand_due = None
@@ -138,6 +186,24 @@ class Recorder:
             if cz is not None and n in cz.routes:
                 re = cz.routes[n].project(b.x, b.y)[3]
             self.series[n].append((mv, ats, round(eb, 2), round(re, 2)))
+
+    def block(self):
+        """A body never enters a real object: it stays where it last was clear (its wheels turn on: the camera sees no
+        progress); contacts counted (a new touch) and timed."""
+        s = self.s
+        for n, b in s.bots.items():
+            hit = any(math.hypot(b.x - x_, b.y - y_) < r_ + 5.2 for (x_, y_, r_, k_) in self.real)
+            if hit:
+                q = self.ok_pos.get(n)
+                if q is not None:
+                    b.x, b.y = q
+                if not self.touching.get(n):
+                    self.contacts += 1
+                self.touching[n] = True
+                self.contact_s += 0.05
+            else:
+                self.touching[n] = False
+                self.ok_pos[n] = (b.x, b.y)
 
     def hand(self, n):
         """A person slides n to the free spot furthest from the others and the edges, turned 90 deg."""
@@ -220,7 +286,7 @@ def analyse(series, faults, T, dt=0.05):
     return rob, rj
 
 
-def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True):
+def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False):
     os.environ["MIRLT_COORD"] = coord
     for k, v in (env or {}).items():
         os.environ[k] = v
@@ -229,6 +295,7 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
     T = minutes * 60.0
     fl = inject(s, T) if faults else []
     s._fobj = false_objects(s, seed=seed) if fobj else []
+    s._robj = real_objects(s, seed=seed) if robj else []
     rec = Recorder(s)
     t0 = s.truth
 
@@ -243,6 +310,29 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
     c = s.ctrl
     sm = s.summary()
     n_ = len(rob) or 1
+    pc = c.__dict__.get("phantom")
+    if pc is not None:
+        tr = {}
+        for sp in pc.sus:
+            best = min(rec.obj_truth, key=lambda q: math.hypot(q[0] - sp.x, q[1] - sp.y)) if rec.obj_truth else None
+            tr[sp.id] = best[2] if best is not None and math.hypot(best[0] - sp.x, best[1] - sp.y) < 3.0 else "?"
+        ph = pc.summary(tr)
+        rs = [sp.t_res - sp.t for sp in pc.sus if sp.t_res is not None]
+        ph["resolve_med_s"] = round(sorted(rs)[len(rs) // 2], 1) if rs else None
+        ph["by_truth"] = {k: dict(n=sum(1 for sp in pc.sus if tr[sp.id] == k),
+                                  confirmed=sum(1 for sp in pc.sus if tr[sp.id] == k and sp.state == "confirmed"),
+                                  phantom=sum(1 for sp in pc.sus if tr[sp.id] == k and sp.state == "phantom"),
+                                  open=sum(1 for sp in pc.sus if tr[sp.id] == k and sp.state in ("suspect", "touch")))
+                          for k in ("phantom", "tall", "low")}
+        ph["resolve_s"] = ph["resolve_s"][:80]
+        # a false confirm beside a real object (its shadow: within 10 cm) or out in the open
+        ph["false_confirm_near_real"] = sum(1 for sp in pc.sus if sp.state == "confirmed" and tr[sp.id] == "phantom" and
+                                            any(math.hypot(sp.x - q[0], sp.y - q[1]) < 10.0 for q in rec.real))
+        ph["touch_open"] = sum(1 for sp in pc.sus if sp.state == "touch")
+    else:
+        ph = None
+    out.update(phantom=ph, real_objects=len(rec.real), object_contacts=rec.contacts,
+               object_contact_s=round(rec.contact_s, 1), touch_pieces=c.counts.get("phantom_touch_pieces", 0))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
                keepouts_end=len(c.keepouts), wall_s=round(time.time() - w0, 1), bench=VERSION,
@@ -276,14 +366,18 @@ def main(argv=None):
     ap.add_argument("--env", nargs="*", default=[])
     ap.add_argument("--no-faults", action="store_true")
     ap.add_argument("--no-false-objects", action="store_true")
+    ap.add_argument("--real-objects", action="store_true", help="2 tall + 2 low real objects (the phantom check)")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
-              not a.no_false_objects)
+              not a.no_false_objects, a.real_objects)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "wall_s")}
     short["rejoin"] = [(q["fault"], q["rejoin_s"]) for q in out["rejoin"]]
+    if out.get("real_objects"):
+        short["object_contacts"] = out["object_contacts"]
+        short["phantom"] = {k: out["phantom"][k] for k in ("by_truth", "resolve_med_s")} if out["phantom"] else None
     print(json.dumps(short), flush=True)
     if a.json:
         with open(a.json, "w") as f:

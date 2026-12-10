@@ -24,7 +24,8 @@ ahead when it is off the route, so it merges back smoothly), at most PIECE_CM lo
 a TURN_R arc first.
 
 Version / changelog:
-  coord-2026-12-10a  first version (coord analysis, branch coord).
+  coord-2026-12-10a  first version (coord analysis, branch coord); spread scores a piece that ends looking at a
+                     camera suspect (MIRLT_PHANTOM_CHECK) higher.
 """
 import math
 
@@ -53,6 +54,7 @@ SPREAD_K = (0.0, 1 / 60.0, -1 / 60.0, 1 / 30.0, -1 / 30.0, 1 / 18.0, -1 / 18.0, 
 SPREAD_L = (20.0, 32.0)
 SPREAD_TRY = 8      # chosen: best-scored spread pieces checked before the menu. DOE: no (Pi cost cap)
 CELL_CM = 15.0      # spread's visit grid
+LOOK_BONUS = 12.0   # chosen (spread, MIRLT_PHANTOM_CHECK): score for a piece that ends with a suspect in front. DOE: no
 
 
 def wrap180(a):
@@ -229,15 +231,25 @@ class Coordinator:
             tr = getattr(o, "traj", None)
             if tr is not None and getattr(tr, "end", None) is not None:
                 ends.append(tr.end)
+        pc = ctl.__dict__.get("phantom") if hasattr(ctl, "__dict__") else None
+        sus = [q for q in pc.open() if q.state == "suspect"] if pc is not None else []
         sc = []
         for k in SPREAD_K:
             for L in SPREAD_L:
                 ex, ey, eh = arc_at(x, y, h, k, L)
                 ex, ey = float(ex), float(ey)
+                look = 0.0
+                if sus:             # (MIRLT_PHANTOM_CHECK) a piece that ends looking at a suspect checks it on the way
+                    c_, s_ = math.cos(math.radians(float(eh))), math.sin(math.radians(float(eh)))
+                    for q in sus:
+                        f_, l_ = (q.x - ex) * c_ + (q.y - ey) * s_, -(q.x - ex) * s_ + (q.y - ey) * c_
+                        if 10.0 < f_ < 35.0 and abs(l_) < 5.0:
+                            look = LOOK_BONUS
+                            break
                 room = min([math.hypot(ex - a, ey - b) for a, b in ends] or [80.0])
                 ed = edge_dist(ctl.rect, ex, ey)
                 v = self.visits.get((int(ex // CELL_CM), int(ey // CELL_CM)), 0)
-                score = min(room, 60.0) + 0.6 * min(ed, 35.0) - 2.0 * math.log1p(v) + 0.05 * L
+                score = min(room, 60.0) + 0.6 * min(ed, 35.0) - 2.0 * math.log1p(v) + 0.05 * L + look
                 sc.append((score, k, L))
         sc.sort(key=lambda q: -q[0])
         return [(k, L) for _, k, L in sc[:SPREAD_TRY]]
