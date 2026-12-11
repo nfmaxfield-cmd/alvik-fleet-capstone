@@ -1122,7 +1122,11 @@ class Sim:
                 if getattr(b, "dead_wheel", None) is not None or WHEELS_ALWAYS:
                     vv_, ww_ = (0.0, 0.0) if still else (b.v, w_own)
                     wl_, wr_ = self.wheel_rpm(b, vv_, ww_)
-                    self.up(b, "wheels", wl_, wr_, b.cur is not None)     # (e31b) each wheel, while a step runs
+                    # (e31b) each wheel, while a step runs: handed over directly (no network draw, so the run's random
+                    # packet losses are the same as before e31b); the bench puts them into its RAW rows instead
+                    b.wheels_now = (wl_, wr_, b.cur is not None)
+                    if not getattr(self, "wheels_in_raw", False) and hasattr(self.ctrl, "on_wheels") and not b.dead:
+                        self.ctrl.on_wheels(b.name, self.t, wl_, wr_, b.cur is not None)
 
     # -- (11-05d) firmware 2026-11-05c curves ---------------------------------------------------------------------------
     def wheel_rpm(self, b, v, w):

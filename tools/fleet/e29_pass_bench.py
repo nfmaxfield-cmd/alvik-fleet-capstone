@@ -145,6 +145,7 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
 
     class PiSim(Base):
         """The hard simulator with the Pi's loop (see the module text)."""
+        wheels_in_raw = True           # (e31b) the wheels reach the runner inside the RAW rows, as on the robots
 
         def setup_pi(self):
             self.pi_factor = float(factor)
@@ -219,7 +220,8 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                 t_, v, ww, gz, still, ax, front, line = args[:8]
                 rr, pp, _ = self.raw_last.get(name, (0.0, 0.0, 0.0))
                 vals = dict.fromkeys(RAW_COLS, "0")
-                wh = getattr(self, "wheels_last", {}).get(name)
+                self.wheels_in_raw = True              # (e31b) the wheels go in the RAW rows, as on the robots
+                wh = getattr(self.bots[name], "wheels_now", None)
                 vals.update(run=run, ms=str(ms), v_cms="%.1f" % (v * 10.0 * 1.08), w_dps="%.2f" % (ww * 1.08),
                             wl_rpm="0.00" if still else ("%.2f" % abs(wh[0]) if wh else "%.2f" % (10.0 + abs(v))),
                             wr_rpm="0.00" if still else ("%.2f" % abs(wh[1]) if wh else "%.2f" % (10.0 + abs(v))),

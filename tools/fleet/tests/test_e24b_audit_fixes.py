@@ -3,6 +3,7 @@ Each test fails on e24 (453e81c). Offline only.
 
 Changelog
   2026-12-04e24b  first version.
+  2026-12-11e31b  the tilt-limit check reads only safety_rules.py's tilt lines (other rules there have changed since).
 """
 import json
 import os
@@ -649,9 +650,12 @@ def test_each_robots_tilt_from_its_own_standing_pitch_is_recorded_and_nothing_ac
     # the limit itself is untouched by this build
     import subprocess
     if subprocess.run(["git", "cat-file", "-e", "453e81c^{commit}"], cwd=REPO, capture_output=True).returncode == 0:
-        r = subprocess.run(["git", "diff", "--quiet", "453e81c", "--", "tools/fleet/safety_rules.py"], cwd=REPO,
-                           capture_output=True)
-        assert r.returncode == 0, "safety_rules.py changed: the tilt limit must not"
+        # (e31b) safety_rules.py has changed since (e31: the edge judgement's tolerance; e31b: free roam's battery
+        # floor): only its tilt lines must not
+        d0 = subprocess.run(["git", "diff", "-U0", "453e81c", "--", "tools/fleet/safety_rules.py"], cwd=REPO,
+                            capture_output=True, text=True).stdout
+        assert not [l for l in d0.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---")) and
+                    "tilt" in l.lower()], "safety_rules.py changed: the tilt limit must not\n" + d0[:600]
         # (e25b) observe.py gained the tilt-recovery settings sent at each start and a back-out guard; the tilt limit
         # and its standing-tilt rule must not change
         d = subprocess.run(["git", "diff", "-U0", "453e81c", "--", "tools/fleet/observe.py"], cwd=REPO,

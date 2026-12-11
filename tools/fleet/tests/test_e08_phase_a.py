@@ -270,7 +270,10 @@ def test_a5_stop_lead_surface_mark_and_border_fire():
 
 
 # ------------------------------------------------------------------------------------------------ A6 keep-outs
-def test_a6_unconfirmed_fade_confirmed_stay_one_rule():
+def test_a6_unconfirmed_fade_confirmed_stay_one_rule(monkeypatch):
+    # (e31, MIRLT_FRONT_FLOOR=learned: a keep-out from the front sensor alone is never kept for the run; the e08 rule
+    # tested here is the switch's old way)
+    monkeypatch.setattr(FC, "FRONT_FLOOR", False)
     assert not SR.keepout_confirmed("front sensor")
     assert SR.keepout_confirmed("front sensor", felt_before=True)
     assert SR.keepout_confirmed("edge guard") and SR.keepout_confirmed("tilt") and SR.keepout_confirmed("hazard")
@@ -369,4 +372,4 @@ def test_a11_one_battery_floor_per_run_type():
     assert EC.battery_floor({}) == 25
     assert EC.battery_floor({}, run_type="freeroam") == 15   # (e31b, Nick 11 Dec: 15 %)
     assert EC.battery_floor({"MIRLT_MIN_BATTERY": "7"}, run_type="freeroam") == 7
-    assert FC.BATTERY_FLOOR == 10
+    assert FC.BATTERY_FLOOR == 15                       # (e31b, Nick 11 Dec: 15 %; was 10)
