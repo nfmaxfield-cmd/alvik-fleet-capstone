@@ -38,6 +38,9 @@ validation compares like with like: hardsim_validate.py.
 
 Version / changelog:
   fastsim-realism-2026-11-12a  first version (hard simulator build).
+  fastsim-realism-2026-12-10e31  cam_lag_s (the coord bench's --cam-lag): half the "both" sightings come from the
+                                 overhead camera alone, labelled "overhead", stamped cam_lag_s before the picture was
+                                 taken (the e30 home run of 10 Dec evening: 0.5-0.6 s).
   fastsim-realism-2026-11-12e20  every sighting says its camera ("both" / "side", as the home bridge's cam_bridge:<camera>)
                and "dark" in the dark patch; cams=[...]: several cameras, each seeing every robot on its own, each breaking
                a guess of its own (a steep angle: noise stretched along its depth; a bump mid-run: its picture turned; a
@@ -66,7 +69,7 @@ _AN = os.path.join(os.path.dirname(HERE), "analysis")
 if _AN not in sys.path:
     sys.path.insert(0, _AN)
 
-VERSION = "fastsim-realism-2026-12-04e25"   # e25: a slip during a turn no longer turns the robot's own (gyro) heading without its body (MIRLT_SIM_SLIP_HEADING=wheels: before). Before: "fastsim-realism-2026-11-13e22"
+VERSION = "fastsim-realism-2026-12-10e31"   # e31: cam_lag_s, the overhead camera's pictures stamped that much early (the e30 home run of 10 Dec evening: 0.5-0.6 s); 0 (default): as before. Before: "fastsim-realism-2026-12-04e25"   # e25: a slip during a turn no longer turns the robot's own (gyro) heading without its body (MIRLT_SIM_SLIP_HEADING=wheels: before). Before: "fastsim-realism-2026-11-13e22"
 VERSION_E22 = "fastsim-realism-2026-11-13e22"   # e22: bumps at the MEASURED rate and size in every profile (bump_rate.json: 1.66 a robot-hour, the real "felt a robot" jumps; MIRLT_SIM_MEASURED_BUMPS=0: as e21), drawn from their own random stream so every other draw of a seed is unchanged; a bump that puts the middle over the edge is a fall at once, one that puts a wheel over hangs it (the edge checked). Before: "fastsim-realism-2026-11-12e21"   # e21: two faults (Nick 12 Nov, decision 5): "bumps" (the robot is pushed: its body moves, its wheels do not) and "slips" (stuck wheels: spells of turning wheels and a still body), both in harsh; the simulated robot's own filter is freeroam_fastsim's firmware filter (the ratchet). Before: "fastsim-realism-2026-11-12e20"   # e20: cameras named on every sighting; cams=[...] and cam_swap (the simulator breaks the camera guesses). Before: "fastsim-realism-2026-11-12e19"   # e19: the restart model calls the runner's new restart hooks (on_restart, follow_again). Before: "fastsim-realism-2026-11-12a"
 PROFILE_DIR = os.path.join(HERE, "sim_profiles")
 DEFAULT_MEASURED = "measured-home-2026-11-11-0858.json"
@@ -539,6 +542,18 @@ def make_class(F):
                 x, y = b.x + rng.gauss(0, s_), b.y + rng.gauss(0, s_)
                 if cam == "side":
                     x, y = x + self.side_bias[0], y + self.side_bias[1]
+                lag_ = getattr(self, "cam_lag_s", 0.0)
+                if lag_ and cam == "both" and rng.random() < 0.5:
+                    # (e31) the overhead camera alone, its picture stamped lag_ s before it was taken: the spot it
+                    # gives is where the body is lag_ s after the stamp (moved on along the body's own velocity)
+                    vh = self.__dict__.setdefault("_vel_hist", {})
+                    pv = vh.get(b.name)
+                    if pv is not None and t - pv[0] > 1e-3:
+                        x += (b.x - pv[1]) / (t - pv[0]) * lag_
+                        y += (b.y - pv[2]) / (t - pv[0]) * lag_
+                    cam = "overhead"
+                if getattr(self, "cam_lag_s", 0.0):
+                    self.__dict__.setdefault("_vel_hist", {})[b.name] = (t, b.x, b.y)
                 if self.cam_fault or self.cam_correct is not None:
                     x, y = self.cam_map(x, y)
                 if wrong and cam in ("side", "both"):

@@ -33,7 +33,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import safety_group as SG    # noqa: E402  (e18: every safety switch's automatic default lives in safety_group.py)
 
-VERSION = "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
+VERSION = "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
 #                              without camera pictures, from its speed, heading, uncertainty and the edge room. 2026-11-07a: e08
 VERSION_A = "2026-11-07a"
 
@@ -399,7 +399,7 @@ def between_fixes_cm(speed_cms, interval_s):
     return abs(float(speed_cms or 0.0)) * max(0.0, float(interval_s or 0.0)) * NOPIC_BLIND_PER_CM
 
 
-def edge_judgement(margin_cm, cam_fresh, disagree_cm, edge_sensed=None, tilted=False):
+def edge_judgement(margin_cm, cam_fresh, disagree_cm, edge_sensed=None, tilted=False, tol=None):
     """Is the software SURE where the robot is relative to the edge? margin_cm: the derived clearance's margin at its
     spot with its full uncertainty (>= 0: clear of every edge); cam_fresh: a fresh camera fix; disagree_cm: own pose vs
     camera; edge_sensed: its own edge sensors (line or bottom zone) see a drop now (True), see floor (False), or not known
@@ -415,7 +415,8 @@ def edge_judgement(margin_cm, cam_fresh, disagree_cm, edge_sensed=None, tilted=F
     if not cam_fresh:
         return dict(state="unsure", why="near an edge (%.1f cm inside the clearance) and the camera has no fresh fix"
                     % -margin_cm)
-    if disagree_cm is not None and disagree_cm > SURE_TOL_CM:
+    tol = SURE_TOL_CM if tol is None else float(tol)       # (e31, MIRLT_NOISE_GATES) the caller's measured noise
+    if disagree_cm is not None and disagree_cm > tol:
         return dict(state="unsure", why="near an edge and its own pose is %.1f cm from the camera's" % disagree_cm)
     return dict(state="sure_near", why="near an edge; camera fresh and own pose within %.1f cm" % (disagree_cm or 0.0))
 

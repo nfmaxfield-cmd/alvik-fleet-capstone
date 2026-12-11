@@ -24,6 +24,13 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
+  coord-bench-2026-12-10e31  (e31) bunching measures from the truth every 0.5 s: the share of time any two robots' middles
+                           are under BUNCH_CM apart (bunch_pct), all three within 60 cm of each other (bunch3_pct), the
+                           median nearest pair, and the smallest gap between two robots along the shared loop as a share
+                           of the even spacing (loop_gap_med); --cam-lag S: the overhead camera's pictures stamped S
+                           seconds early (the e30 home run: 0.55 s), its fixes sent as "overhead" (the rest as before);
+                           each robot's own pose against its true middle every 0.5 s (own_cam_gap_med / _p99,
+                           within_half_body_pct), the camera offsets learned and the loop's inset at the end.
   coord-bench-2026-12-10e30  (e30) every fall's chain written (fall_chains: the robot's last 40 events with its true pose,
                            its believed pose and heading), the 5 slowest passes with their simulated time (slow_passes),
                            the run's controller counts (counts); default strategy the safety group's (train); the e25
@@ -46,12 +53,14 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "coord-bench-2026-12-10e30"
+VERSION = "coord-bench-2026-12-10e31"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
 REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at
 REJOIN_SHARE = 0.8      # least 80 % of it (a robot that stops briefly between pieces still counts). DOE: no (a definition)
 HANDS_S = 120.0         # chosen: not rejoined within 2 minutes = would have needed a hand. DOE: no (a definition)
+BUNCH_CM = 40.0         # chosen (the e30 home-run analysis): two bodies' circles 13.4 cm + the train's 26 cm spacing
+                        # floor. DOE: no (a definition)
 ON_ROUTE_CM = 5.0       # chosen: on route = middle within 5 cm of the route line. DOE: no (a definition)
 PI_FACTOR = 50.0        # the e29 home run's refit (docs/results/home-2026-12-10-e29: at x50 the bench predicts 52 %
                         # driving, the run drove 51 %); e29_pass_bench's 31.35 was main's code on 10 Dec morning. Measured
@@ -157,6 +166,30 @@ class Recorder:
         import collections
         self.evq = {n: collections.deque(maxlen=40) for n in s.names}
         self.fall_chains = []
+        self.bunch = []                             # every 0.5 s: (min pair cm, max pair cm, min loop gap share)
+        self.kind_s = {}                            # (e31) move time by kind (moves rows' dur_s)
+        lg0 = s.ctrl.log
+
+        def log(table, row, *a_, **k_):
+            if table == "moves":
+                try:
+                    kd = str(row.get("kind", "")).split("+offplan")[0]
+                    self.kind_s[kd] = self.kind_s.get(kd, 0.0) + float(row.get("dur_s") or 0.0)
+                except (TypeError, ValueError):
+                    pass
+            return lg0(table, row, *a_, **k_)
+        s.ctrl.log = log
+        self.why = {}                               # (e31) every refused candidate's first reason (curve_ok)
+        w0_ = s.ctrl._why
+
+        def why(what):
+            k_ = "robot" if str(what).startswith("robot ") else str(what)
+            ck_ = s.ctrl.__dict__.get("_coord_kind")
+            k_ = "%s: %s" % (ck_ or "other searches", k_)
+            self.why[k_] = self.why.get(k_, 0) + 1
+            return w0_(what)
+        s.ctrl._why = why
+        self.k_step = 0
         ev0 = s.ctrl.event
 
         def event(r, kind, text, *a, **k):
@@ -194,6 +227,20 @@ class Recorder:
         if hd and s.t >= hd[1]:
             s._hand_due = None
             self.hand(hd[0])
+        self.k_step += 1
+        if self.k_step % 10 == 0 and len(s.bots) >= 2:
+            bs = [b for b in s.bots.values() if not b.dead]
+            ds = [math.hypot(a.x - b.x, a.y - b.y) for i, a in enumerate(bs) for b in bs[i + 1:]]
+            gs = None
+            if cz is not None and cz.routes and len(bs) >= 2:
+                lp = next(iter(cz.routes.values()))
+                ss = sorted(lp.project(b.x, b.y)[0] for b in bs)
+                gs = min((ss[(i + 1) % len(ss)] - ss[i]) % lp.L for i in range(len(ss))) / (lp.L / len(ss))
+            if ds:
+                self.bunch.append((min(ds), max(ds), gs))
+            acc = s.__dict__.setdefault("_acc", [])
+            for b in bs:              # (e31) the robot's own pose against its true middle
+                acc.append(math.hypot(b.ox - b.x, b.oy - b.y))
         for n, b in s.bots.items():
             p = self.prev.get(n)
             self.prev[n] = (b.x, b.y)
@@ -311,7 +358,7 @@ def analyse(series, faults, T, dt=0.05):
     return rob, rj
 
 
-def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None):
+def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0):
     os.environ["MIRLT_COORD"] = coord
     if hang is not None:
         os.environ["MIRLT_SIM_HANG_MODEL"] = "e25" if hang == "e25" else ""
@@ -319,6 +366,7 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         os.environ[k] = v
     import e29_pass_bench as PB
     s = PB.make(seed, minutes, factor or PI_FACTOR, fw="2026-12-10e29", sets=sets)
+    s.cam_lag_s = float(cam_lag or 0.0)          # (e31) the overhead camera's stamps that much early
     T = minutes * 60.0
     fl = inject(s, T) if faults else []
     s._fobj = false_objects(s, seed=seed) if fobj else []
@@ -363,6 +411,16 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                counts={k: v for k, v in c.counts.items() if isinstance(v, (int, float))})
     out.update(phantom=ph, real_objects=len(rec.real), object_contacts=rec.contacts,
                object_contact_s=round(rec.contact_s, 1), touch_pieces=c.counts.get("phantom_touch_pieces", 0))
+    acc = sorted(getattr(s, "_acc", []) or [])
+    tk = sum(rec.kind_s.values()) or 1.0
+    out.update(move_time_by_kind_pct={k: round(100.0 * v / tk, 1) for k, v in sorted(rec.kind_s.items(), key=lambda q: -q[1])})
+    out.update(refused_by=dict(rec.why))
+    out.update(cam_lag_s=float(cam_lag or 0.0), cam_offsets=dict(c.__dict__.get("cam_off", {})),
+               loop_inset=getattr(c.__dict__.get("coord"), "inset", None),
+               inset_log=getattr(c.__dict__.get("coord"), "inset_log", None),
+               own_cam_gap_med=(round(acc[len(acc) // 2], 2) if acc else None),
+               own_cam_gap_p99=(round(acc[int(0.99 * (len(acc) - 1))], 2) if acc else None),
+               within_half_body_pct=(round(100.0 * sum(1 for g in acc if g <= 4.75) / len(acc), 2) if acc else None))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
                keepouts_end=len(c.keepouts), wall_s=round(time.time() - w0, 1), bench=VERSION,
@@ -380,6 +438,11 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                fallbacks=sm["fallbacks"], break_why=sm["break_why"], min_gap_cm=sm["min_gap_cm"],
                on_route_pct=(round(sum(v["on_route_pct"] for v in rob.values() if v["on_route_pct"] is not None) / n_, 1)
                              if any(v["on_route_pct"] is not None for v in rob.values()) else None),
+               bunch_pct=round(100.0 * sum(1 for q in rec.bunch if q[0] < BUNCH_CM) / max(1, len(rec.bunch)), 1),
+               bunch3_pct=round(100.0 * sum(1 for q in rec.bunch if q[1] < 60.0) / max(1, len(rec.bunch)), 1),
+               nearest_pair_med_cm=(round(float(np.median([q[0] for q in rec.bunch])), 1) if rec.bunch else None),
+               loop_gap_med=(round(float(np.median([q[2] for q in rec.bunch if q[2] is not None])), 3)
+                             if any(q[2] is not None for q in rec.bunch) else None),
                route_err_p99=max([v["route_err_p99"] for v in rob.values() if v["route_err_p99"] is not None],
                                  default=None))
     return out
@@ -398,16 +461,19 @@ def main(argv=None):
     ap.add_argument("--no-false-objects", action="store_true")
     ap.add_argument("--real-objects", action="store_true", help="2 tall + 2 low real objects (the phantom check)")
     ap.add_argument("--hang", default="e25", choices=("e25", "e08"), help="the simulator's hang model (default e25)")
+    ap.add_argument("--cam-lag", type=float, default=0.0, help="(e31) the overhead camera's pictures stamped this many s early")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     if a.coord is None:
         import safety_group as SG
         a.coord = SG.value("MIRLT_COORD")
     out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
-              not a.no_false_objects, a.real_objects, a.hang)
+              not a.no_false_objects, a.real_objects, a.hang, a.cam_lag)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
-                                 "coord_miss", "on_route_pct", "wall_s")}
+                                 "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
+                                 "wall_s")}
+    short["cam_offsets"] = out["cam_offsets"]
     short["rejoin"] = [(q["fault"], q["rejoin_s"]) for q in out["rejoin"]]
     if out.get("real_objects"):
         short["object_contacts"] = out["object_contacts"]

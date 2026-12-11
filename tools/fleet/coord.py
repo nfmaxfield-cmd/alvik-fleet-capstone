@@ -24,6 +24,12 @@ ahead when it is off the route, so it merges back smoothly), at most PIECE_CM lo
 a TURN_R arc first.
 
 Version / changelog:
+  coord-2026-12-10e31 (e31; the e30 home run of 10 Dec evening) train: (MIRLT_LOOP_INSET) the loop and its lanes sit as
+                     far in as the edge rule needs for a loop piece at the robots' measured doubt (reinset: the 90th
+                     percentile of the planner's need_cm over the last 2 minutes, between INSET and INSET_MAX);
+                     (MIRLT_TRAIN_SLOTS) clock-hand slots (slot_err): evenly spaced slots carried round by the robots
+                     that drive, a robot ahead of its slot slowed, a joining one aiming further along toward its slot,
+                     and a robot that stands neither holds the slots back nor slows the one behind it.
   coord-2026-12-10e30 (e30) train lanes (MIRLT_TRAIN_LANES): the shared loop has inner lanes (TRAIN_LANES cm further
                      in); a robot whose loop piece is refused (the edge rule at its doubt, or a robot standing or slow
                      ahead) takes the same pursuit on the nearest inner lane that fits (a way round, kept inside the
@@ -37,7 +43,7 @@ import math
 
 import numpy as np
 
-VERSION = "coord-2026-12-10e30"
+VERSION = "coord-2026-12-10e31"
 STRATEGIES = ("menu", "spread", "train", "lanes", "pvd")
 
 INSET = 20.0        # chosen from the coord analysis' sweep (train, fixes on, 16-32 cm, 3 seeds x 20 min each): 20 cm drove
@@ -65,6 +71,18 @@ TRAIN_LANES = (0.0, 6.0, 12.0, 18.0)   # (e30) chosen: the train's lanes, cm ins
                     # + a little: on the innermost lane a robot passes one standing on the loop. 6 and 12: the room a doubt
                     # of 6-12 cm more needs (the edge rule's refusals on the loop came at a doubt of 3-8 cm). DOE: yes,
                     # with INSET (lane spacing against passes and edge refusals)
+INSET_MAX = 30.0    # (e31) chosen: the derived loop never further in than this (the inner lane 18 cm further still
+                    # leaves a 26 cm middle). DOE: no (a bound)
+INSET_Q = 0.9       # (e31) chosen: the loop clears the edge rule's need at this share of the robots' doubt. DOE: yes
+                    # (with INSET: driving share against edge refusals and falls)
+INSET_WIN_S = 120.0  # (e31) chosen: the need samples the inset is set from (2 minutes). DOE: no
+INSET_EVERY_S = 10.0  # (e31) how often the inset is looked at; it moves only by 1 cm or more (no wobble). Not chosen
+SLOT_MIN_F = 0.4    # (e31) chosen: a robot ahead of its slot is never slowed under this share (never still). DOE: yes
+                    # (spacing against driving share)
+SLOT_LOOK_MAX = 30.0  # (e31) chosen: a joining robot aims at most this much further along toward its slot. DOE: no
+UNBUNCH_CM = 40.0   # (e31) chosen: another robot's middle nearer than this = bunched (the analysis' 40 cm). DOE: yes
+UNBUNCH_TRY = 6     # (e31) chosen: unbunching pieces tried (Pi cost). DOE: no
+UNBUNCH_V = 6.0     # (e31) chosen: their speed (a short, sure step apart). DOE: no
 CRAWL_L, CRAWL_V = 6.0, 3.0   # (e30) chosen: the last-resort pursuit piece (6 cm at 3 cm/s, two seconds). DOE: no
 LOOK_BONUS = 12.0   # chosen (spread, MIRLT_PHANTOM_CHECK): score for a piece that ends with a suspect in front. DOE: no
 
@@ -169,11 +187,18 @@ def routes_for(strategy, rect, names):
 class Coordinator:
     """One per controller: the strategy's routes and the candidate pieces for a robot."""
 
-    def __init__(self, strategy, rect, names, lanes=False):
+    def __init__(self, strategy, rect, names, lanes=False, inset_derived=False, slots=False):
         self.strategy = strategy
         self.rect = tuple(float(v) for v in getattr(rect, "board", rect)[:4])   # a proven workspace: its board outline
         self.names = list(names)
         self.routes = routes_for(strategy, self.rect, self.names)
+        self.lanes_on = lanes
+        self.inset = INSET          # (e31, MIRLT_LOOP_INSET) the train loop's inset now
+        self.inset_derived = bool(inset_derived) and strategy == "train"
+        self.slots = bool(slots) and strategy == "train"
+        self.need_rec = []          # (e31) (t, the edge rule's need for a loop piece) of robots not lost
+        self.t_inset = None
+        self.inset_log = []         # (e31) (t, inset) each change
         self.lanes = []             # (e30, MIRLT_TRAIN_LANES) the loop's inner lanes, the loop itself first
         if strategy == "train" and lanes:
             self.lanes = [Route(rounded_rect(self.rect, INSET + o, max(10.5, LOOP_RC - o)), "loop+%g" % o)
@@ -185,14 +210,97 @@ class Coordinator:
     def _c(self, k):
         self.counts[k] = self.counts.get(k, 0) + 1
 
+    # -- (e31, MIRLT_LOOP_INSET) the loop as far in as the edge rule needs ---------------------------------------------
+    def note_need_val(self, t, need):
+        """(the controller, for each loop piece it checks) what the edge rule needs at that piece's loop disc."""
+        if not self.inset_derived:
+            return
+        self.need_rec.append((t, float(need)))
+        if len(self.need_rec) > 3000:
+            del self.need_rec[:1000]
+
+    def reinset(self, ctl):
+        """Every INSET_EVERY_S: the loop's inset = the INSET_Q quantile of the need samples of the last INSET_WIN_S
+        (at least 30), rounded up to 0.5 cm, between INSET and INSET_MAX; rebuilt (loop and lanes) when it moves 1 cm or
+        more."""
+        if not self.inset_derived:
+            return
+        t = ctl.t
+        if self.t_inset is not None and t - self.t_inset < INSET_EVERY_S:
+            return
+        self.t_inset = t
+        v = sorted(n for (tt, n) in self.need_rec if t - tt <= INSET_WIN_S)
+        if len(v) < 30:
+            return
+        q = v[min(len(v) - 1, int(INSET_Q * (len(v) - 1)))]
+        new = min(INSET_MAX, max(INSET, math.ceil(2.0 * q) / 2.0))
+        if abs(new - self.inset) < 1.0:
+            return
+        self.inset = new
+        self.routes = {n: Route(rounded_rect(self.rect, new, LOOP_RC), "loop") for n in self.names}
+        if self.lanes_on:
+            self.lanes = [Route(rounded_rect(self.rect, new + o, max(10.5, LOOP_RC - o)), "loop+%g" % o)
+                          for o in TRAIN_LANES]
+        self.s_hint = {}
+        self.inset_log.append((round(t, 1), new))
+        self._c("reinset")
+        ev = getattr(ctl, "event", None)
+        if ev is not None:
+            try:
+                ev(None, "loop inset", "the shared loop now %.1f cm in (the edge rule's need for a loop piece at the "
+                   "robots' doubt, %d%% of the last %.0f s: %.1f cm)" % (new, int(100 * INSET_Q), INSET_WIN_S, q))
+            except Exception:      # noqa: BLE001
+                pass
+
+    # -- (e31, MIRLT_TRAIN_SLOTS) clock-hand slots -----------------------------------------------------------------
+    @staticmethod
+    def _driving(o):
+        return o.mode == "move" and o.lost is None and o.__dict__.get("unsure") is None
+
+    def slot_err(self, ctl, r, route):
+        """(cm along the loop from r to its slot: > 0 its slot is ahead, the even spacing) or None. The robots in the
+        run are taken in their order round the loop; slot k sits k even spacings after a phase that is the circular
+        mean of the DRIVING robots' own phases (a robot standing does not hold the slots back)."""
+        L = route.L
+        sp = {}
+        for o in ctl.R.values():
+            if o.mode in ("out", "gone"):
+                continue
+            q = ctl.pos(o)
+            if q is None:
+                continue
+            so, _, _, do = route.project(q[0], q[1], None, self.s_hint.get(o.name))
+            sp[o.name] = (so, do, o)
+        if r.name not in sp or len(sp) < 2:
+            return None
+        even = L / len(sp)
+        order = sorted(sp, key=lambda n: sp[n][0])
+        k = {n: i for i, n in enumerate(order)}
+        movers = [n for n in sp if self._driving(sp[n][2]) and sp[n][1] <= 25.0] or list(sp)
+        a = [2.0 * math.pi * ((sp[n][0] - k[n] * even) % L) / L for n in movers]
+        phi = (math.atan2(sum(math.sin(x) for x in a), sum(math.cos(x) for x in a)) * L / (2.0 * math.pi)) % L
+        slot = (phi + k[r.name] * even) % L
+        e = (slot - sp[r.name][0] + L / 2.0) % L - L / 2.0
+        return e, even
+
+    def slot_factor(self, ctl, r, route):
+        se = self.slot_err(ctl, r, route)
+        if se is None:
+            return 1.0, 0.0
+        e, even = se
+        if e >= -2.0:
+            return 1.0, e
+        self._c("slot_slowed")
+        return max(SLOT_MIN_F, 1.0 + (e + 2.0) / (0.5 * even)), e
+
     # -- route strategies ------------------------------------------------------------------------------------------
     def pursuit(self, route, x, y, h, name):
         s, e, dh, d = route.project(x, y, h, self.s_hint.get(name))
         self.s_hint[name] = s
         return self._pursue(route, x, y, h, s, d)
 
-    def _pursue(self, route, x, y, h, s, d):
-        look = LOOK_CM if d < 4.0 else min(45.0, LOOK_CM + 1.0 * d)
+    def _pursue(self, route, x, y, h, s, d, extra=0.0):
+        look = LOOK_CM if d < 4.0 else min(45.0, LOOK_CM + 1.0 * d) + extra
         tx, ty, _, _ = route.at(s + look)
         D = math.hypot(tx - x, ty - y)
         al = math.radians(wrap180(math.degrees(math.atan2(ty - y, tx - x)) - h))
@@ -224,15 +332,18 @@ class Coordinator:
             if do > 25.0:
                 continue
             n_on += 1
+            if self.slots and not self._driving(o):
+                continue            # (e31) a robot that stands is passed on a lane, not followed at a crawl
             ahead.append((so - s_me) % route.L)
+        fs = self.slot_factor(ctl, r, route)[0] if self.slots else 1.0
         if not ahead:
-            return 1.0
+            return fs
         gap = min(ahead)
         even = route.L / n_on
         if gap >= GAP_OK * even:
-            return 1.0
+            return fs
         f = (gap - GAP_MIN_CM) / max(1.0, GAP_OK * even - GAP_MIN_CM)
-        return max(0.25, min(1.0, f))
+        return min(fs, max(0.25, min(1.0, f)))
 
     # -- spread -------------------------------------------------------------------------------------------------
     def visit(self, x, y):
@@ -283,6 +394,8 @@ class Coordinator:
             for k, L in self.spread_cands(ctl, r, x, y, h, arc_at, edge_dist):
                 out.append(("spread", k, L, vfun(k, L), None))
             return out
+        if st == "train":
+            self.reinset(ctl)
         route = self.routes.get(r.name)
         if route is None:
             return out
@@ -309,6 +422,10 @@ class Coordinator:
         an edge or a robot, ends clear). [(kind, k, L, v, side, relaxed)]."""
         loop = self.lanes[0]
         f = self.train_factor(ctl, r, loop)
+        extra = 0.0
+        if self.slots:
+            se = self.slot_err(ctl, r, loop)
+            extra = max(0.0, min(SLOT_LOOK_MAX, se[0])) if se is not None else 0.0
         out = []
         first = []
         for i, lane in enumerate(self.lanes):
@@ -316,7 +433,8 @@ class Coordinator:
             self.s_hint[(r.name, i)] = s
             if i == 0:
                 self.s_hint[r.name] = s
-            k, L, s, d = self._pursue(lane, x, y, h, s, d)
+            # (e31, MIRLT_TRAIN_SLOTS) a joining robot aims further along, toward its slot
+            k, L, s, d = self._pursue(lane, x, y, h, s, d, extra if d >= 6.0 else 0.0)
             _, _, _, k_end = lane.at(s + LOOK_CM)
             side = (1 if k_end >= 0 else -1) if (d < 6.0 and abs(k_end) > 1e-3) else None
             v = vfun(k, L)
@@ -328,6 +446,43 @@ class Coordinator:
             vv = lv * min(f, m)
             if vv < out[0][3] - 0.05:
                 out.append((first[0][0], lk, lL, max(2.0, vv), ls, False))
+        if self.slots:
+            # (e31, MIRLT_TRAIN_SLOTS; the e30 run and the simulator: bunched pairs were in the board's middle, half of
+            # them standing while every piece was refused for the other robot) a robot near another one first takes a
+            # piece that opens the gap (taken like the escape: never nearer anyone, ends clear), aimed toward the loop
+            dn = min([math.hypot(q[0] - x, q[1] - y) for q in (ctl.pos(o) for o in ctl.R.values()
+                                                                 if o is not r and o.mode not in ("out", "gone"))
+                      if q is not None] or [1e9])
+            if dn < UNBUNCH_CM:
+                for k, L in self.unbunch_cands(ctl, r, x, y, h):
+                    out.append(("unbunch", k, L, max(2.0, min(UNBUNCH_V, vfun(k, L))), None, True))
+                self._c("unbunch_tried")
         for kind, k, L, v, side in first:
             out.append(("route crawl", k, min(CRAWL_L, L), min(CRAWL_V, max(2.0, v)), side, True))
         return out
+
+    def unbunch_cands(self, ctl, r, x, y, h):
+        """(e31) The fan of pieces (SPREAD_K x SPREAD_L) scored by how far their end is from every other robot (its
+        position and its booked end) and how near the loop it is; the best UNBUNCH_TRY."""
+        import freeroam_core as FC
+        loop = self.lanes[0] if self.lanes else self.routes.get(r.name)
+        pts = []
+        for o in ctl.R.values():
+            if o is r or o.mode in ("out", "gone"):
+                continue
+            q = ctl.pos(o)
+            if q is not None:
+                pts.append(q)
+            tr = getattr(o, "traj", None)
+            if tr is not None and getattr(tr, "end", None) is not None:
+                pts.append(tr.end)
+        sc = []
+        for k in SPREAD_K:
+            for L in (12.0, 20.0):
+                ex, ey, _ = FC.arc_at(x, y, h, k, L)
+                ex, ey = float(ex), float(ey)
+                room = min([math.hypot(ex - a, ey - b) for a, b in pts] or [80.0])
+                dl = loop.project(ex, ey)[3] if loop is not None else 0.0
+                sc.append((min(room, 60.0) - 0.5 * min(dl, 40.0), k, L))
+        sc.sort(key=lambda q: -q[0])
+        return [(k, L) for _, k, L in sc[:UNBUNCH_TRY]]
