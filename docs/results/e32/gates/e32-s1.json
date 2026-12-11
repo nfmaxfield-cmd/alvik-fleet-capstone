@@ -3,110 +3,111 @@
  "minutes": 20.0,
  "robots": {
   "Left": {
-   "moving_pct": 21.6,
-   "at_speed_pct": 2.6,
-   "longest_s": 24.0,
-   "stops": 57,
-   "stops_per_h": 171.0,
-   "edge_body_min": 8.93,
-   "edge_body_p1": 12.54,
-   "on_route_pct": 7.4,
-   "route_err_p50": 11.5,
-   "route_err_p99": 28.6
+   "moving_pct": 27.0,
+   "at_speed_pct": 3.3,
+   "longest_s": 25.3,
+   "stops": 71,
+   "stops_per_h": 213.0,
+   "edge_body_min": 10.07,
+   "edge_body_p1": 13.1,
+   "on_route_pct": 15.3,
+   "route_err_p50": 10.0,
+   "route_err_p99": 29.9
   },
   "Right": {
-   "moving_pct": 59.9,
-   "at_speed_pct": 4.2,
-   "longest_s": 61.0,
-   "stops": 106,
-   "stops_per_h": 318.0,
-   "edge_body_min": 9.88,
-   "edge_body_p1": 11.85,
-   "on_route_pct": 35.4,
-   "route_err_p50": 8.0,
+   "moving_pct": 58.8,
+   "at_speed_pct": 7.9,
+   "longest_s": 66.3,
+   "stops": 93,
+   "stops_per_h": 279.0,
+   "edge_body_min": 12.47,
+   "edge_body_p1": 13.52,
+   "on_route_pct": 25.4,
+   "route_err_p50": 9.8,
    "route_err_p99": 34.7
   },
   "Center": {
-   "moving_pct": 77.0,
-   "at_speed_pct": 10.2,
-   "longest_s": 63.2,
-   "stops": 95,
-   "stops_per_h": 285.0,
-   "edge_body_min": 4.01,
-   "edge_body_p1": 10.62,
-   "on_route_pct": 32.8,
-   "route_err_p50": 8.8,
-   "route_err_p99": 29.8
+   "moving_pct": 55.1,
+   "at_speed_pct": 4.1,
+   "longest_s": 49.8,
+   "stops": 218,
+   "stops_per_h": 654.0,
+   "edge_body_min": 2.0,
+   "edge_body_p1": 5.37,
+   "on_route_pct": 45.4,
+   "route_err_p50": 5.7,
+   "route_err_p99": 36.0
   }
  },
  "pi_factor": 50.0,
  "fw": "2026-12-11e32",
  "seed": 1,
- "passes": 5732,
- "pass_med_s": 0.113,
- "pass_p95_s": 0.602,
+ "passes": 6047,
+ "pass_med_s": 0.102,
+ "pass_p95_s": 0.587,
  "pass_max_s": 1.822,
- "pass_tmed_s": 0.377,
- "rows_per_pass_med": 12.0,
- "driving_pct": 64.1,
+ "pass_tmed_s": 0.371,
+ "rows_per_pass_med": 12,
+ "driving_pct": 57.0,
  "driving_pct_robot": {
-  "Left": 55.5,
-  "Right": 59.9,
-  "Center": 77.0
+  "Left": 57.1,
+  "Right": 58.8,
+  "Center": 55.1
  },
- "stops": 265,
- "stops_per_robot_h": 265.0,
+ "stops": 413,
+ "stops_per_robot_h": 413.0,
  "stop_why": {
   "the start": 2,
   "coast ran out": 9,
   "no curve fits from a stand": 25,
-  "creep": 102,
-  "train": 1,
-  "self-rescue": 23,
-  "unexplained": 28,
-  "halt": 35,
-  "back off after its own front stop": 10,
-  "trophy break": 8,
-  "late fixes": 10,
-  "stall": 2,
-  "veer step": 1,
-  "dodge coast ran out": 1,
-  "identity out-and-back": 1,
-  "free": 2,
-  "menu": 5
+  "creep": 96,
+  "train": 2,
+  "self-rescue": 26,
+  "unexplained": 34,
+  "halt": 77,
+  "back off after its own front stop": 12,
+  "step failed": 1,
+  "identity out-and-back": 4,
+  "menu": 5,
+  "veer step": 3,
+  "trophy break": 7,
+  "dodge coast ran out": 84,
+  "late fixes": 21,
+  "its identity light": 4,
+  "reflex hard stop": 1
  },
  "watchdog_cuts": 0,
- "fixes_forwarded": 3811,
- "fixes_refused": 648,
- "fix_refused_pct": 17.0,
+ "fixes_forwarded": 3174,
+ "fixes_refused": 593,
+ "fix_refused_pct": 18.7,
  "refused_by": {
-  "route join: robot": 1517,
-  "lane join: robot": 1171,
-  "route lane: robot": 840,
-  "route crawl: robot": 2101,
-  "other searches: robot": 6155,
-  "other searches: edge rule": 17808,
-  "route join: edge rule": 1009,
-  "route lane: edge rule": 466,
-  "lane join: edge rule": 930,
-  "route crawl: edge rule": 1642,
-  "route: edge rule": 995,
-  "unbunch: robot": 750,
-  "unbunch: edge rule": 661,
-  "route lane: keep-outs": 48,
-  "unbunch: keep-outs": 66,
-  "route crawl: keep-outs": 89,
-  "other searches: keep-outs": 317,
-  "route join: keep-outs": 97,
-  "lane join: keep-outs": 36,
-  "route: robot": 440,
-  "route: keep-outs": 16
+  "route join: robot": 1153,
+  "lane join: robot": 908,
+  "route lane: robot": 620,
+  "route crawl: robot": 1482,
+  "other searches: robot": 4404,
+  "other searches: edge rule": 17520,
+  "route join: edge rule": 971,
+  "route lane: edge rule": 600,
+  "lane join: edge rule": 1087,
+  "route crawl: edge rule": 1567,
+  "route: edge rule": 1049,
+  "unbunch: robot": 697,
+  "unbunch: edge rule": 1183,
+  "route lane: keep-outs": 45,
+  "unbunch: keep-outs": 53,
+  "route crawl: keep-outs": 234,
+  "other searches: keep-outs": 133,
+  "route join: keep-outs": 67,
+  "lane join: keep-outs": 54,
+  "route: robot": 386,
+  "route: keep-outs": 19
  },
- "zero_s_verdicts": 1,
- "moves": 931,
+ "zero_s_verdicts": 11,
+ "moves": 1099,
  "falls": 0,
  "hangs": 0,
- "contacts": 0,
+ "contacts": 3,
  "core": "freeroam-2026-12-11e32",
  "fall_chains": [],
  "slow_passes": [
@@ -119,148 +120,154 @@
    1.61
   ],
   [
-   283.4,
-   1.42
-  ],
-  [
    112.0,
    1.39
   ],
   [
-   301.4,
-   1.36
+   384.1,
+   1.34
+  ],
+  [
+   14.2,
+   1.3
   ]
  ],
  "counts": {
-  "breaks": 22,
+  "breaks": 19,
   "contacts": 0,
-  "front_stops": 14,
-  "keepouts": 14,
-  "backoffs": 6,
-  "cam_refused": 0,
-  "dodges": 13,
-  "pieces": 768,
-  "loops": 230,
-  "coord_pieces": 420,
-  "plans_deferred": 92,
-  "coord_miss": 923,
-  "curve_search_paused": 814,
-  "odo_learn_refused": 25,
-  "lost_frames": 42,
-  "blind_checks": 341,
+  "front_stops": 25,
+  "keepouts": 19,
+  "backoffs": 9,
+  "cam_refused": 4,
+  "dodges": 124,
+  "pieces": 887,
+  "loops": 208,
+  "coord_pieces": 581,
+  "plans_deferred": 277,
+  "coord_miss": 771,
+  "curve_search_paused": 768,
+  "odo_learn_refused": 27,
+  "lost_frames": 48,
+  "blind_checks": 757,
   "blind_checks_refused": 4,
-  "lost_frames_skipped": 54,
-  "shape_trajs": 2637,
-  "edge_refused": 20163,
-  "creep_waits_search": 356,
-  "rescues": 15,
-  "rescue_b": 14,
-  "notes": 19,
-  "ekf_disagree": 175,
-  "pose_doubts": 342,
-  "speed_limited": 1066,
-  "stall_s": 1.9,
-  "blind_checked": 22,
-  "id_pauses": 1,
-  "curve_search_failed": 392,
-  "veer_steps": 1,
-  "camera_objects": 46,
-  "id_sig_turned": 14,
+  "lost_frames_skipped": 44,
+  "shape_trajs": 3383,
+  "edge_refused": 17316,
+  "creep_waits_search": 1022,
+  "rescues": 20,
+  "rescue_b": 3,
+  "notes": 27,
+  "ekf_disagree": 120,
+  "pose_doubts": 282,
+  "speed_limited": 1283,
+  "stall_s": 4.85,
+  "blind_checked": 16,
+  "id_pauses": 3,
+  "curve_search_failed": 321,
+  "veer_steps": 2,
+  "camera_objects": 47,
+  "id_sig_turned": 10,
   "blind_outside": 1,
-  "fast_done": 23,
-  "shape_events": 26,
-  "slips_tagged": 23,
-  "steady_gated": 25,
-  "invariant_refused": 3417,
-  "escape_no_refusal": 278,
-  "remeasures": 195,
-  "picks_deferred": 328,
-  "coast_set": 4,
-  "train_crawl_none": 161,
-  "creep_outward_refused": 817,
-  "curve_search_skipped": 35,
-  "rescue_d": 16,
-  "queue_watch": 54,
-  "keepouts_faded": 13,
-  "late_slowed": 25,
-  "pictures": 21,
-  "unconf_back_refused": 9,
-  "unsure_holds": 7,
-  "track_back_none": 5,
-  "off_plan": 106,
-  "creeps": 87,
-  "steady_chains": 93,
-  "dropped_started": 15,
-  "reaimed": 17,
-  "queue_heading_resets": 13,
-  "hd_confirm_no_room": 9,
-  "track_creeps": 8,
-  "hd_confirm_crawls": 21,
-  "escape_timing": 10,
-  "id_refused_motion": 5,
-  "id_refused": 16,
-  "hd_confirm_set": 12,
-  "motion_headings": 13,
-  "hd_confirm_unresolved": 9,
-  "train_crawls": 1,
-  "rescue_a": 3,
-  "late_resumed": 21,
-  "hd_confirm_short": 2,
-  "creep_reservation_refused": 22,
-  "late_waited": 3,
-  "cam_offsets": 5,
-  "floor_stops": 1,
-  "steady_refused": 19,
-  "pictures_skipped": 16,
-  "reseeds_deferred": 10,
-  "searches": 15,
-  "search_holds": 6,
-  "rescue_skips": 10,
-  "id_wait_chain": 9,
-  "gain_cached": 23,
-  "track_creep_blocked": 1,
-  "camera_corrections": 5,
-  "corrections_wheels_drove": 4,
-  "identity_wiggles": 1,
-  "stall_cuts": 6,
-  "stall_cuts_pi": 2,
-  "unsure_cleared_lost": 1,
-  "reseeds_waiting": 4,
-  "slip_spots": 3,
+  "fast_done": 42,
+  "shape_events": 63,
+  "slips_tagged": 42,
+  "steady_gated": 19,
+  "invariant_refused": 6747,
+  "escape_no_refusal": 273,
+  "remeasures": 160,
+  "picks_deferred": 296,
+  "coast_set": 6,
+  "train_crawl_none": 72,
+  "creep_outward_refused": 846,
+  "curve_search_skipped": 46,
+  "rescue_d": 22,
+  "queue_watch": 27,
+  "keepouts_faded": 15,
+  "late_slowed": 59,
+  "pictures": 18,
+  "unconf_back_refused": 13,
+  "unsure_holds": 9,
+  "track_back_none": 8,
+  "off_plan": 75,
+  "creeps": 118,
+  "steady_chains": 71,
+  "dropped_started": 78,
+  "reaimed": 5,
+  "queue_heading_resets": 15,
+  "hd_confirm_no_room": 10,
+  "track_creeps": 6,
+  "hd_confirm_crawls": 23,
+  "escape_timing": 18,
+  "id_refused_motion": 3,
+  "id_refused": 8,
+  "hd_confirm_set": 11,
+  "motion_headings": 12,
+  "hd_confirm_unresolved": 11,
+  "train_crawls": 2,
+  "rescue_a": 12,
+  "late_resumed": 47,
+  "hd_confirm_short": 3,
+  "creep_reservation_refused": 6,
+  "late_waited": 7,
+  "cam_offsets": 6,
+  "floor_stops": 114,
+  "steady_refused": 6,
+  "wheel_stalls": 4,
+  "id_sig_turned_heading": 4,
+  "outbacks": 4,
+  "camera_tests": 2,
+  "searches": 20,
+  "joint_assigned": 2,
+  "camera_corrections": 19,
+  "corrections_wheels_drove": 18,
+  "rescue_j": 14,
+  "reseeds_deferred": 8,
+  "pictures_skipped": 9,
+  "light_asked": 14,
+  "light_named": 12,
+  "settles_asked": 2,
+  "settles": 2,
+  "proofs_failed": 2,
+  "stall_cuts": 7,
   "stall_cuts_fw": 4,
-  "id_sig_turned_heading": 5,
-  "corrections_revoked": 1,
-  "wheel_failed": 1,
-  "out_moved": 1,
-  "slept": 1,
-  "escape_id_refused": 1,
-  "far_named": 1,
+  "slip_spots": 5,
+  "reseeds_waiting": 6,
+  "track_backs": 1,
+  "rescue_skips": 6,
+  "escape_untrusted_camera": 2,
   "consistent_escapes": 2,
-  "hazards": 2,
-  "wheel_stalls": 9,
-  "side_stalls": 1,
-  "stall_backed": 4,
-  "nopic_watched": 2,
+  "identity_wiggle_unsafe": 2,
+  "outback_no_room": 2,
+  "creep_turn_refused": 122,
+  "creep_heading_unknown": 58,
+  "hd_confirmed": 1,
+  "track_creep_blocked": 2,
+  "id_wait_chain": 2,
+  "rescue_nudges": 5,
+  "rescue_e": 5,
+  "stall_cuts_pi": 3,
+  "search_holds": 9,
+  "wheel_failed": 1,
+  "slept": 1,
+  "light_none": 2,
+  "gain_cached": 139,
+  "id_refused_other": 3,
+  "escape_id_refused": 2,
+  "doubt_cautious": 24,
+  "doubt_away": 7,
+  "doubt_waits": 1,
+  "nopic_watched": 1,
   "nopic_slowed": 1,
   "nopic_held": 2,
-  "light_asked": 2,
-  "rescue_l": 2,
-  "rescue_nudges": 1,
-  "rescue_e": 1,
-  "light_none": 1,
-  "light_named": 1,
-  "outbacks": 1,
-  "settles_asked": 1,
-  "settles": 1,
-  "proofs_passed": 1,
-  "creep_turn_refused": 4,
+  "floor_look_pushed": 5,
+  "absent_unproven": 2,
+  "id_prove": 2,
   "restarts_seen": 1,
   "boot_poses": 1,
-  "doubt_cautious": 2,
-  "id_refused_jump": 1,
-  "id_refused_other": 1,
-  "doubt_waits": 1,
-  "doubt_deadlocks_broken": 1
+  "hazards": 7,
+  "pair_parts": 1,
+  "rescue_p": 1,
+  "pair_part_unclear": 1
  },
  "phantom": null,
  "real_objects": 0,
@@ -268,55 +275,57 @@
  "object_contact_s": 0.0,
  "touch_pieces": 0,
  "move_time_by_kind_pct": {
-  "loop": 26.4,
-  "escape": 17.3,
-  "route crawl": 12.1,
-  "route join": 8.7,
-  "creep": 8.5,
-  "route": 5.9,
-  "unbunch": 4.7,
-  "creep back": 4.4,
-  "lane join": 3.8,
-  "rescue turn": 1.9,
-  "rescue step": 1.7,
-  "route lane": 1.7,
-  "search turn": 0.6,
-  "rescue out-and-back": 0.6,
-  "back off": 0.5,
-  "menu": 0.4,
-  "free": 0.4,
-  "route join+bend+bend": 0.3,
-  "outback": 0.2,
-  "veer step": 0.1
+  "loop": 20.0,
+  "escape": 13.2,
+  "route crawl": 10.7,
+  "route": 9.5,
+  "creep": 9.0,
+  "route join": 8.2,
+  "unbunch": 6.8,
+  "lane join": 5.5,
+  "route lane": 3.9,
+  "creep back": 3.6,
+  "rescue out-and-back": 3.4,
+  "rescue turn": 2.4,
+  "outback": 1.1,
+  "back off": 0.6,
+  "menu": 0.6,
+  "rescue step": 0.5,
+  "search turn": 0.5,
+  "loop+reaimed": 0.2,
+  "veer step": 0.2,
+  "lane join+bend": 0.1,
+  "reverse": 0.1,
+  "free": 0.0
  },
  "floor_fault": [
   10.5,
   16.0,
   0.01
  ],
- "sim_front_stops": 1,
- "front_keepouts_end": 0,
+ "sim_front_stops": 16,
+ "front_keepouts_end": 3,
  "front_keepouts_kept": 0,
- "floor_stops": 1,
- "floor_look_pushed": 0,
- "wheel_stalls": 9,
+ "floor_stops": 114,
+ "floor_look_pushed": 5,
+ "wheel_stalls": 4,
  "stall_felt": 0,
  "cam_lag_s": 0.55,
  "cam_offsets": {
-  "overhead": 0.45
+  "overhead": 0.4
  },
  "loop_inset": 20.0,
  "inset_log": [],
- "own_cam_gap_med": 1.21,
- "own_cam_gap_p99": 8.22,
- "within_half_body_pct": 96.27,
+ "own_cam_gap_med": 1.26,
+ "own_cam_gap_p99": 18.75,
+ "within_half_body_pct": 90.82,
  "dead_wheel": null,
  "dead_camera": "0.6:18",
  "battery_start": null,
  "wheel_failed": [
   [
    "Left",
-   466.5,
+   567.2,
    null
   ]
  ],
@@ -325,16 +334,16 @@
  "slept": 1,
  "sleep_busy": 0,
  "train_holds": 0,
- "lost_frames": 42,
+ "lost_frames": 48,
  "out_why": {
   "Left": "left wheel failed"
  },
  "moving_pct_robot": {
-  "Left": 21.6,
-  "Right": 59.9,
-  "Center": 77.0
+  "Left": 27.0,
+  "Right": 58.8,
+  "Center": 55.1
  },
- "moving_pct_in_run": 68.5,
+ "moving_pct_in_run": 57.0,
  "timing": "model",
  "wheel_jam": "Left@0.3:L:6:45",
  "body_block": true,
@@ -343,64 +352,64 @@
   1.5
  ],
  "stall_s": {
-  "Left": 2.3,
+  "Left": 2.7,
   "Right": 0.0,
-  "Center": 0.0
+  "Center": 1.6
  },
- "stall_s_total": 2.3,
- "stall_s_per_robot_h": 2.3,
+ "stall_s_total": 4.3,
+ "stall_s_per_robot_h": 4.3,
  "stall_eps": {
-  "Left": 5,
+  "Left": 6,
   "Right": 0,
-  "Center": 0
+  "Center": 3
  },
- "stall_cuts_fw": 5,
- "stall_cuts_pi": 2,
- "stall_cuts_pi_seen": 6,
- "stall_s_seenm_pi": 1.9,
- "robot_contacts": 0,
- "robot_contact_s": 0.0,
+ "stall_cuts_fw": 6,
+ "stall_cuts_pi": 3,
+ "stall_cuts_pi_seen": 7,
+ "stall_s_seenm_pi": 4.85,
+ "robot_contacts": 3,
+ "robot_contact_s": 93.6,
  "cam_bias_learned": {},
  "coord": "train",
  "sets": [],
  "env": {},
  "false_objects": true,
- "camera_objects": 46,
+ "camera_objects": 47,
  "camera_objects_ignored": 0,
- "keepouts_end": 0,
- "wall_s": 36.7,
+ "keepouts_end": 6,
+ "wall_s": 39.3,
  "bench": "coord-bench-2026-12-11e32",
- "moving_pct": 52.8,
- "at_speed_pct": 5.7,
- "longest_s": 63.2,
- "longest_min_robot_s": 24.0,
- "my_stops_per_robot_h": 258.0,
- "hard_stops": 22,
- "edge_min_body_cm": 4.01,
- "edge_body_p1": 10.62,
+ "moving_pct": 47.0,
+ "at_speed_pct": 5.1,
+ "longest_s": 66.3,
+ "longest_min_robot_s": 25.3,
+ "my_stops_per_robot_h": 382.0,
+ "hard_stops": 19,
+ "edge_min_body_cm": 2.0,
+ "edge_body_p1": 5.37,
  "rejoin": [
   {
    "fault": "slip",
    "robot": "Left",
    "t": 300.0,
-   "rejoin_s": 27.2,
-   "route_s": 10.2,
+   "rejoin_s": 19.4,
+   "route_s": 0.0,
    "hands": false
   },
   {
    "fault": "cam_loss",
    "robot": "Right",
    "t": 480.0,
-   "rejoin_s": 45.0,
-   "route_s": 6.4,
+   "rejoin_s": 1.2,
+   "route_s": 41.6,
    "hands": false
   },
   {
    "fault": "bump",
    "robot": "Center",
    "t": 660.0,
-   "rejoin_s": 6.4,
-   "route_s": 7.4,
+   "rejoin_s": 0.0,
+   "route_s": 31.2,
    "hands": false
   },
   {
@@ -415,8 +424,8 @@
    "fault": "restart",
    "robot": "Right",
    "t": 1020.0,
-   "rejoin_s": 12.5,
-   "route_s": 7.0,
+   "rejoin_s": 53.0,
+   "route_s": 33.4,
    "hands": false
   },
   {
@@ -431,7 +440,7 @@
    "fault": "dead_camera",
    "robot": "Right",
    "t": 720.0,
-   "rejoin_s": 8.6,
+   "rejoin_s": 21.4,
    "route_s": 0.0,
    "hands": false
   },
@@ -439,8 +448,8 @@
    "fault": "dead_camera",
    "robot": "Center",
    "t": 720.0,
-   "rejoin_s": 0.7,
-   "route_s": 9.2,
+   "rejoin_s": 17.7,
+   "route_s": 0.0,
    "hands": false
   }
  ],
@@ -880,19 +889,11 @@
    ],
    [
     0,
-    90
+    52
    ],
    [
     1,
-    36
-   ],
-   [
-    0,
-    46
-   ],
-   [
-    1,
-    49
+    48
    ],
    [
     0,
@@ -900,7 +901,15 @@
    ],
    [
     1,
-    58
+    122
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    45
    ],
    [
     0,
@@ -908,7 +917,7 @@
    ],
    [
     1,
-    58
+    60
    ],
    [
     0,
@@ -916,7 +925,23 @@
    ],
    [
     1,
-    28
+    41
+   ],
+   [
+    0,
+    103
+   ],
+   [
+    1,
+    115
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2
    ],
    [
     0,
@@ -928,11 +953,27 @@
    ],
    [
     0,
-    1
+    32
    ],
    [
     1,
-    22
+    11
+   ],
+   [
+    0,
+    391
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    71
    ],
    [
     0,
@@ -940,7 +981,7 @@
    ],
    [
     1,
-    51
+    101
    ],
    [
     0,
@@ -948,39 +989,7 @@
    ],
    [
     1,
-    45
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    45
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    14
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    9
+    27
    ],
    [
     0,
@@ -992,35 +1001,11 @@
    ],
    [
     0,
-    65
+    1
    ],
    [
     1,
-    42
-   ],
-   [
-    0,
-    106
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    80
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    12
-   ],
-   [
-    1,
-    31
+    44
    ],
    [
     0,
@@ -1028,7 +1013,7 @@
    ],
    [
     1,
-    43
+    40
    ],
    [
     0,
@@ -1036,7 +1021,7 @@
    ],
    [
     1,
-    42
+    44
    ],
    [
     0,
@@ -1044,39 +1029,7 @@
    ],
    [
     1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    77
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    22
+    27
    ],
    [
     0,
@@ -1088,87 +1041,15 @@
    ],
    [
     0,
-    1
+    176
    ],
    [
     1,
-    25
+    23
    ],
    [
     0,
-    226
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    98
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    104
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    203
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    14
-   ],
-   [
-    1,
-    132
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    47
-   ],
-   [
-    1,
-    114
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    1
+    84
    ],
    [
     1,
@@ -1176,131 +1057,19 @@
    ],
    [
     0,
-    1
+    100
    ],
    [
     1,
-    26
+    32
    ],
    [
     0,
-    1
+    46
    ],
    [
     1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    19
-   ],
-   [
-    0,
-    80
-   ],
-   [
-    1,
-    1
-   ],
-   [
-    0,
-    23
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    9
-   ],
-   [
-    1,
-    60
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    69
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    62
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    60
-   ],
-   [
-    0,
-    52
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    104
-   ],
-   [
-    1,
-    117
-   ],
-   [
-    0,
-    8
-   ],
-   [
-    1,
-    19
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    129
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
+    107
    ],
    [
     0,
@@ -1316,31 +1085,7 @@
    ],
    [
     1,
-    7
-   ],
-   [
-    0,
-    12
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    24
-   ],
-   [
-    1,
-    13
-   ],
-   [
-    0,
-    3
-   ],
-   [
-    1,
-    2
+    29
    ],
    [
     0,
@@ -1348,43 +1093,11 @@
    ],
    [
     1,
-    11
+    32
    ],
    [
     0,
-    24
-   ],
-   [
-    1,
-    65
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    57
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    40
-   ],
-   [
-    0,
-    1
+    44
    ],
    [
     1,
@@ -1396,7 +1109,7 @@
    ],
    [
     1,
-    46
+    42
    ],
    [
     0,
@@ -1404,7 +1117,7 @@
    ],
    [
     1,
-    45
+    30
    ],
    [
     0,
@@ -1412,7 +1125,95 @@
    ],
    [
     1,
-    53
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    127
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    1,
+    38
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    35
    ],
    [
     0,
@@ -1428,11 +1229,283 @@
    ],
    [
     1,
-    40
+    20
    ],
    [
     0,
-    142
+    1
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    70
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    99
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    100
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    80
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    76
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    53
+   ],
+   [
+    1,
+    78
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    167
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    63
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    37
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    59
+   ],
+   [
+    0,
+    1
    ],
    [
     1,
@@ -1444,15 +1517,103 @@
    ],
    [
     1,
-    74
+    76
    ],
    [
     0,
-    21
+    1
    ],
    [
     1,
+    83
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
     1
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    58
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    91
+   ],
+   [
+    1,
+    38
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    135
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    80
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    38
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
    ],
    [
     0,
@@ -1464,23 +1625,39 @@
    ],
    [
     0,
-    83
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    92
-   ],
-   [
-    1,
     1
    ],
    [
+    1,
+    61
+   ],
+   [
     0,
-    14664
+    145
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    151
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    115
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    12653
    ]
   ],
   "Right": [
@@ -1938,7 +2115,7 @@
    ],
    [
     1,
-    29
+    30
    ],
    [
     0,
@@ -1962,1507 +2139,11 @@
    ],
    [
     1,
-    37
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    45
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    75
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    79
-   ],
-   [
-    0,
-    103
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    16
-   ],
-   [
-    1,
-    101
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    70
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    105
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    65
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    66
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    60
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    80
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    90
-   ],
-   [
-    1,
-    73
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    95
-   ],
-   [
-    0,
-    59
-   ],
-   [
-    1,
-    49
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    83
-   ],
-   [
-    0,
-    59
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    73
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    112
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    122
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    79
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    138
-   ],
-   [
-    0,
-    38
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    87
-   ],
-   [
-    1,
-    99
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    95
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    30
-   ],
-   [
-    0,
-    15
-   ],
-   [
-    1,
-    8
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    59
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    54
-   ],
-   [
-    1,
-    16
-   ],
-   [
-    0,
-    20
-   ],
-   [
-    1,
-    50
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    131
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    60
-   ],
-   [
-    0,
-    79
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    121
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    92
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    839
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    108
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    120
-   ],
-   [
-    1,
-    3
-   ],
-   [
-    0,
-    103
-   ],
-   [
-    1,
-    4
-   ],
-   [
-    0,
-    103
-   ],
-   [
-    1,
-    3
-   ],
-   [
-    0,
-    139
-   ],
-   [
-    1,
-    7
-   ],
-   [
-    0,
-    167
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    50
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    93
-   ],
-   [
-    1,
-    17
-   ],
-   [
-    0,
-    60
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    94
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    96
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    125
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    145
-   ],
-   [
-    1,
-    1
-   ],
-   [
-    0,
-    152
-   ],
-   [
-    1,
-    5
-   ],
-   [
-    0,
-    127
-   ],
-   [
-    1,
-    9
-   ],
-   [
-    0,
-    185
-   ],
-   [
-    1,
-    5
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    210
-   ],
-   [
-    1,
-    30
-   ],
-   [
-    0,
-    129
-   ],
-   [
-    1,
-    6
-   ],
-   [
-    0,
-    115
-   ],
-   [
-    1,
-    7
-   ],
-   [
-    0,
-    111
-   ],
-   [
-    1,
-    2
-   ],
-   [
-    0,
-    112
-   ],
-   [
-    1,
-    2
-   ],
-   [
-    0,
-    244
-   ],
-   [
-    1,
-    3
-   ],
-   [
-    0,
-    461
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    69
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    59
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    57
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    54
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    49
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    48
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    57
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    14
-   ],
-   [
-    0,
-    130
-   ],
-   [
-    1,
-    13
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    13
-   ],
-   [
-    0,
-    141
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    109
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    11
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    50
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    66
-   ],
-   [
-    0,
-    37
-   ],
-   [
-    1,
-    12
-   ],
-   [
-    0,
     72
    ],
    [
-    1,
-    34
-   ],
-   [
     0,
-    103
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    56
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    61
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    42
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    47
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    66
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    11
-   ],
-   [
-    1,
-    97
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    67
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    4
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    42
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    63
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    71
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    89
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    5
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    15
-   ],
-   [
-    1,
-    17
-   ],
-   [
-    0,
-    11
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    88
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    47
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    41
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    35
-   ],
-   [
-    1,
-    101
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    76
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    69
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    19
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    48
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    55
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    114
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    22
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    55
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    91
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    5
-   ],
-   [
-    0,
-    11
-   ],
-   [
-    1,
-    66
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    117
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    40
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    55
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    10
-   ],
-   [
-    0,
-    1
+    7
    ],
    [
     1,
@@ -3474,7 +2155,7 @@
    ],
    [
     1,
-    66
+    63
    ],
    [
     0,
@@ -3482,27 +2163,11 @@
    ],
    [
     1,
-    31
+    61
    ],
    [
     0,
     1
-   ],
-   [
-    1,
-    78
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    9
-   ],
-   [
-    0,
-    8
    ],
    [
     1,
@@ -3510,199 +2175,7 @@
    ],
    [
     0,
-    1
-   ],
-   [
-    1,
-    108
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    91
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    10
-   ],
-   [
-    0,
-    36
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    59
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    81
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    10
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    10
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    97
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    44
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    12
-   ],
-   [
-    1,
-    48
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    16
-   ],
-   [
-    0,
-    257
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    42
-   ],
-   [
-    1,
-    50
-   ],
-   [
-    0,
-    79
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    11
-   ],
-   [
-    1,
-    54
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    67
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
+    65
    ],
    [
     1,
@@ -3714,31 +2187,23 @@
    ],
    [
     1,
-    32
+    62
    ],
    [
     0,
-    4
+    157
    ],
    [
     1,
-    28
+    45
    ],
    [
     0,
-    33
+    22
    ],
    [
     1,
-    40
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    27
+    62
    ],
    [
     0,
@@ -3746,23 +2211,7 @@
    ],
    [
     1,
-    68
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    70
+    30
    ],
    [
     0,
@@ -3778,23 +2227,31 @@
    ],
    [
     1,
+    55
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    56
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
     40
    ],
    [
     0,
-    11
+    1
    ],
    [
     1,
-    41
-   ],
-   [
-    0,
-    10
-   ],
-   [
-    1,
-    39
+    44
    ],
    [
     0,
@@ -3802,7 +2259,7 @@
    ],
    [
     1,
-    63
+    36
    ],
    [
     0,
@@ -3810,7 +2267,7 @@
    ],
    [
     1,
-    63
+    29
    ],
    [
     0,
@@ -3818,7 +2275,7 @@
    ],
    [
     1,
-    65
+    28
    ],
    [
     0,
@@ -3826,7 +2283,7 @@
    ],
    [
     1,
-    45
+    27
    ],
    [
     0,
@@ -3834,55 +2291,23 @@
    ],
    [
     1,
-    74
+    89
    ],
    [
     0,
-    61
+    1
    ],
    [
     1,
-    24
-   ],
-   [
-    0,
-    7
-   ],
-   [
-    1,
-    45
-   ],
-   [
-    0,
     58
    ],
    [
-    1,
-    26
-   ],
-   [
     0,
-    19
+    1
    ],
    [
     1,
-    51
-   ],
-   [
-    0,
-    67
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    48
-   ],
-   [
-    1,
-    49
+    54
    ],
    [
     0,
@@ -3890,7 +2315,7 @@
    ],
    [
     1,
-    60
+    28
    ],
    [
     0,
@@ -3898,7 +2323,7 @@
    ],
    [
     1,
-    39
+    54
    ],
    [
     0,
@@ -3906,55 +2331,7 @@
    ],
    [
     1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    101
-   ],
-   [
-    0,
-    39
-   ],
-   [
-    1,
-    21
-   ],
-   [
-    0,
-    111
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    7
-   ],
-   [
-    1,
-    49
-   ],
-   [
-    0,
-    67
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    8
-   ],
-   [
-    1,
-    49
+    77
    ],
    [
     0,
@@ -3962,7 +2339,7 @@
    ],
    [
     1,
-    41
+    31
    ],
    [
     0,
@@ -3970,7 +2347,71 @@
    ],
    [
     1,
-    53
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    91
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    91
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
    ],
    [
     0,
@@ -3986,7 +2427,7 @@
    ],
    [
     1,
-    24
+    55
    ],
    [
     0,
@@ -3994,7 +2435,23 @@
    ],
    [
     1,
-    25
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
    ],
    [
     0,
@@ -4010,7 +2467,7 @@
    ],
    [
     1,
-    44
+    26
    ],
    [
     0,
@@ -4018,11 +2475,147 @@
    ],
    [
     1,
-    84
+    31
    ],
    [
     0,
-    243
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    132
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    38
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    141
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    92
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
    ],
    [
     1,
@@ -4034,7 +2627,7 @@
    ],
    [
     1,
-    112
+    62
    ],
    [
     0,
@@ -4042,7 +2635,1627 @@
    ],
    [
     1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    45
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    49
+   ],
+   [
+    0,
+    31
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    65
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    69
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    56
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    45
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    372
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    66
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    147
+   ],
+   [
+    1,
+    77
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    58
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    75
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    52
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    128
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    132
+   ],
+   [
+    0,
+    76
+   ],
+   [
+    1,
+    67
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    73
+   ],
+   [
+    0,
+    101
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    91
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    143
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    429
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    59
+   ],
+   [
+    1,
+    105
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    62
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    37
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    123
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    64
+   ],
+   [
+    1,
+    82
+   ],
+   [
+    0,
+    105
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    49
+   ],
+   [
+    0,
+    56
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    145
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    76
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    53
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    389
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    65
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    130
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    22
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    52
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    58
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    52
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    65
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    127
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    416
+   ],
+   [
+    1,
+    91
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    101
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    95
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    22
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    69
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    61
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    51
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    84
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    49
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    67
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    376
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    116
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    175
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    186
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    0,
+    236
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    62
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    197
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    0,
+    92
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    124
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    58
+   ],
+   [
+    1,
     12
+   ],
+   [
+    0,
+    48
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    0,
+    1372
    ]
   ],
   "Center": [
@@ -4484,7 +4697,15 @@
    ],
    [
     1,
-    80
+    36
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    40
    ],
    [
     0,
@@ -4492,7 +4713,31 @@
    ],
    [
     1,
-    108
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    32
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
    ],
    [
     0,
@@ -4508,7 +4753,7 @@
    ],
    [
     1,
-    45
+    30
    ],
    [
     0,
@@ -4516,7 +4761,7 @@
    ],
    [
     1,
-    72
+    56
    ],
    [
     0,
@@ -4524,43 +4769,19 @@
    ],
    [
     1,
-    66
+    4
    ],
    [
     0,
-    1
+    26
    ],
    [
     1,
-    127
+    63
    ],
    [
     0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    57
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    67
-   ],
-   [
-    0,
-    1
+    37
    ],
    [
     1,
@@ -4568,43 +4789,11 @@
    ],
    [
     0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    17
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
     39
    ],
    [
-    0,
-    1
-   ],
-   [
     1,
-    96
-   ],
-   [
-    0,
-    17
-   ],
-   [
-    1,
-    34
+    79
    ],
    [
     0,
@@ -4612,7 +4801,7 @@
    ],
    [
     1,
-    39
+    40
    ],
    [
     0,
@@ -4620,7 +4809,7 @@
    ],
    [
     1,
-    43
+    33
    ],
    [
     0,
@@ -4628,7 +4817,7 @@
    ],
    [
     1,
-    21
+    27
    ],
    [
     0,
@@ -4636,11 +4825,11 @@
    ],
    [
     1,
-    20
+    7
    ],
    [
     0,
-    1
+    5
    ],
    [
     1,
@@ -4652,519 +4841,15 @@
    ],
    [
     1,
-    11
-   ],
-   [
-    0,
-    99
-   ],
-   [
-    1,
-    59
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    66
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    179
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    77
-   ],
-   [
-    1,
-    97
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    30
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    170
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    55
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    66
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    90
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
     44
    ],
    [
     0,
-    1
-   ],
-   [
-    1,
-    65
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    63
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    10
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    8
-   ],
-   [
-    0,
-    176
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    117
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    12
-   ],
-   [
-    1,
-    62
-   ],
-   [
-    0,
-    5
-   ],
-   [
-    1,
-    46
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    38
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    103
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    60
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    50
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    27
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    70
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    57
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    54
-   ],
-   [
-    0,
-    163
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    44
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    37
-   ],
-   [
-    1,
-    89
-   ],
-   [
-    0,
-    9
+    56
    ],
    [
     1,
     13
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    19
-   ],
-   [
-    0,
-    34
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    48
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    30
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    22
-   ],
-   [
-    1,
-    45
    ],
    [
     0,
@@ -5180,7 +4865,7 @@
    ],
    [
     1,
-    20
+    61
    ],
    [
     0,
@@ -5188,7 +4873,151 @@
    ],
    [
     1,
-    63
+    72
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    147
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    56
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    69
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    115
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    66
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    84
+   ],
+   [
+    0,
+    71
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
    ],
    [
     0,
@@ -5204,54 +5033,6 @@
    ],
    [
     1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    11
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    102
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    13
-   ],
-   [
-    1,
     27
    ],
    [
@@ -5260,7 +5041,7 @@
    ],
    [
     1,
-    53
+    30
    ],
    [
     0,
@@ -5268,7 +5049,7 @@
    ],
    [
     1,
-    45
+    9
    ],
    [
     0,
@@ -5276,23 +5057,15 @@
    ],
    [
     1,
-    106
+    25
    ],
    [
     0,
-    2
+    10
    ],
    [
     1,
-    54
-   ],
-   [
-    0,
-    17
-   ],
-   [
-    1,
-    116
+    69
    ],
    [
     0,
@@ -5300,11 +5073,11 @@
    ],
    [
     1,
-    34
+    31
    ],
    [
     0,
-    1
+    129
    ],
    [
     1,
@@ -5312,7 +5085,15 @@
    ],
    [
     0,
-    1
+    83
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    104
    ],
    [
     1,
@@ -5320,11 +5101,19 @@
    ],
    [
     0,
-    6
+    1
    ],
    [
     1,
-    37
+    27
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    1,
+    44
    ],
    [
     0,
@@ -5332,7 +5121,15 @@
    ],
    [
     1,
-    134
+    44
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    29
    ],
    [
     0,
@@ -5348,15 +5145,7 @@
    ],
    [
     1,
-    34
-   ],
-   [
-    0,
-    27
-   ],
-   [
-    1,
-    32
+    38
    ],
    [
     0,
@@ -5364,7 +5153,319 @@
    ],
    [
     1,
-    37
+    51
+   ],
+   [
+    0,
+    88
+   ],
+   [
+    1,
+    95
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    66
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    62
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    90
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    77
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    52
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    136
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    78
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    38
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    112
+   ],
+   [
+    0,
+    31
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    156
+   ],
+   [
+    0,
+    65
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    49
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    71
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    362
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    129
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    101
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    1,
+    14
    ],
    [
     0,
@@ -5376,11 +5477,107 @@
    ],
    [
     0,
-    12
+    118
    ],
    [
     1,
-    41
+    7
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    167
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    59
+   ],
+   [
+    0,
+    98
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    71
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    70
    ],
    [
     0,
@@ -5396,7 +5593,7 @@
    ],
    [
     1,
-    72
+    286
    ],
    [
     0,
@@ -5404,1099 +5601,11 @@
    ],
    [
     1,
-    42
+    115
    ],
    [
     0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    14
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    8
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    76
-   ],
-   [
-    1,
-    75
-   ],
-   [
-    0,
-    59
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    8
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    3
-   ],
-   [
-    0,
-    2
-   ],
-   [
-    1,
-    55
-   ],
-   [
-    0,
-    40
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    71
-   ],
-   [
-    1,
-    97
-   ],
-   [
-    0,
-    64
-   ],
-   [
-    1,
-    96
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    95
-   ],
-   [
-    0,
-    6
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    69
-   ],
-   [
-    0,
-    29
-   ],
-   [
-    1,
-    55
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    49
-   ],
-   [
-    0,
-    13
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    100
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    30
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    54
-   ],
-   [
-    1,
-    40
-   ],
-   [
-    0,
-    73
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    35
-   ],
-   [
-    1,
-    21
-   ],
-   [
-    0,
-    8
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    51
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    47
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    63
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
     15
-   ],
-   [
-    0,
-    8
-   ],
-   [
-    1,
-    29
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    69
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    105
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    80
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    44
-   ],
-   [
-    0,
-    326
-   ],
-   [
-    1,
-    78
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    63
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    24
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    21
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    47
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    66
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    28
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    56
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    130
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    22
-   ],
-   [
-    0,
-    23
-   ],
-   [
-    1,
-    100
-   ],
-   [
-    0,
-    23
-   ],
-   [
-    1,
-    20
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    86
-   ],
-   [
-    0,
-    5
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    52
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    145
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    81
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    78
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    84
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    82
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    72
-   ],
-   [
-    0,
-    7
-   ],
-   [
-    1,
-    44
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    78
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    88
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    45
-   ],
-   [
-    1,
-    26
-   ],
-   [
-    0,
-    59
-   ],
-   [
-    1,
-    44
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    83
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    80
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    67
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    37
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    73
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    85
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    74
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    4
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    67
-   ],
-   [
-    0,
-    14
-   ],
-   [
-    1,
-    65
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    36
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    105
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    19
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    68
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    7
-   ],
-   [
-    1,
-    213
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    77
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    40
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    54
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    77
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    73
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    32
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    35
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    26
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    66
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    48
    ],
    [
     1,
@@ -6504,19 +5613,11 @@
    ],
    [
     0,
-    50
+    1
    ],
    [
     1,
-    19
-   ],
-   [
-    0,
-    20
-   ],
-   [
-    1,
-    36
+    129
    ],
    [
     0,
@@ -6524,23 +5625,7 @@
    ],
    [
     1,
-    60
-   ],
-   [
-    0,
-    41
-   ],
-   [
-    1,
-    47
-   ],
-   [
-    0,
-    29
-   ],
-   [
-    1,
-    95
+    59
    ],
    [
     0,
@@ -6548,7 +5633,7 @@
    ],
    [
     1,
-    85
+    9
    ],
    [
     0,
@@ -6556,87 +5641,7 @@
    ],
    [
     1,
-    11
-   ],
-   [
-    0,
-    48
-   ],
-   [
-    1,
-    45
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    41
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    42
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    58
-   ],
-   [
-    0,
-    17
-   ],
-   [
-    1,
-    69
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    23
-   ],
-   [
-    0,
-    4
-   ],
-   [
-    1,
-    31
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    43
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    69
+    122
    ],
    [
     0,
@@ -6652,7 +5657,7 @@
    ],
    [
     1,
-    41
+    88
    ],
    [
     0,
@@ -6660,7 +5665,7 @@
    ],
    [
     1,
-    82
+    73
    ],
    [
     0,
@@ -6668,15 +5673,7 @@
    ],
    [
     1,
-    34
-   ],
-   [
-    0,
-    6
-   ],
-   [
-    1,
-    85
+    70
    ],
    [
     0,
@@ -6684,15 +5681,7 @@
    ],
    [
     1,
-    30
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
+    52
    ],
    [
     0,
@@ -6708,175 +5697,7 @@
    ],
    [
     1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    61
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    77
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    56
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    44
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    73
-   ],
-   [
-    0,
-    18
-   ],
-   [
-    1,
-    25
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    71
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    76
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    44
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    87
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    41
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    41
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    132
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    72
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    34
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    18
-   ],
-   [
-    0,
-    52
-   ],
-   [
-    1,
-    39
-   ],
-   [
-    0,
-    19
-   ],
-   [
-    1,
-    38
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    64
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    75
+    29
    ],
    [
     0,
@@ -6892,79 +5713,7 @@
    ],
    [
     1,
-    32
-   ],
-   [
-    0,
-    23
-   ],
-   [
-    1,
-    53
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    40
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    77
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    82
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    57
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    16
-   ],
-   [
-    0,
-    13
-   ],
-   [
-    1,
     33
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    177
-   ],
-   [
-    0,
-    1
-   ],
-   [
-    1,
-    63
    ],
    [
     0,
@@ -6980,19 +5729,523 @@
    ],
    [
     1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    80
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    74
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    189
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    49
+   ],
+   [
+    0,
+    54
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    64
+   ],
+   [
+    1,
+    59
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    149
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    157
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
     24
    ],
    [
     0,
-    48
+    32
    ],
    [
     1,
-    23
+    50
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    56
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    92
+   ],
+   [
+    0,
+    461
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    73
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    342
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    67
+   ],
+   [
+    1,
+    71
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    121
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    174
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    135
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    62
+   ],
+   [
+    0,
+    85
+   ],
+   [
+    1,
+    218
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    0,
+    117
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
    ],
    [
     0,
     10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    80
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    92
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    349
+   ],
+   [
+    0,
+    1
    ],
    [
     1,
@@ -7004,15 +6257,15 @@
    ],
    [
     1,
-    8
+    16
    ],
    [
     0,
-    1
+    73
    ],
    [
     1,
-    18
+    1
    ],
    [
     0,
@@ -7024,27 +6277,219 @@
    ],
    [
     0,
-    86
+    32
    ],
    [
     1,
-    2
+    117
    ],
    [
     0,
-    199
+    1
    ],
    [
     1,
-    57
+    66
    ],
    [
     0,
+    1
+   ],
+   [
+    1,
+    126
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    134
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    77
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    154
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    124
+   ],
+   [
+    1,
+    41
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    99
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1059
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    1,
     55
    ],
    [
+    0,
+    21
+   ],
+   [
     1,
-    57
+    6
+   ],
+   [
+    0,
+    60
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    84
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    47
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    279
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    1
    ],
    [
     0,
@@ -7052,7 +6497,1019 @@
    ],
    [
     1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    63
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
     16
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    30
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    31
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    47
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    44
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    55
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    51
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    66
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    147
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    106
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    44
    ]
   ]
  },
@@ -7067,26 +7524,26 @@
    0,
    0,
    0,
-   61,
-   148,
-   418,
-   258,
-   296,
-   529,
-   734,
-   1304,
-   1109,
-   720,
-   8258,
-   536,
-   549,
-   520,
-   387,
-   341,
-   7675,
-   97,
-   57,
-   3,
+   0,
+   41,
+   470,
+   1004,
+   696,
+   1072,
+   1134,
+   8882,
+   892,
+   1047,
+   6288,
+   406,
+   467,
+   408,
+   264,
+   407,
+   191,
+   171,
+   101,
+   59,
    0,
    0,
    0,
@@ -7104,27 +7561,27 @@
    0,
    0,
    0,
-   3,
-   275,
-   1368,
-   1225,
-   1998,
-   2264,
-   1767,
-   2195,
-   3248,
-   2437,
-   2147,
-   797,
-   1461,
-   1037,
-   480,
-   222,
-   337,
-   85,
-   167,
-   228,
-   63,
+   0,
+   0,
+   551,
+   1073,
+   1475,
+   2497,
+   2179,
+   2879,
+   2242,
+   1433,
+   2756,
+   1456,
+   1562,
+   1415,
+   823,
+   478,
+   420,
+   149,
+   139,
+   202,
+   75,
    24,
    172,
    0,
@@ -7138,57 +7595,58 @@
    0,
    0,
    0,
-   0,
-   84,
-   57,
-   9,
-   990,
-   1529,
-   1245,
-   1968,
-   1868,
-   1891,
-   2053,
-   1523,
-   1423,
-   1930,
-   1335,
-   1682,
-   1563,
-   1041,
-   917,
-   356,
-   323,
-   54,
-   54,
-   47,
-   40,
-   18,
-   0,
+   192,
+   110,
+   636,
+   478,
+   518,
+   1541,
+   1955,
+   2507,
+   2443,
+   2599,
+   1886,
+   832,
+   893,
+   1397,
+   843,
+   785,
+   721,
+   1171,
+   781,
+   736,
+   329,
+   170,
+   125,
+   120,
+   108,
+   94,
+   30,
    0,
    0
   ]
  },
- "coord_pieces": 420,
- "coord_miss": 923,
- "pieces": 768,
+ "coord_pieces": 581,
+ "coord_miss": 771,
+ "pieces": 887,
  "fallbacks": {
-  "escape curve": 135,
-  "loop": 230,
-  "find-me wiggle": 1,
-  "back off": 6
+  "escape curve": 103,
+  "loop": 208,
+  "back off": 9,
+  "reverse": 1
  },
  "break_why": {
   "unsure near an edge and no direction both the camera and its own pose call inward": 4,
   "reflex hard stop": 2,
-  "searched for, no room to turn on the spot": 14,
-  "hazard": 2
+  "searched for, no room to turn on the spot": 8,
+  "no camera pictures": 2,
+  "hazard": 3
  },
- "min_gap_cm": 4.65,
- "on_route_pct": 25.2,
- "bunch_pct": 28.7,
- "bunch3_pct": 41.2,
- "nearest_pair_med_cm": 50.6,
- "loop_gap_med": 0.624,
- "route_err_p99": 34.7
+ "min_gap_cm": 0.0,
+ "on_route_pct": 28.7,
+ "bunch_pct": 31.1,
+ "bunch3_pct": 55.6,
+ "nearest_pair_med_cm": 45.0,
+ "loop_gap_med": 0.529,
+ "route_err_p99": 36.0
 }
