@@ -93,7 +93,7 @@ Changelog
                  that stops turning while the other turns is a failed wheel: parked, pushed, no calibration saved),
                  MIRLT_CAL_SAVE_GUARD (end-of-run calibration refused for a failed wheel or mostly failed drives),
                  MIRLT_TRAIN_HOLD (a blocked train robot holds its place on the loop instead of circling or escaping
-                 into the middle), MIRLT_LOST_FRAMES (both cameras' frames kept at every lost / seen-again moment,
+                 into the middle; tried, worse in the gates: off by default), MIRLT_LOST_FRAMES (both cameras' frames kept at every lost / seen-again moment,
                  labelled, for the detector), MIRLT_REC_RESTART (the recorder restarted when its pictures stop),
                  MIRLT_L0_RETRY (a robot its lights do not find is looked for again, then the run starts with the
                  robots found), MIRLT_HEALTH_CHECK (a pre-run check: each wheel both ways, battery, cameras live).
@@ -1052,12 +1052,15 @@ SWITCHES = [
      "(e31b; the battery-out run saved Center's calibration learned on a dead right wheel and loads it at the next "
      "start) End-of-run calibration saves (steady error, curves, corrections, odometry trust) skip a robot with a "
      "failed wheel or with more failed than finished drives. 0: saved for every robot (e30)", "e31b"),
-    ("MIRLT_TRAIN_HOLD", "1", "0", "F",
+    ("MIRLT_TRAIN_HOLD", "0", "noescape", "F",
      "(e31b; the e30 run and the battery-out run: bunching in the board's middle began after a blocked robot circled "
      "or escaped inward; 2030 circles and 1186 escape curves overnight) A train robot near the loop or a lane whose "
      "loop, lane and crawl pieces are all refused holds its place on the loop (it waits for the next pass, the never-"
-     "still rule still moves it after its pause) instead of circling in its disc or escaping inward. 0: e30's circle "
-     "and escape", "e31b"),
+     "still rule still moves it after its pause) instead of circling in its disc or escaping inward. noescape: it may "
+     "circle in its own disc but never escapes inward; hold: it stands its place until a piece fits. 0 (the default): "
+     "e30's circle and escape. (e31b gates, 8 seeds with every fault: hold drove 52 % and bunched 50 %, noescape 52 % "
+     "and 47 %, against 0's 57 % and 43 %: both held robots back more than they spread them, so 0 stays the default)",
+     "e31b"),
     ("MIRLT_LOST_FRAMES", "1", "0", "F",
      "(e31b; Nick 10 Dec 21:53: save frames when the cameras cannot find a robot; the battery-out run kept none for its "
      "64 lost episodes) At every 'lost' and 'seen again' moment both cameras' newest pictures are saved and a row "
@@ -1090,7 +1093,7 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 # else is refused: the default is used and the refusal said (refused())
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
-MORE_CHOICES = {"MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
+MORE_CHOICES = {"MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
                 "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v

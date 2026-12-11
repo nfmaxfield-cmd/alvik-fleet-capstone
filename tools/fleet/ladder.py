@@ -1634,7 +1634,8 @@ class Ladder:
                 t1 = time.time()
                 hist = [q for q in list(bench.wheel_hist.get(n, ())) if t0 <= q[0] <= t1]
                 if res[0] not in ("done",):
-                    prob.append("its turn of %+.0f deg ended '%s' (%s)" % (deg, res[0], res[4]))
+                    # said, not a keep-out: a turn refused by its edge guard or a lost end is not a broken wheel
+                    say("  health check: %s's turn of %+.0f deg ended '%s' (%s)" % (n, deg, res[0], res[4]))
                 if len(hist) >= 5:
                     sl = sum(1 for q in hist if abs(q[1]) > 1.0) / len(hist)
                     sr = sum(1 for q in hist if abs(q[2]) > 1.0) / len(hist)

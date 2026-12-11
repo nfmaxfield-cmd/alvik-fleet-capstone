@@ -628,8 +628,8 @@ CAL_SAVE_GUARD = SG.flag("MIRLT_CAL_SAVE_GUARD")  # no end-of-run calibration fo
 CAL_FAIL_SHARE = 0.30   # DERIVED (the battery-out run's step.csv): failed / finished steps were 10-11 % for the healthy
                         # Left and Right and 49 % for Center on its dead wheel: the midpoint
 CAL_MIN_STEPS = 50      # CHOSEN: under 50 finished steps the share says little. DOE: no
-TRAIN_HOLD = SG.flag("MIRLT_TRAIN_HOLD")          # a blocked train robot holds its place on the loop
-HOLD_MODE = os.environ.get("MIRLT_HOLD_MODE", "noescape")   # (e31b) experiment: "hold" stands, "noescape" circles
+HOLD_MODE = SG.value("MIRLT_TRAIN_HOLD")          # (e31b) "0" (default: e30's circle and escape), "noescape", "hold"
+TRAIN_HOLD = HOLD_MODE in ("noescape", "hold")    # a blocked train robot keeps to the loop (gates: worse; off)
 HOLD_BAND_CM = 6.0      # the train's own "on the loop" distance (coord: a robot under 6 cm from its lane is on it)
 LOST_FRAMES = SG.flag("MIRLT_LOST_FRAMES")        # frames from both cameras at lost / seen-again moments
 LOST_FRAME_EVERY_S = 5.0  # CHOSEN: at most one lost-frame picture a robot this often (a few hundred a night at the
@@ -6491,9 +6491,13 @@ class Controller:
                     self.log("calibration_end", dict(c, t=round(self.t, 2)))
                     done.append(c)
                 self.event(r, "calibration", "steady error, running estimate: wheel %.4f +- %.4f (backward %.4f), gyro "
-                           "%.4f +- %.4f, curves k %.3f d %.3f: saved on the Pi, loaded on the robot at the next start"
+                           "%.4f +- %.4f, curves k %.3f d %.3f: saved on the Pi, %s"
                            % (v["wheel_scale"][0], v["wheel_scale"][1], v["wheel_scale_rev"][0], v["gyro_scale"][0],
-                              v["gyro_scale"][1], v["arc_k_scale"][0], v["arc_d_scale"][0]))
+                              v["gyro_scale"][1], v["arc_k_scale"][0], v["arc_d_scale"][0],
+                              # (e31b) the words say what happens: with MIRLT_STEADY_LEARN=log (the default) nothing is
+                              # ever sent to the robot (the battery-out run's "loaded on the robot" alarmed for nothing)
+                              "loaded on the robot at the next start" if SG.value("MIRLT_STEADY_LEARN") == "learn" else
+                              "logged only (MIRLT_STEADY_LEARN=%s: never sent to the robot)" % SG.value("MIRLT_STEADY_LEARN")))
             return done
         for r in self.R.values():
             if r.mode in ("gone",):

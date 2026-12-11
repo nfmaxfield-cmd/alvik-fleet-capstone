@@ -25,7 +25,7 @@ import safety_rules as SR       # noqa: E402
 
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = ("MIRLT_PARK_FIRST", "MIRLT_SLEEP_CONFIRM", "MIRLT_PARK_OFF_LOOP", "MIRLT_WHEEL_FAIL", "MIRLT_CAL_SAVE_GUARD",
-       "MIRLT_TRAIN_HOLD", "MIRLT_LOST_FRAMES", "MIRLT_REC_RESTART", "MIRLT_L0_RETRY", "MIRLT_HEALTH_CHECK")
+       "MIRLT_LOST_FRAMES", "MIRLT_REC_RESTART", "MIRLT_L0_RETRY", "MIRLT_HEALTH_CHECK")
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "battery_run_wheels.csv")
 
 
@@ -52,6 +52,14 @@ def test_e31b_switches_default_on_and_the_old_way_stays(monkeypatch):
         monkeypatch.setenv(env, "0")
         assert not SG.flag(env)
         assert "`%s`" % env in doc
+
+
+def test_train_hold_is_an_option_off_by_default(monkeypatch):
+    monkeypatch.delenv("MIRLT_TRAIN_HOLD", raising=False)
+    assert SG.value("MIRLT_TRAIN_HOLD") == "0"
+    for v in ("noescape", "hold"):
+        monkeypatch.setenv("MIRLT_TRAIN_HOLD", v)
+        assert SG.value("MIRLT_TRAIN_HOLD") == v
 
 
 def test_free_roam_floor_is_15():
