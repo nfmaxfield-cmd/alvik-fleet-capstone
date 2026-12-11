@@ -287,3 +287,47 @@ def test_dead_wheel_in_the_simulator_is_found_and_parked():
     assert C.__dict__.get("wheel_failed") == "right"
     assert C.mode == "out"
     assert not any(r.__dict__.get("wheel_failed") for n, r in s.ctrl.R.items() if n != "Center")
+
+
+def test_e31c_parking_after_a_robot_kept_out_at_the_start_does_not_crash():
+    """(e31c, home 11 Dec 08:31: Center kept out at the start, then Left's failed wheel parked it: the run crashed with
+    "'dict' object is not callable", because the start's kept-out record had become an instance dict named parked)"""
+    c, sent, rows = ctl(names=("Left", "Right"))
+    assert c.on_parked("Center", 36.1, 53.2, "calibration: failed") is not None
+    assert callable(c.parked)
+    r = c.R["Left"]
+    r.out_why = "left wheel failed"
+    c.parked(r)                     # must not raise
+    assert "Center" in c.parked_start
+
+
+def test_e31c_a_window_where_something_held_the_robot_is_not_a_wheel_strike(monkeypatch):
+    """(e31c, home 11 Dec 08:31: Left against the parked Center, its front sensor 10 cm from it, called a failed wheel)"""
+    c, sent, rows = ctl(names=("Left", "Right"))
+    r = c.R["Left"]
+    for k in range(3):                                   # three full windows, the left wheel never turning
+        c.t = 100.0 + 40.0 * k
+        c.event(r, "front stop", "its own front sensor stopped the step")
+        t0 = c.t
+        for i in range(200):
+            c.on_wheels("Left", t0 + 0.2 * i, 0.0, 30.0, True)
+        c.t = t0 + 40.0
+        if r.__dict__.get("wheel_strikes_due"):
+            c.wheel_judge(r)
+    assert not r.__dict__.get("wheel_failed")
+
+
+def test_e31c_a_dead_wheel_with_stuck_calls_is_still_found(monkeypatch):
+    """(e31c) "stuck" and failed steps are what a dead wheel causes itself: they don't excuse the window"""
+    c, sent, rows = ctl(names=("Left", "Right"))
+    r = c.R["Left"]
+    for k in range(3):
+        c.t = 100.0 + 40.0 * k
+        c.event(r, "stuck", "drive commanded, the camera saw it move 0.2 cm in 3 s")
+        t0 = c.t
+        for i in range(200):
+            c.on_wheels("Left", t0 + 0.2 * i, 0.0, 30.0, True)
+        c.t = t0 + 40.0
+        if r.__dict__.get("wheel_strikes_due"):
+            c.wheel_judge(r)
+    assert r.__dict__.get("wheel_failed") == "left"
