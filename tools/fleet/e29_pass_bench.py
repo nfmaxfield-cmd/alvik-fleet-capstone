@@ -45,7 +45,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
+VERSION = "e29-pass-bench-2026-12-11e32"   # e32: timing="model" (the coord bench's default): the pass is timed by a MODELLED cost (each drained row, edge test, pose read, tracking feed and camera-clock fit counted at its fitted cost, MODEL_COST_MS) instead of this machine's CPU clock, and the planner's own budgets read the same count (Controller.cpu_clock): a seed gives the same run on any machine and under any load; timing="cpu" as before. Before: "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
 GATE_S = 1.0           # the e29 gate: median pass on the Pi with three robots roaming. CHOSEN by the coordinator (10 Dec);
                        # DOE: yes (horizon length against pass time; e29 sizes the horizon from the measured pass anyway)
 PI_FACTOR = 31.35      # DERIVED by `factor` (e29, 10 Dec, this container, main's code): the Pi's 3.11 ms a drained row / 0.099 ms here; it reproduces the 10 Dec pass (8.7 s median here, 6.9 s real). See the module text
@@ -92,6 +92,15 @@ class _Q:
         return len(self.d) - self.i
 
 
+# (e32) the modelled pass cost, ms on the machine the bench was fitted on (x PI_FACTOR = the Pi). DERIVED: a
+# non-negative least-squares fit of 2,100 passes' measured thread time (coord bench, 8 min, seeds 1 and 3, every fault
+# on, e31 code) on the counts of these calls (R2 0.56; median and 95th percentile of the modelled pass within 0.1-0.2 s
+# of the measured on the Pi's scale). Calls with no weight in the fit (curve tests, lane projections, own-pose lookups)
+# are not counted. Refit: docs/results/e32/model_costfit.py (then nnls on the counts). CHOSEN as a model, not a
+# DOE: it only has to rank builds on the same work, the same way every time.
+MODEL_COST_MS = dict(row=0.0508, edge=0.0045, pos=0.0563, feed=0.0844, align=6.99)
+
+
 class _Sess:
     def __init__(self):
         self.headers = {"RAW": RAW_COLS}
@@ -129,7 +138,8 @@ def stub_runner(FR, ctrl, sim, clock):
     return R
 
 
-def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=NAMES, closed=True, sets=()):
+def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=NAMES, closed=True, sets=(),
+         timing="cpu"):
     for k, v in (env or {}).items():
         os.environ[k] = v
     _paths(code)
@@ -149,6 +159,9 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
 
         def setup_pi(self):
             self.pi_factor = float(factor)
+            self.timing = timing
+            self.W = [0.0]              # (e32) modelled work so far, ms on the fitted machine
+            self.W_feed = 0.0           # ... done by the tracking layer between passes
             self.closed = closed
             self.in_pass = False
             self.pass_t0 = 0.0          # simulated time the pass started
@@ -168,6 +181,8 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
             # the Pi's; here this machine's clock x PI_FACTOR (the simulators' 0 turns the pacing off)
             c.plan_slowdown = self.pi_factor
             c.work_clock = lambda: time.thread_time() * self.pi_factor
+            if self.timing == "model":
+                self.model_hooks(c)
             self.runner = stub_runner(FR, c, self, self.pi_clock)
             self._tick0 = c.tick
             c.tick = self._tick_stub
@@ -187,11 +202,15 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
 
                 def feed(*a, **k):
                     q = time.thread_time()
+                    w_ = self.W[0]
+                    if self.timing == "model":
+                        self.W[0] += MODEL_COST_MS["feed"]
                     try:
                         return f0(*a, **k)
                     finally:
                         if not self.in_pass:
                             self.feed_cpu += time.thread_time() - q
+                            self.W_feed += self.W[0] - w_
                 lay.feed = feed
             ev0 = c.event
 
@@ -202,9 +221,39 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                 return ev0(r, kind, text, *a, **k)
             c.event = event
 
+        def model_hooks(self, c):
+            """(e32) Count the calls the cost model weighs (MODEL_COST_MS); the planner's budgets read the count."""
+            W, M = self.W, MODEL_COST_MS
+            import freeroam_core as FC_
+            ed0 = FC_.edge_dist
+
+            def edge_dist(*a, **k):
+                W[0] += M["edge"]
+                return ed0(*a, **k)
+            FC_.edge_dist = edge_dist
+            pos0 = c.pos
+
+            def pos(*a, **k):
+                W[0] += M["pos"]
+                return pos0(*a, **k)
+            c.pos = pos
+            al0 = c.align_cams
+
+            def align_cams(*a, **k):
+                # (e32) with the camera clock's fit moved off the planner's pass (MIRLT_CAM_CLOCK_SMOOTH) it is not
+                # the pass's work
+                if not getattr(FC_, "CAM_SMOOTH", False):
+                    W[0] += M["align"]
+                return al0(*a, **k)
+            c.align_cams = align_cams
+            c.cpu_clock = lambda: W[0] / 1000.0
+            c.work_clock = lambda: W[0] / 1000.0 * self.pi_factor
+
         def pi_clock(self):
             if not self.in_pass:
                 return self.t
+            if self.timing == "model":
+                return self.pass_t0 + (self.W[0] - self.pass_w0) / 1000.0 * self.pi_factor
             return self.pass_t0 + (time.thread_time() - self.pass_c0) * self.pi_factor
 
         # -- robot -> Pi: every message as the link's line, queued for the next pass's drain -----------------------
@@ -297,6 +346,9 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
             self.alive_t = t
             self.in_pass, self.pass_t0, self.pass_c0 = True, t, time.thread_time()
             nrows = self.runner.q.qsize()
+            self.pass_w0 = self.W[0]
+            if self.timing == "model":
+                self.W[0] += MODEL_COST_MS["row"] * nrows
             try:
                 R = self.runner
                 if hasattr(R, "pass_work"):
@@ -308,7 +360,10 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                     self._tick0(t)
             finally:
                 work = time.thread_time() - self.pass_c0 + self.feed_cpu
+                if self.timing == "model":
+                    work = (self.W[0] - self.pass_w0 + self.W_feed) / 1000.0
                 self.feed_cpu = 0.0
+                self.W_feed = 0.0
                 self.in_pass = False
             self._ticked = True
             self.passes.append((round(t, 2), work, nrows))
@@ -333,6 +388,7 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
     kw = dict(camera="detections", sensors=True, edge_physics=True, workspace=True, names=tuple(names),
               starts={k: STARTS[k] for k in names}, fw=fw)
     s = PiSim(seed, minutes / 60.0, profile="measured", prof=prof_, faults={}, **kw)
+    s._timing = timing
     # the link process's heartbeats are not lost with the planner's packets: a plain send
     import types
     s.down._send_raw = types.MethodType(lambda self_, t, fn, *a: self_.q.append((t + 0.01, fn, a)), s.down)

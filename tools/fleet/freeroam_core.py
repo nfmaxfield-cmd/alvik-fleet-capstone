@@ -635,6 +635,23 @@ CAL_MIN_STEPS = 50      # CHOSEN: under 50 finished steps the share says little.
 HOLD_MODE = SG.value("MIRLT_TRAIN_HOLD")          # (e31b) "0" (default: e30's circle and escape), "noescape", "hold"
 TRAIN_HOLD = HOLD_MODE in ("noescape", "hold")    # a blocked train robot keeps to the loop (gates: worse; off)
 HOLD_BAND_CM = 6.0      # the train's own "on the loop" distance (coord: a robot under 6 cm from its lane is on it)
+# (e32, 11 Dec: two robots' wheels became intermittent after long stalls; docs/results/e32/real_stall_replay.json)
+STALL_GUARD = SG.flag("MIRLT_STALL_GUARD")        # a wheel commanded but not turning: stop, back off, no same push again
+FW_STALL_CUT = SG.flag("MIRLT_FW_STALL_CUT")      # firmware 2026-12-11e32's own stall cut on (0: `set stall_cut_ms 0`)
+STALL_FW = "2026-12-11e32"                        # the firmware with the stall cut
+STALL_GUARD_S = 1.0     # DERIVED (tools/analysis/stall_seconds.py --healthy-limits on the e30 run's three healthy robots,
+                        # 1805 episodes): a healthy wheel's zero readings while driving last at most 0.94 s (99.9th
+                        # percentile; 1.15 s the longest): a stall this long is not a healthy one. The replay at 1.0 s
+                        # parked no healthy robot and caught Left's (08:31) and Center's (10-11 Dec) failed wheels
+STALL_RPM = 1.0         # a wheel under this reads as not turning (the RAW rows' resolution is 0.67 rpm). Not chosen
+STALL_OTHER_RPM = 3.0   # ... while the other turns at least this. CHOSEN (well over the resolution); DOE: no
+STALL_SPINUP_S = 0.4    # a piece's first 0.4 s is not judged (firmware bump_spinup_ms / stall_spinup_ms). Not chosen here
+STALL_FAIL_N = 3        # CHOSEN: the same wheel stalled this many times (Pi guard) within STALL_FAIL_WIN_S = a failed wheel
+STALL_FAIL_N_FW = 5     # DERIVED (the replay): firmware cuts are sooner (0.7 s), so a healthy wheel reaches more of them;
+                        # 5 = the smallest count that parked no healthy robot in the replay of three real runs
+STALL_FAIL_WIN_S = 120.0  # CHOSEN: within 2 minutes. DOE: yes (false parks against stall time, from more real failures)
+STALL_GRACE_S = 0.3     # the metric's definition (stall_seconds.py): each episode's first 0.3 s is not counted
+CLEARANCE = SG.value("MIRLT_ROBOT_CLEARANCE")     # (e32) "wide": parked / out robots kept a front stop's reach further
 LOST_FRAMES = SG.flag("MIRLT_LOST_FRAMES")        # frames from both cameras at lost / seen-again moments
 LOST_FRAME_EVERY_S = 5.0  # CHOSEN: at most one lost-frame picture a robot this often (a few hundred a night at the
                         # battery-out run's 64 episodes; DOE: no, it only limits the card's use)
@@ -4106,7 +4123,7 @@ class Controller:
         est = pe[1]
         if self.tick_t0 is None:
             return True
-        used = (_tm.perf_counter() - self.tick_t0) * self.plan_slowdown
+        used = (self.cpu_clock() - self.tick_t0) * self.plan_slowdown
         ok = used + est * self.plan_slowdown <= self.plan_budget_s()
         if not ok:
             self.counts["plans_deferred"] = self.counts.get("plans_deferred", 0) + 1
@@ -4118,7 +4135,7 @@ class Controller:
         r.plan_denied = False
         if pt0 is None:
             return
-        d = _tm.perf_counter() - pt0
+        d = self.cpu_clock() - pt0
         if r.mode == "move" and d > 0:
             pc = self.__dict__.setdefault("plan_s", [])
             pc.append(d)
@@ -4128,7 +4145,7 @@ class Controller:
     def tick_done(self):
         """(e22, 6) The tick's steering time (all of it less its plans) for the budget; kept for the timing bench."""
         import time as _tm
-        tot = _tm.perf_counter() - self.tick_t0
+        tot = self.cpu_clock() - self.tick_t0
         st = self.__dict__.setdefault("steer_s", [])
         pl = sum((self.__dict__.get("plan_s") or [])[-self.plans_tick:]) if self.plans_tick else 0.0
         st.append(max(0.0, tot - pl))
@@ -7512,7 +7529,7 @@ class Controller:
         if not PLAN_BUDGET:
             return False
         import time as _tm
-        return self.tick_t0 is not None and (_tm.perf_counter() - self.tick_t0) * self.plan_slowdown > self.plan_budget_s()
+        return self.tick_t0 is not None and (self.cpu_clock() - self.tick_t0) * self.plan_slowdown > self.plan_budget_s()
 
     def _pick_gen(self, r):
         """pick's search, a generator: it yields where the tick's planning time ran out (plan_over)."""
@@ -10181,8 +10198,13 @@ class Controller:
 
     def work_clock(self):
         """(e29) The Pi's time for budgets: this machine's perf_counter x plan_slowdown (the timing bench sets its own)."""
+        return self.cpu_clock() * (self.plan_slowdown or 1.0)
+
+    def cpu_clock(self):
+        """(e32) This machine's clock for the planner's own budgets (perf_counter). The coord bench's deterministic
+        timing (e29_pass_bench --timing model) replaces it with its modelled work, so a seed gives the same run."""
         import time as _tm
-        return _tm.perf_counter() * (self.plan_slowdown or 1.0)
+        return _tm.perf_counter()
 
     def curve_fail_why(self, r, x, y, h, n, why):
         """(e29, MIRLT_CURVE_WHY) A curve search that found nothing: how many candidates, and why each failed (edge rule,
@@ -11381,7 +11403,11 @@ class Controller:
             r.coast = None
             if "virtual border" in info:
                 self.border_fire(r, info)
-            if "tilted" in info:
+            if STALL_GUARD and info.startswith("stall "):
+                # (e32) firmware 2026-12-11e32's stall cut ended the step
+                self.stall_cut(r, "both" if "both" in info else "left" if "left" in info else "right", "firmware",
+                               ended=True)
+            elif "tilted" in info:
                 self.tilt_trip(r, info)
                 self.why_zero(r, "its own tilt stop")
             elif "obstacle" in info or "plywood edge" in info:
@@ -11417,7 +11443,12 @@ class Controller:
     # -- (e31b) a failed wheel; the calibration guard ---------------------------------------------------------------
     def on_wheels(self, name, t, wl_rpm, wr_rpm, step_on):
         """(e31b, MIRLT_WHEEL_FAIL) One RAW row's wheel speeds while a step runs (step_on): counted into the robot's
-        current WHEEL_WIN_S window (each wheel turning = over 1 rpm); a full window is judged in the next tick."""
+        current WHEEL_WIN_S window (each wheel turning = over 1 rpm); a full window is judged in the next tick.
+        (e32) Every row also goes to the stall guard first (stall_watch, MIRLT_STALL_GUARD)."""
+        if STALL_GUARD:
+            r0 = self.R.get(name)
+            if r0 is not None:
+                self.stall_watch(r0, t, wl_rpm, wr_rpm, step_on)
         if not WHEEL_FAIL:
             return
         r = self.R.get(name)
@@ -11447,6 +11478,90 @@ class Controller:
                 r.wheel_strikes_due = (w["l"] / w["n"], w["r"] / w["n"], w["n"])
             r.wheel_win = None
 
+    def stall_watch(self, r, t, wl, wr, step_on):
+        """(e32, MIRLT_STALL_GUARD) One RAW row while it drives: one wheel under STALL_RPM while the other turns at
+        STALL_OTHER_RPM or more (a jammed or failing wheel, or one side pressed against something), or both under
+        STALL_RPM (pushing against something hard, or both held). Lasting STALL_GUARD_S (derived from healthy wheels):
+        stall_cut. Not judged: no step running, the piece slowed under 0.3, its first STALL_SPINUP_S, a pivot's inner
+        wheel (curvature past 0.7 of the half track), a tilted robot or a tilt recovery (pushing up an edge on purpose).
+        The episode's length less STALL_GRACE_S is counted as stall-seconds (counts["stall_s"]) either way."""
+        mv = r.move
+        st = r.__dict__.setdefault("stall_st", dict(kind=None, t0=None, acted=False, t_last=None))
+        kind = None
+        if step_on and mv is not None and r.mode not in ("out", "gone") and mv.get("phase") in ("drive", "turn") and \
+                r.scale > 0.3 and not getattr(r, "tilted", False) and r.__dict__.get("recover") is None and \
+                t - float(mv.get("t_drive") or mv.get("t0") or t) >= STALL_SPINUP_S:
+            a, b = abs(wl), abs(wr)
+            if a < STALL_RPM and b < STALL_RPM:
+                kind = "both"
+            elif a < STALL_RPM and b >= STALL_OTHER_RPM:
+                kind = "left"
+            elif b < STALL_RPM and a >= STALL_OTHER_RPM:
+                kind = "right"
+            kk = float(mv.get("k") or 0.0) * HALF_TRACK
+            if (kind == "left" and kk > 0.7) or (kind == "right" and kk < -0.7):
+                kind = None                       # a pivot about that wheel: it is commanded (nearly) still
+        if kind != st["kind"] or (st["t_last"] is not None and t - st["t_last"] > 0.5):
+            if st["kind"] is not None and st["t0"] is not None:
+                ln = (st["t_last"] or st["t0"]) - st["t0"]
+                self.counts["stall_s"] = round(self.counts.get("stall_s", 0.0) + max(0.0, ln - STALL_GRACE_S), 2)
+            st.update(kind=kind, t0=t if kind else None, acted=False)
+        st["t_last"] = t
+        if kind and not st["acted"] and t - st["t0"] >= STALL_GUARD_S:
+            st["acted"] = True
+            self.stall_cut(r, kind, "its own wheel rows", t - st["t0"])
+
+    def stall_cut(self, r, kind, src, length=None, ended=False):
+        """(e32) A stall: the drive stops at once (unless the firmware's cut already ended the step: ended), it backs off
+        a little, and the same push is not tried again: with both wheels held or something within reach ahead (its
+        front sensor, another robot within contact range) the thing is felt (felt: a keep-out unless it is another
+        robot, whose reservation keeps the next plan off it; the back-off turns the next piece away). The same wheel
+        stalling STALL_FAIL_N times (STALL_FAIL_N_FW by the firmware's cut) within STALL_FAIL_WIN_S is a FAILED WHEEL
+        (wheel_failed: said, pushed, parked). Logged into stalls.csv."""
+        p, h = self.pos(r), self.heading(r)
+        fw = src == "firmware"
+        hist = [q for q in r.__dict__.get("stall_hist2", []) if self.t - q[0] <= STALL_FAIL_WIN_S]
+        hist.append((self.t, kind, fw))
+        r.stall_hist2 = hist
+        self.counts["stall_cuts"] = self.counts.get("stall_cuts", 0) + 1
+        self.counts["stall_cuts_fw" if fw else "stall_cuts_pi"] = self.counts.get(
+            "stall_cuts_fw" if fw else "stall_cuts_pi", 0) + 1
+        near = [o.name for o in self.R.values() if o is not r and o.mode != "gone" and p is not None and
+                self.pos(o) is not None and math.dist(self.pos(o), p) < HARD_CC + 3.0]
+        fr = r.__dict__.get("front_now")
+        ahead = fr is not None and fr < FRONT_STOP_CM + 3.0     # its face within ~3 cm of something
+        self.log("stalls", dict(t=round(self.t, 2), robot=r.name, kind=kind, src=src,
+                                length_s=round(length, 2) if length is not None else "",
+                                x=round(p[0], 1) if p else "", y=round(p[1], 1) if p else "", h=round(h or 0.0),
+                                front_cm=round(fr, 1) if fr is not None else "", near=";".join(near),
+                                move=str((r.move or {}).get("kind", "")), n_recent=len(hist)))
+        same = [q for q in hist if q[1] == kind]
+        n_fw = sum(1 for q in same if q[2])
+        n_pi = len(same) - n_fw
+        if kind in ("left", "right") and WHEEL_FAIL and not r.__dict__.get("wheel_failed") and (
+                n_pi >= STALL_FAIL_N or n_fw >= STALL_FAIL_N_FW or n_pi + n_fw >= STALL_FAIL_N_FW):
+            self.wheel_failed(r, kind, 0.0, 1.0, words="%s's %s WHEEL HAS FAILED: it stalled %d times in %.0f s while "
+                              "the other wheel turned (%s). It is parked where it stands for the rest of the run, as an "
+                              "obstacle; its calibration and odometry record are not saved. Check the wheel by hand "
+                              "(something jammed, a loose connector) before the next run." % (
+                                  r.name, kind.upper(), len(same), STALL_FAIL_WIN_S,
+                                  "the firmware's stall cut" if n_fw >= n_pi else "its own wheel rows"))
+            return
+        self.event(r, "STALL", "%s %s for %s (%s)%s: stopped at once, backs off%s" % (
+            "both wheels held" if kind == "both" else "its %s wheel not turning" % kind,
+            "while the other turned" if kind != "both" else "", "%.1f s" % length if length is not None else "the cut",
+            src, (", %s within reach" % ", ".join(near)) if near else (", something %.0f cm ahead" % fr if ahead else ""),
+            ", the same push is not tried again" if (kind == "both" or near or ahead) else ""))
+        if not ended and r.move is not None:
+            self.halt(r, "stall")
+            self.end_move(r)
+        r.coast = None
+        if kind == "both" or ahead or near:
+            self.felt(r, "stall: obstacle 0.5 cm ahead (%s)" % src)     # no keep-out next to a robot (felt's rule)
+        if r.__dict__.get("back_off") is None:
+            r.back_off = dict(t=self.t, h=h, edge=False)
+        self.why_zero(r, "stall: backs off")
+
     def wheel_judge(self, r):
         """(e31b) A closed wheel window: the slower wheel's turning share under WHEEL_DEAD_RATIO of the faster one's
         (which turned at least WHEEL_MOVING_MIN) is a strike; WHEEL_STRIKES in a row is a failed wheel."""
@@ -11463,12 +11578,12 @@ class Controller:
         if r.__dict__.get("wheel_strikes", 0) >= WHEEL_STRIKES:
             self.wheel_failed(r, "right" if sr < sl else "left", sl, sr)
 
-    def wheel_failed(self, r, side, sl, sr):
+    def wheel_failed(self, r, side, sl, sr, words=None):
         """(e31b) Said loudly, pushed, parked where it stands (an obstacle for the others, asleep once its run ends),
-        and no calibration saved for it at the end."""
+        and no calibration saved for it at the end. (e32) words: the stall guard's own reason."""
         r.wheel_failed = side
         self.counts["wheel_failed"] = self.counts.get("wheel_failed", 0) + 1
-        words = ("%s's %s WHEEL HAS FAILED: over the last %d windows of driving it turned %.0f %% of the time against "
+        words = words or ("%s's %s WHEEL HAS FAILED: over the last %d windows of driving it turned %.0f %% of the time against "
                  "the other wheel's %.0f %% (a healthy pair never under %.0f %% of each other). It is parked where it "
                  "stands for the rest of the run, as an obstacle; its calibration is not saved. Check the wheel by hand "
                  "(something jammed, a loose connector) before the next run." % (
@@ -11916,7 +12031,9 @@ class Controller:
         r.mode = "out"
         r.out_why = r.out_why or "battery"
         if p is not None:
-            r.traj = Traj.stand(self.t, *p, m=self.margin0(r) + 1.0)
+            # (e32, MIRLT_ROBOT_CLEARANCE=wide) a parked robot is kept a front stop's reach further (PARKED_FRONT_REACH, as a
+            # robot parked at the start): no roaming robot's nose is planned close enough to press on it
+            r.traj = Traj.stand(self.t, *p, m=self.margin0(r) + 1.0 + (PARKED_FRONT_REACH if CLEARANCE == "wide" else 0.0))
         self.out(r, "stop")
         self.arc_save(r)
         if self.park_sleep and SLEEP_CONFIRM:
@@ -12021,7 +12138,7 @@ class Controller:
     # -- every tick ----------------------------------------------------------------------------------------------
     def tick(self, t):
         import time as _tm
-        self.tick_t0 = _tm.perf_counter()           # (e22, 6) this tick's own clock: planning is paced by it
+        self.tick_t0 = self.cpu_clock()           # (e22, 6) this tick's own clock: planning is paced by it
         self.tick_w0 = self.work_clock()            # (e29) the curve searches' budget (search_over)
         self.plans_tick = 0
         ES.EPOCH[0] += 1                             # (e22, 6) the shape fit is read once a tick
@@ -12092,7 +12209,7 @@ class Controller:
                 if q_ is not None:
                     self.settle_start(r, q_)
             plan_free = self.plan_slot(r)              # (e22, 6) planning paced by its measured cost; steering above
-            pt0 = _tm.perf_counter() if plan_free else None     # and below always runs
+            pt0 = self.cpu_clock() if plan_free else None     # and below always runs
             if half:
                 self.edge_watch(r)                     # (e08, A2) sure / unsure near an edge
                 if SIDE_HEADING:

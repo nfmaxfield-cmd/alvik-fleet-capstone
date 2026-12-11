@@ -69,7 +69,7 @@ _AN = os.path.join(os.path.dirname(HERE), "analysis")
 if _AN not in sys.path:
     sys.path.insert(0, _AN)
 
-VERSION = "fastsim-realism-2026-12-10e31"   # e31: cam_lag_s, the overhead camera's pictures stamped that much early (the e30 home run of 10 Dec evening: 0.5-0.6 s); 0 (default): as before. Before: "fastsim-realism-2026-12-04e25"   # e25: a slip during a turn no longer turns the robot's own (gyro) heading without its body (MIRLT_SIM_SLIP_HEADING=wheels: before). Before: "fastsim-realism-2026-11-13e22"
+VERSION = "fastsim-realism-2026-12-11e32"   # e32: cam_bias {camera: (dx, dy)}: that camera's sightings that far off (the 11 Dec 08:31 run: overhead 2.2 cm from side). Before: "fastsim-realism-2026-12-10e31"   # e31: cam_lag_s, the overhead camera's pictures stamped that much early (the e30 home run of 10 Dec evening: 0.5-0.6 s); 0 (default): as before. Before: "fastsim-realism-2026-12-04e25"   # e25: a slip during a turn no longer turns the robot's own (gyro) heading without its body (MIRLT_SIM_SLIP_HEADING=wheels: before). Before: "fastsim-realism-2026-11-13e22"
 VERSION_E22 = "fastsim-realism-2026-11-13e22"   # e22: bumps at the MEASURED rate and size in every profile (bump_rate.json: 1.66 a robot-hour, the real "felt a robot" jumps; MIRLT_SIM_MEASURED_BUMPS=0: as e21), drawn from their own random stream so every other draw of a seed is unchanged; a bump that puts the middle over the edge is a fall at once, one that puts a wheel over hangs it (the edge checked). Before: "fastsim-realism-2026-11-12e21"   # e21: two faults (Nick 12 Nov, decision 5): "bumps" (the robot is pushed: its body moves, its wheels do not) and "slips" (stuck wheels: spells of turning wheels and a still body), both in harsh; the simulated robot's own filter is freeroam_fastsim's firmware filter (the ratchet). Before: "fastsim-realism-2026-11-12e20"   # e20: cameras named on every sighting; cams=[...] and cam_swap (the simulator breaks the camera guesses). Before: "fastsim-realism-2026-11-12e19"   # e19: the restart model calls the runner's new restart hooks (on_restart, follow_again). Before: "fastsim-realism-2026-11-12a"
 PROFILE_DIR = os.path.join(HERE, "sim_profiles")
 DEFAULT_MEASURED = "measured-home-2026-11-11-0858.json"
@@ -554,6 +554,9 @@ def make_class(F):
                     cam = "overhead"
                 if getattr(self, "cam_lag_s", 0.0):
                     self.__dict__.setdefault("_vel_hist", {})[b.name] = (t, b.x, b.y)
+                cb_ = (getattr(self, "cam_bias", None) or {}).get(cam)
+                if cb_:
+                    x, y = x + cb_[0], y + cb_[1]   # (e32) this camera's floor calibration off by (dx, dy) cm
                 if self.cam_fault or self.cam_correct is not None:
                     x, y = self.cam_map(x, y)
                 if wrong and cam in ("side", "both"):

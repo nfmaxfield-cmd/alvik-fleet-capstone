@@ -24,6 +24,17 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
+  coord-bench-2026-12-11e32  (e32, 11 Dec: wheels failing after long stalls) the pass timed by the MODELLED cost by default
+                           (--timing model, e29_pass_bench.MODEL_COST_MS: the same seed gives the same run on any machine;
+                           --timing cpu: this machine's CPU x PI_FACTOR as before); --fw: the robots' firmware (default
+                           2026-12-10e29; 2026-12-11e32 has the stall cut); --wheel-jam NAME@FRAC:SIDE:ON:OFF (a wheel
+                           that jams for ON s and frees for OFF s from FRAC of the run: Left's of 11 Dec 08:31);
+                           --body-block (bodies cannot drive into each other: they stall); --cam-bias DX,DY (the overhead
+                           camera's sightings that many cm off: the 30 Oct floor calibrations' 2.2 cm); --e32-faults: all
+                           three (Left's jam at 0.15 R... see E32_FAULTS) on top of every e31b fault. Measures: stall_s and
+                           stall_s_per_robot_h (truth: a wheel commanded 3 rpm or more turning under 1 rpm, each episode
+                           less 0.3 s, tools/analysis/stall_seconds.py's definition), stall_cuts (firmware), stall_cuts_pi,
+                           robot contacts (body overlap, new touches), wheel_failed.
   coord-bench-2026-12-11e31b (e31b, the 10-11 Dec battery-out run) --dead-wheel NAME@FRAC[:SIDE]: that robot's wheel
                            (R default) never turns again from FRAC of the run (Center's right wheel at 22:27);
                            --dead-camera FRAC:SECONDS: the recorder dies, no picture from any camera for SECONDS (the
@@ -68,7 +79,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "coord-bench-2026-12-11e31b"
+VERSION = "coord-bench-2026-12-11e32"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
 REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at
@@ -376,15 +387,26 @@ def analyse(series, faults, T, dt=0.05):
     return rob, rj
 
 
+E32_FAULTS = dict(wheel_jam="Left@0.3:L:6:45", body_block=True, cam_bias=(1.6, 1.5))   # (e32) CHOSEN to mirror the
+                        # 11 Dec failures: Left's left wheel jams 6 s in every 51 s from 30 % of the run (it froze 7 s, then
+                        # for good); the bodies stall against each other (8 robot-against-robot tilts on 10-11 Dec); the
+                        # overhead camera 2.2 cm off the side camera (the 08:31 run). DOE: no (fault rates, not settings)
+
+
 def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0,
-        floor=None, dead_wheel=None, dead_camera=None, battery=None):
+        floor=None, dead_wheel=None, dead_camera=None, battery=None, timing="model", fw="2026-12-10e29", wheel_jam=None,
+        body_block=False, cam_bias=None):
     os.environ["MIRLT_COORD"] = coord
+    if body_block:
+        os.environ["MIRLT_SIM_BODY_BLOCK"] = "1"
     if hang is not None:
         os.environ["MIRLT_SIM_HANG_MODEL"] = "e25" if hang == "e25" else ""
     for k, v in (env or {}).items():
         os.environ[k] = v
     import e29_pass_bench as PB
-    s = PB.make(seed, minutes, factor or PI_FACTOR, fw="2026-12-10e29", sets=sets)
+    s = PB.make(seed, minutes, factor or PI_FACTOR, fw=fw, sets=sets, timing=timing)
+    if cam_bias:
+        s.cam_bias = {"overhead": tuple(float(v) for v in cam_bias)}   # (e32) the overhead camera's sightings off
     s.cam_lag_s = float(cam_lag or 0.0)          # (e31) the overhead camera's stamps that much early
     if floor:
         s.floor_fault = tuple(floor)             # (e31) the front sensor reads its own floor (lo, hi) in spells
@@ -399,6 +421,13 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         frac, _, side = rest.partition(":")
         dw_t = float(frac) * T
         s.bots[n_].dead_wheel = ((side or "R").upper(), dw_t)
+    jam_t = None
+    if wheel_jam:
+        # (e32) NAME@FRAC:SIDE:ON:OFF
+        n_, rest = wheel_jam.split("@")
+        frac, side, on_, off_ = (rest.split(":") + ["L", "6", "45"])[:4]
+        jam_t = float(frac) * T
+        s.bots[n_].wheel_jam = (side.upper(), jam_t, float(on_), float(off_))
     if dead_camera:
         # (e31b) FRAC:SECONDS: the recorder dies, no picture from any camera
         frac, _, dur = dead_camera.partition(":")
@@ -481,6 +510,23 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                moving_pct_robot={n: v["moving_pct"] for n, v in rob.items()},
                moving_pct_in_run=(round(sum(rob[n]["moving_pct"] for n in still_in) / len(still_in), 1)
                                   if still_in else None))
+    # (e32) stall truth: open episodes closed at the end
+    st_s = {}
+    for nm_, b_ in s.bots.items():
+        v_ = getattr(b_, "stall_truth_s", 0.0)
+        ep_ = getattr(b_, "stall_ep", None)
+        if ep_ is not None:
+            v_ += max(0.0, ep_[1] - ep_[0] - 0.3)
+        st_s[nm_] = round(v_, 1)
+    rh_ = max(1e-6, len(s.bots) * T / 3600.0)
+    out.update(timing=timing, fw=fw, wheel_jam=wheel_jam, body_block=bool(body_block), cam_bias=cam_bias,
+               stall_s=st_s, stall_s_total=round(sum(st_s.values()), 1),
+               stall_s_per_robot_h=round(sum(st_s.values()) / rh_, 1),
+               stall_eps={nm_: getattr(b_, "stall_eps", 0) for nm_, b_ in s.bots.items()},
+               stall_cuts_fw=s.stats.get("stall_cuts", 0), stall_cuts_pi=c.counts.get("stall_cuts_pi", 0),
+               stall_cuts_pi_seen=c.counts.get("stall_cuts", 0), stall_s_seenm_pi=c.counts.get("stall_s", 0.0),
+               robot_contacts=s.stats.get("contacts", 0), robot_contact_s=round(s.stats.get("contact_s", 0.0), 1),
+               cam_bias_learned=dict(c.__dict__.get("cam_bias") or {}))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
                keepouts_end=len(c.keepouts), wall_s=round(time.time() - w0, 1), bench=VERSION,
@@ -526,6 +572,12 @@ def main(argv=None):
     ap.add_argument("--dead-wheel", default=None, help="(e31b) NAME@FRAC[:SIDE]: that wheel never turns from FRAC")
     ap.add_argument("--dead-camera", default=None, help="(e31b) FRAC:SECONDS: no picture from any camera")
     ap.add_argument("--battery", type=float, default=None, help="(e31b) every robot starts at this %%")
+    ap.add_argument("--timing", default="model", choices=("model", "cpu"), help="(e32) the pass's time: modelled or CPU")
+    ap.add_argument("--fw", default="2026-12-10e29", help="(e32) the simulated robots' firmware")
+    ap.add_argument("--wheel-jam", default=None, help="(e32) NAME@FRAC:SIDE:ON:OFF")
+    ap.add_argument("--body-block", action="store_true", help="(e32) bodies stall against each other")
+    ap.add_argument("--cam-bias", default=None, help="(e32) DX,DY: the overhead camera's sightings that far off")
+    ap.add_argument("--e32-faults", action="store_true", help="(e32) E32_FAULTS on top of the others")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     if a.coord is None:
@@ -534,7 +586,11 @@ def main(argv=None):
     out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
               not a.no_false_objects, a.real_objects, a.hang, a.cam_lag,
               tuple(float(v) for v in a.floor_fault.split(",")) if a.floor_fault else None,
-              a.dead_wheel, a.dead_camera, a.battery)
+              a.dead_wheel, a.dead_camera, a.battery, timing=a.timing, fw=a.fw,
+              wheel_jam=a.wheel_jam or (E32_FAULTS["wheel_jam"] if a.e32_faults else None),
+              body_block=a.body_block or (E32_FAULTS["body_block"] if a.e32_faults else False),
+              cam_bias=(tuple(float(v) for v in a.cam_bias.split(",")) if a.cam_bias else
+                        (E32_FAULTS["cam_bias"] if a.e32_faults else None)))
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
@@ -544,7 +600,8 @@ def main(argv=None):
         short[k_] = out[k_]
     short["rejoin"] = [(q["fault"], q["rejoin_s"]) for q in out["rejoin"]]
     for k_ in ("wheel_failed", "parks", "parked", "slept", "sleep_busy", "train_holds", "lost_frames", "out_why",
-               "moving_pct_robot", "moving_pct_in_run"):
+               "moving_pct_robot", "moving_pct_in_run", "stall_s", "stall_s_per_robot_h", "stall_cuts_fw",
+               "stall_cuts_pi", "robot_contacts", "cam_bias_learned"):
         short[k_] = out.get(k_)
     if out.get("real_objects"):
         short["object_contacts"] = out["object_contacts"]
