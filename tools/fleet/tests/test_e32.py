@@ -3,7 +3,7 @@ the firmware's stall cut, the health dance, no odometry record from a stalling w
 heading check, the camera-to-camera bias, the USB watch, the deterministic bench. Offline only: nothing here touches a
 robot, a Pi or a camera.
 
-Changelog: e32-tests-2026-12-11a first version.
+Changelog: e32-tests-2026-12-11a first version. e32-tests-2026-12-11b: the 08:58 heading flip on 12 seeds under the e32 heading gate.
 """
 import math
 import os
@@ -30,7 +30,7 @@ import usb_watch as UW          # noqa: E402
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = {"MIRLT_STALL_GUARD": ("1", "0"), "MIRLT_FW_STALL_CUT": ("1", "0"), "MIRLT_ROBOT_CLEARANCE": ("wide", "e31"),
        "MIRLT_HEALTH_WHEELS": ("dance", "turns"), "MIRLT_ODO_SAVE_GUARD": ("1", "0"),
-       "MIRLT_CAM_CLOCK_SMOOTH": ("1", "0"), "MIRLT_HEADING_CHECK": ("derived", "fixed"),
+       "MIRLT_CAM_CLOCK_SMOOTH": ("1", "0"), "MIRLT_HEADING_GATE": ("derived", "fixed"),
        "MIRLT_CAM_BIAS": ("learn", "0"), "MIRLT_USB_WATCH": ("1", "0")}
 
 
@@ -466,3 +466,21 @@ def test_simulated_jam_is_cut_and_counted(monkeypatch):
     assert off["stall_s"]["Left"] > 10.0
     assert on["stall_s"]["Left"] < 0.5 * off["stall_s"]["Left"]
     assert on["stall_cuts_fw"] >= 1
+
+
+@pytest.mark.usefixtures("e30_old_ways")
+def test_e32_heading_gate_still_catches_the_0858_flip_on_12_seeds(monkeypatch):
+    """e21's 11 Nov 08:58 case (its heading 180 deg off) under e32's heading gate: caught on at least 10 of seeds 7-18
+    (e31's rule: 11), never off the board."""
+    monkeypatch.setattr(FC, "HEADING_CHECK", "derived")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e17_harness as H
+    caught = 0
+    for seed in range(7, 19):
+        R = H.Rig({"Right": (46.0, 60.0, 0.0), "Left": (100.0, 100.0, 90.0)}, own_off={"Right": (25.0, 0.0, 180.0)},
+                  seed=seed, never_still=True, spin_flag=False, lights_off_cm=0.0)
+        R.run(60.0)
+        caught += abs(R.off["Right"][2]) < 45.0
+        x, y, _ = R.truth["Right"]
+        assert 6.0 < x < H.BOARD[2] - 6.0 and 6.0 < y < H.BOARD[3] - 6.0, seed
+    assert caught >= 10
