@@ -1,4 +1,6 @@
 import json,glob,sys,statistics as st
+# Gate summary for build e31b (copied from the build workspace): usage python3 -I gate_summary.py GATE_DIR TAG[,TAG]; prints per-seed driving, falls, hard stops, bunching, pass p95, hands, accuracy.
+# v1 2026-12-11: first version.
 D=sys.argv[1]; tags=sys.argv[2].split(',')
 for tag in tags:
     R=[]

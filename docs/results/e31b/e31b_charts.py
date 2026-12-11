@@ -84,3 +84,31 @@ fig.subplots_adjust(bottom=0.27, top=0.85, wspace=0.3)
 save(fig, "e31b-chart-gate-runs-per-seed.png", "coord_bench.py JSON per seed (faults, false camera objects, the 0.55 s "
      "overhead lag, an 18 s dead camera, front-sensor floor readings; Pi x50)", "Each dot is one seed and each bar the "
      "mean; the dashed line is the 65 % driving gate.")
+
+# 3 ---- the dead-wheel scenario (only when its files are there): the other robots, e31b against main, and detection
+dw = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(GD, "dw-s*.json")))]
+mdw = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(GD, "mdw-s*.json")))]
+if dw and mdw:
+    fig, axs = plt.subplots(1, 3, figsize=(12, 4.2))
+    for ax in axs:
+        style(ax)
+    for i, (R_, lab, col) in enumerate(((mdw, "main (e30)", "#9a9a9a"), (dw, "e31b", "#30638e"))):
+        v = [(r["moving_pct_robot"]["Left"] + r["moving_pct_robot"]["Right"]) / 2 for r in R_]
+        axs[0].plot([i] * len(v), v, "o", color=col, ms=7, mec="white")
+        axs[0].plot([i - 0.25, i + 0.25], [sum(v) / len(v)] * 2, color=INK, lw=2)
+        b = [r["bunch_pct"] for r in R_]
+        axs[1].plot([i] * len(b), b, "o", color=col, ms=7, mec="white")
+        axs[1].plot([i - 0.25, i + 0.25], [sum(b) / len(b)] * 2, color=INK, lw=2)
+    for ax, t in ((axs[0], "Left and Right driving, % (mean of the two)"), (axs[1], "two robots under 40 cm, %")):
+        ax.set_xticks([0, 1]); ax.set_xticklabels(["main (e30)", "e31b"], fontsize=8); ax.set_xlim(-0.6, 1.6)
+        ax.set_title(t, fontsize=9, color=INK, loc="left")
+    det = [(r["seed"], r["wheel_failed"][0][2]) for r in dw if r.get("wheel_failed")]
+    axs[2].bar([str(s_) for s_, _ in det], [d_ for _, d_ in det], color="#30638e", width=0.6, edgecolor="white")
+    axs[2].set_title("e31b: seconds from the wheel stopping to 'FAILED WHEEL'", fontsize=9, color=INK, loc="left")
+    axs[2].set_xlabel("seed", fontsize=8, color=MUTED)
+    fig.suptitle("Center's right wheel stops at 4 minutes (simulator, 20 min, lag, floor readings and the usual faults)",
+                 fontsize=11, color=INK, x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.2, top=0.84, wspace=0.3)
+    save(fig, "e31b-feature-chart-dead-wheel-scenario.png", "coord_bench.py --dead-wheel Center@0.2 per seed (main: 3 "
+         "seeds, e31b: 6)", "With the check, Center is parked as an obstacle 1-7 minutes after its wheel stops and the "
+         "other two drive more and bunch less than on main, where Center keeps pivoting among them.")
