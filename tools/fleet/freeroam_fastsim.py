@@ -1249,7 +1249,7 @@ class Sim:
             b.stall_ep = None
             ep = None
         cut = getattr(b, "stall_cut_ms", 700.0 if (b.fw >= E32_FW and FC.FW_STALL_CUT) else 0.0) / 1000.0
-        cur = b.cur
+        cur = b.cur if b.cur is not None else b.coast       # (a coast is driven through setDrive too)
         if cut <= 0 or cur is None or ep is None:
             return False
         if cur.get("stall_t0") is None:
@@ -1257,9 +1257,13 @@ class Sim:
         if self.t - cur["stall_t0"] < 0.4 or self.t - ep[0] < cut:
             return False
         side = "both wheels" if (sl and sr) else "left wheel" if sl else "right wheel"
-        b.report(self, cur["id"], "failed", "stall %s: commanded %.0f %.0f rpm, measured %.0f %.0f" % (side, cl, cr, al, ar))
-        for q in b.q:
-            b.report(self, q["id"], "dropped", "an earlier step failed")
+        words = "stall %s: commanded %.0f %.0f rpm, measured %.0f %.0f" % (side, cl, cr, al, ar)
+        if b.cur is not None:
+            b.report(self, b.cur["id"], "failed", words)
+            for q in b.q:
+                b.report(self, q["id"], "dropped", "an earlier step failed")
+        else:
+            self.up(b, "msg", "follow: coast ended (%s)" % words)
         b.q, b.cur, b.v, b.state, b.coast = [], None, 0.0, "idle", None
         self.stats["stall_cuts"] = self.stats.get("stall_cuts", 0) + 1
         b.stall_truth_s = getattr(b, "stall_truth_s", 0.0) + max(0.0, ep[1] - ep[0] - STALL_TRUTH_GRACE_S)

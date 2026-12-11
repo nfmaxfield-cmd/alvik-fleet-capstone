@@ -2695,7 +2695,8 @@ class Controller:
         """(e32, MIRLT_CAM_CLOCK_SMOOTH; 08:31: the real overhead offset steady at 0.65 s, the live one wandering
         0.30-0.95 s, its reference swapped once) align_cams' fits (cam_fits; from the runner's own thread when it runs
         one: cam_fit_async), each camera's relative fits kept with their time; its offset is the median of the last
-        CAM_SMOOTH_S (at least CAM_SMOOTH_MIN_N), moved at most CAM_RATE_S per update toward it, against ONE reference
+        CAM_SMOOTH_S (at least CAM_SMOOTH_MIN_N; the first value set at once), then moved at most CAM_RATE_S per update
+        toward it, against ONE reference
         camera chosen once (the one the robots' own odometry agrees with: the smallest median fit) and kept for the run."""
         if getattr(self, "cam_fit_async", False):
             pend = self.__dict__.pop("_cam_fit_pending", None)
@@ -2730,7 +2731,10 @@ class Controller:
             est = float(np.median([q[1] for q in fits]))
             target = est if abs(est) >= CAM_OFF_DEADBAND_S else 0.0
             old = self.cam_off.get(ck, 0.0)
-            new = old + max(-CAM_RATE_S, min(CAM_RATE_S, target - old))
+            first = ck not in self.__dict__.setdefault("cam_off_set", set())
+            # the first value goes straight to the median of CAM_SMOOTH_MIN_N fits; later ones move CAM_RATE_S at most
+            new = target if first else old + max(-CAM_RATE_S, min(CAM_RATE_S, target - old))
+            self.cam_off_set.add(ck)
             self.cam_off_log = (self.__dict__.get("cam_off_log") or []) + [(round(self.t, 1), ck, round(est, 3),
                                                                              round(new, 3))]
             del self.cam_off_log[:-500]
@@ -2742,7 +2746,7 @@ class Controller:
                                "(median of %d fits over %.0f s, against the %s camera); its fixes are read with that "
                                "shift" % (ck, new, len(fits), CAM_SMOOTH_S, ref))
 
-    def standing(self, r, span=1.0):
+    def stands_still(self, r, span=1.0):
         """(e32) Its own pose moved under 0.3 cm in the last `span` s and no move runs: it stands."""
         if r.move is not None or len(r.own_hist) < 5:
             return False
@@ -2758,7 +2762,7 @@ class Controller:
         further from the robots' own poses (the other is the reference). Logged into cam_bias.csv when it moves 0.2 cm."""
         last = r.__dict__.setdefault("cam_raw_last", {})
         last[ck] = (self.t, x, y)
-        if self.standing(r) and r.own is not None and self.t - r.__dict__.get("cam_bias_t", -1e9) >= 0.5:
+        if self.stands_still(r) and r.own is not None and self.t - r.__dict__.get("cam_bias_t", -1e9) >= 0.5:
             for ok_, q in last.items():
                 if ok_ == ck or self.t - q[0] > CAM_BIAS_PAIR_S:
                     continue
@@ -11737,9 +11741,16 @@ class Controller:
         mv = r.move
         st = r.__dict__.setdefault("stall_st", dict(kind=None, t0=None, acted=False, t_last=None))
         kind = None
-        if step_on and mv is not None and r.mode not in ("out", "gone") and mv.get("phase") in ("drive", "turn") and \
-                r.scale > 0.3 and not getattr(r, "tilted", False) and r.__dict__.get("recover") is None and \
-                t - float(mv.get("t_drive") or mv.get("t0") or t) >= STALL_SPINUP_S:
+        co = r.__dict__.get("coast")
+        stepping = step_on and mv is not None and mv.get("phase") in ("drive", "turn") and \
+            t - float(mv.get("t_drive") or mv.get("t0") or t) >= STALL_SPINUP_S
+        # a coast only while the robot itself says it coasts (its FOLLOW state, fresh): the Pi's own coast record
+        # outlives the robot's (a coast that ended "nothing queued" brakes the wheels: not a stall)
+        own_ = r.own
+        coasting = co is not None and own_ is not None and len(own_) > 4 and own_[4] in ("coast", "dodge") and \
+            self.t - float(own_[0]) <= 0.5 and t - float(co.get("t") or t) >= STALL_SPINUP_S
+        if (stepping or coasting) and r.mode not in ("out", "gone") and \
+                r.scale > 0.3 and not getattr(r, "tilted", False) and r.__dict__.get("recover") is None:
             a, b = abs(wl), abs(wr)
             if a < STALL_RPM and b < STALL_RPM:
                 kind = "both"
@@ -11747,7 +11758,7 @@ class Controller:
                 kind = "left"
             elif b < STALL_RPM and a >= STALL_OTHER_RPM:
                 kind = "right"
-            kk = float(mv.get("k") or 0.0) * HALF_TRACK
+            kk = float((mv if stepping else co).get("k") or 0.0) * HALF_TRACK
             if (kind == "left" and kk > 0.7) or (kind == "right" and kk < -0.7):
                 kind = None                       # a pivot about that wheel: it is commanded (nearly) still
         if kind != st["kind"] or (st["t_last"] is not None and t - st["t_last"] > 0.5):
@@ -11864,6 +11875,35 @@ class Controller:
         if d + f >= CAL_MIN_STEPS and f > CAL_FAIL_SHARE * (d + f):
             return "%d of its %d finished steps failed (over %.0f %%)" % (f, d + f, 100 * CAL_FAIL_SHARE)
         return None
+
+    def out_follow(self, r):
+        """(e32, MIRLT_ROBOT_CLEARANCE=wide; found by the e32 gates: Left parked for a failed wheel, then slid by a hand
+        70 cm, Right drove into it at the spot the Pi no longer knew) A parked (out) robot's stand reservation follows
+        the camera: two fresh sightings in a row agreeing within PARKED_SAME_CM and further than the camera's doubt from
+        where it was reserved move the reservation there (as on_parked_seen does for a robot parked at the start)."""
+        if r.cam is None or not self.fresh(r) or r.traj is None:
+            return
+        x, y = float(r.cam[1]), float(r.cam[2])
+        try:
+            x0, y0 = float(r.traj.x[0]), float(r.traj.y[0])
+        except (AttributeError, IndexError, TypeError):
+            return
+        if math.hypot(x - x0, y - y0) <= 2.45 * max(0.3, float(self.trust[r.name].cam_sd or 1.0)) + 1.0:
+            r.__dict__.pop("out_pend", None)
+            return
+        pend = r.__dict__.get("out_pend")
+        if pend is None or pend[0] == r.cam[0]:
+            r.out_pend = (r.cam[0], x, y)
+            return
+        if math.hypot(x - pend[1], y - pend[2]) > PARKED_SAME_CM:
+            r.out_pend = (r.cam[0], x, y)
+            return
+        m = float(np.max(r.traj.m)) if getattr(r.traj, "m", None) is not None else self.margin0(r) + 1.0
+        r.traj = Traj.stand(self.t, x, y, m=m)
+        r.__dict__.pop("out_pend", None)
+        self.counts["out_moved"] = self.counts.get("out_moved", 0) + 1
+        self.event(r, "parked robot moved", "the camera sees parked %s at %.1f, %.1f, %.1f cm from where it was kept "
+                   "clear: kept clear there now" % (r.name, x, y, math.hypot(x - x0, y - y0)))
 
     def odo_refused(self, name, checkpoint=False):
         """(e32, MIRLT_ODO_SAVE_GUARD) Why this robot's odometry record must not be saved now, or None: cal_refused's
@@ -12441,6 +12481,8 @@ class Controller:
                 self.go_park(r, "battery %d %% (floor %d %%)" % (r.battery, self.floor))   # (e31b) before anything
             if r.__dict__.get("sleep_job") is not None:
                 self.sleep_watch(r)                    # (e31b) a parked robot: sleep once its run has ended
+            if CLEARANCE == "wide" and r.mode == "out":
+                self.out_follow(r)                     # (e32) a parked robot's reservation follows the camera
             if r.__dict__.get("wheel_strikes_due"):
                 self.wheel_judge(r)                    # (e31b) a wheel window just closed
             if r.__dict__.get("fpose_pending") is not None:
