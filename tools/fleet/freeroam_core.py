@@ -425,6 +425,13 @@ CAM_OFF_DEADBAND_S = 0.15   # (e31) CHOSEN: a camera's own offset is applied fro
                             # e29 run's cameras 0-0.1 s). DOE: no (below it the fit's own step, 0.05 s, and noise decide)
 CAM_OFF_RANGE_S = 1.2       # (e31) the offsets tried, +-; geometry of the search, not a tuning number
 CAM_OFF_WIN_S = 30.0        # (e31) chosen: the sightings one estimate is made from (own_hist keeps ~20 s). DOE: no
+FRONT_FLOOR = SG.value("MIRLT_FRONT_FLOOR") == "learned"   # (e31) a front reading on its own floor band is no obstacle
+STALL_NET = SG.value("MIRLT_STALL_NET") == "net"   # (e31) the wheel-stall check: own NET travel against the camera's
+FLOOR_MAX_CM = 25.0         # (e31) front readings under this, with nothing ahead by the camera, teach the floor band
+                            # (the floor readings seen: 8-20 cm, rollfix and the 10 Dec evening runs). Not chosen: a bound
+FLOOR_MIN_N, FLOOR_MIN_CELLS = 30, 4   # (e31) chosen: a band from 30 readings in 4 or more 15 cm cells. DOE: no
+SAFE_FRONT_CM = 7.0         # (e31) the firmware's safe_front_cm (params.h): follow_look_cm is never pushed under it
+FOLLOW_LOOK_CM = 12.0       # (e31) the firmware's follow_look_cm default (params.h)
 NOISE_N = 600               # (e31) own-vs-camera gaps kept (about 1 min of three robots' fixes); NOISE_MIN 200 before use
 COORD = SG.value("MIRLT_COORD")   # (coord) how the robots are coordinated: menu (before), spread, train, lanes, pvd
 TRAIN_PURSUIT = SG.flag("MIRLT_TRAIN_PURSUIT")   # (e30) a train robot pursues the loop, never creeps mid-search
@@ -6799,6 +6806,69 @@ class Controller:
             return True
         return bool(dm[-1] >= dm[0] - 1e-6 and (dm >= np.minimum(0.0, dm[0] - 0.5)).all())
 
+    def clear_ahead(self, r, d):
+        """(e31, MIRLT_FRONT_FLOOR) The camera's picture has nothing d cm ahead of r's front: no other robot's middle
+        within its body circle + 15 cm of the point d ahead (and between), no keep-out there, the board's edge further
+        than d + half a body + 3 cm along its heading."""
+        p, h = self.pos(r), self.heading(r)
+        if p is None or h is None or r.lost is not None:
+            return False
+        u = (math.cos(math.radians(h)), math.sin(math.radians(h)))
+        for s_ in (0.5, 1.0):
+            f = (p[0] + u[0] * (BODY / 2 + s_ * d), p[1] + u[1] * (BODY / 2 + s_ * d))
+            for o in self.R.values():
+                q = self.pos(o)
+                if o is not r and q is not None and math.dist(q, f) < HALF + 15.0:
+                    return False
+            if any(math.dist((q["x"], q["y"]), f) < q["r"] + 3.0 for q in self.keepouts):
+                return False
+        e = (p[0] + u[0] * (BODY / 2 + d + 3.0), p[1] + u[1] * (BODY / 2 + d + 3.0))
+        return edge_dist(self.rect, *e) > 0.0
+
+    def floor_learn(self, r, d):
+        """(e31) A front reading under FLOOR_MAX_CM while it drives with nothing ahead by the camera is its own floor
+        (the tilted sensor reading the board): kept with the 15 cm cell it was read in; the band (5th-95th percentile,
+        1 cm either side) once FLOOR_MIN_N readings from FLOOR_MIN_CELLS cells; then the firmware's follow_look_cm is
+        pushed under the band (never under safe_front_cm) so it stops stopping on its own floor."""
+        if not self.clear_ahead(r, d):
+            return
+        p = self.pos(r)
+        fl = r.__dict__.setdefault("floor_rd", [])
+        fl.append((round(d, 1), (int(p[0] // 15), int(p[1] // 15))))
+        del fl[:-400]
+        if len(fl) < FLOOR_MIN_N or len({c for _, c in fl}) < FLOOR_MIN_CELLS:
+            return
+        v = sorted(x for x, _ in fl)
+        lo, hi = v[int(0.05 * (len(v) - 1))] - 1.0, v[int(0.95 * (len(v) - 1))] + 1.0
+        r.floor_band = (lo, hi)
+        want = round(max(SAFE_FRONT_CM, min(FOLLOW_LOOK_CM, lo - 1.0)) * 2) / 2.0
+        if abs(want - r.__dict__.get("look_sent", FOLLOW_LOOK_CM)) >= 0.5 and \
+                self.t - r.__dict__.get("look_sent_t", -1e9) >= 30.0:
+            r.look_sent, r.look_sent_t = want, self.t
+            self.out(r, "set follow_look_cm %.1f" % want)
+            self.counts["floor_look_pushed"] = self.counts.get("floor_look_pushed", 0) + 1
+            self.event(r, "own floor", "its front sensor reads its own floor at %.1f-%.1f cm with nothing ahead (%d "
+                       "readings, %d places): its drive's front stop set to %.1f cm" % (
+                           lo, hi, len(fl), len({c for _, c in fl}), want))
+
+    def floor_stop(self, r, d, info):
+        """(e31) A front stop that is its own floor: the camera has nothing ahead and the reading is inside its learned
+        band, or (no band yet) the zones read like a floor: 4 or more of the 5 between 8 and 20 cm within 6 cm of each
+        other (the 10 Dec evening run: 15.7 12.1 11.9 11.7 11.3 on a clear board)."""
+        if not FRONT_FLOOR or not self.clear_ahead(r, d):
+            return False
+        b = r.__dict__.get("floor_band")
+        if b is not None and b[0] - 1.0 <= d <= b[1] + 1.0:
+            return True
+        import re as _re
+        m = _re.search(r"zones ([-0-9. ]+)", info)
+        if m:
+            z = [float(x) for x in m.group(1).split() if x]
+            zz = sorted(x for x in z if 8.0 <= x <= 20.0)
+            if len(zz) >= 4 and any(zz[i + 3] - zz[i] <= 6.0 for i in range(len(zz) - 3)):
+                return True
+        return False
+
     def felt(self, r, info):
         """(11-05c) Its own front sensor (or edge guard) stopped a step: where the thing it felt is. Next to another
         robot's known spot it is that robot (no keep-out); otherwise a keep-out for the rest of the run (discovered:
@@ -6817,6 +6887,16 @@ class Controller:
             ia = math.radians(SR.inward_heading(self.rect, *p))
             u = (-math.cos(ia), -math.sin(ia))
         f = (p[0] + u[0] * (BODY / 2 + d), p[1] + u[1] * (BODY / 2 + d))
+        if m and "tilted" not in info and "stall" not in info and self.floor_stop(r, d, info):
+            # (e31, MIRLT_FRONT_FLOOR; the 10 Dec evening 8-h run: Center's front stops at 10.5 and 11.2 cm on a clear
+            # board, kept out for the rest of the run) its own floor: no keep-out, no back-off; the reading teaches it
+            self.counts["floor_stops"] = self.counts.get("floor_stops", 0) + 1
+            self.floor_learn(r, d)
+            self.event(r, "floor, not an obstacle", "its front stop at %.1f cm: the camera has nothing ahead and the "
+                       "reading is its own floor (%s): no keep-out, it drives on" % (
+                           d, "band %.1f-%.1f cm" % r.floor_band if r.__dict__.get("floor_band") else "zones alike"))
+            r.back_off = None
+            return
         r.back_off = dict(t=self.t, h=h, edge=("edge" in info or "tilted" in info) and not m)   # (e16) edge stops
         self.counts["front_stops"] += 1
         who = [o.name for o in self.R.values() if o is not r and self.pos(o) is not None and
@@ -6882,6 +6962,11 @@ class Controller:
         hist.append((f[0], f[1]))
         del hist[:-400]
         conf = SR.keepout_confirmed(src, felt_before=before)
+        if FRONT_FLOOR and src == "front sensor":
+            # (e31; the 10 Dec evening run: two false stalls and floor readings made permanent keep-outs) the front
+            # sensor alone (a stall included) never makes a keep-out for the run: it fades after UNCONFIRMED_S unless
+            # the camera sees the thing, and a camera track through it clears it sooner
+            conf = False
         for q in self.keepouts:
             if math.dist((q["x"], q["y"]), f) < 1.0 or (conf and not q.get("confirmed", True) and
                                                         math.dist((q["x"], q["y"]), f) < SR.CONFIRM_NEAR_CM):
@@ -7710,6 +7795,9 @@ class Controller:
                 r.front_now = float(front_cm)       # (e25, D2) what its front sensor reads now (pair_part)
             except (TypeError, ValueError):
                 pass
+            else:
+                if FRONT_FLOOR and r.mode == "move" and 0.0 < r.front_now < FLOOR_MAX_CM:
+                    self.floor_learn(r, r.front_now)
         if r.fp.started and r.fp.gh.th is None and r.own is not None:
             r.fp.gh.set(r.own[3])
         r.pc = None
@@ -10151,6 +10239,30 @@ class Controller:
                         return "escape", None, k, L, 4.0, side, tr
         return None
 
+    def wheel_stall(self, r, hist):
+        """(e30) its wheels drove while the camera saw it stand. (e31, MIRLT_STALL_NET; the 10 Dec evening run: Center's
+        small out-and-back creeps and pivots read as stalls, 3.2 cm of wheel PATH against 0.9 cm of camera NET travel,
+        and trapped it at the x=0 side) like with like: its own NET travel between the first and the last picture's
+        times (its own pose at those picture times, so the camera's lag is in both) against the camera's NET travel
+        (the median of the first three and of the last three sightings: one noisy fix does not decide), a stall when
+        its own net travel is at least STALL_WHEELS_CM and 4 camera noise sigmas and the camera's is under a quarter of
+        it; never on a creep, a reverse, a back-off, a rescue or an inward step (they go out and back on purpose).
+        net: path: e30's check (own path against the camera's net travel)."""
+        if not STALL_NET:
+            return math.dist(hist[0][1:3], hist[-1][1:3]) < 1.0 and \
+                self.own_path(r, hist[0][0], hist[-1][0]) >= STALL_WHEELS_CM
+        if str((r.move or {}).get("kind", "")).startswith(("creep", "reverse", "back off", "rescue", "unsure", "loop",
+                                                           "escape", "yield")):
+            return False
+        a, b = self.own_at(r, hist[0][0]), self.own_at(r, hist[-1][0])
+        if a is None or b is None:
+            return False
+        own_net = math.hypot(b[0] - a[0], b[1] - a[1])
+        med = lambda q: (float(np.median([z[1] for z in q])), float(np.median([z[2] for z in q])))
+        cam_net = math.dist(med(hist[:3]), med(hist[-3:]))
+        sg = self.trust[r.name].cam_sd or 1.0
+        return own_net >= max(STALL_WHEELS_CM, 4.0 * sg) and cam_net < 0.25 * own_net
+
     def stall_back(self, r, hist):
         """(e30, MIRLT_SIDE_STALL; home 10 Dec run 2: Center 'stuck' 13 times in 80 s at one spot, its front sensor at
         11-14 cm, then hung tail-low over the right side for minutes) A stall (wheels on, the camera saw under 1 cm of
@@ -10180,7 +10292,9 @@ class Controller:
             self.event(r, "side stall", "stalled %.1f cm from a side facing inward: something in front of it" % e)
         if again >= 1 or e <= SIDE_STALL_CM:
             fr = r.__dict__.get("front_now")
-            if fr is not None and fr > STALL_FRONT_CM:
+            if fr is not None and (fr > STALL_FRONT_CM or (FRONT_FLOOR and self.clear_ahead(r, fr) and (
+                    r.__dict__.get("floor_band") is None or fr >= r.floor_band[0] - 1.0))):
+                # (e31) a reading the camera has nothing for (its floor) is not something in front either
                 # (e30) nothing in front by its own sensor: a slip or a seam under its wheels, not an object (the bench's
                 # slips made keep-outs on the loop): backed away from, no keep-out
                 r.back_off = dict(t=self.t, h=h, edge=False)
@@ -11853,8 +11967,7 @@ class Controller:
                 r.own is not None and r.own[4] in ("drive", "curve") and not str(r.move.get("kind", "")).startswith(
                     ("recover", "rescue", "outback", "wiggle", "hdconfirm")):
             hist = [q for q in r.cam_hist if q[0] > t - STUCK_S]
-            if len(hist) >= 5 and math.dist(hist[0][1:3], hist[-1][1:3]) < 1.0 and \
-                    self.own_path(r, hist[0][0], hist[-1][0]) >= STALL_WHEELS_CM:
+            if len(hist) >= 5 and self.wheel_stall(r, hist):
                 r.wstall_t = t
                 self.counts["wheel_stalls"] = self.counts.get("wheel_stalls", 0) + 1
                 self.event(r, "stuck", "its wheels drove %.1f cm while the camera saw it move %.1f cm in %.0f s: new move"

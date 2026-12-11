@@ -1,0 +1,68 @@
+stall events: 30
+{('Center', 'e31 no stall'): 11, ('Center', 'e31 stall'): 2, ('Left', 'e31 stall'): 1, ('Left', 'e31 no stall'): 9, ('Right', 'e31 no stall'): 6, ('Right', 'e31 stall'): 1}
+  Center 0.0 {'kind': '-', 'own_path': 4.7, 'own_net': 4.0, 'cam_net': 2.6, 'e30': False, 'e31': False}
+  Center 16.8 {'kind': '-', 'own_path': 7.6, 'own_net': 7.2, 'cam_net': 6.8, 'e30': False, 'e31': False}
+  Center 27.2 {'kind': '-', 'own_path': 6.1, 'own_net': 5.0, 'cam_net': 0.3, 'e30': True, 'e31': True}
+  Left 33.0 {'kind': '-', 'own_path': 15.4, 'own_net': 16.0, 'cam_net': 0.9, 'e30': False, 'e31': True}
+  Left 38.3 {'kind': '-', 'own_path': 4.0, 'own_net': 3.2, 'cam_net': 1.9, 'e30': False, 'e31': False}
+  Center 71.7 {'kind': '-', 'own_path': 5.4, 'own_net': 1.8, 'cam_net': 2.9, 'e30': False, 'e31': False}
+  Left 74.3 {'kind': 'rescue turn', 'own_path': 4.0, 'own_net': 3.6, 'cam_net': 1.5, 'e30': False, 'e31': False}
+  Center 137.5 {'kind': '-', 'own_path': 3.8, 'own_net': 3.9, 'cam_net': 2.4, 'e30': True, 'e31': False}
+  Center 161.5 {'kind': '-', 'own_path': 4.4, 'own_net': 4.0, 'cam_net': 1.8, 'e30': False, 'e31': False}
+  Left 163.1 {'kind': '-', 'own_path': 6.0, 'own_net': 3.1, 'cam_net': 0.3, 'e30': False, 'e31': False}
+  Right 163.5 {'kind': 'route lane', 'own_path': 6.6, 'own_net': 5.4, 'cam_net': 4.3, 'e30': False, 'e31': False}
+  Left 182.7 {'kind': '-', 'own_path': 6.5, 'own_net': 2.0, 'cam_net': 3.5, 'e30': False, 'e31': False}
+  Center 224.1 {'kind': '-', 'own_path': 6.0, 'own_net': 1.2, 'cam_net': 1.7, 'e30': True, 'e31': False}
+  Center 231.8 {'kind': '-', 'own_path': 6.3, 'own_net': 6.7, 'cam_net': 4.9, 'e30': False, 'e31': False}
+  Center 240.5 {'kind': '-', 'own_path': 3.2, 'own_net': 3.1, 'cam_net': 1.0, 'e30': False, 'e31': False}
+  Right 264.6 {'kind': '-', 'own_path': 4.3, 'own_net': 4.5, 'cam_net': 3.3, 'e30': False, 'e31': False}
+  Right 289.7 {'kind': '-', 'own_path': 5.8, 'own_net': 2.2, 'cam_net': 2.6, 'e30': False, 'e31': False}
+  Left 439.0 {'kind': '-', 'own_path': 7.1, 'own_net': 7.4, 'cam_net': 5.6, 'e30': False, 'e31': False}
+  Left 458.4 {'kind': '-', 'own_path': 3.3, 'own_net': 3.3, 'cam_net': 1.0, 'e30': True, 'e31': False}
+  Center 485.6 {'kind': '-', 'own_path': 5.4, 'own_net': 4.7, 'cam_net': 0.6, 'e30': True, 'e31': True}
+  Center 490.8 {'kind': '-', 'own_path': 3.3, 'own_net': 3.6, 'cam_net': 2.9, 'e30': False, 'e31': False}
+  Left 495.0 {'kind': '-', 'own_path': 4.2, 'own_net': 4.0, 'cam_net': 1.2, 'e30': True, 'e31': False}
+  Center 507.7 {'kind': '-', 'own_path': 4.0, 'own_net': 3.9, 'cam_net': 1.5, 'e30': False, 'e31': False}
+  Center 523.1 {'kind': '-', 'own_path': 3.0, 'own_net': 1.9, 'cam_net': 2.1, 'e30': False, 'e31': False}
+  Right 557.7 {'kind': '-', 'own_path': 9.8, 'own_net': 8.2, 'cam_net': 3.8, 'e30': False, 'e31': False}
+  Right 563.5 {'kind': '-', 'own_path': 12.4, 'own_net': 6.1, 'cam_net': 0.6, 'e30': False, 'e31': True}
+  Left 673.4 {'kind': '-', 'own_path': 4.7, 'own_net': 1.2, 'cam_net': 0.9, 'e30': False, 'e31': False}
+  Right 696.2 {'kind': '-', 'own_path': 3.0, 'own_net': 2.5, 'cam_net': 0.3, 'e30': True, 'e31': False}
+  Right 741.5 {'kind': '-', 'own_path': 4.6, 'own_net': 1.5, 'cam_net': 0.9, 'e30': True, 'e31': False}
+  Left 742.9 {'kind': '-', 'own_path': 4.4, 'own_net': 2.4, 'cam_net': 3.2, 'e30': True, 'e31': False}
+
+  Center -43.6 stop at 11.6 cm zones [96.1, 15.8, 13.8, 11.8, 14.3] band None alike True -> follow_look_cm pushed None: the firmware still stops
+  Center -29.4 stop at 11.3 cm zones [141.2, 12.4, 11.9, 11.5, 12.4] band (11.2, 16.5) alike True -> follow_look_cm pushed 10.2: the firmware does not stop
+  Center 43.7 stop at 11.6 cm zones [104.4, 122.4, 133.3, 144.2, 12.5] band (10.9, 17.1) alike False -> follow_look_cm pushed 9.9: the firmware does not stop
+  Center 101.2 stop at 11.7 cm zones [75.4, 11.9, 62.4, 112.9, 113.3] band (11.3, 17.3) alike False -> follow_look_cm pushed 10.3: the firmware does not stop
+  Center 118.6 stop at 11.3 cm zones [108.0, 14.1, 77.2, 140.4, 12.2] band (11.1, 17.3) alike False -> follow_look_cm pushed 10.1: the firmware does not stop
+  Center 145.4 stop at 11.9 cm zones [66.1, 14.9, 85.0, 155.2, 12.8] band (11.1, 17.3) alike False -> follow_look_cm pushed 10.1: the firmware does not stop
+  Center 151.2 stop at 11.0 cm zones [15.9, 11.2, 11.2, 11.3, 110.0] band (11.6, 17.3) alike True -> follow_look_cm pushed 10.6: the firmware does not stop
+  Center 176.5 stop at 10.9 cm zones [107.7, 98.8, 128.5, 158.2, 11.8] band (10.7, 17.3) alike False -> follow_look_cm pushed 9.7: the firmware does not stop
+  Center 244.0 stop at 10.5 cm zones [15.7, 12.1, 11.9, 11.7, 11.3] band (10.4, 17.3) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 244.1 stop at 11.2 cm zones [15.2, 13.0, 12.6, 12.2, 12.1] band (10.4, 17.3) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 246.1 stop at 10.9 cm zones [15.7, 12.0, 11.9, 11.8, 11.8] band (10.4, 17.3) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 248.4 stop at 12.0 cm zones [16.1, 12.2, 138.6, 265.1, 281.2] band (10.4, 17.3) alike False -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 250.2 stop at 11.8 cm zones [15.5, 13.1, 12.7, 12.4, 12.7] band (10.5, 17.3) alike True -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 261.2 stop at 10.8 cm zones [148.7, 13.3, 12.8, 12.3, 11.6] band (10.5, 17.3) alike True -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 280.8 stop at 11.8 cm zones [16.1, 15.3, 14.0, 12.8, 12.7] band (10.4, 15.1) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 282.8 stop at 11.2 cm zones [16.1, 12.5, 11.9, 11.4, 12.3] band (10.4, 14.5) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 290.1 stop at 11.2 cm zones [16.1, 11.9, 11.9, 11.9, 12.1] band (10.5, 14.5) alike True -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 320.7 stop at 11.5 cm zones [135.8, 12.3, 12.0, 11.7, 148.2] band (10.5, 14.6) alike False -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 329.1 stop at 11.8 cm zones [16.0, 12.6, 12.3, 12.0, 106.5] band (10.5, 14.7) alike True -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 338.5 stop at 11.1 cm zones [117.0, 151.2, 81.2, 11.3, 149.8] band (10.5, 14.7) alike False -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 343.7 stop at 10.8 cm zones [104.1, 150.0, 81.1, 12.3, 11.6] band (10.5, 14.7) alike False -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 363.1 stop at 11.5 cm zones [15.2, 13.5, 12.6, 11.7, 172.1] band (10.5, 14.7) alike True -> follow_look_cm pushed 9.5: the firmware does not stop
+  Center 409.6 stop at 11.8 cm zones [15.8, 12.0, 67.5, 123.0, 106.4] band (10.6, 15.5) alike False -> follow_look_cm pushed 9.6: the firmware does not stop
+  Center 431.9 stop at 10.9 cm zones [15.9, 15.3, 13.8, 12.4, 11.8] band (10.4, 16.2) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 450.6 stop at 11.8 cm zones [98.0, 14.5, 13.2, 12.0, 57.9] band (10.4, 16.1) alike False -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 462.9 stop at 11.2 cm zones [15.3, 11.4, 11.4, 11.4, 103.1] band (10.4, 16.0) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 516.0 stop at 11.8 cm zones [97.4, 15.2, 13.6, 12.0, 14.9] band (10.4, 16.2) alike True -> follow_look_cm pushed 9.4: the firmware does not stop
+  Center 541.4 stop at 11.9 cm zones [101.3, 15.1, 13.6, 12.1, 69.2] band (10.6, 15.9) alike False -> follow_look_cm pushed 9.6: the firmware does not stop
+  Center 552.0 stop at 11.9 cm zones [16.9, 15.8, 13.9, 12.1, 14.7] band (10.6, 15.9) alike True -> follow_look_cm pushed 9.6: the firmware does not stop
+  Center 591.9 stop at 11.1 cm zones [114.9, 13.0, 85.9, 158.9, 12.0] band (10.6, 15.9) alike False -> follow_look_cm pushed 9.6: the firmware does not stop
+  Center 694.3 stop at 11.5 cm zones [94.6, 11.7, 64.6, 117.5, 95.0] band (10.8, 16.0) alike False -> follow_look_cm pushed 9.8: the firmware does not stop
+  Center 699.4 stop at 11.9 cm zones [89.3, 13.0, 12.5, 12.1, 14.6] band (10.8, 16.0) alike True -> follow_look_cm pushed 9.8: the firmware does not stop
+  Center 753.7 stop at 11.7 cm zones [18.6, 13.2, 13.1, 13.0, 12.6] band (10.8, 15.9) alike True -> follow_look_cm pushed 9.8: the firmware does not stop
+  Center 766.2 stop at 10.5 cm zones [141.2, 11.7, 11.8, 12.0, 11.3] band (10.8, 15.9) alike True -> follow_look_cm pushed 9.8: the firmware does not stop
+front stops: {('Center', 'floor (zones alike)'): 1, ('Center', 'floor (band)'): 33}

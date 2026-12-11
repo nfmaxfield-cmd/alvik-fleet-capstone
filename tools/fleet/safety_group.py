@@ -997,6 +997,21 @@ SWITCHES = [
      "it drives at full speed, a joining robot aims further along the loop toward its slot, and a robot that stands "
      "does not hold the slots back or slow the one behind it (that one passes on a lane). 0: spacing by the gap to "
      "the robot ahead alone (e30)", "e31"),
+    ("MIRLT_FRONT_FLOOR", "learned", "off", "F",
+     "(e31; the 10 Dec evening 8-hour run, nothing on the board: Center's front sensor stopped its steps at 10.5 and "
+     "11.2 cm, all five zones 11-16 cm, and two front-sensor keep-outs stayed for the run 24-31 cm inside the x=0 "
+     "edge) Each robot learns its own floor band (front readings under 25 cm while it drives with nothing ahead by "
+     "the camera, from 4 or more places) and its drive's front stop (follow_look_cm) is set under it, never under "
+     "safe_front_cm; a front stop the camera has nothing for, inside its band or with the zones reading alike (a "
+     "floor), makes no keep-out and no back-off; a keep-out from the front sensor alone (stalls included) is never "
+     "kept for the run: it fades (15 s) unless the camera sees the thing. off: e30 (felt twice = kept for the run)",
+     "e31"),
+    ("MIRLT_STALL_NET", "net", "path", "F",
+     "(e31; the 10 Dec evening run: Center's small creeps and pivots read as stalls, its wheels' 3.2 cm of PATH against "
+     "the camera's 0.9 cm of NET travel, trapping it at a side) The wheel-stall check compares like with like: its own "
+     "NET travel between the first and last picture times against the camera's (medians of 3 sightings at each end), "
+     "a stall only when its own is at least 3 cm and 4 camera noise sigmas and the camera's under a quarter of it; "
+     "never during a creep, reverse, back-off, rescue, inward step, circle or escape. path: e30's check", "e31"),
     ("MIRLT_NOISE_GATES", "derived", "fixed", "F",
      "(e31; the e30 home run: 281 'off plan' events at 4-6 cm, 206 of them stops, and 36 'unsure near an edge' holds at "
      "a 3.7-5.7 cm own-vs-camera gap, while that gap's own 99th percentile was 6 cm) The off-plan distance and the "

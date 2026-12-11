@@ -60,7 +60,7 @@ SIM_ARC_SCALES = os.environ.get("MIRLT_SIM_ARC_SCALES", "1") != "0"   # (e28 b) 
 HUNG_GUARD_S = 0.2  # (e28 model) the guard's trip after a forward drive starts (5 Dec: 0.0-0.6 s, median about 0.2). Measured
 E28_FW = "2026-12-09e28"   # (e28) firmware with the tilt escape past the front edge guard
 E29_FW = "2026-12-10e29"   # (e29) firmware whose coast slows down (arc_coast_slow)
-VERSION = "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+VERSION = "fastsim-2026-12-10e31"   # e31: floor_fault (lo, hi): the front sensor reads its own floor in 2 s spells, one in five, while driving; the follow front stop at the Pi's set follow_look_cm (8 until set) and its report gives the five zones. Before: "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -512,6 +512,9 @@ class Sim:
         verb = parts[0]
         if getattr(b, "mute", False):
             return
+        if verb == "set" and len(parts) >= 3 and parts[1] == "follow_look_cm":
+            b.follow_look = float(parts[2])     # (e31) the firmware's follow front stop
+            return
         if verb == "set" and len(parts) >= 3 and parts[1] == "follow_wd_ms":
             if b.new_fw:
                 b.wd_ms = float(parts[2])       # (e25) the Pi stretches the watchdog while its pass is slow
@@ -643,6 +646,13 @@ class Sim:
         lat_max of the centre line (robots: their middles; walls: the real walls, not the believed board)."""
         c, sn = math.cos(math.radians(b.th)), math.sin(math.radians(b.th))
         best = 999.0
+        ff = getattr(self, "floor_fault", None)
+        if ff and b.v > 0.5:
+            # (e31) its tilted sensor reads its own floor at ff = (lo, hi) cm while it pitches nose-down (a seam, a
+            # bump): spells of 2 s, one in five (the 10 Dec evening run: 10.5-12 cm, all zones alike, on a clear board)
+            k_ = sum(ord(ch) for ch in b.name)
+            if int((self.t + 0.37 * k_) / 2.0) % 5 == 0:
+                best = ff[0] + (ff[1] - ff[0]) * ((self.t * 3.7 + k_) % 1.0)
         for o in self.bots.values():
             if o is b:
                 continue
@@ -801,9 +811,9 @@ class Sim:
         # front sensor: another body (or a real wall) in the path within follow_look_cm (8) of the front face
         if not s.get("rev"):
             fc = self.front_cm(b)
-            if fc < 8.0 and b.v > 0.5:
+            if fc < getattr(b, "follow_look", 8.0) and b.v > 0.5:
                 b.v = 0.0
-                b.report(self, s["id"], "failed", "obstacle %.1f cm ahead" % fc)
+                b.report(self, s["id"], "failed", "obstacle %.1f cm ahead; zones %.1f %.1f %.1f %.1f %.1f" % ((fc,) * 6))
                 for q in b.q:
                     b.report(self, q["id"], "dropped", "an earlier step failed")
                 b.q, b.cur, b.state = [], None, "idle"
@@ -1193,15 +1203,15 @@ class Sim:
         if self.phantoms > 0 and b.v > 0.5 and b.rng.random() < self.phantoms * DT / 3600.0 / 0.9:
             fc = 5.0                               # (e08) a false front reading (nothing there): the dodge path
             self.stats["phantom_stops"] += 1
-        if fc < 8.0 and b.v > 0.5 and b.scale <= 0:
+        if fc < getattr(b, "follow_look", 8.0) and b.v > 0.5 and b.scale <= 0:
             b.v = 0.0
-            b.report(self, s["id"], "failed", "obstacle %.1f cm ahead" % fc)
+            b.report(self, s["id"], "failed", "obstacle %.1f cm ahead; zones %.1f %.1f %.1f %.1f %.1f" % ((fc,) * 6))
             for q in b.q:
                 b.report(self, q["id"], "dropped", "an earlier step failed")
             b.q, b.cur, b.state, b.coast = [], None, "idle", None
             self.stats["front_stops"] += 1
             return
-        if fc < 8.0 and b.v > 0.5:
+        if fc < getattr(b, "follow_look", 8.0) and b.v > 0.5:
             sd = self.open_side(b)
             b.coast = dict(t=self.t, k=sd * FC.DODGE_K, v=min(max(b.v, 2.0), 4.0), dodge=True)
             b.report(self, s["id"], "failed", "dodged obstacle %.1f cm ahead; curving %s at %.1f cm/s" % (

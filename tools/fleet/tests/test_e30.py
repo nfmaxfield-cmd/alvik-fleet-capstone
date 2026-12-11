@@ -3,6 +3,7 @@ creep, the measured drift rate, the stall back-out and the tilt recovery's pivot
 Offline only: nothing here touches a robot, a Pi or a camera.
 
 Changelog: e30-tests-2026-12-10a first version.
+           e30-tests-2026-12-10e31 the stall tests pin MIRLT_FRONT_FLOOR=off (e30's way; e31's is in test_e31.py).
 """
 import csv
 import math
@@ -191,7 +192,8 @@ def _robot(h, front=12.0):
     return r
 
 
-def test_a_stall_near_a_side_backs_out_at_once():
+def test_a_stall_near_a_side_backs_out_at_once(monkeypatch):
+    monkeypatch.setattr(FC, "FRONT_FLOOR", False)      # (e31) e30's way: MIRLT_FRONT_FLOOR=off
     c, r = _Stall(), _robot(0.0)                         # facing the right side, 10 cm from it
     hist = [(49.0 + 0.2 * k, 112.0, 60.0) for k in range(6)]
     FC.Controller.stall_back(c, r, hist)
@@ -199,7 +201,8 @@ def test_a_stall_near_a_side_backs_out_at_once():
     assert c.counts["side_stalls"] == 1 and c.felts == []
 
 
-def test_a_second_stall_at_the_same_spot_is_felt_as_an_obstacle():
+def test_a_second_stall_at_the_same_spot_is_felt_as_an_obstacle(monkeypatch):
+    monkeypatch.setattr(FC, "FRONT_FLOOR", False)      # (e31) e30's way: MIRLT_FRONT_FLOOR=off
     c, r = _Stall(), _robot(90.0)
     hist = [(49.0 + 0.2 * k, 61.0, 61.0) for k in range(6)]
     FC.Controller.stall_back(c, r, hist)
@@ -213,7 +216,8 @@ def test_a_second_stall_at_the_same_spot_is_felt_as_an_obstacle():
     assert len(c.felts) == 1                              # an old stall is forgotten
 
 
-def test_a_repeated_stall_with_nothing_in_front_backs_off_without_a_keepout():
+def test_a_repeated_stall_with_nothing_in_front_backs_off_without_a_keepout(monkeypatch):
+    monkeypatch.setattr(FC, "FRONT_FLOOR", False)      # (e31) e30's way: MIRLT_FRONT_FLOOR=off
     c, r = _Stall(), _robot(90.0, front=120.0)
     hist = [(49.0 + 0.2 * k, 61.0, 61.0) for k in range(6)]
     FC.Controller.stall_back(c, r, hist)
@@ -222,7 +226,8 @@ def test_a_repeated_stall_with_nothing_in_front_backs_off_without_a_keepout():
     assert c.felts == [] and r.back_off is not None and c.counts["stall_backed"] == 1
 
 
-def test_a_stall_near_a_side_facing_in_is_something_in_front():
+def test_a_stall_near_a_side_facing_in_is_something_in_front(monkeypatch):
+    monkeypatch.setattr(FC, "FRONT_FLOOR", False)      # (e31) e30's way: MIRLT_FRONT_FLOOR=off
     c, r = _Stall(), _robot(180.0)                       # facing away from the right side: reversing goes out
     hist = [(49.0 + 0.2 * k, 112.0, 60.0) for k in range(6)]
     FC.Controller.stall_back(c, r, hist)

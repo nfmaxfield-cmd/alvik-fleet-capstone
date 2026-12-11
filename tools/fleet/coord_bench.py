@@ -30,7 +30,9 @@ Version / changelog:
                            of the even spacing (loop_gap_med); --cam-lag S: the overhead camera's pictures stamped S
                            seconds early (the e30 home run: 0.55 s), its fixes sent as "overhead" (the rest as before);
                            each robot's own pose against its true middle every 0.5 s (own_cam_gap_med / _p99,
-                           within_half_body_pct), the camera offsets learned and the loop's inset at the end.
+                           within_half_body_pct), the camera offsets learned and the loop's inset at the end;
+                           --floor-fault LO,HI: the front sensor reads its own floor (the 10 Dec evening 8-h run), with
+                           the firmware's follow_look_cm 12; front stops, front-sensor keep-outs kept, wheel stalls.
   coord-bench-2026-12-10e30  (e30) every fall's chain written (fall_chains: the robot's last 40 events with its true pose,
                            its believed pose and heading), the 5 slowest passes with their simulated time (slow_passes),
                            the run's controller counts (counts); default strategy the safety group's (train); the e25
@@ -358,7 +360,8 @@ def analyse(series, faults, T, dt=0.05):
     return rob, rj
 
 
-def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0):
+def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0,
+        floor=None):
     os.environ["MIRLT_COORD"] = coord
     if hang is not None:
         os.environ["MIRLT_SIM_HANG_MODEL"] = "e25" if hang == "e25" else ""
@@ -367,6 +370,10 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
     import e29_pass_bench as PB
     s = PB.make(seed, minutes, factor or PI_FACTOR, fw="2026-12-10e29", sets=sets)
     s.cam_lag_s = float(cam_lag or 0.0)          # (e31) the overhead camera's stamps that much early
+    if floor:
+        s.floor_fault = tuple(floor)             # (e31) the front sensor reads its own floor (lo, hi) in spells
+        for b_ in s.bots.values():
+            b_.follow_look = 12.0                # the firmware's follow_look_cm default (params.h)
     T = minutes * 60.0
     fl = inject(s, T) if faults else []
     s._fobj = false_objects(s, seed=seed) if fobj else []
@@ -415,6 +422,11 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
     tk = sum(rec.kind_s.values()) or 1.0
     out.update(move_time_by_kind_pct={k: round(100.0 * v / tk, 1) for k, v in sorted(rec.kind_s.items(), key=lambda q: -q[1])})
     out.update(refused_by=dict(rec.why))
+    kos = [q for q in c.keepouts if q.get("src") == "front sensor"]
+    out.update(floor_fault=list(floor) if floor else None, sim_front_stops=s.stats.get("front_stops", 0),
+               front_keepouts_end=len(kos), front_keepouts_kept=sum(1 for q in kos if q.get("confirmed", True)),
+               floor_stops=c.counts.get("floor_stops", 0), floor_look_pushed=c.counts.get("floor_look_pushed", 0),
+               wheel_stalls=c.counts.get("wheel_stalls", 0), stall_felt=c.counts.get("stall_felt", 0))
     out.update(cam_lag_s=float(cam_lag or 0.0), cam_offsets=dict(c.__dict__.get("cam_off", {})),
                loop_inset=getattr(c.__dict__.get("coord"), "inset", None),
                inset_log=getattr(c.__dict__.get("coord"), "inset_log", None),
@@ -462,18 +474,22 @@ def main(argv=None):
     ap.add_argument("--real-objects", action="store_true", help="2 tall + 2 low real objects (the phantom check)")
     ap.add_argument("--hang", default="e25", choices=("e25", "e08"), help="the simulator's hang model (default e25)")
     ap.add_argument("--cam-lag", type=float, default=0.0, help="(e31) the overhead camera's pictures stamped this many s early")
+    ap.add_argument("--floor-fault", default=None, help="(e31) LO,HI: the front sensor reads its own floor in spells")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     if a.coord is None:
         import safety_group as SG
         a.coord = SG.value("MIRLT_COORD")
     out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
-              not a.no_false_objects, a.real_objects, a.hang, a.cam_lag)
+              not a.no_false_objects, a.real_objects, a.hang, a.cam_lag,
+              tuple(float(v) for v in a.floor_fault.split(",")) if a.floor_fault else None)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
                                  "wall_s")}
     short["cam_offsets"] = out["cam_offsets"]
+    for k_ in ("sim_front_stops", "front_keepouts_kept", "floor_stops", "wheel_stalls", "stall_felt"):
+        short[k_] = out[k_]
     short["rejoin"] = [(q["fault"], q["rejoin_s"]) for q in out["rejoin"]]
     if out.get("real_objects"):
         short["object_contacts"] = out["object_contacts"]
