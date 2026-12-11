@@ -304,6 +304,14 @@ Param PARAMS[] = {
   {"push_ms",       1500,   "push-to-square: at most this long"},
   {"push_min_ms",    400,   "push-to-square: at least this long"},
   {"push_still_deg", 0.3,   "push-to-square: square once the heading changes less than this in 250 ms"},
+  // (2026-12-11e32) the stall cut (motion.h stallcut): a follow step ends when a wheel commanded at least stall_min_rpm
+  // turns under stall_frac of it for stall_cut_ms. 700 ms: the Pi's replay of the 10-11 Dec logs (blind to the
+  // command) found healthy wheels' zero readings up to 0.94 s (99.9th percentile), mostly pivots this rule does not
+  // judge; chosen, DOE: yes (false cuts per hour against stall time, on the board)
+  {"stall_cut_ms",    700,  "stall cut: a wheel stalled this long ends the follow step (0 = off)"},
+  {"stall_min_rpm",     5,  "stall cut: only a wheel commanded at least this fast is judged (a pivot's inner wheel is not)"},
+  {"stall_frac",     0.25,  "stall cut: 'stalled' = measured under this fraction of the command (or the wrong way)"},
+  {"stall_spinup_ms", 400,  "stall cut: not judged this long after a wheel's command starts or changes sign (bump_spinup_ms)"},
 };
 
 const int N_PARAMS = sizeof(PARAMS) / sizeof(PARAMS[0]);

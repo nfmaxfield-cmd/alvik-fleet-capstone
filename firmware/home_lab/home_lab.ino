@@ -42,7 +42,13 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-12-10e29"
+#define FW_VERSION "2026-12-11e32"
+// 2026-12-11e32 (11 Dec: two robots' wheels became intermittent after long stalls): the STALL CUT (motion.h stallcut,
+//              params stall_cut_ms 700, stall_min_rpm 5, stall_frac 0.25, stall_spinup_ms 400): in a follow step a wheel
+//              commanded at least 5 rpm that turns under a quarter of it (or backwards) for 0.7 s ends the step:
+//              failed "stall left wheel / right wheel / both wheels: commanded L R rpm, measured L R"; the queue is
+//              dropped as for any failed step, so the robot stops pushing and the Pi backs it off. `status` says how
+//              many cuts since power-on. stall_cut_ms 0 = exactly 2026-12-10e29. Nothing else changed.
 // 2026-12-10e29 (the home run of 10 Dec: the Pi's planner pass took 6.9 s, the booked curve pieces ran out and every robot
 //              stopped after each move): at the end of what was booked, the coast round the same curve now SLOWS DOWN
 //              from the piece's speed to arc_vmin over arc_coast_ms (follow.h; arc_coast_slow 1), then brakes from
@@ -399,9 +405,9 @@ bool handleCommand(const String& raw, bool running) {
     // the boot ID (2026-10-28a): a new one = the robot restarted (calibration and `set`s lost); run_plan checks it
     // 2026-10-29b: the charging flag, the motor board's power pin and its newest sensor reading's age (power.h)
     net::logf("M,status %s (firmware %s, boot %04X): %s, selected %s, battery %d%%, WiFi %d dBm, charging %d, motor "
-              "board %s, sensors %lu ms old", net::name, FW_VERSION, gBootId, running ? "running" : "idle",
+              "board %s, sensors %lu ms old, stall cuts %d", net::name, FW_VERSION, gBootId, running ? "running" : "idle",
               EXP_NAMES[gSelected], alvik.get_battery_charge(), (int)WiFi.RSSI(), alvik.is_battery_charging() ? 1 : 0,
-              power::boardWords(), power::ageMs());
+              power::boardWords(), power::ageMs(), stallcut::cuts);
     return false;
   }
   if (verb == "get") {

@@ -298,7 +298,9 @@ void setDrive(float v, float w) {
   const float r = 1.7f, halfTrack = 4.45f;           // library: 34 mm wheels, 89 mm track
   float dv = w * pose::DEG2RAD * halfTrack;
   float k = 60.0f / (2.0f * 3.14159265f * r);          // cm/s -> rpm
-  alvik.set_wheels_speed(constrain((v - dv) * k, -70.0f, 70.0f), constrain((v + dv) * k, -70.0f, 70.0f));
+  float l = constrain((v - dv) * k, -70.0f, 70.0f), r_ = constrain((v + dv) * k, -70.0f, 70.0f);
+  stallcut::cmd(l, r_, millis(), P("stall_min_rpm"));    // (2026-12-11e32) what the stall cut compares against
+  alvik.set_wheels_speed(l, r_);
 }
 
 // Drive straight along the line (x0, y0) -> (x1, y1) facing heading h (deg),
