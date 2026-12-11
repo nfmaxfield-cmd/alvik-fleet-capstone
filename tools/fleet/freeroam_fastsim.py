@@ -1248,7 +1248,7 @@ class Sim:
             b.stall_eps = getattr(b, "stall_eps", 0) + 1
             b.stall_ep = None
             ep = None
-        cut = getattr(b, "stall_cut_ms", 700.0 if b.fw >= E32_FW else 0.0) / 1000.0
+        cut = getattr(b, "stall_cut_ms", 700.0 if (b.fw >= E32_FW and FC.FW_STALL_CUT) else 0.0) / 1000.0
         cur = b.cur
         if cut <= 0 or cur is None or ep is None:
             return False

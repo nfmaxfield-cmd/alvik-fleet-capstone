@@ -37,7 +37,7 @@ stops every robot. Everything is kept in logs/<date>-ladder/ (state.json: what p
 folder per step). --dry runs it all against the simulator (tools/sim/fleet_sim.py --persist --serve-live: the
 simulated overhead camera, robots at random spots and headings; --turn-err for a robot whose turns are off).
 """
-VERSION = "ladder-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run; brief item 6): L0 looks again for a robot its lights did not find and then starts with the robots found (MIRLT_L0_RETRY); a pre-run health check (health_check: each wheel turns both ways on the spot, read from its RAW wheel speeds; battery; cameras; health.csv, pushed; MIRLT_HEALTH_CHECK). Before: "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
+VERSION = "ladder-2026-12-11e32"   # e32 (11 Dec 08:31: the health check's turns were refused before calibration): the health check moves each robot by `run dance` (timed wheel moves, accepted before any compass check) and judges its signed RAW wheel speeds: each wheel both ways, no stall, no failed-wheel ratio (health_dance, judge_dance, MIRLT_HEALTH_WHEELS). Before: "ladder-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run; brief item 6): L0 looks again for a robot its lights did not find and then starts with the robots found (MIRLT_L0_RETRY); a pre-run health check (health_check: each wheel turns both ways on the spot, read from its RAW wheel speeds; battery; cameras; health.csv, pushed; MIRLT_HEALTH_CHECK). Before: "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
 import argparse
 import csv
 import datetime as dt
@@ -184,6 +184,13 @@ L0_RETRIES = 2          # (e31b) CHOSEN: two more looks by its lights (each a fe
                         # DOE: no (a robot that is there is found on the second look; one that is not costs seconds)
 HEALTH_TURN_DEG = 30.0  # (e31b) CHOSEN: the health check's turn on the spot each way (a corner swings 1-2 cm; both wheels
                         # turn for about a second, 30+ RAW rows). DOE: no
+HEALTH_DANCE_RPM = 20   # (e32) CHOSEN: the health dance's wheel speed (the firmware's 30 spins ~70 deg/s; 20 turns each
+                        # way about 100 deg in its 2.3 s spins, a corner swings inside its own 6.7 cm circle). DOE: no
+HEALTH_DANCE_S = 7.95   # one dance (dance.h MOVES: 2.3 + 0.25 + 4 x 0.3 + 0.25 + 2.3 + 0.25 + 2 x 0.3 + 0.6 s). Not chosen
+HEALTH_DANCE_START_S = 1.2   # a logged run's start before the dance (settle_start_ms 500, the 0.3 s sync flash, the
+                        # PARAM records). Not chosen
+HEALTH_STALL_S = 1.0    # (e32) freeroam_core.STALL_GUARD_S (derived from healthy wheels): one wheel still this long
+                        # while the other turns is a stall
 MIN_FIRMWARE = "2026-10-18b"
 OBSTACLE_R_CM = 10.0    # chosen: a parked robot on the planner's map: a circle round its corners (half diagonal 6.7 cm)
                         # plus 3 cm (dry run 2026-10-27 with 7 cm: a drive passed the parked Center 6.8 cm body to
@@ -715,6 +722,46 @@ def bad_level(result, raw):
     return dict(tilt=tilt, g_deg=g_deg, words="its firmware stopped the calibration for a tilt of %.1f deg, but its "
                 "own accelerometer says it stands %.1f deg from level, on the floor: its stored level is wrong (taken "
                 "while it was tipped), not the robot" % (tilt, g_deg))
+
+
+def judge_dance(hist, shares=None):
+    """(e32) The health dance's wheel rows [(t, wl_rpm, wr_rpm)] judged: each wheel must turn both ways (at least
+    3 rpm forward and backward: the spins command each wheel both ways), the slower's turning share must stay over the
+    failed-wheel ratio of the faster's (freeroam_core.WHEEL_DEAD_RATIO, derived), and no wheel may stand still for
+    HEALTH_STALL_S while the other turns. Returns [problems] ("no wheel rows" is not a problem: said by the caller)."""
+    import freeroam_core as FC_
+    prob = []
+    if len(hist) < 10:
+        return prob
+    sl = sum(1 for q in hist if abs(q[1]) > 1.0) / len(hist)
+    sr = sum(1 for q in hist if abs(q[2]) > 1.0) / len(hist)
+    if shares is not None:
+        shares.append(("dance", sl, sr, len(hist)))
+    hi, lo = max(sl, sr), min(sl, sr)
+    if hi < FC_.WHEEL_MOVING_MIN:
+        return ["neither wheel turned in the health dance (%.0f %% / %.0f %% of %d rows)" % (100 * sl, 100 * sr,
+                                                                                           len(hist))]
+    if (lo / hi if hi else 1.0) <= FC_.WHEEL_DEAD_RATIO:
+        prob.append("its %s wheel hardly turned in the health dance (%.0f %% of the rows against %.0f %%)" % (
+            "right" if sr < sl else "left", 100 * lo, 100 * hi))
+    for k, side in ((1, "left"), (2, "right")):
+        fw = any(q[k] >= 3.0 for q in hist)
+        bw = any(q[k] <= -3.0 for q in hist)
+        if not (fw and bw):
+            prob.append("its %s wheel did not turn %s in the health dance" % (
+                side, "either way" if not (fw or bw) else ("backward" if fw else "forward")))
+    for k, o, side in ((1, 2, "left"), (2, 1, "right")):
+        t0 = None
+        for q in hist:
+            if abs(q[k]) < 1.0 and abs(q[o]) >= 3.0:
+                t0 = q[0] if t0 is None else t0
+                if q[0] - t0 >= HEALTH_STALL_S:
+                    prob.append("its %s wheel STALLED for %.1f s in the health dance while the other turned" % (
+                        side, q[0] - t0))
+                    break
+            else:
+                t0 = None
+    return prob
 
 
 class Bench:
@@ -1628,7 +1675,10 @@ class Ladder:
             if bat is not None and bat <= MIN_BATTERY:
                 prob.append("battery %d %% at or under the floor" % bat)
             shares = []
-            for deg in (HEALTH_TURN_DEG, -HEALTH_TURN_DEG):
+            if SG_L.value("MIRLT_HEALTH_WHEELS") == "dance":
+                # (e32; 11 Dec 08:31: every `turn` below was refused before calibration) timed wheel moves
+                prob += self.health_dance(bench, n, shares)
+            for deg in ((HEALTH_TURN_DEG, -HEALTH_TURN_DEG) if SG_L.value("MIRLT_HEALTH_WHEELS") != "dance" else ()):
                 t0 = time.time()
                 res = bench.leg(n, "turn %.0f" % deg, 15.0)
                 t1 = time.time()
@@ -1647,7 +1697,8 @@ class Ladder:
                     elif hi < FC_.WHEEL_MOVING_MIN and res[0] == "done":
                         prob.append("neither wheel turned on the %+.0f deg turn" % deg)
             row = dict(t=round(time.time(), 2), robot=n, battery=bat if bat is not None else "",
-                       wheels=";".join("%+.0f: L %.2f R %.2f (%d rows)" % q for q in shares) or "no wheel rows",
+                       wheels=";".join(("%+.0f: L %.2f R %.2f (%d rows)" % q) if not isinstance(q[0], str) else
+                                       ("%s: L %.2f R %.2f (%d rows)" % q) for q in shares) or "no wheel rows",
                        overhead_fps=round(fps, 1), side_fps=round(side_fps, 1) if side_fps is not None else "",
                        problems="; ".join(prob), ok=int(not prob))
             rows.append(row)
@@ -1673,6 +1724,22 @@ class Ladder:
         except (OSError, IndexError):
             pass
         return ok
+
+    def health_dance(self, bench, n, shares):
+        """(e32, MIRLT_HEALTH_WHEELS=dance) `run dance` (firmware dance.h: timed set_wheels_speed moves, accepted before
+        any compass check) at HEALTH_DANCE_RPM for one dance (HEALTH_DANCE_S: a spin each way and wiggles), then `stop`.
+        Its RAW wheel rows (signed rpm) judged by judge_dance. Returns [problems]; appends (phase, left share, right
+        share, rows) to shares."""
+        bench.send(n, "set dance_rpm %d" % HEALTH_DANCE_RPM)
+        time.sleep(0.2)
+        t0 = time.time()
+        bench.send(n, "run dance")
+        time.sleep(HEALTH_DANCE_S + HEALTH_DANCE_START_S)
+        bench.send(n, "stop")
+        time.sleep(0.6)
+        bench.send(n, "set dance_rpm 30")             # the firmware's default back (RAM only: nothing was saved)
+        hist = [q for q in list(bench.wheel_hist.get(n, ())) if q[0] >= t0]
+        return judge_dance(hist, shares)
 
     def L1(self, sub, names, force=None):
         """Calibrate each robot alone, or keep today's calibration (calib_room.decide). force: always a full one
