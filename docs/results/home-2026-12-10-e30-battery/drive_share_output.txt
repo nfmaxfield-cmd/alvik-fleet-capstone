@@ -1,0 +1,9 @@
+ome/claude/work/an/phase0 Center driving 51.1% turning-on-spot 2.1% speed while driving median 4.1 cm/s
+ome/claude/work/an/phase0 Left driving 47.7% turning-on-spot 20.7% speed while driving median 4.3 cm/s
+ome/claude/work/an/phase0 Right driving 35.5% turning-on-spot 21.3% speed while driving median 2.9 cm/s
+ome/claude/work/an/phase1 Center driving 23.9% turning-on-spot 15.3% speed while driving median 3.2 cm/s
+ome/claude/work/an/phase1 Left driving 71.8% turning-on-spot 8.8% speed while driving median 4.0 cm/s
+ome/claude/work/an/phase1 Right driving 69.2% turning-on-spot 8.9% speed while driving median 3.5 cm/s
+ome/claude/work/an/phase2 Center driving 2.2% turning-on-spot 13.3% speed while driving median 1.3 cm/s
+ome/claude/work/an/phase2 Left driving 1.4% turning-on-spot 0.1% speed while driving median 4.3 cm/s
+ome/claude/work/an/phase2 Right driving 18.8% turning-on-spot 0.1% speed while driving median 4.2 cm/s

@@ -1,0 +1,30 @@
+failed curve searches: 5139 (Left 2235, Center 1199, Right 1705) over 11756 s
+
+first refusal of the candidates, summed over the failed searches (curve_ok order: edge, keep-outs, robots):
+  Left   edge rule 81241 (65 %), robot Right 38987 (31 %), keep-outs 2298 (2 %), robot Center 2215 (2 %)
+  Center edge rule 74183 (85 %), robot Left 5435 (6 %), keep-outs 3865 (4 %), robot Right 3809 (4 %)
+  Right  edge rule 122752 (83 %), robot Left 18553 (13 %), keep-outs 3893 (3 %), robot Center 2648 (2 %)
+  all    edge rule 278176 (77.3 %), robot Right 42796 (11.9 %), robot Left 23988 (6.7 %), keep-outs 10056 (2.8 %), robot Center 4863 (1.4 %); other robots' reservations: 71647
+
+searches by what refused their candidates: {'Left': {'edge rule+robot Center': 39, 'edge rule+robot Center+robot Right': 114, 'edge rule+robot Right': 1274, 'robot Center+robot Right': 13, 'edge rule only': 487, 'robot Right': 9, 'edge rule+keep-outs+robot Right': 191, 'edge rule+keep-outs+robot Center+robot Right': 32, 'edge rule + keep-outs': 56, 'edge rule+keep-outs+robot Center': 15, 'keep-outs+robot Right': 5}, 'Center': {'edge rule+robot Left': 103, 'edge rule+robot Right': 70, 'edge rule only': 593, 'edge rule+robot Left+robot Right': 138, 'robot Left+robot Right': 1, 'edge rule + keep-outs': 243, 'edge rule+keep-outs+robot Left': 15, 'edge rule+keep-outs+robot Right': 35, 'edge rule+keep-outs+robot Left+robot Right': 1}, 'Right': {'edge rule+robot Center+robot Left': 74, 'edge rule only': 531, 'edge rule+robot Center': 54, 'edge rule+robot Left': 628, 'edge rule+keep-outs+robot Left': 282, 'edge rule + keep-outs': 65, 'keep-outs+robot Left': 11, 'edge rule+keep-outs+robot Center': 26, 'edge rule+keep-outs+robot Center+robot Left': 31, 'robot Center+robot Left': 2, 'robot Left': 1}}
+
+distance to the nearest edge where a search failed (5 cm bins, per robot):
+  Left   [(10, 32), (15, 187), (20, 800), (25, 598), (30, 402), (35, 100), (40, 66), (45, 32), (50, 17), (55, 1)]
+  Center [(10, 2), (15, 43), (20, 403), (25, 455), (30, 241), (35, 37), (40, 11), (45, 7)]
+  Right  [(5, 1), (10, 57), (15, 183), (20, 446), (25, 305), (30, 160), (35, 111), (40, 83), (45, 109), (50, 33), (55, 217)]
+by side: {'y=122 side': 466, 'y=0 side': 3196, 'x=0 side': 1249, 'x=122 side': 228}
+its doubt (unc_cm) at the failures: median 4.7, 90 % 10.7 cm
+
+nearest other robot (camera) at each failed search: median 38 cm; under 92 cm (could have refused a candidate behind the edge refusal): 4240 of 4240 (100 %); under 40 cm: 2361
+
+creep events (events.csv 'creeps', first of each streak): {'toward the middle': 104, "back along the camera's track (e29)": 81, 'away from another robot': 215}
+  creeps 'away from' a robot: that robot was median 35 cm away (min 13, max 71)
+reflex rows: 49
+hard stops (events 'trophy break'): 149, {'unsure near an edge and no direction bot': 106, 'searched for, no room to turn on the spo': 5, 'reflex hard stop': 10, 'hazard': 23, 'lost near an edge': 1, 'tilted at the edge and no safe way out r': 3, 'unsure near an edge with its heading in ': 1}; naming another robot: 10
+board cells (20 cm) with failed searches, x across, y up (row y=100-120 on top):
+      2   20    9   46   36    0    0
+     39  507   85   59  128    1    0
+     69  143   37   25   76   11    0
+     47  177  225  256   50    9    0
+     42  476 1146  963  213    2    0
+      6   88   89   48    9    0    0

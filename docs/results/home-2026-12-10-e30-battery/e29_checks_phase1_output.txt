@@ -1,0 +1,171 @@
+====================================================================================================
+phase1
+roam span 11757 s
+pass_profile: 288084 passes, 2.3 % slower than 0.5 s; 5289 s of work in them = 45 % of the roam span; mean period 0.04 s
+pi_monitor (5507 rows): pass median est. 0.10 s (count-weighted), 0.13 s (time-weighted); 95 % est. 0.99 s; slowest pass 2.62 s
+cores busy (median %) / temp: {'core0': 100.0, 'core1': 99.5, 'core2': 89.4, 'core3': 86.3, 'temp_c': 79.4}
+picture -> bridge decision: median 0.42, 90 % 0.50 s; picture -> planner: median 0.55, 90 % 1.11, 99 % 1.79 s
+bridge: 156293 pictures handled in 26302 s (5.9 a second), 417896 skipped as behind (73 % of those offered)
+planner's measured fix delay (camera.csv): median of medians 0.21 s, median of 90 % 0.67 s; lost after median 1.37 s
+frame saver's picture age (perf.csv, not the fix path): median 6.46 s
+fixes reaching the robots: 85473 used, 2883 refused (3.3 %): too old 0, too far 2057, history 826
+steps failed: watchdog 0; all {'halted': 1003, 'drive timed out': 515, 'turn timed out': 30, 'curve timed out': 8, 'obstacle 6.6 cm ahead': 6, 'dodged obstacle 7.9 cm a': 4}
+'did not move' verdicts: {'ran its time, sensors say it did not move': 38, 'done in ~0.02 s: a robot-side refusal': 98}
+hard stops (trophy breaks): 149: {('Right', 'unsure near an edge and no d'): 40, ('Center', 'unsure near an edge and no d'): 39, ('Left', 'unsure near an edge and no d'): 27, ('Center', 'searched for, no room to tur'): 3, ('Center', 'reflex hard stop'): 2, ('Center', 'hazard'): 19, ('Left', 'searched for, no room to tur'): 2, ('Right', 'reflex hard stop'): 4, ('Left', 'lost near an edge'): 1, ('Center', 'tilted at the edge and no sa'): 2, ('Left', 'tilted at the edge and no sa'): 1, ('Left', 'reflex hard stop'): 4, ('Center', 'unsure near an edge with its'): 1, ('Right', 'hazard'): 1, ('Left', 'hazard'): 3}
+        28 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+        46 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+        56 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+        59 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       157 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       166 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       283 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       367 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       562 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       567 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       626 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       697 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       807 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       989 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1110 s Center searched for, no room to turn on the spot: stands until seen
+      1960 s Center reflex hard stop: Center predicted 42.7 cm from Left in 1.2 s
+      1961 s Center searched for, no room to turn on the spot: stands until seen
+      1976 s Center reflex hard stop: Center predicted 42.9 cm from Left in 1.2 s
+      1981 s Center searched for, no room to turn on the spot: stands until seen
+      2176 s Center hazard: 3 moves failed here
+      2361 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2398 s Left   searched for, no room to turn on the spot: stands until seen
+      2410 s Left   searched for, no room to turn on the spot: stands until seen
+      2418 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2425 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2430 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2433 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2436 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2531 s Center hazard: 3 moves failed here
+      2670 s Right  reflex hard stop: Right predicted 27.5 cm from Left in 1.2 s
+      2698 s Center hazard: 3 moves failed here
+      2779 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2813 s Left   lost near an edge: stands until seen
+      2814 s Right  reflex hard stop: Right predicted 24.8 cm from Left in 1.2 s
+      2843 s Center tilted at the edge and no safe way out remains: holds (tries again in 1 s)
+      2848 s Center tilted at the edge and no safe way out remains: holds (tries again in 1 s)
+      2850 s Left   tilted at the edge and no safe way out remains: holds (tries again in 1 s)
+      2877 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2929 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      3033 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      3064 s Center hazard: 3 moves failed here
+      3238 s Center hazard: 3 moves failed here
+      3384 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      3389 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      3549 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      3569 s Right  reflex hard stop: Right predicted 10.8 cm from Left in 1.2 s
+      3651 s Center hazard: 3 moves failed here
+      3698 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      3729 s Center hazard: 3 moves failed here
+      3782 s Center hazard: 3 moves failed here
+      3921 s Left   reflex hard stop: Left predicted 17.4 cm from Right in 1.2 s
+      4029 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4036 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4041 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4140 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4224 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4236 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4241 s Center unsure near an edge with its heading in doubt and a robot near: holds
+      4277 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4366 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4588 s Center hazard: 3 moves failed here
+      4690 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4702 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4773 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4821 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      4833 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5252 s Right  hazard: 3 moves failed here
+      5289 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5301 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5311 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5313 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5371 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5524 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5550 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5674 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5739 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5766 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5766 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5772 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5897 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5905 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5919 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5962 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      5993 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6096 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6105 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6122 s Center hazard: 3 moves failed here
+      6227 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6356 s Center hazard: 3 moves failed here
+      6567 s Center hazard: 3 moves failed here
+      6644 s Center hazard: 3 moves failed here
+      6695 s Center hazard: 3 moves failed here
+      6708 s Left   reflex hard stop: Left predicted 36.4 cm from Center in 1.2 s
+      6722 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6733 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6741 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6788 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6809 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      6845 s Center hazard: 3 moves failed here
+      7007 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7103 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7255 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7271 s Center hazard: 3 moves failed here
+      7525 s Center hazard: 3 moves failed here
+      7758 s Left   hazard: 3 moves failed here
+      7781 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7786 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7788 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7788 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7793 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7879 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      7932 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8298 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8313 s Center hazard: 3 moves failed here
+      8332 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8464 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8466 s Right  reflex hard stop: Right predicted 22.9 cm from Center in 1.2 s
+      8539 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8570 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8640 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8643 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8761 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      8914 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9131 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9148 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9409 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9420 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9739 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9910 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      9981 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10051 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10058 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10150 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10294 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10295 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10345 s Left   hazard: 3 moves failed here
+     10653 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10731 s Left   reflex hard stop: Left predicted 27.6 cm from Center in 1.2 s
+     10866 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     10985 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     11192 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     11249 s Left   hazard: 3 moves failed here
+     11260 s Center hazard: 3 moves failed here
+     11267 s Left   reflex hard stop: Left predicted 23.3 cm from Center in 1.2 s
+     11415 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     11422 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     11425 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     11541 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+     11595 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+accuracy Center: 84055 sightings, within half a body 90.50 %, median 1.8, 95 % 7.0, 99 % 15.8 cm
+accuracy Left  : 125289 sightings, within half a body 93.63 %, median 2.1, 95 % 5.0, 99 % 6.8 cm
+accuracy Right : 112802 sightings, within half a body 90.37 %, median 2.1, 95 % 5.7, 99 % 8.0 cm
+accuracy all   : within half a body 91.67 %, 99 % 10.2 cm
+events: heading reset 113, heading set 95, heading confirmed 15, backs out along its track 19, slip 44, contact 21, hazard 23, camera object 2, keep-out cleared 43, re-measure 2109 / re-measured 459, late fixes 108
+creep streaks back along the camera's track (e29 MIRLT_CREEP_TRACK): 81
+late_fix.csv: 314 rows: {'scale': 229, 'no slowdown (scale 1.00)': 62, 'full': 23}; delay median 0.70 s (0.16-2.11)
+counts: edge_refused 283537, invariant_refused 49466, curve_search_failed 5151, curve_search_paused 2947, late_slowed 53, late_resumed 44, track_creeps 129, heading_resets 168, coast_set 40
