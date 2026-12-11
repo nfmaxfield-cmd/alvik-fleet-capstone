@@ -1,0 +1,6 @@
+FAILED tools/fleet/tests/test_e19_audit_fixes.py::test_a_stuck_robot_never_reverses_toward_an_edge_on_its_unconfirmed_track
+FAILED tools/fleet/tests/test_e25b_audit_fixes.py::test_the_carried_robot_put_down_facing_the_edge_is_not_left_hung
+FAILED tools/fleet/tests/test_e25b_audit_fixes.py::test_the_hand_move_case_with_turns_keeps_its_pose_sets_off_other_bodies[3]
+FAILED tools/fleet/tests/test_e31.py::test_clear_board_floor_readings_make_no_kept_keepout_and_stop_stopping
+4 failed, 1549 passed, 12 skipped, 2 xfailed, 2 xpassed in 2524.20s (0:42:04)
+rerun alone: test_e19 stuck robot and test_e25b carried robot: 2 passed
