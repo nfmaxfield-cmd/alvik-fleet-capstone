@@ -134,3 +134,25 @@ if RUN9 and os.path.isdir(RUN9):
     fig.savefig(os.path.join(OUT, "e32-problem-chart-left-wheel-stalls-0831.png"), dpi=110)
     plt.close(fig)
 print("charts written to", OUT)
+
+# 5. the camera clock: the 08:31 run replayed through e31's and e32's camera-clock code (clock_replay.py)
+cr = os.path.join(REPO, "docs", "results", "e32", "clock_replay.json")
+if os.path.exists(cr):
+    d = json.load(open(cr))
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    for t, col, lab in (("e31", C31, "e31: fitted every 5 s, applied once 5 fits agree"),
+                        ("e32", C32, "e32: median of 3 minutes, one reference, steps of 0.05 s")):
+        tr = d[t]["trace"]
+        ax.step([q[0] / 60.0 for q in tr], [q[1] - q[2] for q in tr], where="post", color=col, label=lab, lw=1.4)
+    ax.axhline(0.65, color="#c0392b", ls="--", lw=1, label="the offset measured afterwards (0.65 s, e31b report)")
+    ax.set_xlabel("minutes into the 11 Dec 08:31 run")
+    ax.set_ylabel("overhead minus side, s")
+    ax.set_title("How late the overhead camera's pictures are, as each version would have applied it (real logs replayed)",
+                 fontsize=10)
+    ax.legend(fontsize=8, loc="lower right")
+    foot(fig, "Measured: the camera-clock offset each version applies. Source: follow.csv and camera_track.csv of "
+              "20261211-083107, replayed by docs/results/e32/clock_replay.py.")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(os.path.join(OUT, "e32-feature-chart-camera-clock-replay-0831.png"), dpi=110)
+    plt.close(fig)
+print("clock chart done")

@@ -314,7 +314,7 @@ def test_smoothed_clock_keeps_one_reference_and_moves_slowly(monkeypatch):
         v = next(fits)
         return {"overhead": [v], "side": [0.0]}, {"overhead": 300, "side": 300}
     monkeypatch.setattr(c, "cam_fits", fake)
-    for k in range(12):
+    for k in range(25):
         c.t = 5.0 * k
         c.align_cams_smooth()
     assert c.cam_ref == "side"
@@ -322,7 +322,7 @@ def test_smoothed_clock_keeps_one_reference_and_moves_slowly(monkeypatch):
     wild = iter([1.5] * 40)
     monkeypatch.setattr(c, "cam_fits", lambda: ({"overhead": [next(wild)], "side": [0.0]}, {"overhead": 300, "side": 1}))
     before = c.cam_off["overhead"]
-    for k in range(12, 15):
+    for k in range(25, 28):
         c.t = 5.0 * k
         c.align_cams_smooth()
     assert c.cam_ref == "side"                                   # never swapped

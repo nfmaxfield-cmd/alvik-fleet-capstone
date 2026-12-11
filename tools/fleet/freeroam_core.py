@@ -2712,7 +2712,9 @@ class Controller:
         of = {k: v for k, v in self.__dict__.get("cam_own_fits", {}).items() if len(v) >= 5}
         ref = self.__dict__.get("cam_ref")
         if ref is None:
-            if len(of) < 2:
+            # chosen once, from CAM_SMOOTH_MIN_N own-pose fits of every camera (the replay of 08:31 locked the wrong one
+            # on 5 early fits)
+            if len(of) < 2 or any(len(v) < CAM_SMOOTH_MIN_N for v in of.values()):
                 return
             ref = self.cam_ref = min(of, key=lambda k: (abs(float(np.median(of[k]))), -n_s.get(k, 0)))
             self.event(None, "camera clock", "the reference camera is %s (the robots' own odometry agrees with it); kept "
@@ -2734,6 +2736,8 @@ class Controller:
             first = ck not in self.__dict__.setdefault("cam_off_set", set())
             # the first value goes straight to the median of CAM_SMOOTH_MIN_N fits; later ones move CAM_RATE_S at most
             new = target if first else old + max(-CAM_RATE_S, min(CAM_RATE_S, target - old))
+            if not first and abs(target - old) < CAM_RATE_S:
+                new = old                               # within one step of the median: kept (no small wobbles)
             self.cam_off_set.add(ck)
             self.cam_off_log = (self.__dict__.get("cam_off_log") or []) + [(round(self.t, 1), ck, round(est, 3),
                                                                              round(new, 3))]
@@ -11744,13 +11748,14 @@ class Controller:
         st = r.__dict__.setdefault("stall_st", dict(kind=None, t0=None, acted=False, t_last=None))
         kind = None
         co = r.__dict__.get("coast")
+        t_on = None if mv is None else (mv.get("t_drive") if mv.get("t_drive") is not None else mv.get("t0"))
         stepping = step_on and mv is not None and mv.get("phase") in ("drive", "turn") and \
-            t - float(mv.get("t_drive") or mv.get("t0") or t) >= STALL_SPINUP_S
+            t - float(t if t_on is None else t_on) >= STALL_SPINUP_S
         # a coast only while the robot itself says it coasts (its FOLLOW state, fresh): the Pi's own coast record
         # outlives the robot's (a coast that ended "nothing queued" brakes the wheels: not a stall)
         own_ = r.own
         coasting = co is not None and own_ is not None and len(own_) > 4 and own_[4] in ("coast", "dodge") and \
-            self.t - float(own_[0]) <= 0.5 and t - float(co.get("t") or t) >= STALL_SPINUP_S
+            self.t - float(own_[0]) <= 0.5 and t - float(t if co.get("t") is None else co["t"]) >= STALL_SPINUP_S
         if (stepping or coasting) and r.mode not in ("out", "gone") and \
                 r.scale > 0.3 and not getattr(r, "tilted", False) and r.__dict__.get("recover") is None:
             a, b = abs(wl), abs(wr)
