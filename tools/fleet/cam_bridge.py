@@ -27,7 +27,7 @@ Started by run-fleet-pi.sh; the dry runs start it against tools/sim/fleet_sim.py
 Writes to --out (default logs/<date-time>-bridge): track.csv (every picture: each robot's spot and status),
 events.jsonl (status changes, headings sent, obstacles), bridge_summary.json.
 """
-VERSION = "2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run): both cameras watched for no pictures and the recorder started again when every camera is silent (frame_watch restart_fn, MIRLT_REC_RESTART: ./run-fleet-pi.sh rec); each camera's picture age (the picture's Pi time to its handling) logged every 10 s as a frame_age event in events.jsonl (median, 90 %, max, pictures handled). Before: "2026-12-04e25"   # e25 (home 4 Dec): the identity light (light_id.LightProbe: the run asks one robot for a steady light, the bridge answers which spot it was), the lights' and outline thresholds re-learned as the room's light changes (see lighting_adapt). Before: "2026-11-24e24"
+VERSION = "2026-12-11e32"   # e32: the frame watch checks the USB cameras when every camera is silent (usb_watch, MIRLT_USB_WATCH). Before: "2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run): both cameras watched for no pictures and the recorder started again when every camera is silent (frame_watch restart_fn, MIRLT_REC_RESTART: ./run-fleet-pi.sh rec); each camera's picture age (the picture's Pi time to its handling) logged every 10 s as a frame_age event in events.jsonl (median, 90 %, max, pictures handled). Before: "2026-12-04e25"   # e25 (home 4 Dec): the identity light (light_id.LightProbe: the run asks one robot for a steady light, the bridge answers which spot it was), the lights' and outline thresholds re-learned as the room's light changes (see lighting_adapt). Before: "2026-11-24e24"
 VERSION_E24 = "2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "2026-11-12e21"   # e21: when both cameras see a robot and agree, each camera's sighting is sent on its own (cam_bridge:overhead / cam_bridge:side, its own noise and picture time) so each camera earns its own trust (MIRLT_BRIDGE_PER_CAMERA; 0: the merged "both" sighting). Before: "2026-11-10e14"   # e14 (school 17:46, the tag bridge's SIGTERM abort): once on the way out, SIGTERM and Ctrl+C only set a flag (orderly_exit.quiet_shutdown), never a raise inside a join or close. 2026-11-10a (e12): frame_watch (no new picture from the overhead camera: said loudly, an event, a message to the run); orderly exit. No version string before
 
 import argparse
@@ -901,8 +901,16 @@ def frame_watch_for(br, send, cams_side=False):
                 # (e31b) the launcher's own `rec`: a recorder window with no pictures is closed and started afresh
                 subprocess.run(["bash", script, "rec"], cwd=repo, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                timeout=120)
+    uf = None
+    if SG_.flag("MIRLT_USB_WATCH") and os.environ.get("FLEET_DRY", "0") != "1":
+        try:
+            import usb_watch as UW                 # (e32) what vanished on USB when every camera is silent
+            uw = UW.Watch(getattr(br, "out", None))
+            uf = uw.silent_words
+        except Exception:  # noqa: BLE001
+            uf = None
     cams = ["overhead"] + (["side"] if cams_side else [])
-    return FW.FrameWatch(cams, send=send, event=ev, say=lambda s: print(s, flush=True), restart_fn=rf)
+    return FW.FrameWatch(cams, send=send, event=ev, say=lambda s: print(s, flush=True), restart_fn=rf, usb_fn=uf)
 
 
 def run_farm(args, br, rx, t0, rect, starts):

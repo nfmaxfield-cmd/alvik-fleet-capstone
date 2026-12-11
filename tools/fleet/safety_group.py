@@ -97,13 +97,23 @@ Changelog
                  labelled, for the detector), MIRLT_REC_RESTART (the recorder restarted when its pictures stop),
                  MIRLT_L0_RETRY (a robot its lights do not find is looked for again, then the run starts with the
                  robots found), MIRLT_HEALTH_CHECK (a pre-run check: each wheel both ways, battery, cameras live).
+  2026-12-11e32  e32 (11 Dec: two robots' wheels became intermittent after long stalls; the 08:31 run's analysis,
+                 docs/results/home-2026-12-11-e31b): MIRLT_STALL_GUARD (a wheel commanded but not turning: stop, back off,
+                 no same push again, a repeat is a failed wheel), MIRLT_FW_STALL_CUT (firmware 2026-12-11e32's own stall
+                 cut), MIRLT_ROBOT_CLEARANCE (parked robots kept a front stop's reach further), MIRLT_HEALTH_WHEELS (the
+                 health check by timed wheel moves the firmware runs before calibration), MIRLT_ODO_SAVE_GUARD (no
+                 odometry record saved for a robot whose wheel stalls or failed), MIRLT_CAM_CLOCK_SMOOTH (the camera clock
+                 smoothed, rate-limited, one reference, fitted off the pass), MIRLT_HEADING_CHECK (the course check on 3 s
+                 with a noise-derived line; side-camera resets need forward motion and agreeing cameras), MIRLT_CAM_BIAS
+                 (the camera-to-camera position bias learned from standing robots), MIRLT_USB_WATCH (silent cameras: USB
+                 devices checked; the Pi's throttle flags read at start and end).
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-11e31c"   # e31c: MIRLT_WHEEL_BLOCKED_SKIP. Before: "safety-group-2026-12-11e31b"   # e31b: health monitoring and parking after the 10-11 Dec battery-out run (MIRLT_PARK_FIRST, MIRLT_SLEEP_CONFIRM, MIRLT_PARK_OFF_LOOP, MIRLT_WHEEL_FAIL, MIRLT_CAL_SAVE_GUARD, MIRLT_TRAIN_HOLD, MIRLT_LOST_FRAMES, MIRLT_REC_RESTART, MIRLT_L0_RETRY, MIRLT_HEALTH_CHECK). Before: "safety-group-2026-12-10e31"   # e31: MIRLT_CAM_CLOCK, MIRLT_LATE_DRIFT, MIRLT_LOOP_INSET, MIRLT_TRAIN_SLOTS, MIRLT_NOISE_GATES (the e30 home run of 10 Dec evening). Before: "safety-group-2026-12-10e30"   # e30: train / flow fixes / odo doubt by default at home; MIRLT_TRAIN_LANES, MIRLT_TRAIN_PURSUIT, MIRLT_SIDE_STALL. Before: "safety-group-2026-12-10coord"   # coord: MIRLT_COORD (how the robots are coordinated: menu / spread / train / lanes / pvd), MIRLT_STALE_DOUBT, MIRLT_FLOW_FIXES, MIRLT_PHANTOM_CHECK. Before: "safety-group-2026-12-10e29c"   # e29c: MIRLT_CAMERA_OBJECTS (camera new objects logged, not kept out). Before: "safety-group-2026-12-10e29"   # e29: the pass's speed and clock (MIRLT_PASS_FAST, MIRLT_RAW_BATCH, MIRLT_PASS_CLOCK), the horizon sized from the measured pass (MIRLT_HORIZON), heading near a side (MIRLT_SIDE_HEADING), creeps along the camera's track (MIRLT_CREEP_TRACK), curve-search reasons (MIRLT_CURVE_WHY). Before: "safety-group-2026-12-10e28c"   # e28c: MIRLT_STEADY_LEARN defaults to log (learn and log, never sent to a robot) after the 10 Dec run found the gyro learned in the wrong units. Before: "safety-group-2026-12-09e28b"   # e28b: MIRLT_TILT_HEADING (a hang's tilt checks its heading), MIRLT_STEADY_PIECE (a curve piece counted between the robot's own start and stop). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-11e32"   # e32: MIRLT_STALL_GUARD, MIRLT_FW_STALL_CUT, MIRLT_ROBOT_CLEARANCE, MIRLT_HEALTH_WHEELS, MIRLT_ODO_SAVE_GUARD, MIRLT_CAM_CLOCK_SMOOTH, MIRLT_HEADING_CHECK, MIRLT_CAM_BIAS, MIRLT_USB_WATCH. Before: "safety-group-2026-12-11e31c"   # e31c: MIRLT_WHEEL_BLOCKED_SKIP. Before: "safety-group-2026-12-11e31b"   # e31b: health monitoring and parking after the 10-11 Dec battery-out run (MIRLT_PARK_FIRST, MIRLT_SLEEP_CONFIRM, MIRLT_PARK_OFF_LOOP, MIRLT_WHEEL_FAIL, MIRLT_CAL_SAVE_GUARD, MIRLT_TRAIN_HOLD, MIRLT_LOST_FRAMES, MIRLT_REC_RESTART, MIRLT_L0_RETRY, MIRLT_HEALTH_CHECK). Before: "safety-group-2026-12-10e31"   # e31: MIRLT_CAM_CLOCK, MIRLT_LATE_DRIFT, MIRLT_LOOP_INSET, MIRLT_TRAIN_SLOTS, MIRLT_NOISE_GATES (the e30 home run of 10 Dec evening). Before: "safety-group-2026-12-10e30"   # e30: train / flow fixes / odo doubt by default at home; MIRLT_TRAIN_LANES, MIRLT_TRAIN_PURSUIT, MIRLT_SIDE_STALL. Before: "safety-group-2026-12-10coord"   # coord: MIRLT_COORD (how the robots are coordinated: menu / spread / train / lanes / pvd), MIRLT_STALE_DOUBT, MIRLT_FLOW_FIXES, MIRLT_PHANTOM_CHECK. Before: "safety-group-2026-12-10e29c"   # e29c: MIRLT_CAMERA_OBJECTS (camera new objects logged, not kept out). Before: "safety-group-2026-12-10e29"   # e29: the pass's speed and clock (MIRLT_PASS_FAST, MIRLT_RAW_BATCH, MIRLT_PASS_CLOCK), the horizon sized from the measured pass (MIRLT_HORIZON), heading near a side (MIRLT_SIDE_HEADING), creeps along the camera's track (MIRLT_CREEP_TRACK), curve-search reasons (MIRLT_CURVE_WHY). Before: "safety-group-2026-12-10e28c"   # e28c: MIRLT_STEADY_LEARN defaults to log (learn and log, never sent to a robot) after the 10 Dec run found the gyro learned in the wrong units. Before: "safety-group-2026-12-09e28b"   # e28b: MIRLT_TILT_HEADING (a hang's tilt checks its heading), MIRLT_STEADY_PIECE (a curve piece counted between the robot's own start and stop). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -1089,6 +1099,56 @@ SWITCHES = [
      "a 3.7-5.7 cm own-vs-camera gap, while that gap's own 99th percentile was 6 cm) The off-plan distance and the "
      "'unsure near an edge' tolerance are never under the measured 99th percentile of the own-vs-camera gap of "
      "driving robots (the last 600 fixes); fixed: 4 cm and 3 cm (e30)", "e31"),
+    # -- (e32) stalls, health, clocks, headings, camera bias, USB ------------------------------------------------------
+    ("MIRLT_STALL_GUARD", "1", "0", "F",
+     "(e32; 11 Dec: Center's right wheel and Left's left wheel became intermittent after long stalls; Left's 08:31 run "
+     "had 43 stall-seconds in 22 min, Center's dead wheel 5,500 overnight) From every RAW row while it drives: one wheel "
+     "not turning while the other turns, or both held, for 1.0 s (derived: healthy wheels' zero readings last at most "
+     "0.94 s) stops the drive at once and backs it off a little; with both wheels held, something within reach ahead or "
+     "another robot within contact range, the same push is not tried again (felt). Firmware 2026-12-11e32's own cut "
+     "('stall ...') is handled the same. The same wheel stalling 3 times (5 firmware cuts) in 2 minutes is a FAILED "
+     "WHEEL: said, pushed, parked. Stall-seconds counted (stalls.csv). 0: e31 (only the 30 s wheel windows)", "e32"),
+    ("MIRLT_FW_STALL_CUT", "1", "0", "F",
+     "(e32) Firmware 2026-12-11e32 ends a follow step itself when a wheel commanded at least 5 rpm turns under a "
+     "quarter of it for 0.7 s (stall_cut_ms 700): the fastest stop. 0: `set stall_cut_ms 0` at every start (the robot "
+     "drives as firmware e29 did)", "e32"),
+    ("MIRLT_ROBOT_CLEARANCE", "wide", "e31", "F",
+     "(e32; the 10-11 Dec battery run: 8 robot-against-robot tilts; 08:31: Left 19-25 cm from the parked Center with its "
+     "front stops on Center's face) A parked or out robot (battery, failed wheel) is kept clear by a roaming robot's "
+     "front-stop reach more (as a robot parked at the start already is), so no nose is planned close enough to press "
+     "on it. e31: the stand reservation alone", "e32"),
+    ("MIRLT_HEALTH_WHEELS", "dance", "turns", "F",
+     "(e32; 11 Dec 08:31: the e31b health check's 30 deg turns were all refused, 'no compass check since power-on') The "
+     "pre-run health check moves each robot by `run dance` (timed wheel moves the firmware runs before any compass "
+     "check: a spin each way and wiggles) for one dance, read from its RAW wheel speeds: each wheel must turn both ways "
+     "and neither may stall while the other turns. turns: e31b's `turn` legs", "e32"),
+    ("MIRLT_ODO_SAVE_GUARD", "1", "0", "F",
+     "(e32; 08:31: Left's odometry record was saved by the minute checkpoints while its wheel stalled, before the "
+     "failed-wheel call) A robot with a stall in the last 2 minutes is skipped by the checkpoints; a robot whose wheel "
+     "failed has its record put back to what it was at the run's start. 0: e31b (only the end save checks)", "e32"),
+    ("MIRLT_CAM_CLOCK_SMOOTH", "1", "0", "F",
+     "(e32; 08:31: the overhead camera's real offset was a steady 0.65 s while the live value wandered 0.30-0.95 s and "
+     "swapped its reference camera once; the fit was 72 % of the slow passes' time) Each camera's offset is the median "
+     "of its fits over the last 3 minutes (at least 10), moved at most 0.05 s per update, against ONE reference camera "
+     "kept for the run; the fit runs vectorised in its own thread on the Pi, outside the planner's pass. 0: e31", "e32"),
+    ("MIRLT_HEADING_CHECK", "derived", "fixed", "F",
+     "(e32; 08:31: 20 heading re-sets of 15-33 deg, 19 while turning; noise alone crossed the 15 deg line in 5.4 % of "
+     "driving seconds on a 1.5 s track) The course check uses 3 s of camera track and its re-set line is never under "
+     "the measured 99th percentile of its own readings (the last 600; like the noise gates); a side-camera heading "
+     "reset needs a stretch of FORWARD motion with both wheels turning, as long as the camera's noise needs (at least "
+     "5 cm), and the other camera agreeing when it sees the robot too (08:31: a wrong 161 deg reset from 1.1 cm of a "
+     "one-wheel pivot). fixed: 1.5 s and 15 deg; any motion heading", "e32"),
+    ("MIRLT_CAM_BIAS", "learn", "0", "F",
+     "(e32; 08:31: the overhead and side cameras disagree by 2.2 cm even on standing robots, the 30 Oct floor "
+     "calibrations) Learned online from standing robots both cameras see at once: the median difference over the last "
+     "200 such pairs (at least 30) is taken off the camera that agrees less with the robots' own poses, and logged "
+     "(cam_bias.csv). 0: not learned", "e32"),
+    ("MIRLT_USB_WATCH", "1", "0", "F",
+     "(e32; 11 Dec 04:17: both cameras went silent, the kernel said 'usb 1-1.4 ... error -71 ... unable to enumerate', "
+     "only a reboot fixed it; 11 Dec the Pi read throttled 0x80000) When every camera is silent the USB devices are "
+     "checked (lsusb, /dev/video*) against the run's start: vanished devices are said and pushed with the fix ('replug "
+     "the camera or reboot the Pi'); `vcgencmd get_throttled` is read at the start and the end, logged and flagged. "
+     "0: not checked", "e32"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

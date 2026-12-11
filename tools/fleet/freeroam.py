@@ -1197,6 +1197,41 @@ class Runner:
                     "follows it" % (n, q["x"], q["y"], pk.get("why", "kept out"), q["r"]))
 
     # -- the roam --------------------------------------------------------------------------------------------------
+    def cam_fit_thread(self):
+        """(e32, MIRLT_CAM_CLOCK_SMOOTH; the 08:31 run: the camera clock's fit was 72 % of the slow passes' time) The fit
+        runs in its own daemon thread every CLOCK_EVERY_S on copies of the histories (vectorised: a few ms); the planner's
+        pass only applies its result (align_cams_smooth)."""
+        c = self.ctrl
+        if not (FC.CAM_SMOOTH and FC.CAM_CLOCK == "percam"):
+            return
+        import threading
+
+        def loop():
+            while not getattr(self, "_cam_fit_stop", False):
+                time.sleep(FC.CLOCK_EVERY_S)
+                try:
+                    c.cam_fit_bg()
+                except Exception as e:   # noqa: BLE001  (a fit that fails is retried next time; said once)
+                    if not getattr(self, "_cam_fit_said", False):
+                        self._cam_fit_said = True
+                        say("  (camera clock fit failed once: %s; tried again every %.0f s)" % (e, FC.CLOCK_EVERY_S))
+        c.cam_fit_async = True
+        threading.Thread(target=loop, name="cam-clock-fit", daemon=True).start()
+
+    def usb_watch_start(self):
+        """(e32, MIRLT_USB_WATCH) The USB cameras seen now and the Pi's throttle flags at the start (usb_watch.py)."""
+        import safety_group as SG_u
+        self.usbw = None
+        if not SG_u.flag("MIRLT_USB_WATCH") or self.a.dry:
+            return
+        try:
+            import usb_watch as UW
+            self.usbw = UW.Watch(self.dir)
+            for line in self.usbw.start_words():
+                say(line)
+        except Exception as e:   # noqa: BLE001
+            say("  (USB / throttle watch not started: %s)" % e)
+
     def roam(self, hours):
         c = self.ctrl
         self.t0 = self.AC.now()
@@ -1232,6 +1267,8 @@ class Runner:
                 say("Slow passes (over %.1f s) are profiled into pass_profile.txt (%s)." % (PPF_.SLOW_S, PPF_.VERSION))
             except Exception as e:      # noqa: BLE001
                 say("  (pass profile not started: %s)" % e)
+        self.cam_fit_thread()                          # (e32, MIRLT_CAM_CLOCK_SMOOTH) the camera clock's fit off the pass
+        self.usb_watch_start()                         # (e32, MIRLT_USB_WATCH) the USB cameras and the throttle flags
         while True:
             now = self.AC.now()
             if self.linkp is not None and not self.linkp.p.is_alive():
@@ -1368,6 +1405,11 @@ class Runner:
             return
         self._end_saved = True
         c = self.ctrl
+        if getattr(self, "usbw", None) is not None:
+            try:
+                say(self.usbw.end_words())       # (e32, MIRLT_USB_WATCH) the throttle flags at the end
+            except Exception as e:  # noqa: BLE001
+                say("(throttle flags not read at the end: %s)" % e)
         try:
             k = c.end_zeros(why)                 # (e26d, MIRLT_ZEROS_END) the open speed-zero stretches, written first
             if k:

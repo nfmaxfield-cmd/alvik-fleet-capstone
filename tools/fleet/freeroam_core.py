@@ -652,6 +652,12 @@ STALL_FAIL_N_FW = 5     # DERIVED (the replay): firmware cuts are sooner (0.7 s)
 STALL_FAIL_WIN_S = 120.0  # CHOSEN: within 2 minutes. DOE: yes (false parks against stall time, from more real failures)
 STALL_GRACE_S = 0.3     # the metric's definition (stall_seconds.py): each episode's first 0.3 s is not counted
 CLEARANCE = SG.value("MIRLT_ROBOT_CLEARANCE")     # (e32) "wide": parked / out robots kept a front stop's reach further
+CAM_SMOOTH = SG.flag("MIRLT_CAM_CLOCK_SMOOTH")     # (e32) the camera clock smoothed, rate-limited, one reference, off-pass
+CAM_SMOOTH_S = 180.0    # CHOSEN: a camera's offset is the median of its fits over the last 3 minutes (the 08:31 run's real
+                        # offset was steady for the whole 22 min; 3 min keeps a real change visible). DOE: no
+CAM_SMOOTH_MIN_N = 10   # CHOSEN: ... once there are at least 10 (two minutes of fits at CLOCK_EVERY_S). DOE: no
+CAM_RATE_S = 0.05       # CHOSEN: the applied offset moves at most this per update (0.6 s a minute: a real 0.65 s offset
+                        # is reached in about a minute; one wild fit moves it 0.05 s at most). DOE: no
 LOST_FRAMES = SG.flag("MIRLT_LOST_FRAMES")        # frames from both cameras at lost / seen-again moments
 LOST_FRAME_EVERY_S = 5.0  # CHOSEN: at most one lost-frame picture a robot this often (a few hundred a night at the
                         # battery-out run's 64 episodes; DOE: no, it only limits the card's use)
@@ -2455,7 +2461,10 @@ class Controller:
             self.last_clock = self.t
             self.align_clock()
             if CAM_CLOCK == "percam":
-                self.align_cams()
+                if CAM_SMOOTH:
+                    self.align_cams_smooth()           # (e32) smoothed; its fit off the pass when the runner runs it
+                else:
+                    self.align_cams()
         if self.t - self.last_camlog >= 30.0 and self.delays:
             self.last_camlog = self.t
             self.log("camera", dict(t=round(self.t, 2), delay_med_s=round(self.cam_delay, 3),
@@ -2613,6 +2622,109 @@ class Controller:
                            "the %s camera, which the robots' own odometry agrees with); its fixes are read %s" % (
                                ck, est, ref, "with that shift" if new else "as they are (within %.2f s)" %
                                CAM_OFF_DEADBAND_S))
+
+    def cam_fits(self):
+        """(e32) The camera-clock fits of align_cams, vectorised over the shifts (one interpolation for all of them): for
+        each robot that drove and each camera with sightings of it, the shift that brings the camera's sightings nearest
+        its own pose (a clear best only). Reads copies of the histories: safe to run in the runner's own thread.
+        Returns ({camera: [own-pose fits]}, {camera: sightings used})."""
+        lags = np.arange(-CAM_OFF_RANGE_S, CAM_OFF_RANGE_S + 0.001, 0.05)
+        i0 = int(np.argmin(np.abs(lags)))
+        own_fit, n_s = {}, {}
+        clock = self.clock
+        for r in list(self.R.values()):
+            rcs = dict(r.__dict__.get("cam_raw_c") or {})
+            oh = list(r.own_hist)
+            if not rcs or len(rcs) < 2 or len(oh) < 30:
+                continue
+            o = np.array([q[:3] for q in oh], dtype=float)
+            o = o[np.concatenate([[True], np.diff(o[:, 0]) > 1e-6])]
+            if len(o) < 30:
+                continue
+            sp = np.hypot(np.diff(o[:, 1]), np.diff(o[:, 2])) / np.diff(o[:, 0])
+            ts_sp = 0.5 * (o[1:, 0] + o[:-1, 0])
+            for ck, rows in rcs.items():
+                rows = list(rows)
+                if ck == "?" or len(rows) < 12:
+                    continue
+                c = np.array([q for q in rows if q[0] > rows[-1][0] - CAM_OFF_WIN_S], dtype=float)
+                if len(c) < 12:
+                    continue
+                tc = c[:, 0] - clock
+                mv = np.interp(tc, ts_sp, sp) >= 2.0
+                if mv.sum() < 8:
+                    continue
+                n_s[ck] = n_s.get(ck, 0) + len(tc)
+                ts = tc[None, :] + lags[:, None]                       # (shifts, sightings)
+                ok = mv[None, :] & (ts >= o[0, 0]) & (ts <= o[-1, 0])
+                fl = ts.ravel()
+                d = np.hypot(np.interp(fl, o[:, 0], o[:, 1]).reshape(ts.shape) - c[None, :, 1],
+                             np.interp(fl, o[:, 0], o[:, 2]).reshape(ts.shape) - c[None, :, 2])
+                d = np.where(ok, d, np.nan)
+                cnt = ok.sum(axis=1)
+                with np.errstate(all="ignore"):
+                    e = np.where(cnt >= 8, np.nanmedian(np.where(cnt[:, None] >= 8, d, 0.0), axis=1), np.inf)
+                if not np.isfinite(e[i0]):
+                    continue
+                k = int(np.argmin(e))
+                if k == i0 or e[k] < 0.85 * e[i0]:
+                    own_fit.setdefault(ck, []).append(float(lags[k]))
+        return own_fit, n_s
+
+    def cam_fit_bg(self):
+        """(e32) The runner's camera-clock thread: the fits computed off the planner's pass, left for the pass to apply."""
+        self._cam_fit_pending = (self.t, self.cam_fits())
+
+    def align_cams_smooth(self):
+        """(e32, MIRLT_CAM_CLOCK_SMOOTH; 08:31: the real overhead offset steady at 0.65 s, the live one wandering
+        0.30-0.95 s, its reference swapped once) align_cams' fits (cam_fits; from the runner's own thread when it runs
+        one: cam_fit_async), each camera's relative fits kept with their time; its offset is the median of the last
+        CAM_SMOOTH_S (at least CAM_SMOOTH_MIN_N), moved at most CAM_RATE_S per update toward it, against ONE reference
+        camera chosen once (the one the robots' own odometry agrees with: the smallest median fit) and kept for the run."""
+        if getattr(self, "cam_fit_async", False):
+            pend = self.__dict__.pop("_cam_fit_pending", None)
+            if pend is None:
+                return
+            own_fit, n_s = pend[1]
+        else:
+            own_fit, n_s = self.cam_fits()
+        for ck, v in own_fit.items():
+            h_ = self.__dict__.setdefault("cam_own_fits", {}).setdefault(ck, [])
+            h_.extend(v)
+            del h_[:-40]
+        of = {k: v for k, v in self.__dict__.get("cam_own_fits", {}).items() if len(v) >= 5}
+        ref = self.__dict__.get("cam_ref")
+        if ref is None:
+            if len(of) < 2:
+                return
+            ref = self.cam_ref = min(of, key=lambda k: (abs(float(np.median(of[k]))), -n_s.get(k, 0)))
+            self.event(None, "camera clock", "the reference camera is %s (the robots' own odometry agrees with it); kept "
+                       "for the run" % ref)
+        if ref not in of:
+            return
+        r0 = float(np.median(of[ref]))
+        for ck, v in of.items():
+            if ck == ref:
+                continue
+            fits = self.__dict__.setdefault("cam_rel_fits", {}).setdefault(ck, [])
+            fits.append((self.t, float(np.median(v)) - r0))
+            fits[:] = [q for q in fits if self.t - q[0] <= CAM_SMOOTH_S]
+            if len(fits) < CAM_SMOOTH_MIN_N:
+                continue
+            est = float(np.median([q[1] for q in fits]))
+            target = est if abs(est) >= CAM_OFF_DEADBAND_S else 0.0
+            old = self.cam_off.get(ck, 0.0)
+            new = old + max(-CAM_RATE_S, min(CAM_RATE_S, target - old))
+            self.cam_off_log = (self.__dict__.get("cam_off_log") or []) + [(round(self.t, 1), ck, round(est, 3),
+                                                                             round(new, 3))]
+            del self.cam_off_log[:-500]
+            if abs(new - old) >= 0.005:
+                self.cam_off[ck] = round(new, 3)
+                self.counts["cam_offsets"] = self.counts.get("cam_offsets", 0) + 1
+                if abs(target - new) < 0.005 and abs(target - old) >= 0.005:
+                    self.event(None, "camera clock", "the %s camera's pictures are %+.2f s from their time stamps "
+                               "(median of %d fits over %.0f s, against the %s camera); its fixes are read with that "
+                               "shift" % (ck, new, len(fits), CAM_SMOOTH_S, ref))
 
     def noise_gate(self, fixed):
         """(e31, MIRLT_NOISE_GATES) fixed, or the measured 99th percentile of the own-vs-camera gap of driving robots
