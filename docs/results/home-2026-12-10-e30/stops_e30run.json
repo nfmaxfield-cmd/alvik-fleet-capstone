@@ -1,0 +1,240 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1796949703.5,
+ "t_end": 1796952398.97,
+ "moving_s": {
+  "Left": 2413.4779000282288,
+  "Center": 2316.4233973026276,
+  "Right": 2251.1946964263916
+ },
+ "standing_s": {
+  "Left": 264.2478013038635,
+  "Center": 359.78240060806274,
+  "Right": 428.6205015182495
+ },
+ "n_stands": {
+  "Left": 141,
+  "Center": 170,
+  "Right": 204
+ },
+ "causes": {
+  "no curve fits from a stand": {
+   "Left": 89.05650043487549,
+   "Center": 167.01250004768372,
+   "Right": 114.08690142631531
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 38.13639974594116,
+   "Center": 58.24020075798035,
+   "Right": 54.31480026245117
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 30.522199869155884,
+   "Center": 39.78589963912964,
+   "Right": 42.82979989051819
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Left": 19.501399755477905,
+   "Center": 27.076000213623047,
+   "Right": 59.319000244140625
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 18.339499950408936,
+   "Center": 18.7746000289917,
+   "Right": 54.50160074234009
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 25.606600284576416,
+   "Center": 20.19469976425171,
+   "Right": 43.976699352264404
+  },
+  "never-still creep pauses": {
+   "Left": 8.488500118255615,
+   "Center": 6.362800121307373,
+   "Right": 14.525499820709229
+  },
+  "unexplained (no reason logged)": {
+   "Left": 12.030900716781616,
+   "Center": 3.297499895095825,
+   "Right": 6.335400342941284
+  },
+  "self-rescue ladder (other rungs)": {
+   "Left": 3.9529001712799072,
+   "Center": 7.422099590301514,
+   "Right": 5.433599948883057
+  },
+  "waiting for fixes / identity": {
+   "Left": 2.9999001026153564,
+   "Center": 0.8371000289916992,
+   "Right": 12.042199850082397
+  },
+  "other (menu (stop-turn rung)": {
+   "Left": 4.324800252914429,
+   "Center": 1.553800106048584,
+   "Right": 4.833999872207642
+  },
+  "heading checks": {
+   "Left": 3.176300048828125,
+   "Center": 2.6017000675201416,
+   "Right": 3.327399969100952
+  },
+  "unexplained": {
+   "Left": 4.402799606323242,
+   "Center": 1.819700002670288,
+   "Right": 1.1949999332427979
+  },
+  "other (free (stop-turn rung)": {
+   "Left": 2.733800172805786,
+   "Center": 1.3876001834869385,
+   "Right": 1.9300000667572021
+  },
+  "other (waits for room (heading in dou)": {
+   "Right": 4.016899824142456
+  },
+  "other (back off after its own front s)": {
+   "Left": 0.9753000736236572,
+   "Center": 1.0310001373291016,
+   "Right": 1.8873999118804932
+  },
+  "hazard stop after real failed moves": {
+   "Right": 2.5155999660491943
+  },
+  "coast ran out: the next piece was not queued in time": {
+   "Center": 2.385200023651123
+  },
+  "other (train)": {
+   "Right": 1.5487000942230225
+  }
+ },
+ "counts": {
+  "no curve fits from a stand": {
+   "Left": 39,
+   "Center": 60,
+   "Right": 47
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 14,
+   "Center": 21,
+   "Right": 21
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 22,
+   "Center": 29,
+   "Right": 27
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Left": 11,
+   "Center": 18,
+   "Right": 29
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 8,
+   "Center": 8,
+   "Right": 23
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 14,
+   "Center": 9,
+   "Right": 19
+  },
+  "never-still creep pauses": {
+   "Left": 3,
+   "Center": 5,
+   "Right": 7
+  },
+  "unexplained (no reason logged)": {
+   "Left": 15,
+   "Center": 5,
+   "Right": 6
+  },
+  "self-rescue ladder (other rungs)": {
+   "Left": 1,
+   "Center": 5,
+   "Right": 5
+  },
+  "waiting for fixes / identity": {
+   "Left": 1,
+   "Center": 1,
+   "Right": 5
+  },
+  "other (menu (stop-turn rung)": {
+   "Left": 4,
+   "Center": 2,
+   "Right": 5
+  },
+  "heading checks": {
+   "Left": 2,
+   "Center": 2,
+   "Right": 2
+  },
+  "unexplained": {
+   "Left": 4,
+   "Center": 2,
+   "Right": 1
+  },
+  "other (free (stop-turn rung)": {
+   "Left": 2,
+   "Center": 1,
+   "Right": 2
+  },
+  "other (waits for room (heading in dou)": {
+   "Right": 1
+  },
+  "other (back off after its own front s)": {
+   "Left": 1,
+   "Center": 1,
+   "Right": 2
+  },
+  "hazard stop after real failed moves": {
+   "Right": 1
+  },
+  "coast ran out: the next piece was not queued in time": {
+   "Center": 1
+  },
+  "other (train)": {
+   "Right": 1
+  }
+ },
+ "median_s": {
+  "no curve fits from a stand": 2.4218499660491943,
+  "no curve fits: stands until the never-still creep, then creeps": 2.5781500339508057,
+  "halts (off plan, timed out, bubble)": 1.2864500284194946,
+  "waiting for the next pass (no reason logged)": 1.0307000875473022,
+  "unsure near an edge: holds (belief vs camera)": 2.1007001399993896,
+  "planner horizon ran out (piece ended before the next pass)": 1.5867500305175781,
+  "never-still creep pauses": 1.8762001991271973,
+  "unexplained (no reason logged)": 0.633949875831604,
+  "self-rescue ladder (other rungs)": 1.2467999458312988,
+  "waiting for fixes / identity": 1.9547998905181885,
+  "other (menu (stop-turn rung)": 0.9012999534606934,
+  "heading checks": 1.5262999534606934,
+  "unexplained": 1.0063998699188232,
+  "other (free (stop-turn rung)": 1.2826001644134521,
+  "other (waits for room (heading in dou)": 4.016899824142456,
+  "other (back off after its own front s)": 1.002150058746338,
+  "hazard stop after real failed moves": 2.5155999660491943,
+  "coast ran out: the next piece was not queued in time": 2.385200023651123,
+  "other (train)": 1.5487000942230225
+ },
+ "idle_empty_queue_s": {
+  "Left": 233.72612768938436,
+  "Center": 331.6691126730068,
+  "Right": 381.53249901716515
+ },
+ "did_not_move": {
+  "Left": [
+   0,
+   4
+  ],
+  "Center": [
+   0,
+   10
+  ],
+  "Right": [
+   0,
+   15
+  ]
+ },
+ "wait_to_next_step_median_s": 1.5794000625610352,
+ "pass_median_s": 0.103895
+}

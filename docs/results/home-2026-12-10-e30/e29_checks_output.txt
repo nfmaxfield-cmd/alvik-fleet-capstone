@@ -1,0 +1,93 @@
+====================================================================================================
+20261210-131258-freeroam
+roam span 1184 s
+pass_profile: 4515 passes, 15.0 % slower than 0.5 s; 521 s of work in them = 44 % of the roam span; mean period 0.26 s
+pi_monitor (554 rows): pass median est. 0.09 s (count-weighted), 0.42 s (time-weighted); 95 % est. 1.11 s; slowest pass 1.84 s
+cores busy (median %) / temp: {'core0': 100.0, 'core1': 100.0, 'core2': 89.0, 'core3': 86.2, 'temp_c': 76.9}
+picture -> bridge decision: median 0.47, 90 % 0.97 s; picture -> planner: median 0.53, 90 % 1.01, 99 % 1.62 s
+bridge: 4110 pictures handled in 1228 s (3.3 a second), 26475 skipped as behind (87 % of those offered)
+planner's measured fix delay (camera.csv): median of medians 0.51 s, median of 90 % 0.90 s; lost after median 1.60 s
+frame saver's picture age (perf.csv, not the fix path): median 2.62 s
+fixes reaching the robots: 7286 used, 60 refused (0.8 %): too old 0, too far 12, history 48
+steps failed: watchdog 0; all {'halted': 15, 'stop command': 3, 'drive timed out': 1}
+'did not move' verdicts: {'done in ~0.02 s: a robot-side refusal': 6, 'ran its time, sensors say it did not move': 19}
+hard stops (trophy breaks): 11: {('Center', 'hazard'): 1, ('Right', 'unsure near an edge and no d'): 6, ('Center', 'unsure near an edge and no d'): 3, ('Left', 'hazard'): 1}
+       174 s Center hazard: 3 moves failed here
+       192 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       210 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       289 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       517 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       591 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       756 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       761 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       880 s Left   hazard: 3 moves failed here
+      1037 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1163 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+accuracy Center: 7304 sightings, within half a body 99.81 %, median 0.7, 95 % 2.1, 99 % 3.2 cm
+accuracy Left  : 4973 sightings, within half a body 100.00 %, median 0.6, 95 % 1.7, 99 % 2.7 cm
+accuracy Right : 6913 sightings, within half a body 98.81 %, median 1.0, 95 % 2.9, 99 % 5.0 cm
+accuracy all   : within half a body 99.50 %, 99 % 3.9 cm
+events: heading reset 3, heading set 5, heading confirmed 1, backs out along its track 2, slip 12, contact 21, hazard 2, camera object 46, keep-out cleared 19, re-measure 111 / re-measured 16, late fixes 60
+creep streaks back along the camera's track (e29 MIRLT_CREEP_TRACK): 20
+late_fix.csv: 115 rows: {'no slowdown (scale 1.00)': 60, 'scale': 53, 'full': 2}; delay median 1.05 s (0.70-1.65)
+counts: edge_refused 92832, invariant_refused 41293, curve_search_failed 256, curve_search_paused 2151, late_slowed 59, late_resumed 49, track_creeps 90, heading_resets 3, coast_set 7
+====================================================================================================
+20261210-193619-freeroam
+roam span 2695 s
+pass_profile: 14838 passes, 10.0 % slower than 0.5 s; 1204 s of work in them = 45 % of the roam span; mean period 0.18 s
+pi_monitor (1260 rows): pass median est. 0.07 s (count-weighted), 0.10 s (time-weighted); 95 % est. 1.00 s; slowest pass 2.97 s
+cores busy (median %) / temp: {'core0': 100.0, 'core1': 97.7, 'core2': 89.0, 'core3': 85.9, 'temp_c': 79.4}
+picture -> bridge decision: median 0.43, 90 % 1.41 s; picture -> planner: median 0.48, 90 % 1.03, 99 % 1.73 s
+bridge: 13955 pictures handled in 2737 s (5.1 a second), 43145 skipped as behind (76 % of those offered)
+planner's measured fix delay (camera.csv): median of medians 0.46 s, median of 90 % 0.93 s; lost after median 1.63 s
+frame saver's picture age (perf.csv, not the fix path): median 5.72 s
+fixes reaching the robots: 19838 used, 270 refused (1.3 %): too old 3, too far 39, history 228
+steps failed: watchdog 0; all {'halted': 315, 'stop command': 3, 'obstacle 6.7 cm ahead': 1}
+'did not move' verdicts: {'done in ~0.02 s: a robot-side refusal': 17, 'ran its time, sensors say it did not move': 12}
+hard stops (trophy breaks): 38: {('Right', 'unsure near an edge and no d'): 20, ('Left', 'unsure near an edge and no d'): 7, ('Center', 'unsure near an edge and no d'): 9, ('Right', 'reflex hard stop'): 1, ('Right', 'hazard'): 1}
+        57 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       102 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       203 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       262 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       545 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       594 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       691 s Right  reflex hard stop: Right predicted 13.4 cm from Left in 1.2 s
+       781 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       898 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       941 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       941 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+       977 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1095 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1110 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1141 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1217 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1246 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1284 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1290 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1350 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1450 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1574 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1582 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1602 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1606 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1802 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      1974 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2008 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2017 s Center unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2075 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2128 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2133 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2364 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2426 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2553 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2576 s Right  unsure near an edge and no direction both the camera and its own pose call inward: holds a
+      2608 s Right  hazard: 3 moves failed here
+      2664 s Left   unsure near an edge and no direction both the camera and its own pose call inward: holds a
+accuracy Center: 22294 sightings, within half a body 95.16 %, median 1.6, 95 % 4.7, 99 % 6.2 cm
+accuracy Left  : 22878 sightings, within half a body 95.00 %, median 1.7, 95 % 4.8, 99 % 6.3 cm
+accuracy Right : 21508 sightings, within half a body 94.11 %, median 1.6, 95 % 4.9, 99 % 6.6 cm
+accuracy all   : within half a body 94.77 %, 99 % 6.3 cm
+events: heading reset 5, heading set 47, heading confirmed 6, backs out along its track 6, slip 6, contact 2, hazard 1, camera object 0, keep-out cleared 4, re-measure 554 / re-measured 61, late fixes 65
+creep streaks back along the camera's track (e29 MIRLT_CREEP_TRACK): 30
+late_fix.csv: 284 rows: {'scale': 226, 'no slowdown (scale 1.00)': 41, 'full': 17}; delay median 0.99 s (0.67-2.01)
+counts: edge_refused 52244, invariant_refused 541, curve_search_failed 1231, curve_search_paused 391, late_slowed 53, late_resumed 37, track_creeps 48, heading_resets 6, coast_set 13

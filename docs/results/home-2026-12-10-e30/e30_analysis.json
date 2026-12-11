@@ -1,0 +1,4710 @@
+[
+ {
+  "run": "20261210-131258-freeroam",
+  "span_s": 1184.4,
+  "share_geom_pct": {
+   "Left": {
+    "lane 12 cm": 9.1,
+    "lane 18 cm": 0.0,
+    "lane 6 cm": 43.3,
+    "loop": 37.7,
+    "off": 9.8
+   },
+   "Center": {
+    "lane 12 cm": 14.5,
+    "lane 18 cm": 12.7,
+    "lane 6 cm": 24.1,
+    "loop": 24.5,
+    "off": 24.2
+   },
+   "Right": {
+    "lane 12 cm": 13.9,
+    "lane 18 cm": 14.1,
+    "lane 6 cm": 22.2,
+    "loop": 24.2,
+    "off": 25.7
+   }
+  },
+  "move_time_by_kind_pct": {
+   "creep": 40.0,
+   "menu": 23.5,
+   "creep back": 22.0,
+   "escape": 4.0,
+   "loop": 2.8,
+   "free": 2.1,
+   "rescue step": 1.8,
+   "off-menu": 1.0,
+   "rescue turn": 1.0,
+   "outback": 0.9,
+   "unsure: inward": 0.6,
+   "reverse": 0.3,
+   "back off": 0.1
+  },
+  "moves_per_robot": {
+   "Right": 262,
+   "Left": 239,
+   "Center": 229
+  },
+  "bunch": {
+   "pair_close_pct": {
+    "Left-Center": 0.4,
+    "Left-Right": 2.4,
+    "Center-Right": 5.9
+   },
+   "any_pair_close_pct": 8.7,
+   "all_three_within_60_pct": 3.0,
+   "nearest_pair_median_cm": 53.4,
+   "loop_gap_min_share_median": 0.706,
+   "loop_gap_under_third_pct": 0.7,
+   "episodes": 31,
+   "per_robot_hour": 31.4,
+   "dur_median_s": 2.5,
+   "dur_p90_s": 7.5,
+   "dur_max_s": 8.5,
+   "long_over_10s": 0,
+   "what_was_going_on": {
+    "a robot of the pair standing": 14,
+    "no cause found": 12,
+    "a fallback (no route piece fitted)": 4,
+    "a robot of the pair standing + a fallback (no route piece fitted)": 1
+   },
+   "where": {
+    "y=122 side, straight": 17,
+    "x=0 side, straight": 10,
+    "y=0 side, straight": 2,
+    "x=122 side, straight": 2
+   },
+   "edge_median_cm": 36.2
+  },
+  "bunch_eps": [
+   {
+    "pair": "Left-Center",
+    "t": 182.0,
+    "dur": 2.0,
+    "mid": [
+     72.3,
+     36.2
+    ],
+    "edge": 36.2,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 446.0,
+    "dur": 3.0,
+    "mid": [
+     87.4,
+     53.2
+    ],
+    "edge": 34.6,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 81.0,
+    "dur": 2.5,
+    "mid": [
+     30.6,
+     48.1
+    ],
+    "edge": 30.6,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 122.5,
+    "dur": 2.0,
+    "mid": [
+     37.2,
+     45.3
+    ],
+    "edge": 37.2,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 131.5,
+    "dur": 2.5,
+    "mid": [
+     35.9,
+     43.2
+    ],
+    "edge": 35.9,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 149.0,
+    "dur": 3.0,
+    "mid": [
+     35.4,
+     44.1
+    ],
+    "edge": 35.4,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 159.0,
+    "dur": 3.0,
+    "mid": [
+     38.8,
+     47.3
+    ],
+    "edge": 38.8,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 169.5,
+    "dur": 2.0,
+    "mid": [
+     37.4,
+     44.2
+    ],
+    "edge": 37.4,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 175.5,
+    "dur": 7.5,
+    "mid": [
+     40.6,
+     43.9
+    ],
+    "edge": 40.6,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 201.5,
+    "dur": 3.0,
+    "mid": [
+     40.2,
+     46.4
+    ],
+    "edge": 40.2,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 248.0,
+    "dur": 2.0,
+    "mid": [
+     38.0,
+     42.3
+    ],
+    "edge": 38.0,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 278.0,
+    "dur": 0.5,
+    "mid": [
+     39.8,
+     43.3
+    ],
+    "edge": 39.8,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 777.5,
+    "dur": 1.0,
+    "mid": [
+     47.6,
+     44.6
+    ],
+    "edge": 44.6,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 59.5,
+    "dur": 7.0,
+    "mid": [
+     97.8,
+     54.4
+    ],
+    "edge": 24.2,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 230.5,
+    "dur": 7.5,
+    "mid": [
+     61.8,
+     94.8
+    ],
+    "edge": 27.2,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 263.5,
+    "dur": 2.5,
+    "mid": [
+     62.6,
+     86.0
+    ],
+    "edge": 36.0,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 304.0,
+    "dur": 5.5,
+    "mid": [
+     58.8,
+     92.8
+    ],
+    "edge": 29.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 329.5,
+    "dur": 7.5,
+    "mid": [
+     59.8,
+     89.7
+    ],
+    "edge": 32.3,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 339.5,
+    "dur": 1.5,
+    "mid": [
+     64.2,
+     84.3
+    ],
+    "edge": 37.7,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 380.5,
+    "dur": 5.5,
+    "mid": [
+     54.6,
+     101.0
+    ],
+    "edge": 21.0,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 404.0,
+    "dur": 4.5,
+    "mid": [
+     55.4,
+     79.2
+    ],
+    "edge": 42.8,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 412.0,
+    "dur": 1.0,
+    "mid": [
+     53.7,
+     99.3
+    ],
+    "edge": 22.7,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 488.0,
+    "dur": 1.0,
+    "mid": [
+     62.5,
+     82.3
+    ],
+    "edge": 39.7,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 543.0,
+    "dur": 8.5,
+    "mid": [
+     62.4,
+     79.0
+    ],
+    "edge": 43.0,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 555.0,
+    "dur": 3.0,
+    "mid": [
+     59.5,
+     83.4
+    ],
+    "edge": 38.6,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 561.0,
+    "dur": 2.5,
+    "mid": [
+     55.9,
+     93.3
+    ],
+    "edge": 28.7,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 601.0,
+    "dur": 6.5,
+    "mid": [
+     47.2,
+     92.8
+    ],
+    "edge": 29.2,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 989.0,
+    "dur": 0.5,
+    "mid": [
+     62.5,
+     74.2
+    ],
+    "edge": 47.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1104.0,
+    "dur": 1.0,
+    "mid": [
+     64.7,
+     82.6
+    ],
+    "edge": 39.4,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1131.0,
+    "dur": 2.5,
+    "mid": [
+     60.7,
+     100.4
+    ],
+    "edge": 21.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1158.5,
+    "dur": 1.5,
+    "mid": [
+     61.1,
+     94.7
+    ],
+    "edge": 27.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   }
+  ],
+  "edge": {
+   "need_median": 16.33,
+   "need_p90": 20.92,
+   "need_over_loop_pct": 11.9,
+   "unc_median": 4.61,
+   "unc_p90": 9.2,
+   "disagree_median": 2.02,
+   "disagree_p90": 5.47,
+   "unsure_judgements": 13,
+   "unsure_on_loop_band": 12,
+   "unsure_why": {
+    "disagree": 13
+   },
+   "unsure_disagree_median": 4.79,
+   "search_unc_median": 1.82,
+   "holds": 9,
+   "hold_s": 17.6,
+   "backouts": 2,
+   "unsure_events": 20,
+   "searches_near_loop": 25,
+   "unc_on_loop_median": 2.11
+  },
+  "offplan": {
+   "n": 16,
+   "by": {
+    "Center | off its piece | stopped, re-planned": 1,
+    "Center | rest of piece breaks the edge rule | heading re-set + stop": 1,
+    "Right | off its piece | heading re-set + stop": 1,
+    "Right | off its piece | re-aimed, no stop": 2,
+    "Right | off its piece | stopped, re-planned": 5,
+    "Right | rest of piece breaks the edge rule | heading re-set + stop": 1,
+    "Right | rest of piece breaks the edge rule | re-aimed, no stop": 3,
+    "Right | rest of piece breaks the edge rule | stopped, re-planned": 2
+   },
+   "size_median": {
+    "Right": 4.85,
+    "Center": 4.5
+   },
+   "size_p90": {
+    "Right": 6.1,
+    "Center": 4.5
+   },
+   "halts": 11,
+   "halt_cost_s": 14.0,
+   "halt_cost_median_s": 0.32
+  },
+  "late": {
+   "rows": 115,
+   "what": {
+    "scale": 111,
+    "scale 0": 2,
+    "full": 2
+   },
+   "rate_median": 0.417,
+   "rate_p90": 0.9,
+   "rate_over_0p5_pct": 28.7,
+   "events": 60,
+   "events_saying_prior": 60,
+   "slowed_s": {
+    "Right": 91.1,
+    "Center": 26.3
+   },
+   "slowed_s_total": 117.4,
+   "waits": 2,
+   "delay_median": 1.05
+  },
+  "accuracy": {
+   "Left": {
+    "arrival +0.0 s": {
+     "n": 4983,
+     "within": 100.0,
+     "med": 0.55,
+     "p95": 1.67,
+     "p99": 2.69,
+     "standing_med": 0.55,
+     "driving_med": 0.55,
+     "driving_within": 100.0
+    },
+    "arrival -0.1 s": {
+     "n": 4983,
+     "within": 100.0,
+     "med": 0.59,
+     "p95": 1.72,
+     "p99": 2.71,
+     "standing_med": 0.56,
+     "driving_med": 0.63,
+     "driving_within": 100.0
+    },
+    "arrival -0.2 s": {
+     "n": 4983,
+     "within": 99.98,
+     "med": 0.67,
+     "p95": 1.82,
+     "p99": 2.86,
+     "standing_med": 0.57,
+     "driving_med": 0.79,
+     "driving_within": 99.96
+    },
+    "arrival -0.3 s": {
+     "n": 4982,
+     "within": 99.94,
+     "med": 0.73,
+     "p95": 1.96,
+     "p99": 3.0,
+     "standing_med": 0.58,
+     "driving_med": 0.98,
+     "driving_within": 99.92
+    },
+    "arrival +0.1 s": {
+     "n": 4983,
+     "within": 99.98,
+     "med": 0.55,
+     "p95": 1.64,
+     "p99": 2.61,
+     "standing_med": 0.53,
+     "driving_med": 0.57,
+     "driving_within": 100.0
+    },
+    "arrival +0.2 s": {
+     "n": 4985,
+     "within": 99.98,
+     "med": 0.59,
+     "p95": 1.7,
+     "p99": 2.6,
+     "standing_med": 0.53,
+     "driving_med": 0.69,
+     "driving_within": 100.0
+    },
+    "own clock +0.0 s": {
+     "n": 4983,
+     "within": 100.0,
+     "med": 0.55,
+     "p95": 1.66,
+     "p99": 2.69,
+     "standing_med": 0.54,
+     "driving_med": 0.55,
+     "driving_within": 100.0
+    },
+    "own clock -0.1 s": {
+     "n": 4983,
+     "within": 100.0,
+     "med": 0.59,
+     "p95": 1.72,
+     "p99": 2.71,
+     "standing_med": 0.56,
+     "driving_med": 0.62,
+     "driving_within": 100.0
+    },
+    "own clock -0.2 s": {
+     "n": 4983,
+     "within": 99.98,
+     "med": 0.66,
+     "p95": 1.81,
+     "p99": 2.85,
+     "standing_med": 0.57,
+     "driving_med": 0.77,
+     "driving_within": 99.96
+    },
+    "own clock -0.3 s": {
+     "n": 4982,
+     "within": 99.94,
+     "med": 0.72,
+     "p95": 1.94,
+     "p99": 2.97,
+     "standing_med": 0.58,
+     "driving_med": 0.96,
+     "driving_within": 99.92
+    },
+    "own clock +0.1 s": {
+     "n": 4983,
+     "within": 99.98,
+     "med": 0.55,
+     "p95": 1.65,
+     "p99": 2.61,
+     "standing_med": 0.53,
+     "driving_med": 0.58,
+     "driving_within": 100.0
+    },
+    "own clock +0.2 s": {
+     "n": 4985,
+     "within": 99.98,
+     "med": 0.6,
+     "p95": 1.7,
+     "p99": 2.61,
+     "standing_med": 0.53,
+     "driving_med": 0.7,
+     "driving_within": 100.0
+    }
+   },
+   "Center": {
+    "arrival +0.0 s": {
+     "n": 7320,
+     "within": 99.8,
+     "med": 0.69,
+     "p95": 2.08,
+     "p99": 3.23,
+     "standing_med": 0.61,
+     "driving_med": 0.77,
+     "driving_within": 99.67
+    },
+    "arrival -0.1 s": {
+     "n": 7320,
+     "within": 99.58,
+     "med": 0.77,
+     "p95": 2.44,
+     "p99": 3.91,
+     "standing_med": 0.62,
+     "driving_med": 0.91,
+     "driving_within": 99.32
+    },
+    "arrival -0.2 s": {
+     "n": 7319,
+     "within": 99.13,
+     "med": 0.86,
+     "p95": 3.05,
+     "p99": 4.66,
+     "standing_med": 0.63,
+     "driving_med": 1.1,
+     "driving_within": 98.56
+    },
+    "arrival -0.3 s": {
+     "n": 7319,
+     "within": 98.03,
+     "med": 0.95,
+     "p95": 3.74,
+     "p99": 5.41,
+     "standing_med": 0.64,
+     "driving_med": 1.33,
+     "driving_within": 96.74
+    },
+    "arrival +0.1 s": {
+     "n": 7320,
+     "within": 99.86,
+     "med": 0.69,
+     "p95": 1.94,
+     "p99": 2.88,
+     "standing_med": 0.6,
+     "driving_med": 0.76,
+     "driving_within": 99.76
+    },
+    "arrival +0.2 s": {
+     "n": 7320,
+     "within": 99.89,
+     "med": 0.76,
+     "p95": 2.05,
+     "p99": 2.98,
+     "standing_med": 0.59,
+     "driving_med": 0.92,
+     "driving_within": 99.81
+    },
+    "own clock +0.0 s": {
+     "n": 7320,
+     "within": 99.82,
+     "med": 0.69,
+     "p95": 2.06,
+     "p99": 3.14,
+     "standing_med": 0.61,
+     "driving_med": 0.76,
+     "driving_within": 99.72
+    },
+    "own clock -0.1 s": {
+     "n": 7320,
+     "within": 99.66,
+     "med": 0.76,
+     "p95": 2.38,
+     "p99": 3.85,
+     "standing_med": 0.62,
+     "driving_med": 0.89,
+     "driving_within": 99.46
+    },
+    "own clock -0.2 s": {
+     "n": 7319,
+     "within": 99.25,
+     "med": 0.85,
+     "p95": 2.97,
+     "p99": 4.57,
+     "standing_med": 0.63,
+     "driving_med": 1.07,
+     "driving_within": 98.77
+    },
+    "own clock -0.3 s": {
+     "n": 7319,
+     "within": 98.16,
+     "med": 0.93,
+     "p95": 3.68,
+     "p99": 5.28,
+     "standing_med": 0.64,
+     "driving_med": 1.31,
+     "driving_within": 96.96
+    },
+    "own clock +0.1 s": {
+     "n": 7320,
+     "within": 99.86,
+     "med": 0.69,
+     "p95": 1.93,
+     "p99": 2.84,
+     "standing_med": 0.6,
+     "driving_med": 0.77,
+     "driving_within": 99.76
+    },
+    "own clock +0.2 s": {
+     "n": 7320,
+     "within": 99.89,
+     "med": 0.77,
+     "p95": 2.08,
+     "p99": 2.99,
+     "standing_med": 0.59,
+     "driving_med": 0.93,
+     "driving_within": 99.81
+    }
+   },
+   "Right": {
+    "arrival +0.0 s": {
+     "n": 6921,
+     "within": 98.8,
+     "med": 0.97,
+     "p95": 2.91,
+     "p99": 5.03,
+     "standing_med": 0.8,
+     "driving_med": 1.05,
+     "driving_within": 98.52
+    },
+    "arrival -0.1 s": {
+     "n": 6921,
+     "within": 98.43,
+     "med": 1.15,
+     "p95": 3.34,
+     "p99": 5.45,
+     "standing_med": 0.82,
+     "driving_med": 1.29,
+     "driving_within": 98.04
+    },
+    "arrival -0.2 s": {
+     "n": 6922,
+     "within": 97.33,
+     "med": 1.42,
+     "p95": 4.02,
+     "p99": 5.93,
+     "standing_med": 0.83,
+     "driving_med": 1.71,
+     "driving_within": 96.56
+    },
+    "arrival -0.3 s": {
+     "n": 6921,
+     "within": 95.3,
+     "med": 1.69,
+     "p95": 4.7,
+     "p99": 6.54,
+     "standing_med": 0.85,
+     "driving_med": 2.23,
+     "driving_within": 93.86
+    },
+    "arrival +0.1 s": {
+     "n": 6921,
+     "within": 99.0,
+     "med": 0.96,
+     "p95": 2.81,
+     "p99": 4.73,
+     "standing_med": 0.78,
+     "driving_med": 1.03,
+     "driving_within": 98.76
+    },
+    "arrival +0.2 s": {
+     "n": 6923,
+     "within": 98.95,
+     "med": 1.13,
+     "p95": 3.12,
+     "p99": 4.83,
+     "standing_med": 0.76,
+     "driving_med": 1.27,
+     "driving_within": 98.66
+    },
+    "own clock +0.0 s": {
+     "n": 6921,
+     "within": 98.87,
+     "med": 0.96,
+     "p95": 2.87,
+     "p99": 4.98,
+     "standing_med": 0.8,
+     "driving_med": 1.03,
+     "driving_within": 98.62
+    },
+    "own clock -0.1 s": {
+     "n": 6921,
+     "within": 98.5,
+     "med": 1.12,
+     "p95": 3.28,
+     "p99": 5.38,
+     "standing_med": 0.81,
+     "driving_med": 1.25,
+     "driving_within": 98.13
+    },
+    "own clock -0.2 s": {
+     "n": 6922,
+     "within": 97.59,
+     "med": 1.39,
+     "p95": 3.92,
+     "p99": 5.87,
+     "standing_med": 0.83,
+     "driving_med": 1.66,
+     "driving_within": 96.91
+    },
+    "own clock -0.3 s": {
+     "n": 6921,
+     "within": 95.49,
+     "med": 1.67,
+     "p95": 4.62,
+     "p99": 6.42,
+     "standing_med": 0.85,
+     "driving_med": 2.19,
+     "driving_within": 94.11
+    },
+    "own clock +0.1 s": {
+     "n": 6921,
+     "within": 99.02,
+     "med": 0.97,
+     "p95": 2.82,
+     "p99": 4.71,
+     "standing_med": 0.78,
+     "driving_med": 1.04,
+     "driving_within": 98.78
+    },
+    "own clock +0.2 s": {
+     "n": 6923,
+     "within": 98.93,
+     "med": 1.16,
+     "p95": 3.16,
+     "p99": 4.84,
+     "standing_med": 0.76,
+     "driving_med": 1.29,
+     "driving_within": 98.64
+    }
+   }
+  },
+  "battery": {
+   "Center": {
+    "first": 79.0,
+    "last": 73.0,
+    "per_hour": 17.7
+   },
+   "Left": {
+    "first": 79.0,
+    "last": 74.0,
+    "per_hour": 15.4
+   },
+   "Right": {
+    "first": 78.0,
+    "last": 73.0,
+    "per_hour": 15.1
+   }
+  }
+ },
+ {
+  "run": "20261210-193619-freeroam",
+  "span_s": 2695.5,
+  "share_geom_pct": {
+   "Left": {
+    "lane 12 cm": 17.2,
+    "lane 18 cm": 15.1,
+    "lane 6 cm": 23.9,
+    "loop": 21.1,
+    "off": 22.8
+   },
+   "Center": {
+    "lane 12 cm": 14.6,
+    "lane 18 cm": 13.0,
+    "lane 6 cm": 23.2,
+    "loop": 24.4,
+    "off": 24.8
+   },
+   "Right": {
+    "lane 12 cm": 15.8,
+    "lane 18 cm": 12.9,
+    "lane 6 cm": 24.0,
+    "loop": 21.8,
+    "off": 25.6
+   }
+  },
+  "move_time_by_kind_pct": {
+   "loop": 30.5,
+   "escape": 18.8,
+   "route crawl": 12.5,
+   "route join": 9.5,
+   "creep": 6.8,
+   "route": 5.6,
+   "route lane": 4.0,
+   "lane join": 3.7,
+   "creep back": 2.4,
+   "menu": 2.0,
+   "rescue turn": 1.1,
+   "rescue step": 1.0,
+   "unsure: inward": 0.8,
+   "free": 0.4,
+   "back off": 0.3,
+   "wiggle": 0.2,
+   "reverse": 0.2,
+   "rescue out-and-back": 0.1,
+   "outback": 0.1
+  },
+  "moves_per_robot": {
+   "Left": 737,
+   "Right": 659,
+   "Center": 672
+  },
+  "bunch": {
+   "pair_close_pct": {
+    "Left-Center": 17.0,
+    "Left-Right": 19.5,
+    "Center-Right": 20.6
+   },
+   "any_pair_close_pct": 45.5,
+   "all_three_within_60_pct": 27.8,
+   "nearest_pair_median_cm": 41.2,
+   "loop_gap_min_share_median": 0.618,
+   "loop_gap_under_third_pct": 11.0,
+   "episodes": 244,
+   "per_robot_hour": 108.6,
+   "dur_median_s": 5.0,
+   "dur_p90_s": 12.5,
+   "dur_max_s": 39.5,
+   "long_over_10s": 47,
+   "what_was_going_on": {
+    "a fallback (no route piece fitted)": 142,
+    "a robot of the pair standing + a fallback (no route piece fitted)": 31,
+    "one merging onto the loop/lane + a fallback (no route piece fitted)": 25,
+    "a robot of the pair standing": 17,
+    "no cause found": 9,
+    "a robot of the pair standing + one merging onto the loop/lane": 6,
+    "a robot of the pair standing + one merging onto the loop/lane + a fallback (no route piece fitted)": 4,
+    "one merging onto the loop/lane": 3,
+    "a full stop (hold) + a fallback (no route piece fitted)": 2,
+    "a full stop (hold) + one merging onto the loop/lane": 2,
+    "a robot of the pair standing + a full stop (hold) + a fallback (no route piece fitted)": 1,
+    "both merging onto the loop/lane + a fallback (no route piece fitted)": 1,
+    "a robot of the pair standing + a full stop (hold) + one merging onto the loop/lane + a fallback (no route piece fitted)": 1
+   },
+   "where": {
+    "y=0 side, straight": 78,
+    "x=0 side, straight": 66,
+    "x=122 side, straight": 50,
+    "y=122 side, straight": 45,
+    "x=0 side, corner": 2,
+    "y=122 side, corner": 1,
+    "y=0 side, corner": 1,
+    "x=122 side, corner": 1
+   },
+   "edge_median_cm": 41.8
+  },
+  "bunch_eps": [
+   {
+    "pair": "Left-Center",
+    "t": 14.0,
+    "dur": 9.0,
+    "mid": [
+     42.7,
+     61.7
+    ],
+    "edge": 42.7,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 35.0,
+    "dur": 8.0,
+    "mid": [
+     31.0,
+     60.2
+    ],
+    "edge": 31.0,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 56.0,
+    "dur": 4.5,
+    "mid": [
+     22.8,
+     58.2
+    ],
+    "edge": 22.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 86.0,
+    "dur": 5.0,
+    "mid": [
+     44.4,
+     48.1
+    ],
+    "edge": 44.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 130.0,
+    "dur": 4.5,
+    "mid": [
+     84.6,
+     63.7
+    ],
+    "edge": 37.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 145.5,
+    "dur": 6.0,
+    "mid": [
+     71.0,
+     66.1
+    ],
+    "edge": 51.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 170.5,
+    "dur": 10.0,
+    "mid": [
+     57.5,
+     57.7
+    ],
+    "edge": 57.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 196.5,
+    "dur": 8.0,
+    "mid": [
+     56.6,
+     65.8
+    ],
+    "edge": 56.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 214.5,
+    "dur": 3.5,
+    "mid": [
+     60.9,
+     63.1
+    ],
+    "edge": 58.9,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 231.5,
+    "dur": 4.0,
+    "mid": [
+     59.6,
+     76.7
+    ],
+    "edge": 45.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 249.5,
+    "dur": 6.0,
+    "mid": [
+     53.9,
+     80.5
+    ],
+    "edge": 41.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 257.0,
+    "dur": 0.5,
+    "mid": [
+     56.0,
+     98.7
+    ],
+    "edge": 23.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 278.5,
+    "dur": 9.0,
+    "mid": [
+     65.4,
+     56.9
+    ],
+    "edge": 56.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 312.5,
+    "dur": 0.5,
+    "mid": [
+     58.2,
+     57.4
+    ],
+    "edge": 57.4,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 316.0,
+    "dur": 5.0,
+    "mid": [
+     45.3,
+     67.0
+    ],
+    "edge": 45.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 421.5,
+    "dur": 3.5,
+    "mid": [
+     56.7,
+     70.9
+    ],
+    "edge": 51.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 439.0,
+    "dur": 3.5,
+    "mid": [
+     61.6,
+     58.4
+    ],
+    "edge": 58.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 462.0,
+    "dur": 8.5,
+    "mid": [
+     79.5,
+     69.8
+    ],
+    "edge": 42.5,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 478.0,
+    "dur": 0.5,
+    "mid": [
+     59.8,
+     42.8
+    ],
+    "edge": 42.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 499.0,
+    "dur": 6.0,
+    "mid": [
+     32.3,
+     74.1
+    ],
+    "edge": 32.3,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 546.5,
+    "dur": 10.5,
+    "mid": [
+     78.8,
+     25.2
+    ],
+    "edge": 25.2,
+    "causes": [
+     "a robot of the pair standing",
+     "a full stop (hold)",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 568.5,
+    "dur": 10.0,
+    "mid": [
+     72.0,
+     28.8
+    ],
+    "edge": 28.8,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 599.5,
+    "dur": 9.5,
+    "mid": [
+     82.8,
+     78.2
+    ],
+    "edge": 39.2,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 620.5,
+    "dur": 11.0,
+    "mid": [
+     74.5,
+     71.9
+    ],
+    "edge": 47.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 639.0,
+    "dur": 4.0,
+    "mid": [
+     65.5,
+     67.3
+    ],
+    "edge": 54.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 655.5,
+    "dur": 4.5,
+    "mid": [
+     64.6,
+     69.2
+    ],
+    "edge": 52.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 725.5,
+    "dur": 5.5,
+    "mid": [
+     30.4,
+     58.8
+    ],
+    "edge": 30.4,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 747.5,
+    "dur": 6.0,
+    "mid": [
+     37.0,
+     55.7
+    ],
+    "edge": 37.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 768.5,
+    "dur": 5.0,
+    "mid": [
+     49.1,
+     51.5
+    ],
+    "edge": 49.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 801.0,
+    "dur": 6.0,
+    "mid": [
+     45.2,
+     59.3
+    ],
+    "edge": 45.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 823.0,
+    "dur": 4.5,
+    "mid": [
+     43.4,
+     59.4
+    ],
+    "edge": 43.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 854.5,
+    "dur": 10.0,
+    "mid": [
+     78.7,
+     56.1
+    ],
+    "edge": 43.3,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 917.0,
+    "dur": 5.5,
+    "mid": [
+     86.7,
+     63.2
+    ],
+    "edge": 35.3,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 924.0,
+    "dur": 1.0,
+    "mid": [
+     83.7,
+     76.5
+    ],
+    "edge": 38.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 949.0,
+    "dur": 5.0,
+    "mid": [
+     74.7,
+     58.1
+    ],
+    "edge": 47.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 996.5,
+    "dur": 8.0,
+    "mid": [
+     47.8,
+     72.5
+    ],
+    "edge": 47.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1036.0,
+    "dur": 1.5,
+    "mid": [
+     28.1,
+     60.5
+    ],
+    "edge": 28.1,
+    "causes": []
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1038.5,
+    "dur": 0.5,
+    "mid": [
+     33.0,
+     61.9
+    ],
+    "edge": 33.0,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1041.0,
+    "dur": 13.0,
+    "mid": [
+     35.4,
+     60.1
+    ],
+    "edge": 35.4,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1071.0,
+    "dur": 6.0,
+    "mid": [
+     56.4,
+     90.0
+    ],
+    "edge": 32.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1156.5,
+    "dur": 1.0,
+    "mid": [
+     54.4,
+     55.6
+    ],
+    "edge": 54.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1168.5,
+    "dur": 2.0,
+    "mid": [
+     34.5,
+     46.2
+    ],
+    "edge": 34.5,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1186.0,
+    "dur": 12.5,
+    "mid": [
+     39.0,
+     59.2
+    ],
+    "edge": 39.0,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1269.0,
+    "dur": 7.0,
+    "mid": [
+     54.9,
+     56.0
+    ],
+    "edge": 54.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1294.5,
+    "dur": 2.0,
+    "mid": [
+     62.2,
+     58.6
+    ],
+    "edge": 58.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1387.5,
+    "dur": 4.0,
+    "mid": [
+     58.2,
+     72.0
+    ],
+    "edge": 50.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1399.5,
+    "dur": 3.0,
+    "mid": [
+     56.3,
+     71.8
+    ],
+    "edge": 50.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1432.5,
+    "dur": 11.5,
+    "mid": [
+     40.9,
+     66.5
+    ],
+    "edge": 40.9,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1474.0,
+    "dur": 2.5,
+    "mid": [
+     35.8,
+     77.5
+    ],
+    "edge": 35.8,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1492.0,
+    "dur": 5.0,
+    "mid": [
+     47.5,
+     64.5
+    ],
+    "edge": 47.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1632.0,
+    "dur": 4.0,
+    "mid": [
+     61.8,
+     30.6
+    ],
+    "edge": 30.6,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1652.0,
+    "dur": 17.0,
+    "mid": [
+     65.2,
+     38.0
+    ],
+    "edge": 38.0,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1670.5,
+    "dur": 5.5,
+    "mid": [
+     63.2,
+     44.6
+    ],
+    "edge": 44.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1697.5,
+    "dur": 5.5,
+    "mid": [
+     52.5,
+     67.2
+    ],
+    "edge": 52.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1714.5,
+    "dur": 5.0,
+    "mid": [
+     79.2,
+     60.5
+    ],
+    "edge": 42.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1766.0,
+    "dur": 2.5,
+    "mid": [
+     63.9,
+     56.4
+    ],
+    "edge": 56.4,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1809.0,
+    "dur": 8.0,
+    "mid": [
+     77.3,
+     58.2
+    ],
+    "edge": 44.7,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1829.5,
+    "dur": 2.0,
+    "mid": [
+     69.0,
+     63.8
+    ],
+    "edge": 53.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1937.0,
+    "dur": 5.0,
+    "mid": [
+     49.2,
+     35.2
+    ],
+    "edge": 35.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 1997.0,
+    "dur": 9.0,
+    "mid": [
+     80.3,
+     23.0
+    ],
+    "edge": 23.0,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2081.5,
+    "dur": 11.0,
+    "mid": [
+     75.1,
+     78.2
+    ],
+    "edge": 43.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2095.5,
+    "dur": 4.5,
+    "mid": [
+     65.0,
+     85.3
+    ],
+    "edge": 36.7,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2112.5,
+    "dur": 4.5,
+    "mid": [
+     61.7,
+     71.1
+    ],
+    "edge": 50.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2118.0,
+    "dur": 0.5,
+    "mid": [
+     51.2,
+     87.5
+    ],
+    "edge": 34.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2133.0,
+    "dur": 7.5,
+    "mid": [
+     51.9,
+     65.6
+    ],
+    "edge": 51.9,
+    "causes": []
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2149.5,
+    "dur": 5.5,
+    "mid": [
+     66.3,
+     57.8
+    ],
+    "edge": 55.7,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2197.0,
+    "dur": 12.0,
+    "mid": [
+     90.8,
+     56.7
+    ],
+    "edge": 31.2,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2222.0,
+    "dur": 10.5,
+    "mid": [
+     88.4,
+     71.2
+    ],
+    "edge": 33.6,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2331.5,
+    "dur": 7.0,
+    "mid": [
+     57.7,
+     55.7
+    ],
+    "edge": 55.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2348.0,
+    "dur": 16.0,
+    "mid": [
+     80.5,
+     28.5
+    ],
+    "edge": 28.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2365.0,
+    "dur": 2.0,
+    "mid": [
+     62.7,
+     37.8
+    ],
+    "edge": 37.8,
+    "causes": [
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2373.5,
+    "dur": 1.5,
+    "mid": [
+     75.9,
+     55.2
+    ],
+    "edge": 46.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2470.5,
+    "dur": 5.0,
+    "mid": [
+     66.7,
+     41.8
+    ],
+    "edge": 41.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2492.5,
+    "dur": 8.0,
+    "mid": [
+     58.4,
+     28.7
+    ],
+    "edge": 28.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2501.5,
+    "dur": 2.5,
+    "mid": [
+     79.6,
+     25.1
+    ],
+    "edge": 25.1,
+    "causes": []
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2538.0,
+    "dur": 4.5,
+    "mid": [
+     59.4,
+     28.8
+    ],
+    "edge": 28.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2601.0,
+    "dur": 0.5,
+    "mid": [
+     50.3,
+     42.4
+    ],
+    "edge": 42.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2632.5,
+    "dur": 0.5,
+    "mid": [
+     80.9,
+     80.2
+    ],
+    "edge": 41.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Center",
+    "t": 2634.0,
+    "dur": 15.0,
+    "mid": [
+     79.2,
+     82.8
+    ],
+    "edge": 39.2,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 0.0,
+    "dur": 24.0,
+    "mid": [
+     86.1,
+     81.3
+    ],
+    "edge": 35.9,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 70.0,
+    "dur": 6.0,
+    "mid": [
+     80.3,
+     77.6
+    ],
+    "edge": 41.7,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 94.0,
+    "dur": 5.0,
+    "mid": [
+     58.3,
+     80.1
+    ],
+    "edge": 41.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 140.5,
+    "dur": 10.0,
+    "mid": [
+     63.2,
+     35.5
+    ],
+    "edge": 35.5,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 158.0,
+    "dur": 4.5,
+    "mid": [
+     59.8,
+     36.5
+    ],
+    "edge": 36.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 170.0,
+    "dur": 5.0,
+    "mid": [
+     60.0,
+     37.1
+    ],
+    "edge": 37.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 198.0,
+    "dur": 1.0,
+    "mid": [
+     49.6,
+     46.5
+    ],
+    "edge": 46.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 277.0,
+    "dur": 6.5,
+    "mid": [
+     91.1,
+     53.8
+    ],
+    "edge": 30.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 299.0,
+    "dur": 7.5,
+    "mid": [
+     89.4,
+     65.5
+    ],
+    "edge": 32.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 320.5,
+    "dur": 7.5,
+    "mid": [
+     72.5,
+     63.5
+    ],
+    "edge": 49.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 358.5,
+    "dur": 22.5,
+    "mid": [
+     44.5,
+     92.6
+    ],
+    "edge": 29.4,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 398.5,
+    "dur": 0.5,
+    "mid": [
+     42.8,
+     32.7
+    ],
+    "edge": 32.7,
+    "causes": [
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 400.5,
+    "dur": 3.0,
+    "mid": [
+     43.4,
+     31.3
+    ],
+    "edge": 31.3,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 421.0,
+    "dur": 2.5,
+    "mid": [
+     70.0,
+     46.2
+    ],
+    "edge": 46.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 438.5,
+    "dur": 6.0,
+    "mid": [
+     62.6,
+     34.9
+    ],
+    "edge": 34.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 478.0,
+    "dur": 4.5,
+    "mid": [
+     63.9,
+     33.8
+    ],
+    "edge": 33.8,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 550.5,
+    "dur": 3.5,
+    "mid": [
+     72.4,
+     49.8
+    ],
+    "edge": 49.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 573.0,
+    "dur": 4.0,
+    "mid": [
+     54.9,
+     51.3
+    ],
+    "edge": 51.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 595.0,
+    "dur": 1.0,
+    "mid": [
+     65.5,
+     46.1
+    ],
+    "edge": 46.1,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 637.5,
+    "dur": 3.0,
+    "mid": [
+     61.5,
+     41.0
+    ],
+    "edge": 41.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 653.5,
+    "dur": 0.5,
+    "mid": [
+     51.9,
+     46.6
+    ],
+    "edge": 46.6,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 655.0,
+    "dur": 8.0,
+    "mid": [
+     49.9,
+     47.2
+    ],
+    "edge": 47.2,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 684.0,
+    "dur": 1.5,
+    "mid": [
+     85.7,
+     68.8
+    ],
+    "edge": 36.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 686.5,
+    "dur": 4.0,
+    "mid": [
+     86.8,
+     70.2
+    ],
+    "edge": 35.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 703.0,
+    "dur": 5.0,
+    "mid": [
+     92.8,
+     61.9
+    ],
+    "edge": 29.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 731.0,
+    "dur": 7.0,
+    "mid": [
+     69.3,
+     71.6
+    ],
+    "edge": 50.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 753.5,
+    "dur": 5.5,
+    "mid": [
+     64.5,
+     76.4
+    ],
+    "edge": 45.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 808.0,
+    "dur": 3.0,
+    "mid": [
+     56.3,
+     79.8
+    ],
+    "edge": 42.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 816.5,
+    "dur": 9.5,
+    "mid": [
+     37.9,
+     86.3
+    ],
+    "edge": 35.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 856.5,
+    "dur": 5.5,
+    "mid": [
+     57.7,
+     69.6
+    ],
+    "edge": 52.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 871.0,
+    "dur": 1.0,
+    "mid": [
+     36.1,
+     59.2
+    ],
+    "edge": 36.1,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 889.5,
+    "dur": 5.5,
+    "mid": [
+     60.1,
+     52.7
+    ],
+    "edge": 52.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 910.0,
+    "dur": 4.0,
+    "mid": [
+     58.6,
+     54.5
+    ],
+    "edge": 54.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 925.0,
+    "dur": 6.0,
+    "mid": [
+     73.4,
+     40.3
+    ],
+    "edge": 40.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 956.0,
+    "dur": 7.5,
+    "mid": [
+     55.2,
+     43.2
+    ],
+    "edge": 43.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 968.5,
+    "dur": 8.0,
+    "mid": [
+     63.5,
+     39.0
+    ],
+    "edge": 39.0,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1041.5,
+    "dur": 14.0,
+    "mid": [
+     48.7,
+     51.7
+    ],
+    "edge": 48.7,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1069.5,
+    "dur": 4.5,
+    "mid": [
+     78.0,
+     60.2
+    ],
+    "edge": 44.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1079.0,
+    "dur": 0.5,
+    "mid": [
+     74.9,
+     69.6
+    ],
+    "edge": 47.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1080.5,
+    "dur": 0.5,
+    "mid": [
+     71.5,
+     69.8
+    ],
+    "edge": 50.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1173.0,
+    "dur": 4.0,
+    "mid": [
+     57.2,
+     63.5
+    ],
+    "edge": 57.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1189.5,
+    "dur": 4.5,
+    "mid": [
+     39.9,
+     80.8
+    ],
+    "edge": 39.9,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1203.5,
+    "dur": 1.5,
+    "mid": [
+     55.6,
+     92.2
+    ],
+    "edge": 29.8,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1206.0,
+    "dur": 1.0,
+    "mid": [
+     50.1,
+     94.4
+    ],
+    "edge": 27.6,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1233.0,
+    "dur": 11.0,
+    "mid": [
+     39.9,
+     68.1
+    ],
+    "edge": 39.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1323.0,
+    "dur": 2.0,
+    "mid": [
+     65.6,
+     38.1
+    ],
+    "edge": 38.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1346.5,
+    "dur": 11.5,
+    "mid": [
+     83.2,
+     32.4
+    ],
+    "edge": 32.4,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1369.5,
+    "dur": 2.5,
+    "mid": [
+     70.3,
+     37.1
+    ],
+    "edge": 37.1,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1381.5,
+    "dur": 4.5,
+    "mid": [
+     65.5,
+     42.8
+    ],
+    "edge": 42.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1398.0,
+    "dur": 1.0,
+    "mid": [
+     66.5,
+     48.1
+    ],
+    "edge": 48.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1409.0,
+    "dur": 4.5,
+    "mid": [
+     77.3,
+     42.2
+    ],
+    "edge": 42.2,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1418.0,
+    "dur": 4.0,
+    "mid": [
+     74.0,
+     59.7
+    ],
+    "edge": 48.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1437.5,
+    "dur": 17.0,
+    "mid": [
+     51.9,
+     49.0
+    ],
+    "edge": 49.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1480.0,
+    "dur": 4.5,
+    "mid": [
+     67.5,
+     63.8
+    ],
+    "edge": 54.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1495.5,
+    "dur": 3.5,
+    "mid": [
+     68.1,
+     57.3
+    ],
+    "edge": 53.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1525.5,
+    "dur": 0.5,
+    "mid": [
+     90.4,
+     63.4
+    ],
+    "edge": 31.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1527.0,
+    "dur": 0.5,
+    "mid": [
+     92.0,
+     59.3
+    ],
+    "edge": 30.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1532.5,
+    "dur": 6.5,
+    "mid": [
+     78.3,
+     50.9
+    ],
+    "edge": 43.7,
+    "causes": []
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1542.5,
+    "dur": 3.0,
+    "mid": [
+     50.2,
+     70.0
+    ],
+    "edge": 50.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1549.5,
+    "dur": 26.0,
+    "mid": [
+     43.0,
+     71.6
+    ],
+    "edge": 43.0,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1588.5,
+    "dur": 1.5,
+    "mid": [
+     47.4,
+     60.8
+    ],
+    "edge": 47.4,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1667.0,
+    "dur": 2.0,
+    "mid": [
+     47.3,
+     48.9
+    ],
+    "edge": 47.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1670.5,
+    "dur": 3.0,
+    "mid": [
+     50.2,
+     56.2
+    ],
+    "edge": 50.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1699.0,
+    "dur": 3.5,
+    "mid": [
+     37.1,
+     71.7
+    ],
+    "edge": 37.1,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1735.5,
+    "dur": 12.5,
+    "mid": [
+     63.9,
+     25.4
+    ],
+    "edge": 25.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1824.0,
+    "dur": 13.0,
+    "mid": [
+     74.8,
+     43.4
+    ],
+    "edge": 43.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1844.0,
+    "dur": 8.5,
+    "mid": [
+     71.4,
+     44.1
+    ],
+    "edge": 44.1,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1864.5,
+    "dur": 7.0,
+    "mid": [
+     67.3,
+     47.9
+    ],
+    "edge": 47.9,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1878.5,
+    "dur": 7.0,
+    "mid": [
+     67.5,
+     43.4
+    ],
+    "edge": 43.4,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1908.0,
+    "dur": 2.5,
+    "mid": [
+     64.2,
+     54.9
+    ],
+    "edge": 54.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1926.0,
+    "dur": 5.0,
+    "mid": [
+     72.7,
+     57.1
+    ],
+    "edge": 49.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 1942.0,
+    "dur": 2.5,
+    "mid": [
+     81.5,
+     59.0
+    ],
+    "edge": 40.5,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2021.5,
+    "dur": 11.5,
+    "mid": [
+     78.5,
+     31.9
+    ],
+    "edge": 31.9,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2043.0,
+    "dur": 2.5,
+    "mid": [
+     85.5,
+     38.2
+    ],
+    "edge": 36.5,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2087.0,
+    "dur": 6.0,
+    "mid": [
+     47.4,
+     76.0
+    ],
+    "edge": 46.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2107.5,
+    "dur": 5.0,
+    "mid": [
+     41.6,
+     56.6
+    ],
+    "edge": 41.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2128.5,
+    "dur": 25.5,
+    "mid": [
+     20.1,
+     45.9
+    ],
+    "edge": 20.1,
+    "causes": [
+     "a full stop (hold)",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2181.0,
+    "dur": 0.5,
+    "mid": [
+     47.4,
+     56.2
+    ],
+    "edge": 47.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2182.5,
+    "dur": 7.5,
+    "mid": [
+     48.1,
+     55.5
+    ],
+    "edge": 48.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2204.0,
+    "dur": 4.0,
+    "mid": [
+     71.5,
+     56.4
+    ],
+    "edge": 50.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2227.5,
+    "dur": 4.5,
+    "mid": [
+     64.0,
+     50.4
+    ],
+    "edge": 50.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2287.5,
+    "dur": 0.5,
+    "mid": [
+     75.5,
+     63.8
+    ],
+    "edge": 46.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2309.0,
+    "dur": 13.5,
+    "mid": [
+     46.1,
+     66.4
+    ],
+    "edge": 46.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2393.0,
+    "dur": 7.0,
+    "mid": [
+     38.5,
+     66.6
+    ],
+    "edge": 38.5,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2448.0,
+    "dur": 1.0,
+    "mid": [
+     52.6,
+     62.2
+    ],
+    "edge": 52.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2474.0,
+    "dur": 8.5,
+    "mid": [
+     58.2,
+     73.3
+    ],
+    "edge": 48.7,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2512.5,
+    "dur": 5.0,
+    "mid": [
+     40.3,
+     66.4
+    ],
+    "edge": 40.3,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2547.0,
+    "dur": 0.5,
+    "mid": [
+     48.1,
+     62.3
+    ],
+    "edge": 48.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2579.0,
+    "dur": 1.0,
+    "mid": [
+     27.5,
+     71.4
+    ],
+    "edge": 27.5,
+    "causes": [
+     "a full stop (hold)",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Left-Right",
+    "t": 2630.0,
+    "dur": 18.0,
+    "mid": [
+     46.7,
+     97.5
+    ],
+    "edge": 24.5,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 21.5,
+    "dur": 8.0,
+    "mid": [
+     56.3,
+     54.3
+    ],
+    "edge": 54.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 42.5,
+    "dur": 1.5,
+    "mid": [
+     64.6,
+     43.3
+    ],
+    "edge": 43.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 74.5,
+    "dur": 11.0,
+    "mid": [
+     90.4,
+     44.6
+    ],
+    "edge": 31.6,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 99.5,
+    "dur": 2.0,
+    "mid": [
+     88.4,
+     59.3
+    ],
+    "edge": 33.6,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 125.5,
+    "dur": 2.0,
+    "mid": [
+     55.7,
+     89.7
+    ],
+    "edge": 32.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 147.0,
+    "dur": 2.5,
+    "mid": [
+     59.7,
+     60.6
+    ],
+    "edge": 59.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 165.0,
+    "dur": 2.5,
+    "mid": [
+     28.5,
+     55.8
+    ],
+    "edge": 28.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 170.5,
+    "dur": 9.0,
+    "mid": [
+     44.6,
+     48.8
+    ],
+    "edge": 44.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 208.5,
+    "dur": 7.0,
+    "mid": [
+     20.2,
+     52.2
+    ],
+    "edge": 20.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 246.0,
+    "dur": 6.0,
+    "mid": [
+     28.1,
+     62.0
+    ],
+    "edge": 28.1,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 282.0,
+    "dur": 0.5,
+    "mid": [
+     65.4,
+     47.2
+    ],
+    "edge": 47.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 306.0,
+    "dur": 0.5,
+    "mid": [
+     59.4,
+     28.9
+    ],
+    "edge": 28.9,
+    "causes": [
+     "both merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 340.5,
+    "dur": 7.5,
+    "mid": [
+     78.8,
+     32.5
+    ],
+    "edge": 32.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 441.0,
+    "dur": 2.5,
+    "mid": [
+     50.4,
+     54.2
+    ],
+    "edge": 50.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 464.5,
+    "dur": 31.5,
+    "mid": [
+     61.2,
+     42.0
+    ],
+    "edge": 42.0,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 574.5,
+    "dur": 4.5,
+    "mid": [
+     66.8,
+     60.9
+    ],
+    "edge": 55.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 640.5,
+    "dur": 4.5,
+    "mid": [
+     44.0,
+     60.5
+    ],
+    "edge": 44.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 662.5,
+    "dur": 1.0,
+    "mid": [
+     37.6,
+     59.0
+    ],
+    "edge": 37.6,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 716.0,
+    "dur": 6.0,
+    "mid": [
+     63.0,
+     26.7
+    ],
+    "edge": 26.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 739.0,
+    "dur": 6.0,
+    "mid": [
+     65.7,
+     34.2
+    ],
+    "edge": 34.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 763.5,
+    "dur": 5.0,
+    "mid": [
+     78.8,
+     42.8
+    ],
+    "edge": 42.8,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 788.5,
+    "dur": 9.5,
+    "mid": [
+     69.4,
+     28.0
+    ],
+    "edge": 28.0,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 826.0,
+    "dur": 1.5,
+    "mid": [
+     64.3,
+     69.1
+    ],
+    "edge": 52.9,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 839.5,
+    "dur": 11.5,
+    "mid": [
+     83.1,
+     78.8
+    ],
+    "edge": 38.9,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 852.0,
+    "dur": 0.5,
+    "mid": [
+     74.6,
+     79.8
+    ],
+    "edge": 42.2,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 908.0,
+    "dur": 7.0,
+    "mid": [
+     43.6,
+     78.8
+    ],
+    "edge": 43.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 991.0,
+    "dur": 7.0,
+    "mid": [
+     40.7,
+     35.5
+    ],
+    "edge": 35.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1009.5,
+    "dur": 39.5,
+    "mid": [
+     43.3,
+     34.8
+    ],
+    "edge": 34.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1076.0,
+    "dur": 8.0,
+    "mid": [
+     56.4,
+     70.4
+    ],
+    "edge": 51.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1123.0,
+    "dur": 14.0,
+    "mid": [
+     51.6,
+     17.3
+    ],
+    "edge": 17.3,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1151.0,
+    "dur": 10.0,
+    "mid": [
+     75.3,
+     24.2
+    ],
+    "edge": 24.2,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1189.0,
+    "dur": 11.5,
+    "mid": [
+     55.0,
+     70.2
+    ],
+    "edge": 51.8,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1266.0,
+    "dur": 6.5,
+    "mid": [
+     47.1,
+     81.9
+    ],
+    "edge": 40.1,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1290.0,
+    "dur": 7.5,
+    "mid": [
+     33.7,
+     83.3
+    ],
+    "edge": 33.7,
+    "causes": [
+     "a robot of the pair standing",
+     "a full stop (hold)",
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1313.5,
+    "dur": 3.5,
+    "mid": [
+     32.5,
+     71.7
+    ],
+    "edge": 32.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1335.0,
+    "dur": 3.5,
+    "mid": [
+     29.1,
+     56.7
+    ],
+    "edge": 29.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1356.5,
+    "dur": 4.5,
+    "mid": [
+     49.7,
+     59.8
+    ],
+    "edge": 49.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1413.5,
+    "dur": 8.0,
+    "mid": [
+     44.8,
+     39.2
+    ],
+    "edge": 39.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1433.5,
+    "dur": 11.0,
+    "mid": [
+     45.3,
+     36.4
+    ],
+    "edge": 36.4,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1490.5,
+    "dur": 6.0,
+    "mid": [
+     61.7,
+     36.1
+    ],
+    "edge": 36.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1538.0,
+    "dur": 7.5,
+    "mid": [
+     45.6,
+     45.1
+    ],
+    "edge": 45.1,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1549.5,
+    "dur": 18.5,
+    "mid": [
+     38.5,
+     48.3
+    ],
+    "edge": 38.5,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1589.0,
+    "dur": 9.5,
+    "mid": [
+     65.9,
+     33.1
+    ],
+    "edge": 33.1,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1618.0,
+    "dur": 8.0,
+    "mid": [
+     93.3,
+     67.4
+    ],
+    "edge": 28.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1643.5,
+    "dur": 7.0,
+    "mid": [
+     76.8,
+     76.8
+    ],
+    "edge": 45.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1667.0,
+    "dur": 2.0,
+    "mid": [
+     53.9,
+     55.1
+    ],
+    "edge": 53.9,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1670.5,
+    "dur": 4.5,
+    "mid": [
+     60.7,
+     62.0
+    ],
+    "edge": 60.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1694.0,
+    "dur": 8.5,
+    "mid": [
+     45.6,
+     90.7
+    ],
+    "edge": 31.3,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1717.0,
+    "dur": 2.5,
+    "mid": [
+     58.9,
+     86.7
+    ],
+    "edge": 35.3,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1748.0,
+    "dur": 13.5,
+    "mid": [
+     34.7,
+     68.4
+    ],
+    "edge": 34.7,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1794.5,
+    "dur": 0.5,
+    "mid": [
+     26.8,
+     50.5
+    ],
+    "edge": 26.8,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1796.0,
+    "dur": 12.0,
+    "mid": [
+     28.6,
+     47.9
+    ],
+    "edge": 28.6,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1822.0,
+    "dur": 12.5,
+    "mid": [
+     47.1,
+     72.8
+    ],
+    "edge": 47.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1837.0,
+    "dur": 0.5,
+    "mid": [
+     50.6,
+     74.2
+    ],
+    "edge": 47.8,
+    "causes": [
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1844.0,
+    "dur": 12.5,
+    "mid": [
+     42.7,
+     65.6
+    ],
+    "edge": 42.7,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1862.0,
+    "dur": 10.5,
+    "mid": [
+     41.2,
+     70.5
+    ],
+    "edge": 41.2,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 1884.5,
+    "dur": 7.0,
+    "mid": [
+     42.6,
+     85.3
+    ],
+    "edge": 36.7,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2013.5,
+    "dur": 1.0,
+    "mid": [
+     47.9,
+     38.5
+    ],
+    "edge": 38.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2019.5,
+    "dur": 11.5,
+    "mid": [
+     47.9,
+     30.9
+    ],
+    "edge": 30.9,
+    "causes": [
+     "a full stop (hold)",
+     "one merging onto the loop/lane"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2043.0,
+    "dur": 2.5,
+    "mid": [
+     65.2,
+     50.3
+    ],
+    "edge": 50.3,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2090.5,
+    "dur": 3.5,
+    "mid": [
+     59.2,
+     67.9
+    ],
+    "edge": 54.1,
+    "causes": [
+     "a robot of the pair standing",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2167.0,
+    "dur": 5.5,
+    "mid": [
+     55.7,
+     65.1
+    ],
+    "edge": 55.7,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2203.5,
+    "dur": 6.0,
+    "mid": [
+     65.9,
+     70.1
+    ],
+    "edge": 51.9,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2274.5,
+    "dur": 2.0,
+    "mid": [
+     60.7,
+     28.4
+    ],
+    "edge": 28.4,
+    "causes": [
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2298.0,
+    "dur": 7.0,
+    "mid": [
+     73.6,
+     40.1
+    ],
+    "edge": 40.1,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2378.5,
+    "dur": 5.5,
+    "mid": [
+     45.6,
+     83.0
+    ],
+    "edge": 39.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2386.0,
+    "dur": 0.5,
+    "mid": [
+     52.9,
+     91.8
+    ],
+    "edge": 30.2,
+    "causes": [
+     "a robot of the pair standing"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2393.5,
+    "dur": 5.0,
+    "mid": [
+     72.9,
+     88.4
+    ],
+    "edge": 33.6,
+    "causes": []
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2411.0,
+    "dur": 13.0,
+    "mid": [
+     74.5,
+     67.5
+    ],
+    "edge": 47.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2441.5,
+    "dur": 7.0,
+    "mid": [
+     73.5,
+     64.6
+    ],
+    "edge": 48.5,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2456.5,
+    "dur": 5.5,
+    "mid": [
+     89.4,
+     68.5
+    ],
+    "edge": 32.6,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2517.5,
+    "dur": 4.0,
+    "mid": [
+     63.6,
+     61.4
+    ],
+    "edge": 58.4,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2553.5,
+    "dur": 12.5,
+    "mid": [
+     54.1,
+     95.8
+    ],
+    "edge": 26.2,
+    "causes": [
+     "a full stop (hold)",
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2586.0,
+    "dur": 25.0,
+    "mid": [
+     35.0,
+     86.5
+    ],
+    "edge": 35.0,
+    "causes": [
+     "a fallback (no route piece fitted)"
+    ]
+   },
+   {
+    "pair": "Center-Right",
+    "t": 2666.0,
+    "dur": 13.5,
+    "mid": [
+     77.2,
+     34.0
+    ],
+    "edge": 34.0,
+    "causes": [
+     "a robot of the pair standing",
+     "one merging onto the loop/lane",
+     "a fallback (no route piece fitted)"
+    ]
+   }
+  ],
+  "edge": {
+   "need_median": 18.04,
+   "need_p90": 20.77,
+   "need_over_loop_pct": 16.3,
+   "unc_median": 6.32,
+   "unc_p90": 9.05,
+   "disagree_median": 4.21,
+   "disagree_p90": 6.29,
+   "unsure_judgements": 101,
+   "unsure_on_loop_band": 94,
+   "unsure_why": {
+    "disagree": 101
+   },
+   "unsure_disagree_median": 5.29,
+   "search_unc_median": 4.96,
+   "holds": 36,
+   "hold_s": 102.4,
+   "backouts": 6,
+   "unsure_events": 135,
+   "searches_near_loop": 322,
+   "unc_on_loop_median": 5.39
+  },
+  "offplan": {
+   "n": 281,
+   "by": {
+    "Center | off its piece | heading re-set + stop": 11,
+    "Center | off its piece | re-aimed, no stop": 20,
+    "Center | off its piece | stopped, re-planned": 33,
+    "Center | rest of piece breaks the edge rule | heading re-set + stop": 10,
+    "Center | rest of piece breaks the edge rule | re-aimed, no stop": 4,
+    "Center | rest of piece breaks the edge rule | stopped, re-planned": 12,
+    "Left | off its piece | heading re-set + stop": 11,
+    "Left | off its piece | re-aimed, no stop": 19,
+    "Left | off its piece | stopped, re-planned": 45,
+    "Left | rest of piece breaks the edge rule | heading re-set + stop": 15,
+    "Left | rest of piece breaks the edge rule | re-aimed, no stop": 2,
+    "Left | rest of piece breaks the edge rule | stopped, re-planned": 9,
+    "Right | off its piece | heading re-set + stop": 12,
+    "Right | off its piece | re-aimed, no stop": 27,
+    "Right | off its piece | stopped, re-planned": 33,
+    "Right | rest of piece breaks the edge rule | heading re-set + stop": 11,
+    "Right | rest of piece breaks the edge rule | re-aimed, no stop": 3,
+    "Right | rest of piece breaks the edge rule | stopped, re-planned": 4
+   },
+   "size_median": {
+    "Right": 4.8,
+    "Left": 4.8,
+    "Center": 4.55
+   },
+   "size_p90": {
+    "Right": 6.3,
+    "Left": 5.7,
+    "Center": 6.1
+   },
+   "halts": 206,
+   "halt_cost_s": 180.6,
+   "halt_cost_median_s": 0.44
+  },
+  "late": {
+   "rows": 284,
+   "what": {
+    "scale": 241,
+    "scale 0": 26,
+    "full": 17
+   },
+   "rate_median": 0.656,
+   "rate_p90": 1.127,
+   "rate_over_0p5_pct": 78.5,
+   "events": 65,
+   "events_saying_prior": 65,
+   "slowed_s": {
+    "Right": 205.6,
+    "Left": 115.0,
+    "Center": 86.3
+   },
+   "slowed_s_total": 407.0,
+   "waits": 26,
+   "delay_median": 0.99
+  },
+  "accuracy": {
+   "Left": {
+    "arrival +0.0 s": {
+     "n": 22893,
+     "within": 94.99,
+     "med": 1.69,
+     "p95": 4.75,
+     "p99": 6.26,
+     "standing_med": 1.44,
+     "driving_med": 1.71,
+     "driving_within": 94.82
+    },
+    "arrival -0.1 s": {
+     "n": 22893,
+     "within": 92.31,
+     "med": 1.95,
+     "p95": 5.21,
+     "p99": 6.78,
+     "standing_med": 1.49,
+     "driving_med": 2.0,
+     "driving_within": 91.87
+    },
+    "arrival -0.2 s": {
+     "n": 22893,
+     "within": 89.02,
+     "med": 2.26,
+     "p95": 5.71,
+     "p99": 7.41,
+     "standing_med": 1.54,
+     "driving_med": 2.34,
+     "driving_within": 88.25
+    },
+    "arrival -0.3 s": {
+     "n": 22893,
+     "within": 85.05,
+     "med": 2.62,
+     "p95": 6.27,
+     "p99": 8.02,
+     "standing_med": 1.59,
+     "driving_med": 2.73,
+     "driving_within": 83.85
+    },
+    "arrival +0.1 s": {
+     "n": 22893,
+     "within": 96.64,
+     "med": 1.54,
+     "p95": 4.36,
+     "p99": 5.85,
+     "standing_med": 1.4,
+     "driving_med": 1.56,
+     "driving_within": 96.6
+    },
+    "arrival +0.2 s": {
+     "n": 22893,
+     "within": 97.67,
+     "med": 1.51,
+     "p95": 4.08,
+     "p99": 5.47,
+     "standing_med": 1.34,
+     "driving_med": 1.53,
+     "driving_within": 97.73
+    },
+    "own clock +0.0 s": {
+     "n": 22892,
+     "within": 95.33,
+     "med": 1.65,
+     "p95": 4.69,
+     "p99": 6.2,
+     "standing_med": 1.43,
+     "driving_med": 1.68,
+     "driving_within": 95.2
+    },
+    "own clock -0.1 s": {
+     "n": 22893,
+     "within": 92.83,
+     "med": 1.9,
+     "p95": 5.12,
+     "p99": 6.73,
+     "standing_med": 1.48,
+     "driving_med": 1.95,
+     "driving_within": 92.45
+    },
+    "own clock -0.2 s": {
+     "n": 22893,
+     "within": 89.59,
+     "med": 2.21,
+     "p95": 5.63,
+     "p99": 7.3,
+     "standing_med": 1.53,
+     "driving_med": 2.29,
+     "driving_within": 88.88
+    },
+    "own clock -0.3 s": {
+     "n": 22893,
+     "within": 85.72,
+     "med": 2.57,
+     "p95": 6.18,
+     "p99": 7.89,
+     "standing_med": 1.58,
+     "driving_med": 2.67,
+     "driving_within": 84.59
+    },
+    "own clock +0.1 s": {
+     "n": 22893,
+     "within": 96.85,
+     "med": 1.53,
+     "p95": 4.31,
+     "p99": 5.72,
+     "standing_med": 1.39,
+     "driving_med": 1.54,
+     "driving_within": 96.83
+    },
+    "own clock +0.2 s": {
+     "n": 22893,
+     "within": 97.81,
+     "med": 1.52,
+     "p95": 4.03,
+     "p99": 5.42,
+     "standing_med": 1.33,
+     "driving_med": 1.53,
+     "driving_within": 97.88
+    }
+   },
+   "Center": {
+    "arrival +0.0 s": {
+     "n": 22303,
+     "within": 95.16,
+     "med": 1.61,
+     "p95": 4.71,
+     "p99": 6.19,
+     "standing_med": 1.54,
+     "driving_med": 1.63,
+     "driving_within": 95.04
+    },
+    "arrival -0.1 s": {
+     "n": 22304,
+     "within": 93.22,
+     "med": 1.82,
+     "p95": 5.09,
+     "p99": 6.64,
+     "standing_med": 1.57,
+     "driving_med": 1.87,
+     "driving_within": 92.79
+    },
+    "arrival -0.2 s": {
+     "n": 22303,
+     "within": 90.17,
+     "med": 2.09,
+     "p95": 5.53,
+     "p99": 7.2,
+     "standing_med": 1.61,
+     "driving_med": 2.19,
+     "driving_within": 89.23
+    },
+    "arrival -0.3 s": {
+     "n": 22304,
+     "within": 86.96,
+     "med": 2.39,
+     "p95": 6.04,
+     "p99": 7.75,
+     "standing_med": 1.65,
+     "driving_med": 2.54,
+     "driving_within": 85.47
+    },
+    "arrival +0.1 s": {
+     "n": 22303,
+     "within": 96.54,
+     "med": 1.51,
+     "p95": 4.34,
+     "p99": 5.86,
+     "standing_med": 1.5,
+     "driving_med": 1.51,
+     "driving_within": 96.64
+    },
+    "arrival +0.2 s": {
+     "n": 22303,
+     "within": 97.5,
+     "med": 1.49,
+     "p95": 4.05,
+     "p99": 5.58,
+     "standing_med": 1.47,
+     "driving_med": 1.49,
+     "driving_within": 97.74
+    },
+    "own clock +0.0 s": {
+     "n": 22303,
+     "within": 95.44,
+     "med": 1.59,
+     "p95": 4.65,
+     "p99": 6.11,
+     "standing_med": 1.53,
+     "driving_med": 1.61,
+     "driving_within": 95.37
+    },
+    "own clock -0.1 s": {
+     "n": 22304,
+     "within": 93.66,
+     "med": 1.78,
+     "p95": 5.03,
+     "p99": 6.55,
+     "standing_med": 1.56,
+     "driving_med": 1.82,
+     "driving_within": 93.3
+    },
+    "own clock -0.2 s": {
+     "n": 22303,
+     "within": 90.72,
+     "med": 2.04,
+     "p95": 5.45,
+     "p99": 7.1,
+     "standing_med": 1.61,
+     "driving_med": 2.14,
+     "driving_within": 89.89
+    },
+    "own clock -0.3 s": {
+     "n": 22303,
+     "within": 87.58,
+     "med": 2.34,
+     "p95": 5.96,
+     "p99": 7.67,
+     "standing_med": 1.65,
+     "driving_med": 2.49,
+     "driving_within": 86.2
+    },
+    "own clock +0.1 s": {
+     "n": 22303,
+     "within": 96.75,
+     "med": 1.5,
+     "p95": 4.28,
+     "p99": 5.8,
+     "standing_med": 1.5,
+     "driving_med": 1.5,
+     "driving_within": 96.88
+    },
+    "own clock +0.2 s": {
+     "n": 22302,
+     "within": 97.6,
+     "med": 1.49,
+     "p95": 4.02,
+     "p99": 5.54,
+     "standing_med": 1.47,
+     "driving_med": 1.5,
+     "driving_within": 97.85
+    }
+   },
+   "Right": {
+    "arrival +0.0 s": {
+     "n": 21517,
+     "within": 94.12,
+     "med": 1.61,
+     "p95": 4.92,
+     "p99": 6.56,
+     "standing_med": 1.49,
+     "driving_med": 1.65,
+     "driving_within": 93.94
+    },
+    "arrival -0.1 s": {
+     "n": 21518,
+     "within": 91.92,
+     "med": 1.82,
+     "p95": 5.28,
+     "p99": 7.11,
+     "standing_med": 1.52,
+     "driving_med": 1.89,
+     "driving_within": 91.29
+    },
+    "arrival -0.2 s": {
+     "n": 21517,
+     "within": 88.99,
+     "med": 2.07,
+     "p95": 5.69,
+     "p99": 7.55,
+     "standing_med": 1.56,
+     "driving_med": 2.19,
+     "driving_within": 87.75
+    },
+    "arrival -0.3 s": {
+     "n": 21518,
+     "within": 85.52,
+     "med": 2.36,
+     "p95": 6.18,
+     "p99": 8.13,
+     "standing_med": 1.59,
+     "driving_med": 2.54,
+     "driving_within": 83.58
+    },
+    "arrival +0.1 s": {
+     "n": 21517,
+     "within": 95.75,
+     "med": 1.51,
+     "p95": 4.59,
+     "p99": 6.2,
+     "standing_med": 1.45,
+     "driving_med": 1.52,
+     "driving_within": 95.88
+    },
+    "arrival +0.2 s": {
+     "n": 21517,
+     "within": 96.61,
+     "med": 1.5,
+     "p95": 4.34,
+     "p99": 5.93,
+     "standing_med": 1.43,
+     "driving_med": 1.52,
+     "driving_within": 96.86
+    },
+    "own clock +0.0 s": {
+     "n": 21517,
+     "within": 94.47,
+     "med": 1.59,
+     "p95": 4.85,
+     "p99": 6.51,
+     "standing_med": 1.48,
+     "driving_med": 1.62,
+     "driving_within": 94.36
+    },
+    "own clock -0.1 s": {
+     "n": 21518,
+     "within": 92.26,
+     "med": 1.78,
+     "p95": 5.22,
+     "p99": 7.04,
+     "standing_med": 1.51,
+     "driving_med": 1.85,
+     "driving_within": 91.71
+    },
+    "own clock -0.2 s": {
+     "n": 21517,
+     "within": 89.48,
+     "med": 2.03,
+     "p95": 5.64,
+     "p99": 7.45,
+     "standing_med": 1.56,
+     "driving_med": 2.15,
+     "driving_within": 88.34
+    },
+    "own clock -0.3 s": {
+     "n": 21518,
+     "within": 86.13,
+     "med": 2.31,
+     "p95": 6.09,
+     "p99": 8.04,
+     "standing_med": 1.59,
+     "driving_med": 2.48,
+     "driving_within": 84.31
+    },
+    "own clock +0.1 s": {
+     "n": 21517,
+     "within": 95.91,
+     "med": 1.5,
+     "p95": 4.54,
+     "p99": 6.15,
+     "standing_med": 1.45,
+     "driving_med": 1.51,
+     "driving_within": 96.05
+    },
+    "own clock +0.2 s": {
+     "n": 21517,
+     "within": 96.71,
+     "med": 1.5,
+     "p95": 4.3,
+     "p99": 5.89,
+     "standing_med": 1.42,
+     "driving_med": 1.52,
+     "driving_within": 96.99
+    }
+   }
+  },
+  "battery": {
+   "Left": {
+    "first": 97.0,
+    "last": 85.0,
+    "per_hour": 16.0
+   },
+   "Center": {
+    "first": 97.0,
+    "last": 85.0,
+    "per_hour": 16.2
+   },
+   "Right": {
+    "first": 97.0,
+    "last": 85.0,
+    "per_hour": 16.2
+   }
+  }
+ }
+]

@@ -1,0 +1,94 @@
+====================================================================================================
+20261210-131258-freeroam span 1184.4 s
+  share_geom_pct {"Left": {"lane 12 cm": 9.1, "lane 18 cm": 0.0, "lane 6 cm": 43.3, "loop": 37.7, "off": 9.8}, "Center": {"lane 12 cm": 14.5, "lane 18 cm": 12.7, "lane 6 cm": 24.1, "loop": 24.5, "off": 24.2}, "Right": {"lane 12 cm": 13.9, "lane 18 cm": 14.1, "lane 6 cm": 22.2, "loop": 24.2, "off": 25.7}}
+  move_time_by_kind_pct {"creep": 40.0, "menu": 23.5, "creep back": 22.0, "escape": 4.0, "loop": 2.8, "free": 2.1, "rescue step": 1.8, "off-menu": 1.0, "rescue turn": 1.0, "outback": 0.9, "unsure: inward": 0.6, "reverse": 0.3, "back off": 0.1}
+  moves_per_robot {"Right": 262, "Left": 239, "Center": 229}
+  bunch {"pair_close_pct": {"Left-Center": 0.4, "Left-Right": 2.4, "Center-Right": 5.9}, "any_pair_close_pct": 8.7, "all_three_within_60_pct": 3.0, "nearest_pair_median_cm": 53.4, "loop_gap_min_share_median": 0.706, "loop_gap_under_third_pct": 0.7, "episodes": 31, "per_robot_hour": 31.4, "dur_median_s": 2.5, "dur_p90_s": 7.5, "dur_max_s": 8.5, "long_over_10s": 0, "what_was_going_on": {"a robot of the pair standing": 14, "no cause found": 12, "a fallback (no route piece fitted)": 4, "a robot of the pair standing + a fallback (no route piece fitted)": 1}, "where": {"y=122 side, straight": 17, "x=0 side, straight": 10, "y=0 side, straight": 2, "x=122 side, straight": 2}, "edge_median_cm": 36.2}
+  edge {"need_median": 16.33, "need_p90": 20.92, "need_over_loop_pct": 11.9, "unc_median": 4.61, "unc_p90": 9.2, "disagree_median": 2.02, "disagree_p90": 5.47, "unsure_judgements": 13, "unsure_on_loop_band": 12, "unsure_why": {"disagree": 13}, "unsure_disagree_median": 4.79, "search_unc_median": 1.82, "holds": 9, "hold_s": 17.6, "backouts": 2, "unsure_events": 20, "searches_near_loop": 25, "unc_on_loop_median": 2.11}
+  offplan {"n": 16, "by": {"Center | off its piece | stopped, re-planned": 1, "Center | rest of piece breaks the edge rule | heading re-set + stop": 1, "Right | off its piece | heading re-set + stop": 1, "Right | off its piece | re-aimed, no stop": 2, "Right | off its piece | stopped, re-planned": 5, "Right | rest of piece breaks the edge rule | heading re-set + stop": 1, "Right | rest of piece breaks the edge rule | re-aimed, no stop": 3, "Right | rest of piece breaks the edge rule | stopped, re-planned": 2}, "size_median": {"Right": 4.85, "Center": 4.5}, "size_p90": {"Right": 6.1, "Center": 4.5}, "halts": 11, "halt_cost_s": 14.0, "halt_cost_median_s": 0.32}
+  late {"rows": 115, "what": {"scale": 111, "scale 0": 2, "full": 2}, "rate_median": 0.417, "rate_p90": 0.9, "rate_over_0p5_pct": 28.7, "events": 60, "events_saying_prior": 60, "slowed_s": {"Right": 91.1, "Center": 26.3}, "slowed_s_total": 117.4, "waits": 2, "delay_median": 1.05}
+  acc Left arrival +0.0 s {'n': 4983, 'within': 100.0, 'med': 0.55, 'p95': 1.67, 'p99': 2.69, 'standing_med': 0.55, 'driving_med': 0.55, 'driving_within': 100.0}
+  acc Left arrival -0.1 s {'n': 4983, 'within': 100.0, 'med': 0.59, 'p95': 1.72, 'p99': 2.71, 'standing_med': 0.56, 'driving_med': 0.63, 'driving_within': 100.0}
+  acc Left arrival -0.2 s {'n': 4983, 'within': 99.98, 'med': 0.67, 'p95': 1.82, 'p99': 2.86, 'standing_med': 0.57, 'driving_med': 0.79, 'driving_within': 99.96}
+  acc Left arrival -0.3 s {'n': 4982, 'within': 99.94, 'med': 0.73, 'p95': 1.96, 'p99': 3.0, 'standing_med': 0.58, 'driving_med': 0.98, 'driving_within': 99.92}
+  acc Left own clock +0.0 s {'n': 4983, 'within': 100.0, 'med': 0.55, 'p95': 1.66, 'p99': 2.69, 'standing_med': 0.54, 'driving_med': 0.55, 'driving_within': 100.0}
+  acc Left own clock -0.1 s {'n': 4983, 'within': 100.0, 'med': 0.59, 'p95': 1.72, 'p99': 2.71, 'standing_med': 0.56, 'driving_med': 0.62, 'driving_within': 100.0}
+  acc Left own clock -0.2 s {'n': 4983, 'within': 99.98, 'med': 0.66, 'p95': 1.81, 'p99': 2.85, 'standing_med': 0.57, 'driving_med': 0.77, 'driving_within': 99.96}
+  acc Left own clock -0.3 s {'n': 4982, 'within': 99.94, 'med': 0.72, 'p95': 1.94, 'p99': 2.97, 'standing_med': 0.58, 'driving_med': 0.96, 'driving_within': 99.92}
+  acc Center arrival +0.0 s {'n': 7320, 'within': 99.8, 'med': 0.69, 'p95': 2.08, 'p99': 3.23, 'standing_med': 0.61, 'driving_med': 0.77, 'driving_within': 99.67}
+  acc Center arrival -0.1 s {'n': 7320, 'within': 99.58, 'med': 0.77, 'p95': 2.44, 'p99': 3.91, 'standing_med': 0.62, 'driving_med': 0.91, 'driving_within': 99.32}
+  acc Center arrival -0.2 s {'n': 7319, 'within': 99.13, 'med': 0.86, 'p95': 3.05, 'p99': 4.66, 'standing_med': 0.63, 'driving_med': 1.1, 'driving_within': 98.56}
+  acc Center arrival -0.3 s {'n': 7319, 'within': 98.03, 'med': 0.95, 'p95': 3.74, 'p99': 5.41, 'standing_med': 0.64, 'driving_med': 1.33, 'driving_within': 96.74}
+  acc Center own clock +0.0 s {'n': 7320, 'within': 99.82, 'med': 0.69, 'p95': 2.06, 'p99': 3.14, 'standing_med': 0.61, 'driving_med': 0.76, 'driving_within': 99.72}
+  acc Center own clock -0.1 s {'n': 7320, 'within': 99.66, 'med': 0.76, 'p95': 2.38, 'p99': 3.85, 'standing_med': 0.62, 'driving_med': 0.89, 'driving_within': 99.46}
+  acc Center own clock -0.2 s {'n': 7319, 'within': 99.25, 'med': 0.85, 'p95': 2.97, 'p99': 4.57, 'standing_med': 0.63, 'driving_med': 1.07, 'driving_within': 98.77}
+  acc Center own clock -0.3 s {'n': 7319, 'within': 98.16, 'med': 0.93, 'p95': 3.68, 'p99': 5.28, 'standing_med': 0.64, 'driving_med': 1.31, 'driving_within': 96.96}
+  acc Right arrival +0.0 s {'n': 6921, 'within': 98.8, 'med': 0.97, 'p95': 2.91, 'p99': 5.03, 'standing_med': 0.8, 'driving_med': 1.05, 'driving_within': 98.52}
+  acc Right arrival -0.1 s {'n': 6921, 'within': 98.43, 'med': 1.15, 'p95': 3.34, 'p99': 5.45, 'standing_med': 0.82, 'driving_med': 1.29, 'driving_within': 98.04}
+  acc Right arrival -0.2 s {'n': 6922, 'within': 97.33, 'med': 1.42, 'p95': 4.02, 'p99': 5.93, 'standing_med': 0.83, 'driving_med': 1.71, 'driving_within': 96.56}
+  acc Right arrival -0.3 s {'n': 6921, 'within': 95.3, 'med': 1.69, 'p95': 4.7, 'p99': 6.54, 'standing_med': 0.85, 'driving_med': 2.23, 'driving_within': 93.86}
+  acc Right own clock +0.0 s {'n': 6921, 'within': 98.87, 'med': 0.96, 'p95': 2.87, 'p99': 4.98, 'standing_med': 0.8, 'driving_med': 1.03, 'driving_within': 98.62}
+  acc Right own clock -0.1 s {'n': 6921, 'within': 98.5, 'med': 1.12, 'p95': 3.28, 'p99': 5.38, 'standing_med': 0.81, 'driving_med': 1.25, 'driving_within': 98.13}
+  acc Right own clock -0.2 s {'n': 6922, 'within': 97.59, 'med': 1.39, 'p95': 3.92, 'p99': 5.87, 'standing_med': 0.83, 'driving_med': 1.66, 'driving_within': 96.91}
+  acc Right own clock -0.3 s {'n': 6921, 'within': 95.49, 'med': 1.67, 'p95': 4.62, 'p99': 6.42, 'standing_med': 0.85, 'driving_med': 2.19, 'driving_within': 94.11}
+  battery {"Center": {"first": 79.0, "last": 73.0, "per_hour": 17.7}, "Left": {"first": 79.0, "last": 74.0, "per_hour": 15.4}, "Right": {"first": 78.0, "last": 73.0, "per_hour": 15.1}}
+  bunch episodes >= 10 s:
+    {'pair': 'Center-Right', 't': 543.0, 'dur': 8.5, 'mid': [62.4, 79.0], 'edge': 43.0, 'causes': []}
+    {'pair': 'Left-Right', 't': 175.5, 'dur': 7.5, 'mid': [40.6, 43.9], 'edge': 40.6, 'causes': ['a robot of the pair standing']}
+    {'pair': 'Center-Right', 't': 230.5, 'dur': 7.5, 'mid': [61.8, 94.8], 'edge': 27.2, 'causes': []}
+    {'pair': 'Center-Right', 't': 329.5, 'dur': 7.5, 'mid': [59.8, 89.7], 'edge': 32.3, 'causes': []}
+    {'pair': 'Center-Right', 't': 59.5, 'dur': 7.0, 'mid': [97.8, 54.4], 'edge': 24.2, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Center-Right', 't': 601.0, 'dur': 6.5, 'mid': [47.2, 92.8], 'edge': 29.2, 'causes': []}
+    {'pair': 'Center-Right', 't': 304.0, 'dur': 5.5, 'mid': [58.8, 92.8], 'edge': 29.2, 'causes': ['a fallback (no route piece fitted)']}
+    {'pair': 'Center-Right', 't': 380.5, 'dur': 5.5, 'mid': [54.6, 101.0], 'edge': 21.0, 'causes': ['a robot of the pair standing']}
+    {'pair': 'Center-Right', 't': 404.0, 'dur': 4.5, 'mid': [55.4, 79.2], 'edge': 42.8, 'causes': []}
+    {'pair': 'Left-Center', 't': 446.0, 'dur': 3.0, 'mid': [87.4, 53.2], 'edge': 34.6, 'causes': []}
+    {'pair': 'Left-Right', 't': 149.0, 'dur': 3.0, 'mid': [35.4, 44.1], 'edge': 35.4, 'causes': []}
+    {'pair': 'Left-Right', 't': 159.0, 'dur': 3.0, 'mid': [38.8, 47.3], 'edge': 38.8, 'causes': []}
+====================================================================================================
+20261210-193619-freeroam span 2695.5 s
+  share_geom_pct {"Left": {"lane 12 cm": 17.2, "lane 18 cm": 15.1, "lane 6 cm": 23.9, "loop": 21.1, "off": 22.8}, "Center": {"lane 12 cm": 14.6, "lane 18 cm": 13.0, "lane 6 cm": 23.2, "loop": 24.4, "off": 24.8}, "Right": {"lane 12 cm": 15.8, "lane 18 cm": 12.9, "lane 6 cm": 24.0, "loop": 21.8, "off": 25.6}}
+  move_time_by_kind_pct {"loop": 30.5, "escape": 18.8, "route crawl": 12.5, "route join": 9.5, "creep": 6.8, "route": 5.6, "route lane": 4.0, "lane join": 3.7, "creep back": 2.4, "menu": 2.0, "rescue turn": 1.1, "rescue step": 1.0, "unsure: inward": 0.8, "free": 0.4, "back off": 0.3, "wiggle": 0.2, "reverse": 0.2, "rescue out-and-back": 0.1, "outback": 0.1}
+  moves_per_robot {"Left": 737, "Right": 659, "Center": 672}
+  bunch {"pair_close_pct": {"Left-Center": 17.0, "Left-Right": 19.5, "Center-Right": 20.6}, "any_pair_close_pct": 45.5, "all_three_within_60_pct": 27.8, "nearest_pair_median_cm": 41.2, "loop_gap_min_share_median": 0.618, "loop_gap_under_third_pct": 11.0, "episodes": 244, "per_robot_hour": 108.6, "dur_median_s": 5.0, "dur_p90_s": 12.5, "dur_max_s": 39.5, "long_over_10s": 47, "what_was_going_on": {"a fallback (no route piece fitted)": 142, "a robot of the pair standing + a fallback (no route piece fitted)": 31, "one merging onto the loop/lane + a fallback (no route piece fitted)": 25, "a robot of the pair standing": 17, "no cause found": 9, "a robot of the pair standing + one merging onto the loop/lane": 6, "a robot of the pair standing + one merging onto the loop/lane + a fallback (no route piece fitted)": 4, "one merging onto the loop/lane": 3, "a full stop (hold) + a fallback (no route piece fitted)": 2, "a full stop (hold) + one merging onto the loop/lane": 2, "a robot of the pair standing + a full stop (hold) + a fallback (no route piece fitted)": 1, "both merging onto the loop/lane + a fallback (no route piece fitted)": 1, "a robot of the pair standing + a full stop (hold) + one merging onto the loop/lane + a fallback (no route piece fitted)": 1}, "where": {"y=0 side, straight": 78, "x=0 side, straight": 66, "x=122 side, straight": 50, "y=122 side, straight": 45, "x=0 side, corner": 2, "y=122 side, corner": 1, "y=0 side, corner": 1, "x=122 side, corner": 1}, "edge_median_cm": 41.8}
+  edge {"need_median": 18.04, "need_p90": 20.77, "need_over_loop_pct": 16.3, "unc_median": 6.32, "unc_p90": 9.05, "disagree_median": 4.21, "disagree_p90": 6.29, "unsure_judgements": 101, "unsure_on_loop_band": 94, "unsure_why": {"disagree": 101}, "unsure_disagree_median": 5.29, "search_unc_median": 4.96, "holds": 36, "hold_s": 102.4, "backouts": 6, "unsure_events": 135, "searches_near_loop": 322, "unc_on_loop_median": 5.39}
+  offplan {"n": 281, "by": {"Center | off its piece | heading re-set + stop": 11, "Center | off its piece | re-aimed, no stop": 20, "Center | off its piece | stopped, re-planned": 33, "Center | rest of piece breaks the edge rule | heading re-set + stop": 10, "Center | rest of piece breaks the edge rule | re-aimed, no stop": 4, "Center | rest of piece breaks the edge rule | stopped, re-planned": 12, "Left | off its piece | heading re-set + stop": 11, "Left | off its piece | re-aimed, no stop": 19, "Left | off its piece | stopped, re-planned": 45, "Left | rest of piece breaks the edge rule | heading re-set + stop": 15, "Left | rest of piece breaks the edge rule | re-aimed, no stop": 2, "Left | rest of piece breaks the edge rule | stopped, re-planned": 9, "Right | off its piece | heading re-set + stop": 12, "Right | off its piece | re-aimed, no stop": 27, "Right | off its piece | stopped, re-planned": 33, "Right | rest of piece breaks the edge rule | heading re-set + stop": 11, "Right | rest of piece breaks the edge rule | re-aimed, no stop": 3, "Right | rest of piece breaks the edge rule | stopped, re-planned": 4}, "size_median": {"Right": 4.8, "Left": 4.8, "Center": 4.55}, "size_p90": {"Right": 6.3, "Left": 5.7, "Center": 6.1}, "halts": 206, "halt_cost_s": 180.6, "halt_cost_median_s": 0.44}
+  late {"rows": 284, "what": {"scale": 241, "scale 0": 26, "full": 17}, "rate_median": 0.656, "rate_p90": 1.127, "rate_over_0p5_pct": 78.5, "events": 65, "events_saying_prior": 65, "slowed_s": {"Right": 205.6, "Left": 115.0, "Center": 86.3}, "slowed_s_total": 407.0, "waits": 26, "delay_median": 0.99}
+  acc Left arrival +0.0 s {'n': 22893, 'within': 94.99, 'med': 1.69, 'p95': 4.75, 'p99': 6.26, 'standing_med': 1.44, 'driving_med': 1.71, 'driving_within': 94.82}
+  acc Left arrival -0.1 s {'n': 22893, 'within': 92.31, 'med': 1.95, 'p95': 5.21, 'p99': 6.78, 'standing_med': 1.49, 'driving_med': 2.0, 'driving_within': 91.87}
+  acc Left arrival -0.2 s {'n': 22893, 'within': 89.02, 'med': 2.26, 'p95': 5.71, 'p99': 7.41, 'standing_med': 1.54, 'driving_med': 2.34, 'driving_within': 88.25}
+  acc Left arrival -0.3 s {'n': 22893, 'within': 85.05, 'med': 2.62, 'p95': 6.27, 'p99': 8.02, 'standing_med': 1.59, 'driving_med': 2.73, 'driving_within': 83.85}
+  acc Left own clock +0.0 s {'n': 22892, 'within': 95.33, 'med': 1.65, 'p95': 4.69, 'p99': 6.2, 'standing_med': 1.43, 'driving_med': 1.68, 'driving_within': 95.2}
+  acc Left own clock -0.1 s {'n': 22893, 'within': 92.83, 'med': 1.9, 'p95': 5.12, 'p99': 6.73, 'standing_med': 1.48, 'driving_med': 1.95, 'driving_within': 92.45}
+  acc Left own clock -0.2 s {'n': 22893, 'within': 89.59, 'med': 2.21, 'p95': 5.63, 'p99': 7.3, 'standing_med': 1.53, 'driving_med': 2.29, 'driving_within': 88.88}
+  acc Left own clock -0.3 s {'n': 22893, 'within': 85.72, 'med': 2.57, 'p95': 6.18, 'p99': 7.89, 'standing_med': 1.58, 'driving_med': 2.67, 'driving_within': 84.59}
+  acc Center arrival +0.0 s {'n': 22303, 'within': 95.16, 'med': 1.61, 'p95': 4.71, 'p99': 6.19, 'standing_med': 1.54, 'driving_med': 1.63, 'driving_within': 95.04}
+  acc Center arrival -0.1 s {'n': 22304, 'within': 93.22, 'med': 1.82, 'p95': 5.09, 'p99': 6.64, 'standing_med': 1.57, 'driving_med': 1.87, 'driving_within': 92.79}
+  acc Center arrival -0.2 s {'n': 22303, 'within': 90.17, 'med': 2.09, 'p95': 5.53, 'p99': 7.2, 'standing_med': 1.61, 'driving_med': 2.19, 'driving_within': 89.23}
+  acc Center arrival -0.3 s {'n': 22304, 'within': 86.96, 'med': 2.39, 'p95': 6.04, 'p99': 7.75, 'standing_med': 1.65, 'driving_med': 2.54, 'driving_within': 85.47}
+  acc Center own clock +0.0 s {'n': 22303, 'within': 95.44, 'med': 1.59, 'p95': 4.65, 'p99': 6.11, 'standing_med': 1.53, 'driving_med': 1.61, 'driving_within': 95.37}
+  acc Center own clock -0.1 s {'n': 22304, 'within': 93.66, 'med': 1.78, 'p95': 5.03, 'p99': 6.55, 'standing_med': 1.56, 'driving_med': 1.82, 'driving_within': 93.3}
+  acc Center own clock -0.2 s {'n': 22303, 'within': 90.72, 'med': 2.04, 'p95': 5.45, 'p99': 7.1, 'standing_med': 1.61, 'driving_med': 2.14, 'driving_within': 89.89}
+  acc Center own clock -0.3 s {'n': 22303, 'within': 87.58, 'med': 2.34, 'p95': 5.96, 'p99': 7.67, 'standing_med': 1.65, 'driving_med': 2.49, 'driving_within': 86.2}
+  acc Right arrival +0.0 s {'n': 21517, 'within': 94.12, 'med': 1.61, 'p95': 4.92, 'p99': 6.56, 'standing_med': 1.49, 'driving_med': 1.65, 'driving_within': 93.94}
+  acc Right arrival -0.1 s {'n': 21518, 'within': 91.92, 'med': 1.82, 'p95': 5.28, 'p99': 7.11, 'standing_med': 1.52, 'driving_med': 1.89, 'driving_within': 91.29}
+  acc Right arrival -0.2 s {'n': 21517, 'within': 88.99, 'med': 2.07, 'p95': 5.69, 'p99': 7.55, 'standing_med': 1.56, 'driving_med': 2.19, 'driving_within': 87.75}
+  acc Right arrival -0.3 s {'n': 21518, 'within': 85.52, 'med': 2.36, 'p95': 6.18, 'p99': 8.13, 'standing_med': 1.59, 'driving_med': 2.54, 'driving_within': 83.58}
+  acc Right own clock +0.0 s {'n': 21517, 'within': 94.47, 'med': 1.59, 'p95': 4.85, 'p99': 6.51, 'standing_med': 1.48, 'driving_med': 1.62, 'driving_within': 94.36}
+  acc Right own clock -0.1 s {'n': 21518, 'within': 92.26, 'med': 1.78, 'p95': 5.22, 'p99': 7.04, 'standing_med': 1.51, 'driving_med': 1.85, 'driving_within': 91.71}
+  acc Right own clock -0.2 s {'n': 21517, 'within': 89.48, 'med': 2.03, 'p95': 5.64, 'p99': 7.45, 'standing_med': 1.56, 'driving_med': 2.15, 'driving_within': 88.34}
+  acc Right own clock -0.3 s {'n': 21518, 'within': 86.13, 'med': 2.31, 'p95': 6.09, 'p99': 8.04, 'standing_med': 1.59, 'driving_med': 2.48, 'driving_within': 84.31}
+  battery {"Left": {"first": 97.0, "last": 85.0, "per_hour": 16.0}, "Center": {"first": 97.0, "last": 85.0, "per_hour": 16.2}, "Right": {"first": 97.0, "last": 85.0, "per_hour": 16.2}}
+  bunch episodes >= 10 s:
+    {'pair': 'Center-Right', 't': 1009.5, 'dur': 39.5, 'mid': [43.3, 34.8], 'edge': 34.8, 'causes': ['a fallback (no route piece fitted)']}
+    {'pair': 'Center-Right', 't': 464.5, 'dur': 31.5, 'mid': [61.2, 42.0], 'edge': 42.0, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Left-Right', 't': 1549.5, 'dur': 26.0, 'mid': [43.0, 71.6], 'edge': 43.0, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Left-Right', 't': 2128.5, 'dur': 25.5, 'mid': [20.1, 45.9], 'edge': 20.1, 'causes': ['a full stop (hold)', 'a fallback (no route piece fitted)']}
+    {'pair': 'Center-Right', 't': 2586.0, 'dur': 25.0, 'mid': [35.0, 86.5], 'edge': 35.0, 'causes': ['a fallback (no route piece fitted)']}
+    {'pair': 'Left-Right', 't': 0.0, 'dur': 24.0, 'mid': [86.1, 81.3], 'edge': 35.9, 'causes': ['a robot of the pair standing']}
+    {'pair': 'Left-Right', 't': 358.5, 'dur': 22.5, 'mid': [44.5, 92.6], 'edge': 29.4, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Center-Right', 't': 1549.5, 'dur': 18.5, 'mid': [38.5, 48.3], 'edge': 38.5, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Left-Right', 't': 2630.0, 'dur': 18.0, 'mid': [46.7, 97.5], 'edge': 24.5, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Left-Center', 't': 1652.0, 'dur': 17.0, 'mid': [65.2, 38.0], 'edge': 38.0, 'causes': ['a robot of the pair standing', 'a fallback (no route piece fitted)']}
+    {'pair': 'Left-Right', 't': 1437.5, 'dur': 17.0, 'mid': [51.9, 49.0], 'edge': 49.0, 'causes': ['a fallback (no route piece fitted)']}
+    {'pair': 'Left-Center', 't': 2348.0, 'dur': 16.0, 'mid': [80.5, 28.5], 'edge': 28.5, 'causes': ['a fallback (no route piece fitted)']}

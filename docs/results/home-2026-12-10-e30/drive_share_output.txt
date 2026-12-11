@@ -1,0 +1,6 @@
+/20261210-131258-freeroam Center driving 49.1% turning-on-spot 8.8% speed while driving median 3.3 cm/s
+/20261210-131258-freeroam Left driving 36.9% turning-on-spot 14.7% speed while driving median 3.1 cm/s
+/20261210-131258-freeroam Right driving 68.3% turning-on-spot 6.6% speed while driving median 7.7 cm/s
+/20261210-193619-freeroam Center driving 81.3% turning-on-spot 4.7% speed while driving median 4.0 cm/s
+/20261210-193619-freeroam Left driving 85.9% turning-on-spot 3.6% speed while driving median 4.3 cm/s
+/20261210-193619-freeroam Right driving 77.4% turning-on-spot 6.1% speed while driving median 4.2 cm/s
