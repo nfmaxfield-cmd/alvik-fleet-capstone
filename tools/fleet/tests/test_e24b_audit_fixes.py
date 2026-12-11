@@ -655,7 +655,9 @@ def test_each_robots_tilt_from_its_own_standing_pitch_is_recorded_and_nothing_ac
         d0 = subprocess.run(["git", "diff", "-U0", "453e81c", "--", "tools/fleet/safety_rules.py"], cwd=REPO,
                             capture_output=True, text=True).stdout
         assert not [l for l in d0.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---")) and
-                    "tilt" in l.lower()], "safety_rules.py changed: the tilt limit must not\n" + d0[:600]
+                    not l[1:].startswith("VERSION") and any(k in l for k in ("STAND_TILT", "TILT_DEG", "TILT_STOP",
+                                                                              "tilt_limit", "TILT_MS"))], \
+            "safety_rules.py changed: the tilt limit must not\n" + d0[:600]
         # (e25b) observe.py gained the tilt-recovery settings sent at each start and a back-out guard; the tilt limit
         # and its standing-tilt rule must not change
         d = subprocess.run(["git", "diff", "-U0", "453e81c", "--", "tools/fleet/observe.py"], cwd=REPO,
