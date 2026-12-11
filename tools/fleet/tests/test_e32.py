@@ -484,3 +484,11 @@ def test_e32_heading_gate_still_catches_the_0858_flip_on_12_seeds(monkeypatch):
         x, y, _ = R.truth["Right"]
         assert 6.0 < x < H.BOARD[2] - 6.0 and 6.0 < y < H.BOARD[3] - 6.0, seed
     assert caught >= 10
+
+
+def test_health_dance_with_no_wheel_rows_does_not_pass(monkeypatch):
+    """(Right alone, 11 Dec 12:40: the e31c-2 check said "no wheel rows" and passed the robot)"""
+    monkeypatch.setattr(LD.time, "sleep", lambda s: None)
+    b = types.SimpleNamespace(wheel_hist={}, send=lambda n, c: None)
+    prob = LD.Ladder.health_dance(None, b, "Right", [])
+    assert prob and "no wheel rows" in prob[0]

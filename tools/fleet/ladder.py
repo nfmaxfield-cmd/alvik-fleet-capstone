@@ -1739,6 +1739,11 @@ class Ladder:
         time.sleep(0.6)
         bench.send(n, "set dance_rpm 30")             # the firmware's default back (RAM only: nothing was saved)
         hist = [q for q in list(bench.wheel_hist.get(n, ())) if q[0] >= t0]
+        if len(hist) < 10:
+            # (e32; Right alone, 11 Dec 12:40: e31c-2's check said "no wheel rows" and passed) the dance is a logged run:
+            # no rows means its wheels were not checked at all, so it does not pass
+            return ["no wheel rows came during the health dance (%d rows): its wheels were not checked (its RAW log "
+                    "off? on the robot: set raw_hz 50; or the WiFi dropped them)" % len(hist)]
         return judge_dance(hist, shares)
 
     def L1(self, sub, names, force=None):
