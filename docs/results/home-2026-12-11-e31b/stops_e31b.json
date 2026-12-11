@@ -1,0 +1,187 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1796996178.08,
+ "t_end": 1796997500.09,
+ "moving_s": {
+  "Left": 1164.8810994625092,
+  "Right": 1206.6062002182007
+ },
+ "standing_s": {
+  "Left": 125.44629883766174,
+  "Right": 95.13410019874573
+ },
+ "n_stands": {
+  "Left": 89,
+  "Right": 83
+ },
+ "causes": {
+  "unexplained (no reason logged)": {
+   "Left": 43.67399978637695,
+   "Right": 4.631999731063843
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 15.524199485778809,
+   "Right": 30.91860032081604
+  },
+  "self-rescue ladder (other rungs)": {
+   "Left": 25.987900018692017,
+   "Right": 5.424700021743774
+  },
+  "heading checks": {
+   "Left": 22.464199781417847
+  },
+  "no curve fits from a stand": {
+   "Left": 0.7126998901367188,
+   "Right": 15.359899520874023
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 8.79580020904541,
+   "Right": 4.211899757385254
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Left": 2.6227996349334717,
+   "Right": 5.25029993057251
+  },
+  "other (menu (stop-turn rung)": {
+   "Right": 5.552500247955322
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 0.8267998695373535,
+   "Right": 4.673499822616577
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 0.9215998649597168,
+   "Right": 4.541599988937378
+  },
+  "other (the start (standing))": {
+   "Left": 0.8499000072479248,
+   "Right": 4.5756001472473145
+  },
+  "hazard stop after real failed moves": {
+   "Right": 3.55210018157959
+  },
+  "unexplained": {
+   "Left": 2.5034003257751465,
+   "Right": 0.5548999309539795
+  },
+  "waiting for fixes / identity": {
+   "Right": 2.3861002922058105
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Left": 0.562999963760376,
+   "Right": 0.7684001922607422
+  },
+  "other (free (stop-turn rung)": {
+   "Right": 1.1435999870300293
+  },
+  "other (reverse (stop-turn rung)": {
+   "Right": 0.8350000381469727
+  },
+  "never-still creep pauses": {
+   "Right": 0.7534000873565674
+  }
+ },
+ "counts": {
+  "unexplained (no reason logged)": {
+   "Left": 10,
+   "Right": 5
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 15,
+   "Right": 26
+  },
+  "self-rescue ladder (other rungs)": {
+   "Left": 22,
+   "Right": 6
+  },
+  "heading checks": {
+   "Left": 26
+  },
+  "no curve fits from a stand": {
+   "Left": 1,
+   "Right": 10
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 5,
+   "Right": 5
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Left": 4,
+   "Right": 6
+  },
+  "other (menu (stop-turn rung)": {
+   "Right": 6
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 1,
+   "Right": 4
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 1,
+   "Right": 4
+  },
+  "other (the start (standing))": {
+   "Left": 1,
+   "Right": 1
+  },
+  "hazard stop after real failed moves": {
+   "Right": 3
+  },
+  "unexplained": {
+   "Left": 2,
+   "Right": 1
+  },
+  "waiting for fixes / identity": {
+   "Right": 2
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Left": 1,
+   "Right": 1
+  },
+  "other (free (stop-turn rung)": {
+   "Right": 1
+  },
+  "other (reverse (stop-turn rung)": {
+   "Right": 1
+  },
+  "never-still creep pauses": {
+   "Right": 1
+  }
+ },
+ "median_s": {
+  "unexplained (no reason logged)": 1.4175000190734863,
+  "no curve fits: stands until the never-still creep, then creeps": 1.099599838256836,
+  "self-rescue ladder (other rungs)": 0.7640999555587769,
+  "heading checks": 0.7978498935699463,
+  "no curve fits from a stand": 1.4082000255584717,
+  "planner horizon ran out (piece ended before the next pass)": 0.8943499326705933,
+  "waiting for the next pass (no reason logged)": 0.6831499338150024,
+  "other (menu (stop-turn rung)": 0.9497501850128174,
+  "halts (off plan, timed out, bubble)": 0.8267998695373535,
+  "unsure near an edge: holds (belief vs camera)": 0.9215998649597168,
+  "other (the start (standing))": 2.7127500772476196,
+  "hazard stop after real failed moves": 1.267199993133545,
+  "unexplained": 0.9329001903533936,
+  "waiting for fixes / identity": 1.1930501461029053,
+  "rescue-edge (e28) ladder steps": 0.6657000780105591,
+  "other (free (stop-turn rung)": 1.1435999870300293,
+  "other (reverse (stop-turn rung)": 0.8350000381469727,
+  "never-still creep pauses": 0.7534000873565674
+ },
+ "idle_empty_queue_s": {
+  "Left": 58.207203089804764,
+  "Right": 73.84918110625573
+ },
+ "did_not_move": {
+  "Left": [
+   0,
+   2
+  ],
+  "Right": [
+   0,
+   13
+  ]
+ },
+ "wait_to_next_step_median_s": 0.6999000310897827,
+ "pass_median_s": 0.023705
+}

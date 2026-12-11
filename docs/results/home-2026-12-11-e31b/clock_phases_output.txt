@@ -1,0 +1,9 @@
+phase | camera | run s | sightings | within half a body: as the run read it / no own offset / fixed 0.6 s | median cm (as read)
+1 before the first correction | overhead | 0-66 | 459 | 97.4 / 97.4 / 98.7 % | 1.54
+1 before the first correction | side | 0-66 | 342 | 100.0 / 100.0 / 100.0 % | 1.14
+2 corrected, before the flip | overhead | 66-1038 | 7711 | 96.9 / 94.0 / 97.9 % | 1.71
+2 corrected, before the flip | side | 66-1038 | 8110 | 99.7 / 99.7 / 99.7 % | 0.82
+3 the flip (overhead 0, side -0.55) | overhead | 1038-1098 | 335 | 94.3 / 94.3 / 96.4 % | 2.20
+3 the flip (overhead 0, side -0.55) | side | 1038-1098 | 343 | 100.0 / 100.0 / 100.0 % | 1.11
+4 corrected, after the flip | overhead | 1098-1322 | 1414 | 89.0 / 91.3 / 93.4 % | 2.05
+4 corrected, after the flip | side | 1098-1322 | 1504 | 96.5 / 96.5 / 96.5 % | 0.93
