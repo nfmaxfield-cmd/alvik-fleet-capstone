@@ -37,7 +37,7 @@ stops every robot. Everything is kept in logs/<date>-ladder/ (state.json: what p
 folder per step). --dry runs it all against the simulator (tools/sim/fleet_sim.py --persist --serve-live: the
 simulated overhead camera, robots at random spots and headings; --turn-err for a robot whose turns are off).
 """
-VERSION = "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
+VERSION = "ladder-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run; brief item 6): L0 looks again for a robot its lights did not find and then starts with the robots found (MIRLT_L0_RETRY); a pre-run health check (health_check: each wheel turns both ways on the spot, read from its RAW wheel speeds; battery; cameras; health.csv, pushed; MIRLT_HEALTH_CHECK). Before: "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
 import argparse
 import csv
 import datetime as dt
@@ -179,6 +179,11 @@ GATE_CM = 3.0           # line check: each robot's 95th percentile within 3 cm o
 # refused all 8 drives under 25 % on 2 Nov). The edge guard and every safety stop are unchanged. No DOE: safety floors
 import engine_checks as EC   # noqa: E402
 MIN_BATTERY = EC.battery_floor()
+import safety_group as SG_L        # (e31b) the L0 retry and the health check switches
+L0_RETRIES = 2          # (e31b) CHOSEN: two more looks by its lights (each a few seconds) before starting without it.
+                        # DOE: no (a robot that is there is found on the second look; one that is not costs seconds)
+HEALTH_TURN_DEG = 30.0  # (e31b) CHOSEN: the health check's turn on the spot each way (a corner swings 1-2 cm; both wheels
+                        # turn for about a second, 30+ RAW rows). DOE: no
 MIN_FIRMWARE = "2026-10-18b"
 OBSTACLE_R_CM = 10.0    # chosen: a parked robot on the planner's map: a circle round its corners (half diagonal 6.7 cm)
                         # plus 3 cm (dry run 2026-10-27 with 7 cm: a drive passed the parked Center 6.8 cm body to
@@ -731,6 +736,7 @@ class Bench:
         self.calib_look = {}
         self.boot = {}          # name -> boot ID from its CLOCK answer (firmware 2026-10-28a: a new one = restarted)
         self.raw_last = {}      # (e26d) name -> (t, {column: value}): its latest RAW row (accelerometer, line sensors)
+        self.wheel_hist = {}    # (e31b) name -> deque of (t, wl_rpm, wr_rpm): the health check's wheel rows
         self.msgs = deque(maxlen=400)
         self.link.session.listeners.append(self._listen)
 
@@ -771,7 +777,13 @@ class Bench:
             elif rtype == "RAW":
                 cols = self.link.session.headers.get("RAW") if hasattr(self.link, "session") else None
                 if cols and len(cols) == len(vals):
-                    self.raw_last[name] = (t, dict(zip(cols, vals)))
+                    row = dict(zip(cols, vals))
+                    self.raw_last[name] = (t, row)
+                    try:
+                        self.wheel_hist.setdefault(name, deque(maxlen=2000)).append(
+                            (t, float(row.get("wl_rpm") or 0.0), float(row.get("wr_rpm") or 0.0)))
+                    except ValueError:
+                        pass
 
     def robots(self):
         return self.link.robots()
@@ -1532,6 +1544,31 @@ class Ladder:
         lost = [n for n in heard if self.pos(n) is None and n not in ignore]
         for n in ignore:
             self.keep_out(n, "ignored: Nick says it is not on the board")
+        if lost and SG_L.flag("MIRLT_L0_RETRY"):
+            # (e31b, brief item 6: one robot not found by its lights stopped the whole start) look again, then start
+            # with the robots found: the rest are kept out (said, pushed) and join when the camera finds them
+            for k_ in range(L0_RETRIES):
+                say("  not found yet: %s: looking again (%d of %d) ..." % (", ".join(lost), k_ + 1, L0_RETRIES))
+                time.sleep(1.0)
+                again = self.find_all(sub, lost)
+                found.update(again)
+                lost = [n for n in lost if self.pos(n) is None]
+                if not lost:
+                    break
+            if lost:
+                for n in lost:
+                    self.keep_out(n, "not found by its lights (looked %d more times): the run starts without it"
+                                  % L0_RETRIES)
+                words = ("%s not found by %s lights after %d more looks: the run starts with %s" % (
+                    " and ".join(lost), "its" if len(lost) == 1 else "their", L0_RETRIES,
+                    ", ".join(n for n in good if n not in lost) or "no robot"))
+                say("  " + words)
+                try:
+                    import notify as NT
+                    NT.push("Start: robot not found", words, tag="start")
+                except Exception:  # noqa: BLE001
+                    pass
+                lost = []
         if lost:
             for n in lost:
                 self.keep_out(n, "not found by its lights")
@@ -1569,6 +1606,72 @@ class Ladder:
                     "the robots' firmware lines above; the live picture (http://100.122.222.75:8000)",
                     "" if ok else "No robot can go on. Check they are switched on and on the board, then run L0 again.")
         return bool(ok)
+
+    def health_check(self, sub, names):
+        """(e31b, MIRLT_HEALTH_CHECK; the battery-out run: Center's right wheel failed at 22:27 and nothing said so) Before
+        the run: each robot turns HEALTH_TURN_DEG on the spot each way (`turn`), its RAW wheel speeds read meanwhile: a
+        wheel turning under the failed-wheel ratio (freeroam_core.WHEEL_DEAD_RATIO, derived) of the other's, or a turn
+        that did not finish, is a problem; the battery against the floor; each camera's pictures a second. Every result
+        into health.csv; a problem is said and pushed and that robot is kept out (parked where it stands). Returns
+        [names that passed]. A robot that sent no wheel rows (older firmware or no RAW while idle) is passed with that
+        said (its wheels are then checked during the run by the failed-wheel check)."""
+        import freeroam_core as FC_
+        bench = self.need_bench(sub)
+        eye = self.need_eye()
+        rows, ok = [], []
+        fps = eye.rate(1.0)
+        side_fps = getattr(eye, "side_rate", None) if eye.side_cam is not None else None
+        for n in names:
+            prob = []
+            fw = bench.fw.get(n)
+            bat = fw[1] if fw else None
+            if bat is not None and bat <= MIN_BATTERY:
+                prob.append("battery %d %% at or under the floor" % bat)
+            shares = []
+            for deg in (HEALTH_TURN_DEG, -HEALTH_TURN_DEG):
+                t0 = time.time()
+                res = bench.leg(n, "turn %.0f" % deg, 15.0)
+                t1 = time.time()
+                hist = [q for q in list(bench.wheel_hist.get(n, ())) if t0 <= q[0] <= t1]
+                if res[0] not in ("done",):
+                    prob.append("its turn of %+.0f deg ended '%s' (%s)" % (deg, res[0], res[4]))
+                if len(hist) >= 5:
+                    sl = sum(1 for q in hist if abs(q[1]) > 1.0) / len(hist)
+                    sr = sum(1 for q in hist if abs(q[2]) > 1.0) / len(hist)
+                    shares.append((deg, sl, sr, len(hist)))
+                    hi, lo = max(sl, sr), min(sl, sr)
+                    if hi >= FC_.WHEEL_MOVING_MIN and (lo / hi if hi else 1.0) <= FC_.WHEEL_DEAD_RATIO:
+                        prob.append("its %s wheel did not turn on the %+.0f deg turn (%.0f %% against %.0f %%)" % (
+                            "right" if sr < sl else "left", deg, 100 * lo, 100 * hi))
+                    elif hi < FC_.WHEEL_MOVING_MIN and res[0] == "done":
+                        prob.append("neither wheel turned on the %+.0f deg turn" % deg)
+            row = dict(t=round(time.time(), 2), robot=n, battery=bat if bat is not None else "",
+                       wheels=";".join("%+.0f: L %.2f R %.2f (%d rows)" % q for q in shares) or "no wheel rows",
+                       overhead_fps=round(fps, 1), side_fps=round(side_fps, 1) if side_fps is not None else "",
+                       problems="; ".join(prob), ok=int(not prob))
+            rows.append(row)
+            if prob:
+                words = "%s: %s. It stays out of this run (parked where it stands)." % (n, "; ".join(prob))
+                say("  HEALTH CHECK: " + words)
+                self.keep_out(n, "health check: " + "; ".join(prob))
+                try:
+                    import notify as NT
+                    NT.push("Health check: %s" % n, words, tag="health")
+                except Exception:  # noqa: BLE001
+                    pass
+            else:
+                say("  health check: %s fine (%s)" % (n, row["wheels"]))
+                ok.append(n)
+        try:
+            folder = getattr(self.a, "dir", None) or "."
+            with open(os.path.join(folder, "health.csv"), "a", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+                if f.tell() == 0:
+                    w.writeheader()
+                w.writerows(rows)
+        except (OSError, IndexError):
+            pass
+        return ok
 
     def L1(self, sub, names, force=None):
         """Calibrate each robot alone, or keep today's calibration (calib_room.decide). force: always a full one

@@ -33,6 +33,10 @@ Version / changelog:
                            sleep happen inside a 20-minute run (it parks at the floor, sleeps). Measures: wheel_failed
                            (who, when, how long after the fault), parked / slept counts, holds on the loop, lost-frame
                            rows, each robot's moving share and the moving share of the robots still in the run.
+                           --floor-fault LO,HI,SHARE: SHARE of the 2 s spells read the floor (e31: 0.2). The gates use
+                           0.01: about 18 spells per driving robot-hour, ten times the battery-out run's ~1.5 floor-like
+                           front stops per robot-hour (43 front stops in 3.3 h, 33 of them another robot); chosen as a
+                           stress, DOE: no (a fault rate measured on the board, times ten).
   coord-bench-2026-12-10e31  (e31) bunching measures from the truth every 0.5 s: the share of time any two robots' middles
                            are under BUNCH_CM apart (bunch_pct), all three within 60 cm of each other (bunch3_pct), the
                            median nearest pair, and the smallest gap between two robots along the shared loop as a share

@@ -1856,6 +1856,13 @@ def real_start(a, outdir):
         raise SystemExit("NOT STARTED: %s. Nothing moved. Free space first (./run-fleet-pi.sh space)." % st["why"])
     if not L.run_step("L0", in_order=True):
         raise SystemExit("L0 found no robot that can go on: nothing moved.")
+    import safety_group as SG_h
+    if SG_h.flag("MIRLT_HEALTH_CHECK") and hasattr(L, "health_check") and not getattr(a, "dry", False):
+        try:                                   # (e31b) wheels both ways, battery, cameras: a problem keeps that robot out
+            L.health_check(L.sub("health"), list(L.active()))
+            L.save()
+        except LadderStop as e:
+            say("(the health check could not run: %s)" % e)
     if not any(L.st["passed"].get("L1:%s" % n) for n in L.active()):
         L.run_step("L1", in_order=True)
     names = [n for n in L.active("L1")]
