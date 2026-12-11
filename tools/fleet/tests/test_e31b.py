@@ -301,8 +301,8 @@ def test_e31c_parking_after_a_robot_kept_out_at_the_start_does_not_crash():
     assert "Center" in c.parked_start
 
 
-def test_e31c_a_window_where_something_held_the_robot_is_not_a_wheel_strike(monkeypatch):
-    """(e31c, home 11 Dec 08:31: Left against the parked Center, its front sensor 10 cm from it, called a failed wheel)"""
+def test_e31c_a_window_where_something_held_both_wheels_is_not_a_wheel_strike(monkeypatch):
+    """(e31c-2) a front stop with BOTH wheels held (pressed against something) is excused"""
     c, sent, rows = ctl(names=("Left", "Right"))
     r = c.R["Left"]
     for k in range(3):                                   # three full windows, the left wheel never turning
@@ -310,7 +310,7 @@ def test_e31c_a_window_where_something_held_the_robot_is_not_a_wheel_strike(monk
         c.event(r, "front stop", "its own front sensor stopped the step")
         t0 = c.t
         for i in range(200):
-            c.on_wheels("Left", t0 + 0.2 * i, 0.0, 30.0, True)
+            c.on_wheels("Left", t0 + 0.2 * i, 0.0, 30.0 if i % 10 == 0 else 0.0, True)
         c.t = t0 + 40.0
         if r.__dict__.get("wheel_strikes_due"):
             c.wheel_judge(r)
@@ -324,6 +324,24 @@ def test_e31c_a_dead_wheel_with_stuck_calls_is_still_found(monkeypatch):
     for k in range(3):
         c.t = 100.0 + 40.0 * k
         c.event(r, "stuck", "drive commanded, the camera saw it move 0.2 cm in 3 s")
+        t0 = c.t
+        for i in range(200):
+            c.on_wheels("Left", t0 + 0.2 * i, 0.0, 30.0, True)
+        c.t = t0 + 40.0
+        if r.__dict__.get("wheel_strikes_due"):
+            c.wheel_judge(r)
+    assert r.__dict__.get("wheel_failed") == "left"
+
+
+
+def test_e31c2_one_wheel_frozen_by_a_front_stop_is_still_found(monkeypatch):
+    """(e31c-2, the 11 Dec 08:31 analysis: Left's left encoder frozen, right wheel turning, front stops seeing Center's
+    face 10 cm away: a real stall, called)"""
+    c, sent, rows = ctl(names=("Left", "Right"))
+    r = c.R["Left"]
+    for k in range(3):
+        c.t = 100.0 + 40.0 * k
+        c.event(r, "front stop", "its own front sensor stopped the step")
         t0 = c.t
         for i in range(200):
             c.on_wheels("Left", t0 + 0.2 * i, 0.0, 30.0, True)

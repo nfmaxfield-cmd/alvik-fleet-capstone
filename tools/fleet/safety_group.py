@@ -864,7 +864,8 @@ SWITCHES = [
     ("MIRLT_WHEEL_BLOCKED_SKIP", "1", "0", "F",
      "(e31c, home 11 Dec 08:31: Left, pressed against the parked Center with its drives timing out, was called a failed "
      "wheel and parked) A wheel-check window in which something held the robot from outside (a front stop, a contact, "
-     "a tilt) is not judged; stuck calls and failed steps still count (a dead wheel causes those itself). 0: every window judged (e31b)", "e31c"),
+     "a tilt) with BOTH wheels held is not judged; one wheel frozen while the other turns is judged (e31c-2: Left's real "
+     "stall of 11 Dec 08:31); stuck calls and failed steps never excuse a window. 0: every window judged (e31b)", "e31c"),
     ("MIRLT_STEADY_LEARN", "log", "off", "F M C",
      "(e28c, 10 Dec run: log by default = learn and log, never send to a robot, until the gyro units are fixed; learn = send and save) (Nick 9 Dec 14:18: steady error as close to 0 as possible) Each robot's systematic odometry (wheel scale forward "
      "and backward, gyro scale, gyro drift, curve curvature and length scales; wheel left / right and track width "
