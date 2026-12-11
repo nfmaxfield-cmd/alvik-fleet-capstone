@@ -33,7 +33,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import safety_group as SG    # noqa: E402  (e18: every safety switch's automatic default lives in safety_group.py)
 
-VERSION = "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
+VERSION = "2026-12-11e31b"   # e31b: free roam's battery floor 15 % (Nick 11 Dec 05:47). Before: "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
 #                              without camera pictures, from its speed, heading, uncertainty and the edge room. 2026-11-07a: e08
 VERSION_A = "2026-11-07a"
 
@@ -667,7 +667,7 @@ AGREE_FOR_S = 3.0        # ... and rejoins once its own pose and the camera agre
 
 
 # =============================================================================================== A11: battery
-BATTERY_FLOORS = {"freeroam": 10, "default": 25}   # free roam: Nick 5 Nov (drive down to 10 %); the rest: engine_checks'
+BATTERY_FLOORS = {"freeroam": 15, "default": 25}   # free roam: Nick 11 Dec 05:47 (15 %: parked robots drained from 10 to 1-2 % on the battery-out run; was 10, Nick 5 Nov); the rest: engine_checks'
                                                    # 25 % (the 25 Oct ladder sag at 20 %)
 
 

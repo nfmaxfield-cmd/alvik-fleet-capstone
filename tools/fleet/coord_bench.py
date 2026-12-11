@@ -24,6 +24,15 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
+  coord-bench-2026-12-11e31b (e31b, the 10-11 Dec battery-out run) --dead-wheel NAME@FRAC[:SIDE]: that robot's wheel
+                           (R default) never turns again from FRAC of the run (Center's right wheel at 22:27);
+                           --dead-camera FRAC:SECONDS: the recorder dies, no picture from any camera for SECONDS (the
+                           04:17 recorder death; with MIRLT_REC_RESTART the launcher's restart brings it back in about
+                           18 s: 10 s to notice + 8 s to start); --battery LO: every robot starts at LO %% and drains
+                           at the real run's 17.5 %%/h driving, 14 %%/h awake standing, so the floor, the park and the
+                           sleep happen inside a 20-minute run (it parks at the floor, sleeps). Measures: wheel_failed
+                           (who, when, how long after the fault), parked / slept counts, holds on the loop, lost-frame
+                           rows, each robot's moving share and the moving share of the robots still in the run.
   coord-bench-2026-12-10e31  (e31) bunching measures from the truth every 0.5 s: the share of time any two robots' middles
                            are under BUNCH_CM apart (bunch_pct), all three within 60 cm of each other (bunch3_pct), the
                            median nearest pair, and the smallest gap between two robots along the shared loop as a share
@@ -55,7 +64,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "coord-bench-2026-12-10e31"
+VERSION = "coord-bench-2026-12-11e31b"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
 REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at
@@ -168,6 +177,7 @@ class Recorder:
         import collections
         self.evq = {n: collections.deque(maxlen=40) for n in s.names}
         self.fall_chains = []
+        self.evlog = []                             # (e31b) (t, robot, kind) of the health events
         self.bunch = []                             # every 0.5 s: (min pair cm, max pair cm, min loop gap share)
         self.kind_s = {}                            # (e31) move time by kind (moves rows' dur_s)
         lg0 = s.ctrl.log
@@ -203,6 +213,8 @@ class Recorder:
                 self.evq[n].append((round(s.t, 1), kind, str(text)[:200], (round(b.x, 1), round(b.y, 1), round(b.th)),
                                     (round(p_[0], 1), round(p_[1], 1), round(c_.heading(r) or 0.0)) if p_ else None,
                                     str((r.move or {}).get("kind"))))
+                if kind in ("WHEEL FAILED", "asleep", "parking", "out"):
+                    self.evlog.append((round(s.t, 1), n, kind))
                 if kind == "fell (sim)":
                     self.fall_chains.append(dict(robot=n, t=round(s.t, 1), chain=list(self.evq[n])))
             return ev0(r, kind, text, *a, **k)
@@ -361,7 +373,7 @@ def analyse(series, faults, T, dt=0.05):
 
 
 def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0,
-        floor=None):
+        floor=None, dead_wheel=None, dead_camera=None, battery=None):
     os.environ["MIRLT_COORD"] = coord
     if hang is not None:
         os.environ["MIRLT_SIM_HANG_MODEL"] = "e25" if hang == "e25" else ""
@@ -376,6 +388,27 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
             b_.follow_look = 12.0                # the firmware's follow_look_cm default (params.h)
     T = minutes * 60.0
     fl = inject(s, T) if faults else []
+    dw_t = None
+    if dead_wheel:
+        # (e31b) NAME@FRAC[:SIDE]: that wheel never turns again from FRAC of the run
+        n_, rest = dead_wheel.split("@")
+        frac, _, side = rest.partition(":")
+        dw_t = float(frac) * T
+        s.bots[n_].dead_wheel = ((side or "R").upper(), dw_t)
+    if dead_camera:
+        # (e31b) FRAC:SECONDS: the recorder dies, no picture from any camera
+        frac, _, dur = dead_camera.partition(":")
+        t0_, d_ = float(frac) * T, float(dur or 60.0)
+        s.nopic, s.nopic_said = (t0_, d_), 0
+        for n_ in s.names:
+            s.gaps[n_].append((t0_, t0_ + d_))
+        for n_ in s.names:
+            fl.append(("dead_camera", n_, t0_, t0_ + d_))     # each robot's rejoin after the pictures come back
+    if battery is not None:
+        # (e31b) a low start so the floor, the park and the sleep fall inside the run; the real run's drain rates
+        for b_ in s.bots.values():
+            b_.battery = float(battery)
+        s.drain = (17.5, 14.0)
     s._fobj = false_objects(s, seed=seed) if fobj else []
     s._robj = real_objects(s, seed=seed) if robj else []
     rec = Recorder(s)
@@ -433,6 +466,17 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                own_cam_gap_med=(round(acc[len(acc) // 2], 2) if acc else None),
                own_cam_gap_p99=(round(acc[int(0.99 * (len(acc) - 1))], 2) if acc else None),
                within_half_body_pct=(round(100.0 * sum(1 for g in acc if g <= 4.75) / len(acc), 2) if acc else None))
+    wf = [(e_[0], e_[1]) for e_ in getattr(rec, "evlog", []) if e_[2] == "WHEEL FAILED"]
+    still_in = [n for n in rob if c.R[n].mode not in ("out", "gone")]
+    out.update(dead_wheel=dead_wheel, dead_camera=dead_camera, battery_start=battery,
+               wheel_failed=[(n, round(t_, 1), round(t_ - dw_t, 1) if dw_t is not None else None) for t_, n in wf],
+               parked=c.counts.get("park_pocket", 0), parks=sum(1 for r_ in c.R.values() if r_.mode == "out"),
+               slept=c.counts.get("slept", 0), sleep_busy=c.counts.get("sleep_busy", 0),
+               train_holds=c.counts.get("train_holds", 0), lost_frames=c.counts.get("lost_frames", 0),
+               out_why={n: c.R[n].out_why for n in c.R if c.R[n].mode == "out"},
+               moving_pct_robot={n: v["moving_pct"] for n, v in rob.items()},
+               moving_pct_in_run=(round(sum(rob[n]["moving_pct"] for n in still_in) / len(still_in), 1)
+                                  if still_in else None))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
                keepouts_end=len(c.keepouts), wall_s=round(time.time() - w0, 1), bench=VERSION,
@@ -475,6 +519,9 @@ def main(argv=None):
     ap.add_argument("--hang", default="e25", choices=("e25", "e08"), help="the simulator's hang model (default e25)")
     ap.add_argument("--cam-lag", type=float, default=0.0, help="(e31) the overhead camera's pictures stamped this many s early")
     ap.add_argument("--floor-fault", default=None, help="(e31) LO,HI: the front sensor reads its own floor in spells")
+    ap.add_argument("--dead-wheel", default=None, help="(e31b) NAME@FRAC[:SIDE]: that wheel never turns from FRAC")
+    ap.add_argument("--dead-camera", default=None, help="(e31b) FRAC:SECONDS: no picture from any camera")
+    ap.add_argument("--battery", type=float, default=None, help="(e31b) every robot starts at this %%")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     if a.coord is None:
@@ -482,7 +529,8 @@ def main(argv=None):
         a.coord = SG.value("MIRLT_COORD")
     out = run(a.coord, a.seed, a.minutes, a.factor, a.set, not a.no_faults, dict(e.split("=", 1) for e in a.env),
               not a.no_false_objects, a.real_objects, a.hang, a.cam_lag,
-              tuple(float(v) for v in a.floor_fault.split(",")) if a.floor_fault else None)
+              tuple(float(v) for v in a.floor_fault.split(",")) if a.floor_fault else None,
+              a.dead_wheel, a.dead_camera, a.battery)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
@@ -491,6 +539,9 @@ def main(argv=None):
     for k_ in ("sim_front_stops", "front_keepouts_kept", "floor_stops", "wheel_stalls", "stall_felt"):
         short[k_] = out[k_]
     short["rejoin"] = [(q["fault"], q["rejoin_s"]) for q in out["rejoin"]]
+    for k_ in ("wheel_failed", "parks", "parked", "slept", "sleep_busy", "train_holds", "lost_frames", "out_why",
+               "moving_pct_robot", "moving_pct_in_run"):
+        short[k_] = out.get(k_)
     if out.get("real_objects"):
         short["object_contacts"] = out["object_contacts"]
         short["phantom"] = {k: out["phantom"][k] for k in ("by_truth", "resolve_med_s")} if out["phantom"] else None

@@ -27,7 +27,7 @@ Started by run-fleet-pi.sh; the dry runs start it against tools/sim/fleet_sim.py
 Writes to --out (default logs/<date-time>-bridge): track.csv (every picture: each robot's spot and status),
 events.jsonl (status changes, headings sent, obstacles), bridge_summary.json.
 """
-VERSION = "2026-12-04e25"   # e25 (home 4 Dec): the identity light (light_id.LightProbe: the run asks one robot for a steady light, the bridge answers which spot it was), the lights' and outline thresholds re-learned as the room's light changes (see lighting_adapt). Before: "2026-11-24e24"
+VERSION = "2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run): both cameras watched for no pictures and the recorder started again when every camera is silent (frame_watch restart_fn, MIRLT_REC_RESTART: ./run-fleet-pi.sh rec); each camera's picture age (the picture's Pi time to its handling) logged every 10 s as a frame_age event in events.jsonl (median, 90 %, max, pictures handled). Before: "2026-12-04e25"   # e25 (home 4 Dec): the identity light (light_id.LightProbe: the run asks one robot for a steady light, the bridge answers which spot it was), the lights' and outline thresholds re-learned as the room's light changes (see lighting_adapt). Before: "2026-11-24e24"
 VERSION_E24 = "2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "2026-11-12e21"   # e21: when both cameras see a robot and agree, each camera's sighting is sent on its own (cam_bridge:overhead / cam_bridge:side, its own noise and picture time) so each camera earns its own trust (MIRLT_BRIDGE_PER_CAMERA; 0: the merged "both" sighting). Before: "2026-11-10e14"   # e14 (school 17:46, the tag bridge's SIGTERM abort): once on the way out, SIGTERM and Ctrl+C only set a flag (orderly_exit.quiet_shutdown), never a raise inside a join or close. 2026-11-10a (e12): frame_watch (no new picture from the overhead camera: said loudly, an event, a message to the run); orderly exit. No version string before
 
 import argparse
@@ -873,7 +873,7 @@ def send_to(args):
     return send
 
 
-def frame_watch_for(br, send):
+def frame_watch_for(br, send, cams_side=False):
     """(e12) frame_watch.FrameWatch for the overhead camera (None when switched off: MIRLT_FRAME_WATCH=0)."""
     import frame_watch as FW
     if not FW.enabled():
@@ -884,7 +884,21 @@ def frame_watch_for(br, send):
             kw.update(kind=kind, t=round(time.time(), 3))
             br.ev_f.write(json.dumps(kw, default=str) + "\n")
             br.ev_f.flush()
-    return FW.FrameWatch(["overhead"], send=send, event=ev, say=lambda s: print(s, flush=True))
+    import safety_group as SG_
+    rf = None
+    if SG_.flag("MIRLT_REC_RESTART"):
+        here = os.path.dirname(os.path.abspath(__file__))
+        repo = os.path.abspath(os.path.join(here, "..", ".."))
+        script = os.path.join(repo, "run-fleet-pi.sh")
+        if os.path.exists(script) and os.environ.get("FLEET_DRY", "0") != "1":
+            import subprocess
+
+            def rf():
+                # (e31b) the launcher's own `rec`: a recorder window with no pictures is closed and started afresh
+                subprocess.run(["bash", script, "rec"], cwd=repo, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               timeout=120)
+    cams = ["overhead"] + (["side"] if cams_side else [])
+    return FW.FrameWatch(cams, send=send, event=ev, say=lambda s: print(s, flush=True), restart_fn=rf)
 
 
 def run_farm(args, br, rx, t0, rect, starts):
@@ -924,7 +938,9 @@ def run_farm(args, br, rx, t0, rect, starts):
     tt_f = open(os.path.join(br.out, "tracking_times.csv"), "w", newline="")
     tt_w = csv.writer(tt_f)
     tt_w.writerow(["t_pi", "camera", "ms", "mode", "behind_s"])
-    fwatch = frame_watch_for(br, send_to(args))
+    fwatch = frame_watch_for(br, send_to(args), cams_side=args.side is not None)
+    ages = {c["kind"]: [] for c in cfgs}          # (e31b) each camera's picture ages since the last frame_age event
+    age_t = time.time()
     try:
         while True:
             busy = False
@@ -965,8 +981,23 @@ def run_farm(args, br, rx, t0, rect, starts):
                         fwatch.saw(kind)               # (e12) a picture was read (the workers read the stream)
                     br.on_record(rec, img)
                     tt_w.writerow(["%.4f" % rec["t"], kind, rec.get("ms"), rec.get("mode"), rec.get("behind_s")])
+                    ages.setdefault(kind, []).append(time.time() - float(rec["t"]))
                     times[kind].append(rec.get("ms") or 0.0)
                     c.send({"snap": br.trk.snapshot(rec["t"])})
+            if time.time() - age_t >= 10.0:
+                age_t = time.time()                   # (e31b) each camera's picture age, every 10 s
+                for k_, v_ in ages.items():
+                    v_ = sorted(v_)
+                    row = dict(kind="frame_age", cam=k_, t=round(age_t, 3), n=len(v_),
+                               age_med_s=round(v_[len(v_) // 2], 3) if v_ else None,
+                               age_p90_s=round(v_[int(0.9 * (len(v_) - 1))], 3) if v_ else None,
+                               age_max_s=round(v_[-1], 3) if v_ else None)
+                    try:
+                        br.ev_f.write(json.dumps(row) + "\n")
+                        br.ev_f.flush()
+                    except (AttributeError, OSError, ValueError):
+                        pass
+                    ages[k_] = []
             if not busy:
                 time.sleep(0.003)
             if args.max_s and time.time() - t0 > args.max_s:

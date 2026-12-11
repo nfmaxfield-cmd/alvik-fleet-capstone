@@ -367,6 +367,6 @@ def test_a10_calib_sleeps_at_end_from_the_script_and_monday_demo_switched_off():
 def test_a11_one_battery_floor_per_run_type():
     import engine_checks as EC
     assert EC.battery_floor({}) == 25
-    assert EC.battery_floor({}, run_type="freeroam") == 10
+    assert EC.battery_floor({}, run_type="freeroam") == 15   # (e31b, Nick 11 Dec: 15 %)
     assert EC.battery_floor({"MIRLT_MIN_BATTERY": "7"}, run_type="freeroam") == 7
     assert FC.BATTERY_FLOOR == 10

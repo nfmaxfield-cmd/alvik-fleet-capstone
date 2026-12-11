@@ -60,7 +60,11 @@ SIM_ARC_SCALES = os.environ.get("MIRLT_SIM_ARC_SCALES", "1") != "0"   # (e28 b) 
 HUNG_GUARD_S = 0.2  # (e28 model) the guard's trip after a forward drive starts (5 Dec: 0.0-0.6 s, median about 0.2). Measured
 E28_FW = "2026-12-09e28"   # (e28) firmware with the tilt escape past the front edge guard
 E29_FW = "2026-12-10e29"   # (e29) firmware whose coast slows down (arc_coast_slow)
-VERSION = "fastsim-2026-12-10e31"   # e31: floor_fault (lo, hi): the front sensor reads its own floor in 2 s spells, one in five, while driving; the follow front stop at the Pi's set follow_look_cm (8 until set) and its report gives the five zones. Before: "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+SLEEP_REAL = os.environ.get("MIRLT_SIM_SLEEP_REAL", "1") != "0"   # (e31b) stop / sleep as the firmware does them
+STOP_LAG_S = 0.3        # (e31b) CHOSEN: the firmware's run ends this long after `stop` (one loop and the runend line;
+                        # the battery-out run: RUNEND came 0.02-0.4 s after the stop). DOE: no
+WHEELS_ALWAYS = os.environ.get("MIRLT_SIM_WHEELS", "1") != "0"     # (e31b) wheel rpm rows for every robot
+VERSION = "fastsim-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run): dead_wheel (side, from t): that wheel never turns (Center's right wheel from 22:27): the body pivots on it, its own pose counts the same (the encoder reads 0), RAW rows report the wheel at 0 rpm (wheel_rpm); stop and sleep as the firmware does them: a stop ends the run after STOP_LAG_S and says RUNEND, a sleep while the run still goes is refused ("busy: send stop first"), a sleep says so and goes silent. Before: "fastsim-2026-12-10e31"   # e31: floor_fault (lo, hi): the front sensor reads its own floor in 2 s spells, one in five, while driving; the follow front stop at the Pi's set follow_look_cm (8 until set) and its report gives the five zones. Before: "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -502,6 +506,16 @@ class Sim:
             c.on_raw(name, self.t, args[0], args[1], args[2])
         elif kind == "rawfull" and hasattr(c, "on_raw_full"):
             c.on_raw_full(name, args[0], *args[1:])
+        elif kind == "wheels" and hasattr(c, "on_wheels"):
+            c.on_wheels(name, self.t, args[0], args[1], args[2])        # (e31b)
+        elif kind == "runend" and hasattr(c, "on_runend"):
+            c.on_runend(name)
+        elif kind == "msg":
+            low = str(args[0]).lower()
+            if "sleeping" in low and hasattr(c, "on_sleep_said"):
+                c.on_sleep_said(name)
+            elif "busy: send stop first" in low and hasattr(c, "on_busy"):
+                c.on_busy(name)
 
     def robot_cmd(self, name, text):
         b = self.bots[name]
@@ -612,8 +626,17 @@ class Sim:
                 b.steer = (float(parts[1]), float(parts[2]))
             self.up(b, "fspd")
         elif verb == "stop":
-            b.q, b.cur, b.v, b.state, b.following = [], None, 0.0, "idle", False
+            b.q, b.cur, b.v, b.state = [], None, 0.0, "idle"
+            if SLEEP_REAL:
+                # (e31b) the firmware ends its run a moment later (its runend line), and only then takes a sleep
+                b.stop_at = self.t + STOP_LAG_S
+            else:
+                b.following = False
         elif verb == "sleep":
+            if SLEEP_REAL and b.following:
+                self.up(b, "msg", "busy: send stop first")
+                return
+            self.up(b, "msg", "%s: sleeping until its reset button or power switch" % b.name)
             b.dead = True                      # asleep: deaf and still (it is parked: the run is over for it)
         elif verb == "fs":
             sid = int(parts[1])
@@ -671,10 +694,17 @@ class Sim:
         return best
 
     def bot_step(self, b):
+        if getattr(b, "stop_at", None) is not None and self.t >= b.stop_at:
+            b.stop_at, b.following = None, False          # (e31b) its run ended: RUNEND
+            self.up(b, "runend", "stopped:stop command")
         if b.dead or not b.following:
             return
         moving = b.state in ("turn", "drive", "curve", "coast", "dodge")
-        b.battery -= (24.0 if moving else 6.0) * DT / 3600.0
+        if getattr(self, "drain", None) and int(b.battery) != getattr(b, "bat_said", None):
+            b.bat_said = int(b.battery)                            # (e31b) its battery said when it changes
+            self.up(b, "status", b.fw, int(b.battery))
+        dr_ = getattr(self, "drain", None) or (24.0, 6.0)          # (e31b) the bench may set the real run's rates
+        b.battery -= (dr_[0] if moving else dr_[1]) * DT / 3600.0 if not b.dead else 0.0
         if b.battery < 9.5:
             b.q, b.v = [], 0.0          # the motor board stops the motors under 10 %
             if b.cur:
@@ -1088,10 +1118,42 @@ class Sim:
                                                  self.t < getattr(b, "lift_until", -1.0)) else (50.0, 50.0, 50.0)
                 ax = (0.5 if getattr(b, "hung", False) and not still else b.rng.gauss(0, 0.02))
                 self.up(b, "rawfull", self.t, v, ww, gz, still, ax, self.front_cm(b), line)
+                if getattr(b, "dead_wheel", None) is not None or WHEELS_ALWAYS:
+                    vv_, ww_ = (0.0, 0.0) if still else (b.v, w_own)
+                    wl_, wr_ = self.wheel_rpm(b, vv_, ww_)
+                    self.up(b, "wheels", wl_, wr_, b.cur is not None)     # (e31b) each wheel, while a step runs
 
     # -- (11-05d) firmware 2026-11-05c curves ---------------------------------------------------------------------------
+    def wheel_rpm(self, b, v, w):
+        """(e31b) The two wheels' rpm for a body speed v (cm/s) and turn rate w (deg/s), a dead wheel at 0 (the RAW rows'
+        wl_rpm / wr_rpm: 1 rpm is 2 pi x 1.7 cm / 60 s)."""
+        wr_ = math.radians(w) * FC.HALF_TRACK
+        vl, vr = v - wr_, v + wr_
+        dw = getattr(b, "dead_wheel", None)
+        if dw is not None and self.t >= dw[1]:
+            if dw[0] == "R":
+                vr = 0.0
+            else:
+                vl = 0.0
+        k = 60.0 / (2 * math.pi * 1.7)
+        return vl * k, vr * k
+
+    def dead_wheel_vw(self, b, v, w):
+        """(e31b) The body's real (v, w) when one wheel is dead: the other wheel's speed only (a pivot on the dead one)."""
+        dw = getattr(b, "dead_wheel", None)
+        if dw is None or self.t < dw[1] or (v == 0 and w == 0):
+            return v, w
+        wr_ = math.radians(w) * FC.HALF_TRACK
+        vl, vr = v - wr_, v + wr_
+        if dw[0] == "R":
+            vr = 0.0
+        else:
+            vl = 0.0
+        return 0.5 * (vl + vr), math.degrees((vr - vl) / (2.0 * FC.HALF_TRACK))
+
     def move_truth(self, b, v, w):
         """Own pose and truth moved by a forward speed v and turn rate w (deg/s) for DT (wheel and gyro errors)."""
+        v, w = self.dead_wheel_vw(b, v, w)      # (e31b) a dead wheel: the encoder counts what the wheels did
         b.oth = wrap180(b.oth + w * DT)
         b.th = wrap180(b.th + w * DT * (1 + b.gyro_err))
         hf = getattr(b, "hdg_off", None)

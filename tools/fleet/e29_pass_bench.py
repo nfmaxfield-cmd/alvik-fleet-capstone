@@ -45,7 +45,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e29-pass-bench-2026-12-10a"
+VERSION = "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
 GATE_S = 1.0           # the e29 gate: median pass on the Pi with three robots roaming. CHOSEN by the coordinator (10 Dec);
                        # DOE: yes (horizon length against pass time; e29 sizes the horizon from the measured pass anyway)
 PI_FACTOR = 31.35      # DERIVED by `factor` (e29, 10 Dec, this container, main's code): the Pi's 3.11 ms a drained row / 0.099 ms here; it reproduces the 10 Dec pass (8.7 s median here, 6.9 s real). See the module text
@@ -219,9 +219,11 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                 t_, v, ww, gz, still, ax, front, line = args[:8]
                 rr, pp, _ = self.raw_last.get(name, (0.0, 0.0, 0.0))
                 vals = dict.fromkeys(RAW_COLS, "0")
+                wh = getattr(self, "wheels_last", {}).get(name)
                 vals.update(run=run, ms=str(ms), v_cms="%.1f" % (v * 10.0 * 1.08), w_dps="%.2f" % (ww * 1.08),
-                            wl_rpm="0.00" if still else "%.2f" % (10.0 + abs(v)),
-                            wr_rpm="0.00" if still else "%.2f" % (10.0 + abs(v)),
+                            wl_rpm="0.00" if still else ("%.2f" % abs(wh[0]) if wh else "%.2f" % (10.0 + abs(v))),
+                            wr_rpm="0.00" if still else ("%.2f" % abs(wh[1]) if wh else "%.2f" % (10.0 + abs(v))),
+                            step="1" if (wh and wh[2]) else "0",
                             ax="%.4f" % ax, ay="0.0000", az="-0.9800", gz="%.3f" % gz, roll_deg="%.2f" % rr,
                             pitch_deg="%.2f" % pp, dC_cm="%.1f" % (front if front is not None else 200.0),
                             lineL="%d" % line[0], lineC="%d" % line[1], lineR="%d" % line[2], lifted="0")
@@ -233,6 +235,12 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                     q.put((self.t, name, "D", "RAW", [vals[c_] for c_ in RAW_COLS]))
             elif kind == "raw":
                 self.raw_last[name] = (args[0], args[1], args[2])
+            elif kind == "wheels":
+                self.__dict__.setdefault("wheels_last", {})[name] = (args[0], args[1], args[2])   # (e31b)
+            elif kind == "runend":
+                q.put((self.t, name, "D", "RUNEND", [run, str(args[0] if args else "stopped")]))      # (e31b)
+            elif kind == "msg":
+                q.put((self.t, name, "M", None, "%s: %s" % (name, args[0])))                         # (e31b)
             elif kind == "step":
                 sid, st = args[0], args[1]
                 info = args[2] if len(args) > 2 else ""
