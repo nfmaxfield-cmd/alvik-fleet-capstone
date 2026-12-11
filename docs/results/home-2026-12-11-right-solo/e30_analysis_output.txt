@@ -1,0 +1,19 @@
+====================================================================================================
+20261211-124014-freeroam span 1795.9 s
+  share_geom_pct {"Left": {}, "Center": {}, "Right": {"lane 12 cm": 9.5, "lane 18 cm": 2.4, "lane 6 cm": 37.3, "loop": 42.1, "off": 8.7}}
+  move_time_by_kind_pct {"route": 52.5, "route join": 15.4, "route lane": 14.2, "escape": 6.8, "lane join": 5.8, "route crawl": 1.8, "loop": 0.7, "menu": 0.6, "unsure: inward": 0.5, "creep back": 0.4, "rescue turn": 0.3, "back off": 0.3, "creep": 0.2, "rescue step": 0.2, "reverse": 0.1}
+  moves_per_robot {"Right": 969}
+  bunch {"pair_close_pct": {"Left-Center": 0.0, "Left-Right": 0.0, "Center-Right": 0.0}, "any_pair_close_pct": 0.0, "all_three_within_60_pct": 0.0, "nearest_pair_median_cm": null, "loop_gap_min_share_median": null, "loop_gap_under_third_pct": 0.0, "episodes": 0, "per_robot_hour": 0.0, "dur_median_s": null, "dur_p90_s": null, "dur_max_s": null, "long_over_10s": 0, "what_was_going_on": {}, "where": {}, "edge_median_cm": null}
+  edge {"need_median": 16.88, "need_p90": 19.29, "need_over_loop_pct": 4.0, "unc_median": 5.16, "unc_p90": 7.57, "disagree_median": 3.96, "disagree_p90": 6.08, "unsure_judgements": 22, "unsure_on_loop_band": 18, "unsure_why": {"disagree": 22}, "unsure_disagree_median": 5.8, "search_unc_median": 6.02, "holds": 5, "hold_s": 2.2, "backouts": 1, "unsure_events": 25, "searches_near_loop": 5, "unc_on_loop_median": 5.62}
+  offplan {"n": 102, "by": {"Right | off its piece | heading re-set + stop": 3, "Right | off its piece | re-aimed, no stop": 34, "Right | off its piece | stopped, re-planned": 51, "Right | rest of piece breaks the edge rule | heading re-set + stop": 7, "Right | rest of piece breaks the edge rule | re-aimed, no stop": 4, "Right | rest of piece breaks the edge rule | stopped, re-planned": 3}, "size_median": {"Right": 6.1}, "size_p90": {"Right": 7.4}, "halts": 64, "halt_cost_s": 25.8, "halt_cost_median_s": 0.37}
+  late {"rows": 0, "what": {}, "rate_median": null, "rate_p90": null, "rate_over_0p5_pct": 0.0, "events": 0, "events_saying_prior": 0, "slowed_s": {}, "slowed_s_total": 0, "waits": 0, "delay_median": null}
+  acc Right arrival +0.0 s {'n': 23088, 'within': 81.7, 'med': 2.73, 'p95': 6.66, 'p99': 8.4, 'standing_med': 0.91, 'driving_med': 2.75, 'driving_within': 81.45}
+  acc Right arrival -0.1 s {'n': 23088, 'within': 73.33, 'med': 3.5, 'p95': 7.49, 'p99': 9.22, 'standing_med': 0.97, 'driving_med': 3.52, 'driving_within': 72.96}
+  acc Right arrival -0.2 s {'n': 23086, 'within': 60.04, 'med': 4.29, 'p95': 8.37, 'p99': 10.07, 'standing_med': 1.02, 'driving_med': 4.32, 'driving_within': 59.49}
+  acc Right arrival -0.3 s {'n': 23084, 'within': 41.5, 'med': 5.11, 'p95': 9.24, 'p99': 11.0, 'standing_med': 1.1, 'driving_med': 5.14, 'driving_within': 40.7}
+  acc Right own clock +0.0 s {'n': 23088, 'within': 82.92, 'med': 2.63, 'p95': 6.56, 'p99': 8.24, 'standing_med': 0.91, 'driving_med': 2.65, 'driving_within': 82.68}
+  acc Right own clock -0.1 s {'n': 23087, 'within': 74.83, 'med': 3.39, 'p95': 7.36, 'p99': 9.08, 'standing_med': 0.97, 'driving_med': 3.41, 'driving_within': 74.48}
+  acc Right own clock -0.2 s {'n': 23086, 'within': 62.45, 'med': 4.18, 'p95': 8.23, 'p99': 9.96, 'standing_med': 1.02, 'driving_med': 4.21, 'driving_within': 61.94}
+  acc Right own clock -0.3 s {'n': 23084, 'within': 44.07, 'med': 5.0, 'p95': 9.11, 'p99': 10.84, 'standing_med': 1.1, 'driving_med': 5.03, 'driving_within': 43.31}
+  battery {"Right": {"first": 82.0, "last": 73.0, "per_hour": 17.8}}
+  bunch episodes >= 10 s:

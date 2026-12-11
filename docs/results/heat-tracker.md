@@ -58,8 +58,16 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261210-193619-freeroam | none (bare Pi, assumed as 13:12) | 79.4 / 81.8 | 10 | 100 / 0 / 0 % | 15.5 / - / - | 11.94 | -0.04 |
 | 20261210-214834-freeroam | none (bare Pi, assumed as 13:12) | 79.4 / 82.3 | 70 | 100 / 0 / 0 % | 23.5 / - / - | 11.12 | 0.19 |
 | 20261211-083107-freeroam | bare Pi | 77.4 / 80.3 | 0 | 100 / 0 / 0 % | 21.5 / - / - | 14.24 | -0.02 |
+| 20261211-124014-freeroam | bare Pi | 76.4 / 79.4 | 0 | 100 / 0 / 0 % | 19.0 / - / - | 10.59 | -0.37 |
 
 ## Readings (newest first)
+- **20261211-124014-freeroam (home free roam, 12:40-13:10, 30 min, Right alone, Left and Center off the board, bare Pi,
+  Pi code e31c-2 a8dbd45, firmware 2026-12-10e29):** 76.4 C median, 79.4 C max, no minutes at 80 C or more, no throttle
+  flag: the coolest free roam on the bare Pi so far, with one robot and a planner pass 95th percentile of about 0.05 s
+  (e31b 0.14 s, e30 0.53 s). The camera handled a median 19.0 pictures a second; rho -0.37, a weak tendency for the
+  picture rate to dip as the Pi warmed, over a narrow 3 C range.
+  ![Pi temperature and camera speed, 2026-12-11 12:40](heat/20261211-124014-freeroam.png)
+  The Pi's temperature and the pictures the camera handled each second over the run; data: the run's cpu.csv and perf.csv.
 - **20261211-083107-freeroam (home free roam, 08:36-08:58, 22 min, Left and Right roaming, Center parked, bare Pi,
   Pi code e31b 8f8aecf, robots on firmware 2026-12-10e29; the Pi was rebooted at about 08:24 after losing both USB
   cameras at 04:17):** 77.4 C median, 80.3 C max, no minutes at 80 C or more, no throttle flag (the reboot cleared the

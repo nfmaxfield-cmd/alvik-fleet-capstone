@@ -1,0 +1,1 @@
+robot | frozen wheel | run s | s | steps | other wheel deg | gyro turn deg | pivot turn deg | camera moved cm | pivot chord cm | to parked cm

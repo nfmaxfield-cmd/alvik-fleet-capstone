@@ -1,0 +1,80 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1797011593.09,
+ "t_end": 1797013389.03,
+ "moving_s": {
+  "Right": 1776.2917001247406
+ },
+ "standing_s": {
+  "Right": 6.85230016708374
+ },
+ "n_stands": {
+  "Right": 10
+ },
+ "causes": {
+  "unsure near an edge: holds (belief vs camera)": {
+   "Right": 1.7695999145507812
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Right": 1.5013999938964844
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Right": 1.4552001953125
+  },
+  "self-rescue ladder (other rungs)": {
+   "Right": 0.5404000282287598
+  },
+  "unexplained (no reason logged)": {
+   "Right": 0.54010009765625
+  },
+  "other (menu (stop-turn rung)": {
+   "Right": 0.5257999897003174
+  },
+  "other (the start (standing))": {
+   "Right": 0.5197999477386475
+  }
+ },
+ "counts": {
+  "unsure near an edge: holds (belief vs camera)": {
+   "Right": 2
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Right": 2
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Right": 2
+  },
+  "self-rescue ladder (other rungs)": {
+   "Right": 1
+  },
+  "unexplained (no reason logged)": {
+   "Right": 1
+  },
+  "other (menu (stop-turn rung)": {
+   "Right": 1
+  },
+  "other (the start (standing))": {
+   "Right": 1
+  }
+ },
+ "median_s": {
+  "unsure near an edge: holds (belief vs camera)": 0.8847999572753906,
+  "no curve fits: stands until the never-still creep, then creeps": 0.7506999969482422,
+  "waiting for the next pass (no reason logged)": 0.72760009765625,
+  "self-rescue ladder (other rungs)": 0.5404000282287598,
+  "unexplained (no reason logged)": 0.54010009765625,
+  "other (menu (stop-turn rung)": 0.5257999897003174,
+  "other (the start (standing))": 0.5197999477386475
+ },
+ "idle_empty_queue_s": {
+  "Right": 4.9430599721651225
+ },
+ "did_not_move": {
+  "Right": [
+   0,
+   2
+  ]
+ },
+ "wait_to_next_step_median_s": 0.46189987659454346,
+ "pass_median_s": 0.01898
+}

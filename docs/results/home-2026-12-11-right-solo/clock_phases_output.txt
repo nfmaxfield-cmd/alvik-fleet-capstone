@@ -1,0 +1,5 @@
+phase | camera | run s | sightings | within half a body: as the run read it / no own offset / fixed 0.6 s | median cm (as read)
+1 before the first correction | overhead | 0-55 | 304 | 84.2 / 84.2 / 90.8 % | 3.11
+1 before the first correction | side | 0-55 | 365 | 100.0 / 100.0 / 100.0 % | 1.04
+2 corrected | overhead | 55-1796 | 10060 | 97.5 / 82.9 / 91.2 % | 2.03
+2 corrected | side | 55-1796 | 11341 | 99.7 / 99.7 / 99.7 % | 1.22

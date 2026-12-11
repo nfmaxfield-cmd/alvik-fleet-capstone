@@ -1,0 +1,490 @@
+[
+ {
+  "run": "20261211-124014-freeroam",
+  "span_s": 1795.9,
+  "roaming": [
+   "Right"
+  ],
+  "robot_hours": 0.499,
+  "hard_stops": {
+   "n": 5,
+   "per_robot_hour": 10.0,
+   "by_cause": {
+    "unsure near an edge": 5
+   },
+   "seconds": 2.2
+  },
+  "clock_events": {
+   "n": 8,
+   "first_s": 55.3,
+   "overhead_values": [
+    0.3,
+    0.25,
+    0.3,
+    0.25,
+    0.2,
+    0.25,
+    0.2,
+    0.25
+   ],
+   "side_values": [],
+   "reference_flips": []
+  },
+  "clock_fit": {
+   "window_s": 60.0,
+   "overhead_best_L": {
+    "0": 0.5,
+    "1": 0.6,
+    "2": 0.5,
+    "3": 0.55,
+    "4": 0.55,
+    "5": 0.45,
+    "6": 0.55,
+    "7": 0.5,
+    "8": 0.55,
+    "9": 0.55,
+    "10": 0.5,
+    "11": 0.55,
+    "12": 0.5,
+    "13": 0.5,
+    "14": 0.45,
+    "15": 0.5,
+    "16": 0.45,
+    "17": 0.45,
+    "18": 0.55,
+    "19": 0.5,
+    "20": 0.5,
+    "21": 0.5,
+    "22": 0.45,
+    "23": 0.5,
+    "24": 0.55,
+    "25": 0.5,
+    "26": 0.5,
+    "27": 0.5,
+    "28": 0.5,
+    "29": 0.45
+   },
+   "side_best_L": {
+    "0": 0.25,
+    "1": 0.25,
+    "2": 0.25,
+    "3": 0.25,
+    "4": 0.25,
+    "5": 0.25,
+    "6": 0.25,
+    "7": 0.25,
+    "8": 0.25,
+    "9": 0.25,
+    "10": 0.25,
+    "11": 0.25,
+    "12": 0.25,
+    "13": 0.25,
+    "14": 0.25,
+    "15": 0.25,
+    "16": 0.25,
+    "17": 0.25,
+    "18": 0.25,
+    "19": 0.25,
+    "20": 0.25,
+    "21": 0.25,
+    "22": 0.25,
+    "23": 0.25,
+    "24": 0.25,
+    "25": 0.25,
+    "26": 0.25,
+    "27": 0.25,
+    "28": 0.25,
+    "29": 0.25
+   },
+   "overhead_minus_side": {
+    "0": 0.25,
+    "1": 0.35,
+    "2": 0.25,
+    "3": 0.3,
+    "4": 0.3,
+    "5": 0.2,
+    "6": 0.3,
+    "7": 0.25,
+    "8": 0.3,
+    "9": 0.3,
+    "10": 0.25,
+    "11": 0.3,
+    "12": 0.25,
+    "13": 0.25,
+    "14": 0.2,
+    "15": 0.25,
+    "16": 0.2,
+    "17": 0.2,
+    "18": 0.3,
+    "19": 0.25,
+    "20": 0.25,
+    "21": 0.25,
+    "22": 0.2,
+    "23": 0.25,
+    "24": 0.3,
+    "25": 0.25,
+    "26": 0.25,
+    "27": 0.25,
+    "28": 0.25,
+    "29": 0.2
+   },
+   "overhead_minus_side_median": 0.25
+  },
+  "accuracy": {
+   "overhead": {
+    "as stamped, all": {
+     "n": 10744,
+     "within": 61.58,
+     "med": 4.17,
+     "p95": 7.43,
+     "p99": 8.91
+    },
+    "as stamped, driving": {
+     "n": 10366,
+     "within": 60.83,
+     "med": 4.21,
+     "p95": 7.44,
+     "p99": 8.92
+    },
+    "best shift per window, all": {
+     "n": 10743,
+     "within": 98.37,
+     "med": 1.89,
+     "p95": 3.96,
+     "p99": 5.05
+    },
+    "best shift per window, driving": {
+     "n": 10365,
+     "within": 98.55,
+     "med": 1.89,
+     "p95": 3.92,
+     "p99": 4.98
+    },
+    "as the run read them (one clock + its own camera offset then), all": {
+     "n": 10743,
+     "within": 97.0,
+     "med": 2.05,
+     "p95": 4.32,
+     "p99": 5.58
+    },
+    "as the run read them (one clock + its own camera offset then), driving": {
+     "n": 10365,
+     "within": 97.15,
+     "med": 2.05,
+     "p95": 4.3,
+     "p99": 5.52
+    },
+    "one clock + a fixed 0.6 s for the overhead, all": {
+     "n": 10742,
+     "within": 91.26,
+     "med": 2.65,
+     "p95": 5.2,
+     "p99": 6.3
+    },
+    "one clock + a fixed 0.6 s for the overhead, driving": {
+     "n": 10364,
+     "within": 91.28,
+     "med": 2.65,
+     "p95": 5.19,
+     "p99": 6.29
+    }
+   },
+   "side": {
+    "as stamped, all": {
+     "n": 12124,
+     "within": 99.21,
+     "med": 2.07,
+     "p95": 3.65,
+     "p99": 4.58
+    },
+    "as stamped, driving": {
+     "n": 11711,
+     "within": 99.21,
+     "med": 2.09,
+     "p95": 3.66,
+     "p99": 4.58
+    },
+    "best shift per window, all": {
+     "n": 12124,
+     "within": 99.73,
+     "med": 0.98,
+     "p95": 2.42,
+     "p99": 3.15
+    },
+    "best shift per window, driving": {
+     "n": 11711,
+     "within": 99.73,
+     "med": 0.98,
+     "p95": 2.42,
+     "p99": 3.15
+    },
+    "as the run read them (one clock + its own camera offset then), all": {
+     "n": 12124,
+     "within": 99.69,
+     "med": 1.22,
+     "p95": 2.54,
+     "p99": 3.43
+    },
+    "as the run read them (one clock + its own camera offset then), driving": {
+     "n": 11711,
+     "within": 99.69,
+     "med": 1.22,
+     "p95": 2.53,
+     "p99": 3.43
+    },
+    "one clock + a fixed 0.6 s for the overhead, all": {
+     "n": 12124,
+     "within": 99.69,
+     "med": 1.22,
+     "p95": 2.54,
+     "p99": 3.43
+    },
+    "one clock + a fixed 0.6 s for the overhead, driving": {
+     "n": 11711,
+     "within": 99.69,
+     "med": 1.22,
+     "p95": 2.53,
+     "p99": 3.43
+    }
+   }
+  },
+  "accuracy_by_phase_driving_as_stamped": {
+   "before the first correction": {
+    "overhead": {
+     "n": 304,
+     "within": 57.9,
+     "med": 4.31
+    },
+    "side": {
+     "n": 364,
+     "within": 99.7,
+     "med": 2.03
+    },
+    "applied overhead minus side (s)": 0.0
+   },
+   "corrected": {
+    "overhead": {
+     "n": 10062,
+     "within": 60.9,
+     "med": 4.21
+    },
+    "side": {
+     "n": 11347,
+     "within": 99.2,
+     "med": 2.09
+    },
+    "applied overhead minus side (s)": 0.3
+   }
+  },
+  "overhead_vs_side_cm": {
+   "standing": {
+    "n": 512,
+    "med": 1.71,
+    "p95": 4.06
+   },
+   "driving": {
+    "n": 14813,
+    "med": 1.45,
+    "p95": 3.53
+   }
+  },
+  "gates": {
+   "offplan": 101,
+   "offplan_per_robot_hour": 202.5,
+   "how": {
+    "re-aimed, no stop": 37,
+    "stopped, re-planned": 54,
+    "heading re-set + stop": 10
+   },
+   "what": {
+    "off its piece": 87,
+    "rest of piece breaks the edge rule": 14
+   },
+   "trigger_cm_min": 4.3,
+   "trigger_cm_median": 6.1,
+   "trigger_cm_p90": 7.4,
+   "halts_per_robot_hour": 128.3,
+   "unsure_judgements": 22,
+   "unsure_per_robot_hour": 44.1,
+   "unsure_disagree_cm_min": 4.4,
+   "unsure_disagree_cm_median": 5.8,
+   "holds": 5,
+   "holds_per_robot_hour": 10.0,
+   "disagree_all_median": 4.0,
+   "disagree_all_p99": 8.1
+  },
+  "floor": {
+   "front_stops_and_dodges": 0,
+   "per_robot_hour": 0.0,
+   "detail": [],
+   "front_sensor_keepouts": 0,
+   "keepouts_per_robot_hour": 0.0,
+   "keepouts": [],
+   "kept_for_run": 0,
+   "own_floor_events": 8
+  },
+  "stall": {
+   "stuck": 1,
+   "side_stall": 0,
+   "per_robot_hour": 2.0,
+   "slips": 124,
+   "did_not_move": 2,
+   "step_failed": {
+    "Right: done without moving": 2,
+    "Right: stop command": 1
+   }
+  },
+  "bunch": {
+   "pair_close_pct": {},
+   "any_pair_close_pct": 0.0,
+   "nearest_pair_median_cm": null,
+   "closest_cm": null
+  },
+  "parked": {},
+  "heading_resets": {
+   "n": 10,
+   "per_robot_hour": 20.0,
+   "err_abs_median": 19.0,
+   "err_abs_min": 17.0,
+   "err_abs_max": 40.0,
+   "turning_over_5dps": 8,
+   "sign_agrees_with_turn": 3,
+   "sign_against_turn": 7,
+   "detail": [
+    {
+     "t": 116.2,
+     "robot": "Right",
+     "err_deg": 19.0,
+     "turn_dps": -9.1,
+     "lag_x_turn_deg": -2.3,
+     "same_sign": false,
+     "kind": "edge rule"
+    },
+    {
+     "t": 119.2,
+     "robot": "Right",
+     "err_deg": -17.0,
+     "turn_dps": 39.1,
+     "lag_x_turn_deg": 9.8,
+     "same_sign": false,
+     "kind": "off its piece"
+    },
+    {
+     "t": 175.2,
+     "robot": "Right",
+     "err_deg": -40.0,
+     "turn_dps": 51.5,
+     "lag_x_turn_deg": 12.9,
+     "same_sign": false,
+     "kind": "edge rule"
+    },
+    {
+     "t": 177.1,
+     "robot": "Right",
+     "err_deg": 22.0,
+     "turn_dps": -33.8,
+     "lag_x_turn_deg": -8.4,
+     "same_sign": false,
+     "kind": "edge rule"
+    },
+    {
+     "t": 515.6,
+     "robot": "Right",
+     "err_deg": 18.0,
+     "turn_dps": 29.7,
+     "lag_x_turn_deg": 7.4,
+     "same_sign": true,
+     "kind": "edge rule"
+    },
+    {
+     "t": 671.6,
+     "robot": "Right",
+     "err_deg": -35.0,
+     "turn_dps": 32.4,
+     "lag_x_turn_deg": 8.1,
+     "same_sign": false,
+     "kind": "edge rule"
+    },
+    {
+     "t": 721.7,
+     "robot": "Right",
+     "err_deg": 17.0,
+     "turn_dps": -2.8,
+     "lag_x_turn_deg": -0.7,
+     "same_sign": false,
+     "kind": "edge rule"
+    },
+    {
+     "t": 1338.6,
+     "robot": "Right",
+     "err_deg": 26.0,
+     "turn_dps": -1.5,
+     "lag_x_turn_deg": -0.4,
+     "same_sign": false,
+     "kind": "off its piece"
+    },
+    {
+     "t": 1462.1,
+     "robot": "Right",
+     "err_deg": 17.0,
+     "turn_dps": 14.0,
+     "lag_x_turn_deg": 3.5,
+     "same_sign": true,
+     "kind": "edge rule"
+    },
+    {
+     "t": 1487.7,
+     "robot": "Right",
+     "err_deg": -19.0,
+     "turn_dps": -9.3,
+     "lag_x_turn_deg": -2.3,
+     "same_sign": true,
+     "kind": "off its piece"
+    }
+   ],
+   "other_heading_resets": 2,
+   "heading_set": 5
+  },
+  "single_wheel": {
+   "n": 17,
+   "over_5s": [],
+   "total_s": {
+    "Right left": 11.9,
+    "Right right": 1.8
+   }
+  },
+  "pi": {
+   "rows": 844,
+   "pass_p95_ms_median": 52.0,
+   "pass_p95_ms_p90": 65.7,
+   "pass_max_ms": 884.4,
+   "lag_overhead_med": 0.065,
+   "lag_overhead_p95": 0.103,
+   "lag_side_med": 0.067,
+   "lag_side_p95": 0.092,
+   "temp_med": 76.4,
+   "temp_max": 79.4,
+   "min_at_80": 0.0,
+   "throttled_rows": 0,
+   "core0_med": 100.0,
+   "core1_med": 60.9
+  },
+  "fix_delay": {
+   "median_of_30s_medians": 0.02,
+   "p90_of_30s_p90": 0.148
+  },
+  "late_fix": {
+   "rows": 0,
+   "per_robot_hour": 0.0,
+   "waits": 0
+  },
+  "battery": {
+   "Right": {
+    "first": 82.0,
+    "last": 73.0,
+    "hours": 0.505,
+    "per_hour": 17.8
+   }
+  }
+ }
+]
