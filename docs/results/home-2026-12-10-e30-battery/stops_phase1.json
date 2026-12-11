@@ -1,0 +1,325 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1796957636.93,
+ "t_end": 1796969394.23,
+ "moving_s": {
+  "Left": 9477.243298530579,
+  "Center": 4615.819394826889,
+  "Right": 9180.598203897476
+ },
+ "standing_s": {
+  "Left": 2197.719601392746,
+  "Center": 7421.262300252914,
+  "Right": 2494.662297964096
+ },
+ "n_stands": {
+  "Left": 946,
+  "Center": 1400,
+  "Right": 1030
+ },
+ "causes": {
+  "unexplained (no reason logged)": {
+   "Left": 35.38379907608032,
+   "Center": 2579.042801618576,
+   "Right": 23.880800247192383
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Left": 697.8522009849548,
+   "Center": 81.96829891204834,
+   "Right": 1000.2954001426697
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 163.62180137634277,
+   "Center": 1049.156899690628,
+   "Right": 307.01999950408936
+  },
+  "no curve fits from a stand": {
+   "Left": 580.2711005210876,
+   "Center": 267.9104995727539,
+   "Right": 453.03859877586365
+  },
+  "unexplained": {
+   "Left": 14.628599882125854,
+   "Center": 1082.9816012382507,
+   "Right": 9.122600317001343
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 246.38540148735046,
+   "Center": 522.9847981929779,
+   "Right": 234.12280082702637
+  },
+  "self-rescue ladder (other rungs)": {
+   "Left": 120.11559915542603,
+   "Center": 403.368700504303,
+   "Right": 97.8231987953186
+  },
+  "hazard stop after real failed moves": {
+   "Left": 8.561100244522095,
+   "Center": 506.31579995155334,
+   "Right": 3.569000005722046
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 127.21869993209839,
+   "Center": 115.9589991569519,
+   "Right": 115.14690089225769
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Left": 0.7058999538421631,
+   "Center": 304.0687003135681,
+   "Right": 4.122900009155273
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 44.505199670791626,
+   "Center": 123.25760126113892,
+   "Right": 88.6190996170044
+  },
+  "heading checks": {
+   "Left": 25.488499641418457,
+   "Center": 149.98120045661926,
+   "Right": 25.94630002975464
+  },
+  "waiting for fixes / identity": {
+   "Left": 72.44380044937134,
+   "Center": 51.83769989013672,
+   "Right": 32.86319947242737
+  },
+  "never-still creep pauses": {
+   "Left": 15.045499801635742,
+   "Center": 74.8914999961853,
+   "Right": 19.012700080871582
+  },
+  "hung: tilt recovery and hung tries": {
+   "Center": 57.60099959373474
+  },
+  "other (waits for room (heading in dou)": {
+   "Left": 7.733799934387207,
+   "Center": 2.971799850463867,
+   "Right": 45.278199911117554
+  },
+  "other (trophy break)": {
+   "Left": 2.4975998401641846,
+   "Center": 23.28629994392395
+  },
+  "other (menu (stop-turn rung)": {
+   "Left": 5.818099737167358,
+   "Center": 4.1926000118255615,
+   "Right": 7.545299768447876
+  },
+  "other (step failed)": {
+   "Center": 13.973700046539307
+  },
+  "other (reverse (stop-turn rung)": {
+   "Left": 1.893899917602539,
+   "Center": 4.620100021362305,
+   "Right": 6.201099872589111
+  },
+  "coast ran out: the next piece was not queued in time": {
+   "Left": 1.36430025100708,
+   "Right": 9.599899530410767
+  },
+  "other full stops (searched for, no room to )": {
+   "Left": 10.340499877929688
+  },
+  "other (find-me wiggle (lost))": {
+   "Left": 8.091899871826172
+  },
+  "other (back off after its own front s)": {
+   "Left": 1.1033999919891357,
+   "Right": 5.7170000076293945
+  },
+  "other (free (stop-turn rung)": {
+   "Left": 2.9555001258850098,
+   "Center": 0.891700029373169,
+   "Right": 1.1282000541687012
+  },
+  "other (reflex hard stop)": {
+   "Left": 2.675999879837036,
+   "Right": 1.507200002670288
+  },
+  "other (train)": {
+   "Left": 1.017399787902832,
+   "Right": 1.4769999980926514
+  },
+  "other full stops (reflex hard stop)": {
+   "Right": 1.6249001026153564
+  }
+ },
+ "counts": {
+  "unexplained (no reason logged)": {
+   "Left": 40,
+   "Center": 395,
+   "Right": 29
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Left": 307,
+   "Center": 28,
+   "Right": 381
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Left": 76,
+   "Center": 202,
+   "Right": 117
+  },
+  "no curve fits from a stand": {
+   "Left": 175,
+   "Center": 80,
+   "Right": 160
+  },
+  "unexplained": {
+   "Left": 19,
+   "Center": 227,
+   "Right": 12
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Left": 101,
+   "Center": 129,
+   "Right": 107
+  },
+  "self-rescue ladder (other rungs)": {
+   "Left": 61,
+   "Center": 69,
+   "Right": 45
+  },
+  "hazard stop after real failed moves": {
+   "Left": 3,
+   "Center": 106,
+   "Right": 1
+  },
+  "halts (off plan, timed out, bubble)": {
+   "Left": 89,
+   "Center": 32,
+   "Right": 70
+  },
+  "rescue-edge (e28) ladder steps": {
+   "Left": 1,
+   "Center": 21,
+   "Right": 3
+  },
+  "unsure near an edge: holds (belief vs camera)": {
+   "Left": 21,
+   "Center": 30,
+   "Right": 39
+  },
+  "heading checks": {
+   "Left": 14,
+   "Center": 36,
+   "Right": 10
+  },
+  "waiting for fixes / identity": {
+   "Left": 9,
+   "Center": 8,
+   "Right": 19
+  },
+  "never-still creep pauses": {
+   "Left": 8,
+   "Center": 20,
+   "Right": 9
+  },
+  "hung: tilt recovery and hung tries": {
+   "Center": 7
+  },
+  "other (waits for room (heading in dou)": {
+   "Left": 2,
+   "Center": 1,
+   "Right": 7
+  },
+  "other (trophy break)": {
+   "Left": 1,
+   "Center": 2
+  },
+  "other (menu (stop-turn rung)": {
+   "Left": 7,
+   "Center": 4,
+   "Right": 7
+  },
+  "other (step failed)": {
+   "Center": 1
+  },
+  "other (reverse (stop-turn rung)": {
+   "Left": 1,
+   "Center": 1,
+   "Right": 2
+  },
+  "coast ran out: the next piece was not queued in time": {
+   "Left": 2,
+   "Right": 5
+  },
+  "other full stops (searched for, no room to )": {
+   "Left": 1
+  },
+  "other (find-me wiggle (lost))": {
+   "Left": 3
+  },
+  "other (back off after its own front s)": {
+   "Left": 1,
+   "Right": 3
+  },
+  "other (free (stop-turn rung)": {
+   "Left": 2,
+   "Center": 1,
+   "Right": 1
+  },
+  "other (reflex hard stop)": {
+   "Left": 1,
+   "Right": 1
+  },
+  "other (train)": {
+   "Left": 1,
+   "Right": 1
+  },
+  "other full stops (reflex hard stop)": {
+   "Right": 1
+  }
+ },
+ "median_s": {
+  "unexplained (no reason logged)": 6.438400030136108,
+  "waiting for the next pass (no reason logged)": 2.4065500497817993,
+  "planner horizon ran out (piece ended before the next pass)": 2.6220998764038086,
+  "no curve fits from a stand": 2.6846001148223877,
+  "unexplained": 4.187950015068054,
+  "no curve fits: stands until the never-still creep, then creeps": 2.246000051498413,
+  "self-rescue ladder (other rungs)": 2.4072000980377197,
+  "hazard stop after real failed moves": 3.8871500492095947,
+  "halts (off plan, timed out, bubble)": 1.3414998054504395,
+  "rescue-edge (e28) ladder steps": 13.772800207138062,
+  "unsure near an edge: holds (belief vs camera)": 1.9707999229431152,
+  "heading checks": 2.553449869155884,
+  "waiting for fixes / identity": 1.2910500764846802,
+  "never-still creep pauses": 2.6396000385284424,
+  "hung: tilt recovery and hung tries": 4.597400188446045,
+  "other (waits for room (heading in dou)": 3.4062000513076782,
+  "other (trophy break)": 8.296799898147583,
+  "other (menu (stop-turn rung)": 0.9042000770568848,
+  "other (step failed)": 13.973700046539307,
+  "other (reverse (stop-turn rung)": 3.143549919128418,
+  "coast ran out: the next piece was not queued in time": 1.45389986038208,
+  "other full stops (searched for, no room to )": 10.340499877929688,
+  "other (find-me wiggle (lost))": 2.626800060272217,
+  "other (back off after its own front s)": 1.3174500465393066,
+  "other (free (stop-turn rung)": 1.2348999977111816,
+  "other (reflex hard stop)": 2.091599941253662,
+  "other (train)": 1.2471998929977417,
+  "other full stops (reflex hard stop)": 1.6249001026153564
+ },
+ "idle_empty_queue_s": {
+  "Left": 2014.383830854242,
+  "Center": 3117.2417186752095,
+  "Right": 2319.3499556810907
+ },
+ "did_not_move": {
+  "Left": [
+   0,
+   22
+  ],
+  "Center": [
+   0,
+   69
+  ],
+  "Right": [
+   0,
+   45
+  ]
+ },
+ "wait_to_next_step_median_s": 2.3874499797821045,
+ "pass_median_s": 0.13423
+}

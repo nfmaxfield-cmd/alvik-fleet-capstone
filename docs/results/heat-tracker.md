@@ -56,8 +56,18 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261210-090937-freeroam | none (no cover) | 79.4 / 81.8 | 8 | 100 / 0 / 0 % | 16.5 / - / - | 10.71 | 0.04 |
 | 20261210-131258-freeroam | none (bare Pi) | 76.9 / 79.9 | 0 | 100 / 0 / 0 % | 18.0 / - / - | 7.87 | -0.10 |
 | 20261210-193619-freeroam | none (bare Pi, assumed as 13:12) | 79.4 / 81.8 | 10 | 100 / 0 / 0 % | 15.5 / - / - | 11.94 | -0.04 |
+| 20261210-214834-freeroam | none (bare Pi, assumed as 13:12) | 79.4 / 82.3 | 70 | 100 / 0 / 0 % | 23.5 / - / - | 11.12 | 0.19 |
 
 ## Readings (newest first)
+- **20261210-214834-freeroam (home free roam, battery-out run, 21:53-05:10, three robots until 01:10, home Pi with no
+  cover assumed as at 13:12, Pi code e30 b336423, robots on firmware 2026-12-10e29):** 79.4 C median, 82.3 C max, 70
+  minutes at 80 C or more (over 7 h), never throttled. Heat did not wear the run down: the planner's pass (95th
+  percentile 0.44-0.77 s per half hour) and accuracy held level while the temperature crept from 77 to 80 C. The
+  cameras stopped at 04:17 because the recorder process ended (not heat: 79 C at that moment, no throttle flag).
+  Report: delivered as text by the battery-out analysis (scripts in `home-2026-12-10-e30-battery/`).
+  ![Pi temperature and camera speed, 10-11 Dec battery-out run](heat/20261210-214834-freeroam.png)
+  The Pi's temperature and the pictures the frame saver handled each second over the run; data: the session's cpu.csv
+  and perf.csv.
 - **20261210-193619-freeroam (home free roam, 19:41-20:26, 45 min, three robots, home Pi with no cover assumed as at
   13:12, Pi code e30 b336423, robots on firmware 2026-12-10e29):** 79.4 C median, 81.8 C max, 10 minutes at 80 C or
   more, never throttled. Heat didn't decide this run: the planner's pass stayed short (time-weighted median about
