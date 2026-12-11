@@ -20,8 +20,8 @@ import safety_group as SG       # noqa: E402
 import safety_rules as SR       # noqa: E402
 
 BOARD = (0.0, 0.0, 122.0, 122.0)
-NEW = (("MIRLT_CAM_CLOCK", "percam", "one"), ("MIRLT_LATE_DRIFT", "measured", "record"),
-       ("MIRLT_LOOP_INSET", "derived", "fixed"), ("MIRLT_TRAIN_SLOTS", "1", "0"),
+NEW = (("MIRLT_CAM_CLOCK", "percam", "one"), ("MIRLT_LATE_DRIFT", "record", "measured"),
+       ("MIRLT_LOOP_INSET", "fixed", "derived"), ("MIRLT_TRAIN_SLOTS", "1", "0"),
        ("MIRLT_NOISE_GATES", "derived", "fixed"), ("MIRLT_FRONT_FLOOR", "learned", "off"),
        ("MIRLT_STALL_NET", "net", "path"))
 
@@ -30,9 +30,9 @@ def test_e31_switches_default_on_and_the_old_way_stays(monkeypatch):
     doc = open(os.path.join(REPO, "docs", "how-to", "safety-group.md")).read()
     for env, d, old in NEW:
         monkeypatch.delenv(env, raising=False)
-        assert SG.value(env) == d and SG.OLD[env] == old
-        monkeypatch.setenv(env, old)
-        assert SG.value(env) == old
+        assert SG.value(env) == d and SG.DEFAULT[env] == d
+        monkeypatch.setenv(env, old)                     # the other way (the old one, or e31's held back) is one
+        assert SG.value(env) == old                      # setting away
         assert "`%s`" % env in doc
 
 

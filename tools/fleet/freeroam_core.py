@@ -5185,7 +5185,8 @@ class Controller:
                        "(%.1f cm driven since the newest picture, drift %.2f cm per cm%s); room %.1f cm" % (
                            "waits for a fix" if scale == 0 else "slows to %.0f %%" % (100 * scale), delay, err_full,
                            d_since, rate, " (measured 10 Dec slope)" if measured_ else
-                           (" measured over %d corrections" % n_rec if n_rec >= LATE_REC_MIN else " (prior)"), room))
+                           (" measured over %d corrections" % n_rec if n_rec >= LATE_REC_MIN else
+                            " (its odometry-trust record)" if DRIFT_RECORD else " (prior)"), room))
         r.late = dict(t=self.t, scale=scale, t0=late.get("t0", self.t) if late else self.t)
         r.scale = scale
         self.control(r, "fspd %.2f" % scale, "fspd")

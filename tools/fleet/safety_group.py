@@ -979,17 +979,21 @@ SWITCHES = [
      "learned while the robots drive (its sightings against each robot's own pose at shifted times, every 5 s) and "
      "applied to that camera's fixes once five estimates agree and it is 0.15 s or more (chosen). one: the single "
      "camera clock for every camera (e30)", "e31"),
-    ("MIRLT_LATE_DRIFT", "measured", "record", "F",
+    ("MIRLT_LATE_DRIFT", "record", "record", "F",
      "(e31; the e30 home run: the late-fix rule slowed robots 284 times on a drift of 0.3-1.1 cm per cm from the "
      "odometry-trust record, labelled 'prior', while the drift measured between fixes is 0.113) With MIRLT_STALE_DOUBT=odo, "
      "the late-fix rule and its safe-distance-along-the-path check use the measured drift (1.66 cm + 0.113 cm per cm, "
-     "tools/analysis/drift_rate.py). record: the odometry-trust record as in e26-e30", "e31"),
-    ("MIRLT_LOOP_INSET", "derived", "fixed", "F",
+     "tools/analysis/drift_rate.py). record: the odometry-trust record as in e26-e30. (e31 gates: measured drove the "
+     "simulator's robots into each other more, 52 against 37 % of the time a pair under 40 cm, and less accurately, so "
+     "record stays the default until a real A/B run; measured is one setting away)", "e31"),
+    ("MIRLT_LOOP_INSET", "fixed", "fixed", "F",
      "(e31; the e30 home run: the edge rule needed more than the loop's 20 cm in 16 % of its judgements, 60 % of the "
      "failed searches' refusals were the edge rule, and robots circled in place or escaped for half their move time) "
      "The train's loop sits as far in as the edge rule needs for a loop piece at the robots' measured doubt (the 90th "
      "percentile of the last 2 minutes, chosen), never under 20 cm nor over 30 cm (chosen); the lanes move with it. "
-     "fixed: 20 cm (e30)", "e31"),
+     "fixed: 20 cm (e30). (e31 gates: derived moved the loop to 22-30 cm, a shorter loop crowded the three robots and "
+     "drove less, so fixed stays the default; the doubt is cut at its source instead, MIRLT_CAM_CLOCK and "
+     "MIRLT_NOISE_GATES)", "e31"),
     ("MIRLT_TRAIN_SLOTS", "1", "0", "F",
      "(e31; Nick 10 Dec evening: 'sometimes they all drive toward a single point and end up bunched up'; the e30 run: "
      "two robots under 40 cm apart 46 % of the time) Slots on the loop turning like clock hands, evenly spaced and "
@@ -1027,7 +1031,7 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
 MORE_CHOICES = {"MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
-                "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
+                "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v
 _REFUSED = {}
