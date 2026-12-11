@@ -8297,6 +8297,8 @@ class Controller:
     def on_obstacle(self, ob):
         """(e09, B1 brick watch) Something new stands on the table (the camera's "what changed" watch): a confirmed
         keep-out for every robot (the camera saw it: safety_rules.keepout_confirmed)."""
+        if CLEARANCE == "wide":
+            self.out_moved_to(ob)                       # (e32) maybe a parked robot a hand has moved
         if PHANTOM_CHECK:
             # (coord, MIRLT_PHANTOM_CHECK; Nick 10 Dec 14:22) a suspect the robots check (phantom.py), not a keep-out
             sp = self.phantom_checker().add(float(ob["x"]), float(ob["y"]), float(ob.get("r", 6.0)), self.t,
@@ -11904,6 +11906,35 @@ class Controller:
         self.counts["out_moved"] = self.counts.get("out_moved", 0) + 1
         self.event(r, "parked robot moved", "the camera sees parked %s at %.1f, %.1f, %.1f cm from where it was kept "
                    "clear: kept clear there now" % (r.name, x, y, math.hypot(x - x0, y - y0)))
+
+    def out_moved_to(self, ob):
+        """(e32, MIRLT_ROBOT_CLEARANCE=wide; found by the e32 gates: Left parked for a failed wheel, slid by a hand, no
+        longer named by the camera, and Center drove into it 7 times) A new robot-sized object the camera reports (an
+        unclaimed sighting that stands) while a parked robot has no fresh sighting of its own and none of the roaming
+        robots is there: that parked robot, moved. Its stand reservation is moved there (the oldest-unseen parked robot
+        first); its own sightings move it again when it is named (out_follow). True when one was moved."""
+        x, y = float(ob["x"]), float(ob["y"])
+        r_ob = float(ob.get("r", 6.0))
+        if r_ob > 2.0 * HALF:
+            return False                                # larger than a robot: something else
+        for o in self.R.values():
+            p = self.pos(o)
+            if o.mode not in ("out", "gone") and p is not None and math.hypot(x - p[0], y - p[1]) < BODY:
+                return False                            # a roaming robot's own body
+        cand = [o for o in self.R.values() if o.mode == "out" and o.traj is not None and not self.fresh(o)]
+        if not cand:
+            return False
+        o = min(cand, key=lambda q: q.cam[0] if q.cam is not None else -1e9)
+        x0, y0 = float(o.traj.x[0]), float(o.traj.y[0])
+        if math.hypot(x - x0, y - y0) < 3.0:
+            return False
+        m = float(np.max(o.traj.m))
+        o.traj = Traj.stand(self.t, x, y, m=m)
+        self.counts["out_moved"] = self.counts.get("out_moved", 0) + 1
+        self.event(o, "parked robot moved", "a new robot-sized object at %.1f, %.1f while parked %s has no sighting of "
+                   "its own (it was kept clear %.0f cm away): taken to be %s, moved; kept clear there" % (
+                       x, y, o.name, math.hypot(x - x0, y - y0), o.name))
+        return True
 
     def odo_refused(self, name, checkpoint=False):
         """(e32, MIRLT_ODO_SAVE_GUARD) Why this robot's odometry record must not be saved now, or None: cal_refused's
