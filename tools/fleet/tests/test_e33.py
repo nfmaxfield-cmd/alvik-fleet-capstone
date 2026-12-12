@@ -471,3 +471,18 @@ def test_parked_robot_found_by_two_touches_when_switched_on(monkeypatch):
     c.t = 110.0
     assert c.parked_found_by_touch(rt, (81.0, 54.5), u) is lf            # a second at the same spot: moved
     assert abs(float(lf.traj.x[0]) - (80.5 + FC.HALF)) < 0.6 and c.counts["parked_found_by_touch"] == 1
+
+
+def test_e18_doubt_beside_a_neighbour_with_the_check_restarted_never_gets_closer(monkeypatch):
+    # (e33) the e18 rig: a reflex halt ends the check's crawl; e33 starts the check again (e32 left it stuck and crept)
+    sys.path.insert(0, os.path.join(FLEET, "tests"))
+    import conftest as CF
+    for env, (name, old) in CF.E30_OLD.items():
+        monkeypatch.setattr(FC, name, old)
+    monkeypatch.setattr(FC, "URGENT_SEARCH", False)
+    monkeypatch.setattr(FC, "HDC_UNSTICK", True)
+    import test_e18_safety_blind as T
+    R, r = T._doubt_rig(gap=24.0)
+    R.run(10.0, hook=T._hold_others)
+    assert R.c.counts.get("hd_confirm_unstuck", 0) >= 1
+    assert math.dist(R.truth["Left"][:2], R.truth["Center"][:2]) > 24.0 - 0.5

@@ -25,9 +25,12 @@ Method
     python3 tools/analysis/stall_seconds.py RUN_FOLDER [RUN_FOLDER ...] [--json OUT] [--healthy-limits]
 
 --healthy-limits prints the episode-length percentiles of the robots given (run it on healthy robots: it is how the
-Pi guard's STALL_GUARD_S was derived).
+Pi guard's STALL_GUARD_S was derived). (e33) --commanded: only stretches where the wheel was commanded >= 5 rpm (firmware
+2026-12-12e33 logs it): with --healthy-limits on the next real run, the way to re-derive STALL_GUARD_S from commanded
+stretches.
 
 Version / changelog:
+  stall-seconds-2026-12-12e33  (e33) --commanded: a one-wheel stall only while the wheel was commanded >= 5 rpm.
   stall-seconds-2026-12-11e32  first version (e32).
 """
 import argparse
@@ -38,7 +41,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-VERSION = "stall-seconds-2026-12-11e32"
+VERSION = "stall-seconds-2026-12-12e33"
 STALL_RPM = 1.0         # a wheel under this reads as not turning (the RAW rows' resolution is 0.67 rpm). Not chosen
 OTHER_RPM = 3.0         # ... while the other turns at least this (well over the 0.67 rpm resolution). Chosen; DOE: no
 STALL_GRACE_S = 0.3     # chosen: each episode's first 0.3 s is not counted (3x the healthy median episode, 0.1 s).
@@ -55,10 +58,14 @@ STALL_FAIL_N_FW = 5     # freeroam_core.STALL_FAIL_N_FW (the firmware's cuts: it
 STALL_FAIL_WIN_S = 120.0   # freeroam_core.STALL_FAIL_WIN_S
 
 
-def episodes(d):
+def episodes(d, commanded=False):
     """[(robot, t_start (s from the run's first row), length s, kind 'L' | 'R' | 'both')] of one run folder, and
-    {robot: hours driving-capable (its rows' span)}."""
-    raw = pd.read_csv(os.path.join(d, "raw.csv"), usecols=["robot", "t_recv", "wl_rpm", "wr_rpm"])
+    {robot: hours driving-capable (its rows' span)}. (e33) commanded: with firmware 2026-12-12e33's cl_rpm / cr_rpm in
+    raw.csv, a one-wheel row counts only while that wheel was commanded >= CMD_RPM (rows without them: none count)."""
+    cols = ["robot", "t_recv", "wl_rpm", "wr_rpm"]
+    hdr = pd.read_csv(os.path.join(d, "raw.csv"), nrows=0).columns
+    has_cmd = commanded and "cl_rpm" in hdr and "cr_rpm" in hdr
+    raw = pd.read_csv(os.path.join(d, "raw.csv"), usecols=cols + (["cl_rpm", "cr_rpm"] if has_cmd else []))
     fol = pd.read_csv(os.path.join(d, "follow.csv"), usecols=["robot", "t_recv", "state"])
     fsp = None
     if os.path.exists(os.path.join(d, "fspd.csv")):
@@ -78,9 +85,15 @@ def episodes(d):
             m["scale"] = 1.0
         mv = m.state.isin(MOVING) & (m.scale > 0.05)
         a, b = m.wl_rpm.abs(), m.wr_rpm.abs()
+        if commanded:
+            ca = m.cl_rpm.abs().fillna(0.0) if has_cmd else 0.0 * a
+            cb = m.cr_rpm.abs().fillna(0.0) if has_cmd else 0.0 * b
+            okl, okr = ca >= CMD_RPM, cb >= CMD_RPM
+        else:
+            okl = okr = True
         kind = np.where(mv & (a < STALL_RPM) & (b < STALL_RPM), "both",
-                        np.where(mv & (a < STALL_RPM) & (b >= OTHER_RPM), "L",
-                                 np.where(mv & (b < STALL_RPM) & (a >= OTHER_RPM), "R", "")))
+                        np.where(mv & (a < STALL_RPM) & (b >= OTHER_RPM) & okl, "L",
+                                 np.where(mv & (b < STALL_RPM) & (a >= OTHER_RPM) & okr, "R", "")))
         tt = m.t_recv.values
         hours[n] = (tt[-1] - tt[0]) / 3600.0 if len(tt) > 1 else 0.0
         st, k0 = None, ""
@@ -94,6 +107,9 @@ def episodes(d):
         if st is not None:
             out.append((n, st - t0, tt[-1] - st, k0))
     return out, hours
+
+
+CMD_RPM = 5.0           # (e33) the firmware's stall_min_rpm: a wheel commanded under it is not judged (not chosen here)
 
 
 def stall_s(length):
@@ -124,11 +140,13 @@ def main(argv=None):
     ap.add_argument("runs", nargs="+")
     ap.add_argument("--json", default=None)
     ap.add_argument("--healthy-limits", action="store_true")
+    ap.add_argument("--commanded", action="store_true", help="(e33) judge a wheel only while commanded >= 5 rpm "
+                    "(firmware 2026-12-12e33's cl_rpm / cr_rpm; older logs: one-wheel episodes not counted)")
     a = ap.parse_args(argv)
     allres = dict(version=VERSION, grace_s=STALL_GRACE_S, fw_cut=FW_CUT, pi_cut=PI_CUT, runs={})
     lens = []
     for d in a.runs:
-        eps, hours = episodes(d)
+        eps, hours = episodes(d, a.commanded)
         lens += [e[2] for e in eps]
         fw = replay(eps, FW_CUT, STALL_FAIL_N_FW)
         pi = replay(eps, PI_CUT)

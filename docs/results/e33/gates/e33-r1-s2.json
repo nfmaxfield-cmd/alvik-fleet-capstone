@@ -68,7 +68,7 @@
  "falls": 0,
  "hangs": 1,
  "contacts": 0,
- "core": "freeroam-2026-12-11e32",
+ "core": "freeroam-2026-12-12e33",
  "fall_chains": [],
  "slow_passes": [
   [
@@ -384,7 +384,7 @@
  "camera_objects": 46,
  "camera_objects_ignored": 0,
  "keepouts_end": 0,
- "wall_s": 12.2,
+ "wall_s": 14.4,
  "bench": "coord-bench-2026-12-12e33",
  "moving_pct": 76.3,
  "at_speed_pct": 42.2,

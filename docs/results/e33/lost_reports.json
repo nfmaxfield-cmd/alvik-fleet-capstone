@@ -1,0 +1,9 @@
+{
+ "lost_reports": 54,
+ "within_1_5s_of_a_row_gap": 50,
+ "chance_share": 0.26,
+ "raw_rows": 458795,
+ "raw_rows_lost": 4267,
+ "raw_lost_share": 0.0092,
+ "gap_events": 2225
+}
