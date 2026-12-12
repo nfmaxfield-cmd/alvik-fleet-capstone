@@ -1185,11 +1185,13 @@ SWITCHES = [
      "(e33; 12:40 at 520 s: a heading set from the chord of a curved crawl sent Right on a 220 deg loop toward the "
      "edge; a second wrong reset came right after a contact call) No heading is set from a curved piece's chord, from "
      "the first 0.5 s of a reverse, or within 1.5 s after a contact call. 0: e32", "e33"),
-    ("MIRLT_PARKED_REID", "1", "0", "F",
+    ("MIRLT_PARKED_REID", "0", "0", "F",
      "(e33; the e32 contacts gate: a parked robot slid by a hand is never seen again, a standing robot making no motion "
      "in the picture, and the planner kept its old spot clear while the others drove into it) When a roaming robot's "
-     "front sensor or a stall feels something where no robot is known, a parked robot with no fresh sighting is taken "
-     "to stand there and its keep-clear moves there. 0: e32", "e33"),
+     "front sensor or a stall feels something twice at one spot where no robot is known, a parked robot with no fresh "
+     "sighting is taken to stand there and its keep-clear moves there. TRIED, NOT KEPT ON: in the e33 gates (6 seeds) it made no difference to "
+     "contacts (7 on, 6 off): the simulated camera sees no standing robot and a misnamed sighting moves the keep-clear "
+     "back; touch: on. 0 (default): e32", "e33"),
     ("MIRLT_SLIP_TILT", "own", "e32", "F",
      "(e33; 19:05: 184 slip calls an hour while roaming, all false: at 9 cm/s the tilt reading crosses the fixed 2.5 deg "
      "line) A slip's 'tilted' sign counts only while standing or slow, or past the robot's own driving tilt noise "
@@ -1212,7 +1214,7 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 # else is refused: the default is used and the refusal said (refused())
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
-MORE_CHOICES = {"MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
+MORE_CHOICES = {"MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
                 "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v

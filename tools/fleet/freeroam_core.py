@@ -699,7 +699,9 @@ CAM_BIAS_TRACK = SG.flag("MIRLT_CAM_BIAS_TRACK")  # (e33) camera bias also from 
 CAM_BIAS_GAP_S = 0.3    # the other camera's two sightings around the picture time at most this far apart (its ~4-10 Hz).
                         # CHOSEN; DOE: no
 CAM_BIAS_DRIVE_N = 2000  # the last 2000 across-gaps (a few minutes of driving). CHOSEN; DOE: no
-PARKED_REID = SG.flag("MIRLT_PARKED_REID")        # (e33) a hand-moved parked robot found by a roaming robot's touch
+PARKED_REID = SG.value("MIRLT_PARKED_REID") == "touch"       # (e33) a hand-moved parked robot found by a roaming robot's touch
+PARKED_TOUCH_S = 120.0  # two touches at one spot within this long. CHOSEN (the same 2-minute window as the stall guard's
+                        # STALL_FAIL_WIN_S); DOE: no (false moves are cheap to undo: the next two touches move it again)
 OFFPLAN_SCATTER = SG.flag("MIRLT_OFFPLAN_SCATTER")  # (e33) the off-plan line from the robot's own scatter at its speed
 OFFPLAN_BAND = 2.0      # cm/s either side. CHOSEN (the 19:05 pieces run at 2.5, 6 and 9 cm/s: bands that keep them apart);
                         # DOE: no
@@ -12392,9 +12394,10 @@ class Controller:
     def parked_found_by_touch(self, r, f, u):
         """(e33, MIRLT_PARKED_REID; the e32 contacts gate: Left parked for a failed wheel, slid by a hand, never seen
         again (a standing robot makes no motion in the picture), and Right drove into it at the spot the Pi did not
-        know, 3-5 times) r's front sensor or a stall felt something at f, where no robot is known: a parked (out) robot
-        with no fresh sighting is taken to stand there (its middle half a body beyond the face felt), its stand
-        reservation moved there; the oldest-unseen first. Returns that robot or None."""
+        know, 3-5 times) r's front sensor or a stall felt something at f, where no robot is known, twice at one spot
+        (within a body, PARKED_TOUCH_S): a parked (out) robot with no fresh sighting is taken to stand there (its middle
+        half a body beyond the face felt), its stand reservation moved there; the oldest-unseen first. Returns that
+        robot or None."""
         cand = [o for o in self.R.values() if o is not r and o.mode == "out" and o.traj is not None and not self.fresh(o)]
         if not cand:
             return None
@@ -12409,6 +12412,17 @@ class Controller:
             return None
         if math.hypot(x - x0, y - y0) < BODY:
             return o                                      # already kept there
+        # (e33 gates: a single felt spot moved the reservation onto false front readings all over the board, 12 contacts
+        # where the real robot then stood unkept) two touches at one spot (within a body) in PARKED_TOUCH_S: a body
+        # stays where it is, a false reading does not repeat at the same place
+        pend = [q for q in self.__dict__.get("park_touch", []) if self.t - q[0] <= PARKED_TOUCH_S]
+        agree = [q for q in pend if math.hypot(q[1] - x, q[2] - y) < BODY]
+        pend.append((self.t, x, y))
+        self.park_touch = pend[-20:]
+        if not agree:
+            self.counts["parked_touch_pending"] = self.counts.get("parked_touch_pending", 0) + 1
+            return None
+        x, y = (x + agree[-1][1]) / 2.0, (y + agree[-1][2]) / 2.0
         o.traj = Traj.stand(self.t, x, y, m=m_)
         self.counts["parked_found_by_touch"] = self.counts.get("parked_found_by_touch", 0) + 1
         self.event(o, "parked robot moved", "%s felt something at %.1f, %.1f where no robot is known, while parked %s "

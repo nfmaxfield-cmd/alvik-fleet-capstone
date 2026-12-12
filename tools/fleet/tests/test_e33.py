@@ -25,7 +25,7 @@ import safety_group as SG       # noqa: E402
 
 BOARD = (0.0, 0.0, 122.0, 122.0)
 NEW = {"MIRLT_HDCHECK_UNSTICK": ("1", "0"), "MIRLT_ROAM_ALARM": ("1", "0"), "MIRLT_STALL_CMD": ("1", "0"),
-       "MIRLT_OLD_CLOCK": ("hold", "e32"), "MIRLT_HEADING_SOURCES": ("1", "0"), "MIRLT_PARKED_REID": ("1", "0"),
+       "MIRLT_OLD_CLOCK": ("hold", "e32"), "MIRLT_HEADING_SOURCES": ("1", "0"), "MIRLT_PARKED_REID": ("0", "0"),
        "MIRLT_SLIP_TILT": ("own", "e32"), "MIRLT_OFFPLAN_SCATTER": ("1", "0"), "MIRLT_CAM_BIAS_TRACK": ("1", "0")}
 RUN11 = "/home/claude/work/run11/20261211-190551-freeroam"
 
@@ -55,6 +55,8 @@ def test_e33_switches_default_on_and_the_old_way_stays(monkeypatch):
         assert "`%s`" % env in doc
     monkeypatch.setenv("MIRLT_OLD_CLOCK", "guard")
     assert SG.value("MIRLT_OLD_CLOCK") == "guard"
+    monkeypatch.setenv("MIRLT_PARKED_REID", "touch")            # tried, off by default (gates: no gain)
+    assert SG.value("MIRLT_PARKED_REID") == "touch"
 
 
 # ------------------------------------------------------------------------------------------- 1. the deadlock
@@ -454,3 +456,18 @@ def test_heading_csv_keeps_the_refusal_text(tmp_path):
     rows = list(csv.DictReader(open(os.path.join(str(tmp_path), "heading.csv"))))
     assert rows[1]["what"].startswith("side reset refused") and rows[1]["more"] == "extra_key=7"
     assert rows[0]["err_deg"] == "-1.0"
+
+
+def test_parked_robot_found_by_two_touches_when_switched_on(monkeypatch):
+    monkeypatch.setattr(FC, "PARKED_REID", True)
+    c, sent, rows = ctl(names=("Left", "Right"))
+    lf, rt = c.R["Left"], c.R["Right"]
+    c.t = 100.0
+    lf.mode = "out"
+    lf.traj = FC.Traj.stand(c.t, 30.0, 90.0, m=5.0)
+    lf.cam = (10.0, 30.0, 90.0, 0.0)                     # last seen long ago
+    u = (1.0, 0.0)
+    assert c.parked_found_by_touch(rt, (80.0, 54.0), u) is None          # one touch: pending
+    c.t = 110.0
+    assert c.parked_found_by_touch(rt, (81.0, 54.5), u) is lf            # a second at the same spot: moved
+    assert abs(float(lf.traj.x[0]) - (80.5 + FC.HALF)) < 0.6 and c.counts["parked_found_by_touch"] == 1
