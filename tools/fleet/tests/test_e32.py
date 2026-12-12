@@ -3,7 +3,8 @@ the firmware's stall cut, the health dance, no odometry record from a stalling w
 heading check, the camera-to-camera bias, the USB watch, the deterministic bench. Offline only: nothing here touches a
 robot, a Pi or a camera.
 
-Changelog: e32-tests-2026-12-11a first version. e32-tests-2026-12-11b: the 08:58 heading flip on 12 seeds under the e32 heading gate.
+Changelog: e32-tests-2026-12-11a first version. e32-tests-2026-12-12e33: the stall-guard tests pin MIRLT_STALL_CMD to
+its old way (e32 judged a wheel from the planned piece; e33's commanded-rpm rule is tested in test_e33.py). e32-tests-2026-12-11b: the 08:58 heading flip on 12 seeds under the e32 heading gate.
 """
 import math
 import os
@@ -80,6 +81,7 @@ def _feed(c, name, t0, secs, wl, wr, hz=50.0):
 @pytest.fixture
 def stall_ctl(monkeypatch):
     monkeypatch.setattr(FC, "STALL_GUARD", True)
+    monkeypatch.setattr(FC, "STALL_CMD", False)     # (e33) e32's way: no commanded rpm (MIRLT_STALL_CMD=0); see test_e33
     c, sent, rows = ctl()
     halts = []
     monkeypatch.setattr(c, "halt", lambda r, why: halts.append((r.name, why)))
@@ -223,7 +225,9 @@ def test_firmware_stall_cut_host_test():
 def test_firmware_version_and_params():
     ino = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read()
     par = open(os.path.join(REPO, "firmware", "home_lab", "params.h")).read()
-    assert '#define FW_VERSION "2026-12-11e32"' in ino and FC.STALL_FW == "2026-12-11e32"
+    import re
+    fw = re.search(r'#define FW_VERSION "([^"]+)"', ino).group(1)
+    assert fw >= "2026-12-11e32" and "2026-12-11e32" in ino and FC.STALL_FW == "2026-12-11e32"   # (e33: a later one)
     for p in ("stall_cut_ms", "stall_min_rpm", "stall_frac", "stall_spinup_ms"):
         assert '{"%s"' % p in par
 

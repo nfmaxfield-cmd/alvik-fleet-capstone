@@ -1,0 +1,4411 @@
+{
+ "e32": {
+  "final_clock": -0.227,
+  "clocks": [
+   -0.227
+  ],
+  "minutes_negative_delay": 0.0,
+  "first_negative_min": null,
+  "counts": {},
+  "events": [],
+  "rows": [
+   {
+    "min": 205.0,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.141
+   },
+   {
+    "min": 205.08,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.118
+   },
+   {
+    "min": 205.17,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.122
+   },
+   {
+    "min": 205.25,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.07
+   },
+   {
+    "min": 205.33,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.133
+   },
+   {
+    "min": 205.42,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.133
+   },
+   {
+    "min": 205.5,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.017
+   },
+   {
+    "min": 205.58,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.049
+   },
+   {
+    "min": 205.67,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.079
+   },
+   {
+    "min": 205.75,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.079
+   },
+   {
+    "min": 205.83,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.059
+   },
+   {
+    "min": 205.92,
+    "clock": -0.227,
+    "seen": -3.0,
+    "delay_med": 0.099
+   },
+   {
+    "min": 206.0,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.116
+   },
+   {
+    "min": 206.08,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.116
+   },
+   {
+    "min": 206.17,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.036
+   },
+   {
+    "min": 206.25,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.036
+   },
+   {
+    "min": 206.33,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.097
+   },
+   {
+    "min": 206.42,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.097
+   },
+   {
+    "min": 206.5,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.032
+   },
+   {
+    "min": 206.58,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.032
+   },
+   {
+    "min": 206.67,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.029
+   },
+   {
+    "min": 206.75,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.079
+   },
+   {
+    "min": 206.83,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.109
+   },
+   {
+    "min": 206.92,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.109
+   },
+   {
+    "min": 207.0,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.143
+   },
+   {
+    "min": 207.08,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.163
+   },
+   {
+    "min": 207.17,
+    "clock": -0.227,
+    "seen": -2.5699999999999994,
+    "delay_med": 0.156
+   },
+   {
+    "min": 207.25,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.149
+   },
+   {
+    "min": 207.33,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.149
+   },
+   {
+    "min": 207.42,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.039
+   },
+   {
+    "min": 207.5,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.151
+   },
+   {
+    "min": 207.58,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.153
+   },
+   {
+    "min": 207.67,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.049
+   },
+   {
+    "min": 207.75,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.038
+   },
+   {
+    "min": 207.83,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.043
+   },
+   {
+    "min": 207.92,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.01
+   },
+   {
+    "min": 208.0,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.052
+   },
+   {
+    "min": 208.08,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.052
+   },
+   {
+    "min": 208.17,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.157
+   },
+   {
+    "min": 208.25,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.145
+   },
+   {
+    "min": 208.33,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.42,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.5,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.58,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.67,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.046
+   },
+   {
+    "min": 208.75,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.06
+   },
+   {
+    "min": 208.83,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.146
+   },
+   {
+    "min": 208.92,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.147
+   },
+   {
+    "min": 209.0,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.054
+   },
+   {
+    "min": 209.08,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.054
+   },
+   {
+    "min": 209.17,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.098
+   },
+   {
+    "min": 209.25,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.046
+   },
+   {
+    "min": 209.33,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.046
+   },
+   {
+    "min": 209.42,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.065
+   },
+   {
+    "min": 209.5,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.065
+   },
+   {
+    "min": 209.58,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.032
+   },
+   {
+    "min": 209.67,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.152
+   },
+   {
+    "min": 209.75,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.149
+   },
+   {
+    "min": 209.83,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.13
+   },
+   {
+    "min": 209.92,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.11
+   },
+   {
+    "min": 210.0,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.025
+   },
+   {
+    "min": 210.08,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.08
+   },
+   {
+    "min": 210.17,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.141
+   },
+   {
+    "min": 210.25,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.14
+   },
+   {
+    "min": 210.33,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.03
+   },
+   {
+    "min": 210.42,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.033
+   },
+   {
+    "min": 210.5,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.088
+   },
+   {
+    "min": 210.58,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.088
+   },
+   {
+    "min": 210.67,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.103
+   },
+   {
+    "min": 210.75,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.103
+   },
+   {
+    "min": 210.83,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.081
+   },
+   {
+    "min": 210.92,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.081
+   },
+   {
+    "min": 211.0,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.073
+   },
+   {
+    "min": 211.08,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.1
+   },
+   {
+    "min": 211.17,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.1
+   },
+   {
+    "min": 211.25,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.073
+   },
+   {
+    "min": 211.33,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.022
+   },
+   {
+    "min": 211.42,
+    "clock": -0.227,
+    "seen": -2.86,
+    "delay_med": 0.015
+   },
+   {
+    "min": 211.5,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.061
+   },
+   {
+    "min": 211.58,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.094
+   },
+   {
+    "min": 211.67,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.05
+   },
+   {
+    "min": 211.75,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.149
+   },
+   {
+    "min": 211.83,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.149
+   },
+   {
+    "min": 211.92,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.066
+   },
+   {
+    "min": 212.0,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.007
+   },
+   {
+    "min": 212.08,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.03
+   },
+   {
+    "min": 212.17,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.142
+   },
+   {
+    "min": 212.25,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.142
+   },
+   {
+    "min": 212.33,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.087
+   },
+   {
+    "min": 212.42,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.087
+   },
+   {
+    "min": 212.5,
+    "clock": -0.227,
+    "seen": -2.84,
+    "delay_med": 0.037
+   },
+   {
+    "min": 212.58,
+    "clock": -0.227,
+    "seen": -2.82,
+    "delay_med": 0.054
+   },
+   {
+    "min": 212.67,
+    "clock": -0.227,
+    "seen": -2.82,
+    "delay_med": 0.086
+   },
+   {
+    "min": 212.75,
+    "clock": -0.227,
+    "seen": -2.82,
+    "delay_med": 0.117
+   },
+   {
+    "min": 212.83,
+    "clock": -0.227,
+    "seen": -2.82,
+    "delay_med": 0.12
+   },
+   {
+    "min": 212.92,
+    "clock": -0.227,
+    "seen": -2.82,
+    "delay_med": 0.12
+   },
+   {
+    "min": 213.0,
+    "clock": -0.227,
+    "seen": -2.82,
+    "delay_med": 0.068
+   },
+   {
+    "min": 213.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.069
+   },
+   {
+    "min": 213.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.123
+   },
+   {
+    "min": 213.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.123
+   },
+   {
+    "min": 213.33,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.066
+   },
+   {
+    "min": 213.42,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.066
+   },
+   {
+    "min": 213.5,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.082
+   },
+   {
+    "min": 213.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.143
+   },
+   {
+    "min": 213.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.029
+   },
+   {
+    "min": 213.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.031
+   },
+   {
+    "min": 213.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.06
+   },
+   {
+    "min": 213.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.06
+   },
+   {
+    "min": 214.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.022
+   },
+   {
+    "min": 214.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.012
+   },
+   {
+    "min": 214.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.121
+   },
+   {
+    "min": 214.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.121
+   },
+   {
+    "min": 214.33,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.149
+   },
+   {
+    "min": 214.42,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.149
+   },
+   {
+    "min": 214.5,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.146
+   },
+   {
+    "min": 214.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.132
+   },
+   {
+    "min": 214.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.085
+   },
+   {
+    "min": 214.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.127
+   },
+   {
+    "min": 214.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.127
+   },
+   {
+    "min": 214.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.074
+   },
+   {
+    "min": 215.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.146
+   },
+   {
+    "min": 215.08,
+    "clock": -0.227,
+    "seen": -2.1399999999999992,
+    "delay_med": 0.056
+   },
+   {
+    "min": 215.17,
+    "clock": -0.227,
+    "seen": -2.1399999999999992,
+    "delay_med": 0.03
+   },
+   {
+    "min": 215.25,
+    "clock": -0.227,
+    "seen": -2.1399999999999992,
+    "delay_med": 0.031
+   },
+   {
+    "min": 215.33,
+    "clock": -0.227,
+    "seen": -2.1399999999999992,
+    "delay_med": 0.063
+   },
+   {
+    "min": 215.42,
+    "clock": -0.227,
+    "seen": -2.1399999999999992,
+    "delay_med": 0.126
+   },
+   {
+    "min": 215.5,
+    "clock": -0.227,
+    "seen": -2.1399999999999992,
+    "delay_med": 0.072
+   },
+   {
+    "min": 215.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.072
+   },
+   {
+    "min": 215.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.051
+   },
+   {
+    "min": 215.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.138
+   },
+   {
+    "min": 215.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.15
+   },
+   {
+    "min": 215.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.157
+   },
+   {
+    "min": 216.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.055
+   },
+   {
+    "min": 216.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.147
+   },
+   {
+    "min": 216.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.147
+   },
+   {
+    "min": 216.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.11
+   },
+   {
+    "min": 216.33,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.095
+   },
+   {
+    "min": 216.42,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.045
+   },
+   {
+    "min": 216.5,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.056
+   },
+   {
+    "min": 216.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.06
+   },
+   {
+    "min": 216.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.06
+   },
+   {
+    "min": 217.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.06
+   },
+   {
+    "min": 217.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.068
+   },
+   {
+    "min": 217.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.068
+   },
+   {
+    "min": 217.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.084
+   },
+   {
+    "min": 217.33,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.42,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.5,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.064
+   },
+   {
+    "min": 217.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.035
+   },
+   {
+    "min": 218.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.081
+   },
+   {
+    "min": 218.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.008
+   },
+   {
+    "min": 218.33,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.013
+   },
+   {
+    "min": 218.42,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.029
+   },
+   {
+    "min": 218.5,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.102
+   },
+   {
+    "min": 218.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.124
+   },
+   {
+    "min": 218.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.124
+   },
+   {
+    "min": 218.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.096
+   },
+   {
+    "min": 218.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.119
+   },
+   {
+    "min": 219.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.119
+   },
+   {
+    "min": 219.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.094
+   },
+   {
+    "min": 219.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.15
+   },
+   {
+    "min": 219.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.152
+   },
+   {
+    "min": 219.33,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.013
+   },
+   {
+    "min": 219.42,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.013
+   },
+   {
+    "min": 219.5,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.063
+   },
+   {
+    "min": 219.58,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.063
+   },
+   {
+    "min": 219.67,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.04
+   },
+   {
+    "min": 219.75,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.052
+   },
+   {
+    "min": 219.83,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.052
+   },
+   {
+    "min": 219.92,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.078
+   },
+   {
+    "min": 220.0,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.078
+   },
+   {
+    "min": 220.08,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.06
+   },
+   {
+    "min": 220.17,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.046
+   },
+   {
+    "min": 220.25,
+    "clock": -0.227,
+    "seen": -2.4799999999999995,
+    "delay_med": 0.102
+   },
+   {
+    "min": 220.33,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.161
+   },
+   {
+    "min": 220.42,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.104
+   },
+   {
+    "min": 220.5,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.096
+   },
+   {
+    "min": 220.58,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.096
+   },
+   {
+    "min": 220.67,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.134
+   },
+   {
+    "min": 220.75,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.158
+   },
+   {
+    "min": 220.83,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.045
+   },
+   {
+    "min": 220.92,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.05
+   },
+   {
+    "min": 221.0,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.094
+   },
+   {
+    "min": 221.08,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.094
+   },
+   {
+    "min": 221.17,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.074
+   },
+   {
+    "min": 221.25,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.074
+   },
+   {
+    "min": 221.33,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.045
+   },
+   {
+    "min": 221.42,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.155
+   },
+   {
+    "min": 221.5,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.101
+   },
+   {
+    "min": 221.58,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.06
+   },
+   {
+    "min": 221.67,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.082
+   },
+   {
+    "min": 221.75,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.134
+   },
+   {
+    "min": 221.83,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.069
+   },
+   {
+    "min": 221.92,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.155
+   },
+   {
+    "min": 222.0,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.155
+   },
+   {
+    "min": 222.08,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.094
+   },
+   {
+    "min": 222.17,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.045
+   },
+   {
+    "min": 222.25,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.096
+   },
+   {
+    "min": 222.33,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.057
+   },
+   {
+    "min": 222.42,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.111
+   },
+   {
+    "min": 222.5,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.111
+   },
+   {
+    "min": 222.58,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.031
+   },
+   {
+    "min": 222.67,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.045
+   },
+   {
+    "min": 222.75,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.135
+   },
+   {
+    "min": 222.83,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.135
+   },
+   {
+    "min": 222.92,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.1
+   },
+   {
+    "min": 223.0,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.08,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.17,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.072
+   },
+   {
+    "min": 223.25,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.145
+   },
+   {
+    "min": 223.33,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.137
+   },
+   {
+    "min": 223.42,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.5,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.012
+   },
+   {
+    "min": 223.58,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.092
+   },
+   {
+    "min": 223.67,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.137
+   },
+   {
+    "min": 223.75,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.147
+   },
+   {
+    "min": 223.83,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.147
+   },
+   {
+    "min": 223.92,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.059
+   },
+   {
+    "min": 224.0,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.059
+   },
+   {
+    "min": 224.08,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.022
+   },
+   {
+    "min": 224.17,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.048
+   },
+   {
+    "min": 224.25,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.048
+   },
+   {
+    "min": 224.33,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.035
+   },
+   {
+    "min": 224.42,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.094
+   },
+   {
+    "min": 224.5,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.051
+   },
+   {
+    "min": 224.58,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.051
+   },
+   {
+    "min": 224.67,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.05
+   },
+   {
+    "min": 224.75,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.095
+   },
+   {
+    "min": 224.83,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.095
+   },
+   {
+    "min": 224.92,
+    "clock": -0.227,
+    "seen": -2.5399999999999996,
+    "delay_med": 0.033
+   }
+  ]
+ },
+ "guard": {
+  "final_clock": -0.227,
+  "clocks": [
+   -0.227
+  ],
+  "minutes_negative_delay": 0.0,
+  "first_negative_min": null,
+  "counts": {
+   "clock_fit_refused_motion": 240
+  },
+  "events": [],
+  "rows": [
+   {
+    "min": 205.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.141
+   },
+   {
+    "min": 205.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.118
+   },
+   {
+    "min": 205.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.122
+   },
+   {
+    "min": 205.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.07
+   },
+   {
+    "min": 205.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.133
+   },
+   {
+    "min": 205.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.133
+   },
+   {
+    "min": 205.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.017
+   },
+   {
+    "min": 205.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.049
+   },
+   {
+    "min": 205.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.079
+   },
+   {
+    "min": 205.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.079
+   },
+   {
+    "min": 205.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.059
+   },
+   {
+    "min": 205.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.099
+   },
+   {
+    "min": 206.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.116
+   },
+   {
+    "min": 206.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.116
+   },
+   {
+    "min": 206.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.036
+   },
+   {
+    "min": 206.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.036
+   },
+   {
+    "min": 206.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.097
+   },
+   {
+    "min": 206.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.097
+   },
+   {
+    "min": 206.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.032
+   },
+   {
+    "min": 206.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.032
+   },
+   {
+    "min": 206.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.029
+   },
+   {
+    "min": 206.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.079
+   },
+   {
+    "min": 206.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.109
+   },
+   {
+    "min": 206.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.109
+   },
+   {
+    "min": 207.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.143
+   },
+   {
+    "min": 207.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.163
+   },
+   {
+    "min": 207.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.156
+   },
+   {
+    "min": 207.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 207.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 207.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.039
+   },
+   {
+    "min": 207.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.151
+   },
+   {
+    "min": 207.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.153
+   },
+   {
+    "min": 207.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.049
+   },
+   {
+    "min": 207.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.038
+   },
+   {
+    "min": 207.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.043
+   },
+   {
+    "min": 207.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.01
+   },
+   {
+    "min": 208.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 208.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 208.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.157
+   },
+   {
+    "min": 208.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.145
+   },
+   {
+    "min": 208.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 208.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 208.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.146
+   },
+   {
+    "min": 208.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 209.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.054
+   },
+   {
+    "min": 209.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.054
+   },
+   {
+    "min": 209.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.098
+   },
+   {
+    "min": 209.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 209.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 209.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.065
+   },
+   {
+    "min": 209.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.065
+   },
+   {
+    "min": 209.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.032
+   },
+   {
+    "min": 209.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.152
+   },
+   {
+    "min": 209.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 209.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.13
+   },
+   {
+    "min": 209.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.11
+   },
+   {
+    "min": 210.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.025
+   },
+   {
+    "min": 210.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.08
+   },
+   {
+    "min": 210.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.141
+   },
+   {
+    "min": 210.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.14
+   },
+   {
+    "min": 210.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.03
+   },
+   {
+    "min": 210.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 210.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.088
+   },
+   {
+    "min": 210.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.088
+   },
+   {
+    "min": 210.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.103
+   },
+   {
+    "min": 210.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.103
+   },
+   {
+    "min": 210.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.081
+   },
+   {
+    "min": 210.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.081
+   },
+   {
+    "min": 211.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.073
+   },
+   {
+    "min": 211.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.1
+   },
+   {
+    "min": 211.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.1
+   },
+   {
+    "min": 211.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.073
+   },
+   {
+    "min": 211.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.022
+   },
+   {
+    "min": 211.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.015
+   },
+   {
+    "min": 211.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.061
+   },
+   {
+    "min": 211.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 211.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 211.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 211.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 211.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.066
+   },
+   {
+    "min": 212.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.007
+   },
+   {
+    "min": 212.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.03
+   },
+   {
+    "min": 212.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.142
+   },
+   {
+    "min": 212.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.142
+   },
+   {
+    "min": 212.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.087
+   },
+   {
+    "min": 212.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.087
+   },
+   {
+    "min": 212.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.037
+   },
+   {
+    "min": 212.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.054
+   },
+   {
+    "min": 212.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.086
+   },
+   {
+    "min": 212.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.117
+   },
+   {
+    "min": 212.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.12
+   },
+   {
+    "min": 212.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.12
+   },
+   {
+    "min": 213.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.068
+   },
+   {
+    "min": 213.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.069
+   },
+   {
+    "min": 213.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.123
+   },
+   {
+    "min": 213.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.123
+   },
+   {
+    "min": 213.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.066
+   },
+   {
+    "min": 213.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.066
+   },
+   {
+    "min": 213.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.082
+   },
+   {
+    "min": 213.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.143
+   },
+   {
+    "min": 213.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.029
+   },
+   {
+    "min": 213.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.031
+   },
+   {
+    "min": 213.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 213.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 214.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.022
+   },
+   {
+    "min": 214.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.012
+   },
+   {
+    "min": 214.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.121
+   },
+   {
+    "min": 214.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.121
+   },
+   {
+    "min": 214.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 214.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 214.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.146
+   },
+   {
+    "min": 214.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.132
+   },
+   {
+    "min": 214.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 214.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.127
+   },
+   {
+    "min": 214.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.127
+   },
+   {
+    "min": 214.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.074
+   },
+   {
+    "min": 215.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.146
+   },
+   {
+    "min": 215.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.056
+   },
+   {
+    "min": 215.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.03
+   },
+   {
+    "min": 215.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.031
+   },
+   {
+    "min": 215.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.063
+   },
+   {
+    "min": 215.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.126
+   },
+   {
+    "min": 215.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.072
+   },
+   {
+    "min": 215.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.072
+   },
+   {
+    "min": 215.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.051
+   },
+   {
+    "min": 215.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.138
+   },
+   {
+    "min": 215.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.15
+   },
+   {
+    "min": 215.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.157
+   },
+   {
+    "min": 216.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.055
+   },
+   {
+    "min": 216.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 216.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 216.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.11
+   },
+   {
+    "min": 216.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.095
+   },
+   {
+    "min": 216.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 216.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.056
+   },
+   {
+    "min": 216.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 216.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 217.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 217.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.068
+   },
+   {
+    "min": 217.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.068
+   },
+   {
+    "min": 217.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.084
+   },
+   {
+    "min": 217.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.064
+   },
+   {
+    "min": 217.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.035
+   },
+   {
+    "min": 218.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.081
+   },
+   {
+    "min": 218.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.008
+   },
+   {
+    "min": 218.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.013
+   },
+   {
+    "min": 218.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.029
+   },
+   {
+    "min": 218.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.102
+   },
+   {
+    "min": 218.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.124
+   },
+   {
+    "min": 218.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.124
+   },
+   {
+    "min": 218.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 218.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 219.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 219.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 219.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.15
+   },
+   {
+    "min": 219.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.152
+   },
+   {
+    "min": 219.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.013
+   },
+   {
+    "min": 219.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.013
+   },
+   {
+    "min": 219.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.063
+   },
+   {
+    "min": 219.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.063
+   },
+   {
+    "min": 219.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.04
+   },
+   {
+    "min": 219.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 219.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 219.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.078
+   },
+   {
+    "min": 220.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.078
+   },
+   {
+    "min": 220.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 220.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 220.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.102
+   },
+   {
+    "min": 220.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.161
+   },
+   {
+    "min": 220.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.104
+   },
+   {
+    "min": 220.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 220.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 220.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.134
+   },
+   {
+    "min": 220.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.158
+   },
+   {
+    "min": 220.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 220.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 221.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 221.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 221.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.074
+   },
+   {
+    "min": 221.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.074
+   },
+   {
+    "min": 221.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 221.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.155
+   },
+   {
+    "min": 221.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.101
+   },
+   {
+    "min": 221.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 221.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.082
+   },
+   {
+    "min": 221.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.134
+   },
+   {
+    "min": 221.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.069
+   },
+   {
+    "min": 221.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.155
+   },
+   {
+    "min": 222.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.155
+   },
+   {
+    "min": 222.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 222.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 222.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 222.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.057
+   },
+   {
+    "min": 222.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.111
+   },
+   {
+    "min": 222.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.111
+   },
+   {
+    "min": 222.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.031
+   },
+   {
+    "min": 222.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 222.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.135
+   },
+   {
+    "min": 222.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.135
+   },
+   {
+    "min": 222.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.1
+   },
+   {
+    "min": 223.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.072
+   },
+   {
+    "min": 223.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.145
+   },
+   {
+    "min": 223.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.137
+   },
+   {
+    "min": 223.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.012
+   },
+   {
+    "min": 223.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.092
+   },
+   {
+    "min": 223.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.137
+   },
+   {
+    "min": 223.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 223.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 223.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.059
+   },
+   {
+    "min": 224.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.059
+   },
+   {
+    "min": 224.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.022
+   },
+   {
+    "min": 224.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.048
+   },
+   {
+    "min": 224.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.048
+   },
+   {
+    "min": 224.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.035
+   },
+   {
+    "min": 224.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 224.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.051
+   },
+   {
+    "min": 224.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.051
+   },
+   {
+    "min": 224.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 224.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.095
+   },
+   {
+    "min": 224.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.095
+   },
+   {
+    "min": 224.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   }
+  ]
+ },
+ "hold": {
+  "final_clock": -0.227,
+  "clocks": [
+   -0.227
+  ],
+  "minutes_negative_delay": 0.0,
+  "first_negative_min": null,
+  "counts": {
+   "clock_fit_refused_motion": 240
+  },
+  "events": [],
+  "rows": [
+   {
+    "min": 205.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.141
+   },
+   {
+    "min": 205.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.118
+   },
+   {
+    "min": 205.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.122
+   },
+   {
+    "min": 205.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.07
+   },
+   {
+    "min": 205.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.133
+   },
+   {
+    "min": 205.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.133
+   },
+   {
+    "min": 205.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.017
+   },
+   {
+    "min": 205.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.049
+   },
+   {
+    "min": 205.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.079
+   },
+   {
+    "min": 205.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.079
+   },
+   {
+    "min": 205.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.059
+   },
+   {
+    "min": 205.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.099
+   },
+   {
+    "min": 206.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.116
+   },
+   {
+    "min": 206.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.116
+   },
+   {
+    "min": 206.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.036
+   },
+   {
+    "min": 206.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.036
+   },
+   {
+    "min": 206.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.097
+   },
+   {
+    "min": 206.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.097
+   },
+   {
+    "min": 206.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.032
+   },
+   {
+    "min": 206.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.032
+   },
+   {
+    "min": 206.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.029
+   },
+   {
+    "min": 206.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.079
+   },
+   {
+    "min": 206.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.109
+   },
+   {
+    "min": 206.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.109
+   },
+   {
+    "min": 207.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.143
+   },
+   {
+    "min": 207.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.163
+   },
+   {
+    "min": 207.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.156
+   },
+   {
+    "min": 207.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 207.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 207.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.039
+   },
+   {
+    "min": 207.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.151
+   },
+   {
+    "min": 207.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.153
+   },
+   {
+    "min": 207.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.049
+   },
+   {
+    "min": 207.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.038
+   },
+   {
+    "min": 207.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.043
+   },
+   {
+    "min": 207.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.01
+   },
+   {
+    "min": 208.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 208.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 208.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.157
+   },
+   {
+    "min": 208.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.145
+   },
+   {
+    "min": 208.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 208.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 208.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 208.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.146
+   },
+   {
+    "min": 208.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 209.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.054
+   },
+   {
+    "min": 209.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.054
+   },
+   {
+    "min": 209.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.098
+   },
+   {
+    "min": 209.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 209.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 209.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.065
+   },
+   {
+    "min": 209.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.065
+   },
+   {
+    "min": 209.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.032
+   },
+   {
+    "min": 209.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.152
+   },
+   {
+    "min": 209.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 209.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.13
+   },
+   {
+    "min": 209.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.11
+   },
+   {
+    "min": 210.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.025
+   },
+   {
+    "min": 210.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.08
+   },
+   {
+    "min": 210.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.141
+   },
+   {
+    "min": 210.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.14
+   },
+   {
+    "min": 210.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.03
+   },
+   {
+    "min": 210.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 210.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.088
+   },
+   {
+    "min": 210.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.088
+   },
+   {
+    "min": 210.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.103
+   },
+   {
+    "min": 210.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.103
+   },
+   {
+    "min": 210.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.081
+   },
+   {
+    "min": 210.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.081
+   },
+   {
+    "min": 211.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.073
+   },
+   {
+    "min": 211.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.1
+   },
+   {
+    "min": 211.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.1
+   },
+   {
+    "min": 211.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.073
+   },
+   {
+    "min": 211.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.022
+   },
+   {
+    "min": 211.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.015
+   },
+   {
+    "min": 211.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.061
+   },
+   {
+    "min": 211.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 211.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 211.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 211.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 211.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.066
+   },
+   {
+    "min": 212.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.007
+   },
+   {
+    "min": 212.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.03
+   },
+   {
+    "min": 212.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.142
+   },
+   {
+    "min": 212.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.142
+   },
+   {
+    "min": 212.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.087
+   },
+   {
+    "min": 212.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.087
+   },
+   {
+    "min": 212.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.037
+   },
+   {
+    "min": 212.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.054
+   },
+   {
+    "min": 212.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.086
+   },
+   {
+    "min": 212.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.117
+   },
+   {
+    "min": 212.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.12
+   },
+   {
+    "min": 212.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.12
+   },
+   {
+    "min": 213.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.068
+   },
+   {
+    "min": 213.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.069
+   },
+   {
+    "min": 213.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.123
+   },
+   {
+    "min": 213.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.123
+   },
+   {
+    "min": 213.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.066
+   },
+   {
+    "min": 213.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.066
+   },
+   {
+    "min": 213.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.082
+   },
+   {
+    "min": 213.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.143
+   },
+   {
+    "min": 213.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.029
+   },
+   {
+    "min": 213.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.031
+   },
+   {
+    "min": 213.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 213.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 214.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.022
+   },
+   {
+    "min": 214.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.012
+   },
+   {
+    "min": 214.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.121
+   },
+   {
+    "min": 214.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.121
+   },
+   {
+    "min": 214.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 214.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.149
+   },
+   {
+    "min": 214.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.146
+   },
+   {
+    "min": 214.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.132
+   },
+   {
+    "min": 214.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 214.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.127
+   },
+   {
+    "min": 214.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.127
+   },
+   {
+    "min": 214.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.074
+   },
+   {
+    "min": 215.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.146
+   },
+   {
+    "min": 215.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.056
+   },
+   {
+    "min": 215.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.03
+   },
+   {
+    "min": 215.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.031
+   },
+   {
+    "min": 215.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.063
+   },
+   {
+    "min": 215.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.126
+   },
+   {
+    "min": 215.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.072
+   },
+   {
+    "min": 215.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.072
+   },
+   {
+    "min": 215.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.051
+   },
+   {
+    "min": 215.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.138
+   },
+   {
+    "min": 215.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.15
+   },
+   {
+    "min": 215.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.157
+   },
+   {
+    "min": 216.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.055
+   },
+   {
+    "min": 216.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 216.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 216.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.11
+   },
+   {
+    "min": 216.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.095
+   },
+   {
+    "min": 216.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 216.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.056
+   },
+   {
+    "min": 216.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 216.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 216.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 217.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 217.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.068
+   },
+   {
+    "min": 217.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.068
+   },
+   {
+    "min": 217.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.084
+   },
+   {
+    "min": 217.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 217.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.064
+   },
+   {
+    "min": 217.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.108
+   },
+   {
+    "min": 217.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.035
+   },
+   {
+    "min": 218.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.081
+   },
+   {
+    "min": 218.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.008
+   },
+   {
+    "min": 218.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.013
+   },
+   {
+    "min": 218.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.029
+   },
+   {
+    "min": 218.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.102
+   },
+   {
+    "min": 218.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.124
+   },
+   {
+    "min": 218.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.124
+   },
+   {
+    "min": 218.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 218.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   },
+   {
+    "min": 218.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 219.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.119
+   },
+   {
+    "min": 219.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 219.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.15
+   },
+   {
+    "min": 219.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.152
+   },
+   {
+    "min": 219.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.013
+   },
+   {
+    "min": 219.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.013
+   },
+   {
+    "min": 219.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.063
+   },
+   {
+    "min": 219.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.063
+   },
+   {
+    "min": 219.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.04
+   },
+   {
+    "min": 219.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 219.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.052
+   },
+   {
+    "min": 219.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.078
+   },
+   {
+    "min": 220.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.078
+   },
+   {
+    "min": 220.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 220.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.046
+   },
+   {
+    "min": 220.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.102
+   },
+   {
+    "min": 220.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.161
+   },
+   {
+    "min": 220.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.104
+   },
+   {
+    "min": 220.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 220.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 220.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.134
+   },
+   {
+    "min": 220.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.158
+   },
+   {
+    "min": 220.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 220.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 221.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 221.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 221.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.074
+   },
+   {
+    "min": 221.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.074
+   },
+   {
+    "min": 221.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 221.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.155
+   },
+   {
+    "min": 221.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.101
+   },
+   {
+    "min": 221.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.06
+   },
+   {
+    "min": 221.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.082
+   },
+   {
+    "min": 221.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.134
+   },
+   {
+    "min": 221.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.069
+   },
+   {
+    "min": 221.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.155
+   },
+   {
+    "min": 222.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.155
+   },
+   {
+    "min": 222.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 222.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 222.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.096
+   },
+   {
+    "min": 222.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.057
+   },
+   {
+    "min": 222.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.111
+   },
+   {
+    "min": 222.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.111
+   },
+   {
+    "min": 222.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.031
+   },
+   {
+    "min": 222.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.045
+   },
+   {
+    "min": 222.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.135
+   },
+   {
+    "min": 222.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.135
+   },
+   {
+    "min": 222.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.1
+   },
+   {
+    "min": 223.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.072
+   },
+   {
+    "min": 223.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.145
+   },
+   {
+    "min": 223.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.137
+   },
+   {
+    "min": 223.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.085
+   },
+   {
+    "min": 223.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.012
+   },
+   {
+    "min": 223.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.092
+   },
+   {
+    "min": 223.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.137
+   },
+   {
+    "min": 223.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 223.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.147
+   },
+   {
+    "min": 223.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.059
+   },
+   {
+    "min": 224.0,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.059
+   },
+   {
+    "min": 224.08,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.022
+   },
+   {
+    "min": 224.17,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.048
+   },
+   {
+    "min": 224.25,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.048
+   },
+   {
+    "min": 224.33,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.035
+   },
+   {
+    "min": 224.42,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.094
+   },
+   {
+    "min": 224.5,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.051
+   },
+   {
+    "min": 224.58,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.051
+   },
+   {
+    "min": 224.67,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.05
+   },
+   {
+    "min": 224.75,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.095
+   },
+   {
+    "min": 224.83,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.095
+   },
+   {
+    "min": 224.92,
+    "clock": -0.227,
+    "seen": null,
+    "delay_med": 0.033
+   }
+  ]
+ },
+ "fits_roaming_10_60min": {
+  "windows": 600,
+  "clear": 20,
+  "clear_at_edge": 12,
+  "clear_near_0_3": 0,
+  "clear_in_small_moves": 1,
+  "clear_bests": [
+   -2.84,
+   -2.98,
+   -3.0,
+   -2.82,
+   -3.0,
+   -3.0,
+   -2.56,
+   -3.0,
+   -2.7,
+   -2.76,
+   -2.66,
+   -2.9,
+   -2.94,
+   -3.0,
+   -2.78,
+   -2.98,
+   -2.9,
+   -2.9,
+   -2.58,
+   -3.0
+  ]
+ },
+ "fits_stuck_200_220min": {
+  "windows": 229,
+  "clear": 10,
+  "clear_at_edge": 3,
+  "clear_near_0_3": 0,
+  "clear_in_small_moves": 10,
+  "clear_bests": [
+   -2.74,
+   -3.0,
+   -3.0,
+   -2.14,
+   -2.86,
+   -2.82,
+   -1.54,
+   -1.96,
+   -2.06,
+   -3.0
+  ]
+ },
+ "version": "e33-clock-replay-2026-12-12a"
+}

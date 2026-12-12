@@ -28,8 +28,8 @@ Version / changelog:
                            67.6 min heading-check deadlock replayed (an off-plan heading re-set, then a dropped piece's
                            "started" as soon as the check's crawl is sent; up to 3 times, 2 min apart); --tight R: the
                            firmware's path follower tightens tight pieces to a near pivot (inner wheel commanded under
-                           4 rpm, reads 0, 1.0-1.5 s; R per robot-minute); --clock-trap FRAC:S: S seconds of repeated
-                           2.9 s out-and-backs (the 215.7 min clock trap); --e33-cases: all three. Measures: roam_gap_max_s
+                           4 rpm, reads 0, 1.0-1.5 s; R per robot-minute); --e33-cases: both (the 215.7 min clock trap is
+                           replayed on the real logs instead: docs/results/e33/clock_trap_replay.py). Measures: roam_gap_max_s
                            (the longest time without a roaming piece, per robot, open at the end too), roam_n_s, roam_alarms,
                            stall_calls_pi_single (Pi single-wheel stall calls), slip_calls, offplan, neg_delay_applied.
   coord-bench-2026-12-11e32  (e32, 11 Dec: wheels failing after long stalls) the pass timed by the MODELLED cost by default
@@ -500,8 +500,6 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         # commanded under 4 rpm (reads 0) for 1.0-1.5 s, TIGHT times a robot-minute at most (the 19:05 run's escape and
         # loop turns, pieces planned at an inner 10-16 rpm)
         s.tight = float(tight)
-    if clock_trap:
-        s.clock_trap = clock_trap                # (e33) the out-and-back clock trap (see freeroam_fastsim)
     if wheel_jam and wheel_jam.split("@")[0] in s.bots:
         # (e32) NAME@FRAC:SIDE:ON:OFF
         n_, rest = wheel_jam.split("@")
@@ -623,7 +621,7 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                slip_calls=rec.ev_counts.get("slip", 0), offplan=rec.ev_counts.get("off plan", 0),
                stall_events=rec.ev_counts.get("STALL", 0), not_roaming_events=rec.ev_counts.get("NOT ROAMING", 0),
                ev_counts=dict(rec.ev_counts),
-               neg_delay_applied=getattr(c, "neg_delay_applied", 0),
+               neg_delay_applied=c.counts.get("neg_delay_s", 0),
                clock_applied=round(getattr(c, "clock", 0.0), 3))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
@@ -679,8 +677,7 @@ def main(argv=None):
     ap.add_argument("--robots", type=int, default=3, help="(e33) 3 (Left, Right, Center) or 1 (Right alone)")
     ap.add_argument("--case", default=None, help="(e33) hdc[@FRAC[:ROBOT[:TIMES]]]: the 19:05 heading-check deadlock")
     ap.add_argument("--tight", type=float, default=None, help="(e33) near-pivot spells per robot-minute in tight pieces")
-    ap.add_argument("--clock-trap", default=None, help="(e33) out-and-back clock trap: FRAC:SECONDS")
-    ap.add_argument("--e33-cases", action="store_true", help="(e33) hdc@0.3 + tight 3.0 + clock trap 0.75:120")
+    ap.add_argument("--e33-cases", action="store_true", help="(e33) hdc@0.3 + tight 3.0")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     if a.coord is None:
@@ -695,8 +692,7 @@ def main(argv=None):
               cam_bias=(tuple(float(v) for v in a.cam_bias.split(",")) if a.cam_bias else
                         (E32_FAULTS["cam_bias"] if a.e32_faults else None)),
               robots=a.robots, case=a.case or ("hdc@0.3" if a.e33_cases else None),
-              tight=a.tight if a.tight is not None else (3.0 if a.e33_cases else None),
-              clock_trap=a.clock_trap or ("0.75:120" if a.e33_cases else None))
+              tight=a.tight if a.tight is not None else (3.0 if a.e33_cases else None))
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
