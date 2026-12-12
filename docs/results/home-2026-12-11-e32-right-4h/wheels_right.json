@@ -1,0 +1,692 @@
+{
+ "robot": "Right",
+ "span_s": 14396.2,
+ "frozen_windows": [
+  {
+   "wheel": "left",
+   "t": 17.9,
+   "dur_s": 0.83,
+   "other_wheel_deg": 143,
+   "gyro_dps": 33.6,
+   "pivot_dps": 30.7,
+   "camera_moved_cm": 1.6,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 70.1,
+   "dur_s": 0.57,
+   "other_wheel_deg": 124,
+   "gyro_dps": 41.8,
+   "pivot_dps": 38.5,
+   "camera_moved_cm": 3.7,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 132.6,
+   "dur_s": 0.51,
+   "other_wheel_deg": 143,
+   "gyro_dps": 45.5,
+   "pivot_dps": 49.5,
+   "camera_moved_cm": 0.7,
+   "move": "route crawl",
+   "curvature": 0.09267,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 137.0,
+   "dur_s": 0.84,
+   "other_wheel_deg": 185,
+   "gyro_dps": 42.6,
+   "pivot_dps": 38.9,
+   "camera_moved_cm": 3.2,
+   "move": "escape+offplan",
+   "curvature": -0.08333,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 242.2,
+   "dur_s": 0.72,
+   "other_wheel_deg": 164,
+   "gyro_dps": 43.2,
+   "pivot_dps": 40.4,
+   "camera_moved_cm": 5.0,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 414.7,
+   "dur_s": 1.39,
+   "other_wheel_deg": 288,
+   "gyro_dps": 40.0,
+   "pivot_dps": 36.8,
+   "camera_moved_cm": 6.3,
+   "move": null,
+   "curvature": null,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 471.2,
+   "dur_s": 0.51,
+   "other_wheel_deg": 110,
+   "gyro_dps": 40.1,
+   "pivot_dps": 37.9,
+   "camera_moved_cm": 2.7,
+   "move": null,
+   "curvature": null,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 497.6,
+   "dur_s": 0.5,
+   "other_wheel_deg": 106,
+   "gyro_dps": 39.9,
+   "pivot_dps": 37.4,
+   "camera_moved_cm": 0.7,
+   "move": "route crawl",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 520.4,
+   "dur_s": 0.54,
+   "other_wheel_deg": 106,
+   "gyro_dps": 36.3,
+   "pivot_dps": 34.5,
+   "camera_moved_cm": 2.1,
+   "move": "route crawl",
+   "curvature": 0.02099,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 565.1,
+   "dur_s": 0.85,
+   "other_wheel_deg": 160,
+   "gyro_dps": 54.8,
+   "pivot_dps": 33.5,
+   "camera_moved_cm": 4.2,
+   "move": "loop",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 565.9,
+   "dur_s": 1.0,
+   "other_wheel_deg": 226,
+   "gyro_dps": 55.6,
+   "pivot_dps": 40.1,
+   "camera_moved_cm": 6.5,
+   "move": "loop",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 800.2,
+   "dur_s": 1.53,
+   "other_wheel_deg": 449,
+   "gyro_dps": 54.8,
+   "pivot_dps": 51.9,
+   "camera_moved_cm": 9.8,
+   "move": "route",
+   "curvature": 0.06718,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 847.5,
+   "dur_s": 0.77,
+   "other_wheel_deg": 294,
+   "gyro_dps": 69.8,
+   "pivot_dps": 67.4,
+   "camera_moved_cm": 7.6,
+   "move": "route lane",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 900.4,
+   "dur_s": 0.71,
+   "other_wheel_deg": 269,
+   "gyro_dps": 71.0,
+   "pivot_dps": 67.3,
+   "camera_moved_cm": 7.9,
+   "move": "route lane",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 944.0,
+   "dur_s": 0.97,
+   "other_wheel_deg": 250,
+   "gyro_dps": 49.1,
+   "pivot_dps": 45.6,
+   "camera_moved_cm": 4.8,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1116.8,
+   "dur_s": 0.93,
+   "other_wheel_deg": 235,
+   "gyro_dps": 47.8,
+   "pivot_dps": 44.7,
+   "camera_moved_cm": 4.9,
+   "move": "escape",
+   "curvature": 0.08333,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1225.9,
+   "dur_s": 0.85,
+   "other_wheel_deg": 328,
+   "gyro_dps": 73.2,
+   "pivot_dps": 68.4,
+   "camera_moved_cm": 6.7,
+   "move": "route lane",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1663.8,
+   "dur_s": 0.56,
+   "other_wheel_deg": 198,
+   "gyro_dps": 40.2,
+   "pivot_dps": 63.0,
+   "camera_moved_cm": 1.4,
+   "move": "route crawl",
+   "curvature": 0.06744,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1666.1,
+   "dur_s": 0.79,
+   "other_wheel_deg": 186,
+   "gyro_dps": 44.6,
+   "pivot_dps": 41.7,
+   "camera_moved_cm": 3.0,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1696.7,
+   "dur_s": 0.73,
+   "other_wheel_deg": 145,
+   "gyro_dps": 35.0,
+   "pivot_dps": 35.1,
+   "camera_moved_cm": 5.3,
+   "move": "route crawl",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1747.0,
+   "dur_s": 0.61,
+   "other_wheel_deg": 102,
+   "gyro_dps": 40.1,
+   "pivot_dps": 29.3,
+   "camera_moved_cm": 3.1,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 1989.3,
+   "dur_s": 0.79,
+   "other_wheel_deg": 255,
+   "gyro_dps": 59.6,
+   "pivot_dps": 57.1,
+   "camera_moved_cm": 4.8,
+   "move": "route",
+   "curvature": -0.0559,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2013.0,
+   "dur_s": 0.89,
+   "other_wheel_deg": 206,
+   "gyro_dps": 42.9,
+   "pivot_dps": 41.0,
+   "camera_moved_cm": 3.3,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2083.6,
+   "dur_s": 0.62,
+   "other_wheel_deg": 111,
+   "gyro_dps": 33.5,
+   "pivot_dps": 31.5,
+   "camera_moved_cm": 2.3,
+   "move": "route crawl",
+   "curvature": 0.07109,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2170.2,
+   "dur_s": 0.61,
+   "other_wheel_deg": 134,
+   "gyro_dps": 40.9,
+   "pivot_dps": 39.0,
+   "camera_moved_cm": 1.6,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2347.0,
+   "dur_s": 0.63,
+   "other_wheel_deg": 114,
+   "gyro_dps": 34.3,
+   "pivot_dps": 32.1,
+   "camera_moved_cm": 6.0,
+   "move": "route crawl",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2652.4,
+   "dur_s": 0.5,
+   "other_wheel_deg": 192,
+   "gyro_dps": 72.4,
+   "pivot_dps": 68.0,
+   "camera_moved_cm": 3.2,
+   "move": "route",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2700.9,
+   "dur_s": 1.35,
+   "other_wheel_deg": 296,
+   "gyro_dps": 40.2,
+   "pivot_dps": 38.9,
+   "camera_moved_cm": 6.6,
+   "move": null,
+   "curvature": null,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2749.2,
+   "dur_s": 0.99,
+   "other_wheel_deg": 228,
+   "gyro_dps": 42.9,
+   "pivot_dps": 40.7,
+   "camera_moved_cm": 4.3,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 2762.3,
+   "dur_s": 0.53,
+   "other_wheel_deg": 217,
+   "gyro_dps": 72.5,
+   "pivot_dps": 73.2,
+   "camera_moved_cm": 4.6,
+   "move": "route lane",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3022.0,
+   "dur_s": 0.85,
+   "other_wheel_deg": 173,
+   "gyro_dps": 42.0,
+   "pivot_dps": 36.1,
+   "camera_moved_cm": 3.8,
+   "move": "escape",
+   "curvature": 0.125,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3287.5,
+   "dur_s": 0.52,
+   "other_wheel_deg": 201,
+   "gyro_dps": 70.3,
+   "pivot_dps": 68.3,
+   "camera_moved_cm": 4.0,
+   "move": "route lane",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3435.7,
+   "dur_s": 0.61,
+   "other_wheel_deg": 175,
+   "gyro_dps": 71.5,
+   "pivot_dps": 50.5,
+   "camera_moved_cm": 4.1,
+   "move": "route lane",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3491.4,
+   "dur_s": 0.53,
+   "other_wheel_deg": 192,
+   "gyro_dps": 70.9,
+   "pivot_dps": 64.7,
+   "camera_moved_cm": 2.7,
+   "move": "route lane",
+   "curvature": 0.09772,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3641.9,
+   "dur_s": 1.2,
+   "other_wheel_deg": 273,
+   "gyro_dps": 42.2,
+   "pivot_dps": 40.2,
+   "camera_moved_cm": 6.5,
+   "move": null,
+   "curvature": null,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3726.3,
+   "dur_s": 0.58,
+   "other_wheel_deg": 136,
+   "gyro_dps": 49.8,
+   "pivot_dps": 41.8,
+   "camera_moved_cm": 2.5,
+   "move": null,
+   "curvature": null,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3727.3,
+   "dur_s": 1.36,
+   "other_wheel_deg": 298,
+   "gyro_dps": 40.9,
+   "pivot_dps": 38.8,
+   "camera_moved_cm": 6.5,
+   "move": null,
+   "curvature": null,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 3853.0,
+   "dur_s": 0.6,
+   "other_wheel_deg": 145,
+   "gyro_dps": 46.4,
+   "pivot_dps": 43.0,
+   "camera_moved_cm": 5.5,
+   "move": "route crawl",
+   "curvature": 0.1,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "left",
+   "t": 13172.2,
+   "dur_s": 0.54,
+   "other_wheel_deg": 14,
+   "gyro_dps": 7.6,
+   "pivot_dps": 4.6,
+   "camera_moved_cm": 0.1,
+   "move": "creep",
+   "curvature": 0.0,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "right",
+   "t": 5920.4,
+   "dur_s": 0.56,
+   "other_wheel_deg": 18,
+   "gyro_dps": 14.0,
+   "pivot_dps": 5.6,
+   "camera_moved_cm": 1.9,
+   "move": "rescue out-and-back",
+   "curvature": 0.0,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "right",
+   "t": 9951.1,
+   "dur_s": 0.66,
+   "other_wheel_deg": 30,
+   "gyro_dps": 17.6,
+   "pivot_dps": 8.0,
+   "camera_moved_cm": 0.6,
+   "move": "rescue out-and-back",
+   "curvature": 0.0,
+   "planned_pivot": false
+  },
+  {
+   "wheel": "right",
+   "t": 11215.8,
+   "dur_s": 0.55,
+   "other_wheel_deg": 12,
+   "gyro_dps": 9.0,
+   "pivot_dps": 3.8,
+   "camera_moved_cm": 2.2,
+   "move": "creep",
+   "curvature": 0.0,
+   "planned_pivot": false
+  }
+ ],
+ "frozen_total_s": {
+  "left": 30.4,
+  "right": 1.8
+ },
+ "frozen_longest_s": 1.53,
+ "frozen_in_planned_pivots": 0,
+ "straight_balance_left_minus_right_pct_by_5min": {
+  "0-5 min": 0.0,
+  "5-10 min": 0.0,
+  "10-15 min": 0.0,
+  "15-20 min": 0.0,
+  "20-25 min": 0.0,
+  "25-30 min": -0.6,
+  "30-35 min": 0.0,
+  "35-40 min": 0.0,
+  "40-45 min": -1.2,
+  "45-50 min": 0.0,
+  "50-55 min": 1.2,
+  "55-60 min": 0.0,
+  "60-65 min": 0.0,
+  "65-70 min": 0.0,
+  "70-75 min": 0.0,
+  "75-80 min": 0.0,
+  "80-85 min": 0.0,
+  "85-90 min": 0.0,
+  "90-95 min": 0.0,
+  "95-100 min": 0.0,
+  "100-105 min": 0.0,
+  "105-110 min": 0.0,
+  "110-115 min": 0.0,
+  "115-120 min": 0.0,
+  "120-125 min": 0.0,
+  "125-130 min": 0.0,
+  "130-135 min": 0.0,
+  "135-140 min": 0.0,
+  "140-145 min": 0.0,
+  "145-150 min": 0.0,
+  "150-155 min": 0.0,
+  "155-160 min": 0.0,
+  "160-165 min": 0.0,
+  "165-170 min": 0.0,
+  "170-175 min": 0.0,
+  "175-180 min": 0.0,
+  "180-185 min": 0.0,
+  "185-190 min": 0.0,
+  "190-195 min": 0.0,
+  "195-200 min": 0.0,
+  "200-205 min": 0.0,
+  "205-210 min": 0.0,
+  "210-215 min": 0.0,
+  "215-220 min": 0.0,
+  "220-225 min": 0.0,
+  "225-230 min": 0.0,
+  "230-235 min": 0.0,
+  "235-240 min": 0.0
+ },
+ "straight_balance_overall_pct": 0.0,
+ "straight_rows": 237327,
+ "mean_abs_rpm_driving": {
+  "left": 24.1,
+  "right": 27.46
+ },
+ "encoder_total_deg": {
+  "left": 1727298,
+  "right": 1958665
+ },
+ "run_wheel_check_ratio": {
+  "n": 439,
+  "min": 0.928,
+  "median": 0.987,
+  "max": 1.0
+ },
+ "health": [
+  {
+   "t": -122.1,
+   "wheels": "dance: L 0.69 R 0.70 (449 rows)",
+   "problems": "",
+   "ok": "1"
+  }
+ ],
+ "events": [
+  {
+   "t": 1.2,
+   "kind": "stuck",
+   "text": "its wheels drove 4.6 cm while the camera saw it move 4.3 cm in 3 s: new move"
+  },
+  {
+   "t": 1977.8,
+   "kind": "did not move",
+   "text": "move 1332 (rescue step 38 cm) reported done in 5.21 s (expected 9.5): did NOT move (score 0.49 from wheels, accelerometer, front range, line"
+  },
+  {
+   "t": 3203.2,
+   "kind": "contact",
+   "text": "its camera progress 1.0 cm against its wheels' 10.0 cm in 1.0 s: pushing or blocked (progress); stopped: Right"
+  },
+  {
+   "t": 12963.9,
+   "kind": "did not move",
+   "text": "move 5198 (creep back 3 cm) reported done in 0.96 s (expected 1.6): did NOT move (score 0.39 from wheels, accelerometer, front range, line s"
+  },
+  {
+   "t": 12981.3,
+   "kind": "did not move",
+   "text": "move 5205 (creep back 4 cm) reported done in 0.03 s (expected 2.0): 4 cm in 0.03 s is not physically possible: a robot-side refusal or failu"
+  },
+  {
+   "t": 13001.1,
+   "kind": "did not move",
+   "text": "move 5213 (creep back 4 cm) reported done in 1.07 s (expected 1.9): did NOT move (score 0.36 from wheels, accelerometer, front range, line s"
+  },
+  {
+   "t": 13024.1,
+   "kind": "did not move",
+   "text": "move 5222 (creep 3 cm) reported done in 0.09 s (expected 2.9): 3 cm in 0.09 s is not physically possible: a robot-side refusal or failure: c"
+  },
+  {
+   "t": 13088.6,
+   "kind": "did not move",
+   "text": "move 5258 (creep back 4 cm) reported done in 0.02 s (expected 2.0): 4 cm in 0.02 s is not physically possible: a robot-side refusal or failu"
+  },
+  {
+   "t": 13114.9,
+   "kind": "did not move",
+   "text": "move 5268 (creep back 4 cm) reported done in 1.28 s (expected 2.0): did NOT move (score 0.49 from wheels, accelerometer, front range, line s"
+  },
+  {
+   "t": 13133.5,
+   "kind": "did not move",
+   "text": "move 5275 (creep back 3 cm) reported done in 1.20 s (expected 1.5): did NOT move (score 0.41 from wheels, accelerometer, front range, line s"
+  },
+  {
+   "t": 13137.7,
+   "kind": "did not move",
+   "text": "move 5277 (creep 3 cm) reported done in 0.73 s (expected 2.3): did NOT move (score 0.44 from wheels, accelerometer, front range, line sensor"
+  },
+  {
+   "t": 13490.4,
+   "kind": "did not move",
+   "text": "move 5354 (creep 4 cm) reported done in 0.03 s (expected 3.4): 4 cm in 0.03 s is not physically possible: a robot-side refusal or failure: c"
+  },
+  {
+   "t": 13531.0,
+   "kind": "stuck",
+   "text": "drive commanded, the camera saw it move 0.8 cm in 3 s: new move"
+  },
+  {
+   "t": 13540.0,
+   "kind": "stuck",
+   "text": "drive commanded, the camera saw it move 0.6 cm in 3 s: new move"
+  },
+  {
+   "t": 13548.6,
+   "kind": "stuck",
+   "text": "drive commanded, the camera saw it move 0.8 cm in 3 s: new move"
+  },
+  {
+   "t": 13687.1,
+   "kind": "did not move",
+   "text": "move 5391 (creep 3 cm) reported done in 0.09 s (expected 3.5): 3 cm in 0.09 s is not physically possible: a robot-side refusal or failure: c"
+  },
+  {
+   "t": 13758.4,
+   "kind": "did not move",
+   "text": "move 5404 (creep back 3 cm) reported done in 0.05 s (expected 1.6): 3 cm in 0.05 s is not physically possible: a robot-side refusal or failu"
+  },
+  {
+   "t": 14143.2,
+   "kind": "stuck",
+   "text": "drive commanded, the camera saw it move 0.8 cm in 3 s: new move"
+  },
+  {
+   "t": 14350.2,
+   "kind": "stuck",
+   "text": "drive commanded, the camera saw it move 0.2 cm in 3 s: new move"
+  },
+  {
+   "t": 14359.0,
+   "kind": "stuck",
+   "text": "drive commanded, the camera saw it move 0.5 cm in 3 s: new move"
+  }
+ ]
+}

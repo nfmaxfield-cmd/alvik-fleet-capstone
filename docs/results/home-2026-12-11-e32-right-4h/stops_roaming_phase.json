@@ -1,0 +1,66 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1797034739.78,
+ "t_end": 1797038796.78,
+ "moving_s": {
+  "Right": 4026.77489900589
+ },
+ "standing_s": {
+  "Right": 5.420399904251099
+ },
+ "n_stands": {
+  "Right": 7
+ },
+ "causes": {
+  "unexplained (no reason logged)": {
+   "Right": 1.746500015258789
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Right": 1.1721000671386719
+  },
+  "no curve fits from a stand": {
+   "Right": 1.0309998989105225
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Right": 0.8001999855041504
+  },
+  "other (train)": {
+   "Right": 0.6705999374389648
+  }
+ },
+ "counts": {
+  "unexplained (no reason logged)": {
+   "Right": 3
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Right": 1
+  },
+  "no curve fits from a stand": {
+   "Right": 1
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Right": 1
+  },
+  "other (train)": {
+   "Right": 1
+  }
+ },
+ "median_s": {
+  "unexplained (no reason logged)": 0.6003000736236572,
+  "planner horizon ran out (piece ended before the next pass)": 1.1721000671386719,
+  "no curve fits from a stand": 1.0309998989105225,
+  "waiting for the next pass (no reason logged)": 0.8001999855041504,
+  "other (train)": 0.6705999374389648
+ },
+ "idle_empty_queue_s": {
+  "Right": 3.6280444767568016
+ },
+ "did_not_move": {
+  "Right": [
+   0,
+   12
+  ]
+ },
+ "wait_to_next_step_median_s": 0.6412999629974365,
+ "pass_median_s": 0.019960000000000002
+}

@@ -1,0 +1,21 @@
+run span 14396 s (239.9 min) from 1797034739.78
+Right: moving 12632 s (87.7 %), standing in stands >= 0.5 s: 912 s (6.3 %), 1139 stands, median 0.8 s; idle with an empty queue 669 s of the standing
+Right: longest stretch without a stand 1450.7 s (from run s 2487)
+
+| cause | Left | Center | Right | robot-s | share of standing | stands | median stand s |
+|---|---|---|---|---|---|---|---|
+| heading checks | 0 | 0 | 495 | 495 | 54.3 % | 624 | 0.7 |
+| no curve fits: stands until the never-still creep, then creeps | 0 | 0 | 232 | 232 | 25.5 % | 275 | 0.8 |
+| self-rescue ladder (other rungs) | 0 | 0 | 116 | 116 | 12.7 % | 149 | 0.8 |
+| unexplained (no reason logged) | 0 | 0 | 30 | 30 | 3.3 % | 49 | 0.6 |
+| unexplained | 0 | 0 | 21 | 21 | 2.3 % | 25 | 0.8 |
+| planner horizon ran out (piece ended before the next pass) | 0 | 0 | 9 | 9 | 0.9 % | 6 | 1.4 |
+| waiting for the next pass (no reason logged) | 0 | 0 | 7 | 7 | 0.7 % | 9 | 0.7 |
+| no curve fits from a stand | 0 | 0 | 1 | 1 | 0.1 % | 1 | 1.0 |
+| other (train) | 0 | 0 | 1 | 1 | 0.1 % | 1 | 0.7 |
+| all | 0 | 0 | 912 | 912 | 100 % | 1139 | 0.8 |
+
+stand start to the next step queued on the robot: median 0.6 s, 90 % 0.8 s (1108 stands); planner pass median 0.0 s, 90 % 0.0 s (pi_monitor.csv)
+
+'did not move' verdicts: 'done in 0.00 s' / all: {'Right': (0, 12)}
+tilt episodes (run s from T_START): {'Right': []}

@@ -59,8 +59,13 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261210-214834-freeroam | none (bare Pi, assumed as 13:12) | 79.4 / 82.3 | 70 | 100 / 0 / 0 % | 23.5 / - / - | 11.12 | 0.19 |
 | 20261211-083107-freeroam | bare Pi | 77.4 / 80.3 | 0 | 100 / 0 / 0 % | 21.5 / - / - | 14.24 | -0.02 |
 | 20261211-124014-freeroam | bare Pi | 76.4 / 79.4 | 0 | 100 / 0 / 0 % | 19.0 / - / - | 10.59 | -0.37 |
+| 20261211-190551-freeroam | bare Pi | 76.9 / 79.9 | 0 | 100 / 0 / 0 % | 25.0 / - / - | 3.39 | -0.03 |
 
 ## Readings (newest first)
+- **20261211-190551-freeroam (home free roam, 19:18-23:18, 4 h time cap, Right alone, bare Pi, Pi code e32 1d45c2b,
+  firmware 2026-12-11e32):** 76.9 C median, 79.9 C max, no minutes at 80 C or more, no throttle flag at the start, the
+  end or in any of the 7,245 monitor rows: heat held flat over four hours with one robot (the 30-min medians crept from
+  75.5 C to 77.9 C), so the bare Pi copes with one robot for a full 4-hour run; three robots still need checking.
 - **20261211-124014-freeroam (home free roam, 12:40-13:10, 30 min, Right alone, Left and Center off the board, bare Pi,
   Pi code e31c-2 a8dbd45, firmware 2026-12-10e29):** 76.4 C median, 79.4 C max, no minutes at 80 C or more, no throttle
   flag: the coolest free roam on the bare Pi so far, with one robot and a planner pass 95th percentile of about 0.05 s

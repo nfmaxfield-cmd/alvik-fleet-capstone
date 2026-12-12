@@ -1,0 +1,94 @@
+{
+ "version": "stops_e29 v2",
+ "t_start": 1797034739.78,
+ "t_end": 1797049135.94,
+ "moving_s": {
+  "Right": 12632.224493265152
+ },
+ "standing_s": {
+  "Right": 911.5929996967316
+ },
+ "n_stands": {
+  "Right": 1139
+ },
+ "causes": {
+  "heading checks": {
+   "Right": 494.88600182533264
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Right": 232.23709797859192
+  },
+  "self-rescue ladder (other rungs)": {
+   "Right": 116.05369997024536
+  },
+  "unexplained (no reason logged)": {
+   "Right": 30.431699991226196
+  },
+  "unexplained": {
+   "Right": 20.87600016593933
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Right": 8.58270001411438
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Right": 6.824199914932251
+  },
+  "no curve fits from a stand": {
+   "Right": 1.0309998989105225
+  },
+  "other (train)": {
+   "Right": 0.6705999374389648
+  }
+ },
+ "counts": {
+  "heading checks": {
+   "Right": 624
+  },
+  "no curve fits: stands until the never-still creep, then creeps": {
+   "Right": 275
+  },
+  "self-rescue ladder (other rungs)": {
+   "Right": 149
+  },
+  "unexplained (no reason logged)": {
+   "Right": 49
+  },
+  "unexplained": {
+   "Right": 25
+  },
+  "planner horizon ran out (piece ended before the next pass)": {
+   "Right": 6
+  },
+  "waiting for the next pass (no reason logged)": {
+   "Right": 9
+  },
+  "no curve fits from a stand": {
+   "Right": 1
+  },
+  "other (train)": {
+   "Right": 1
+  }
+ },
+ "median_s": {
+  "heading checks": 0.7325500249862671,
+  "no curve fits: stands until the never-still creep, then creeps": 0.8166999816894531,
+  "self-rescue ladder (other rungs)": 0.7840001583099365,
+  "unexplained (no reason logged)": 0.5564999580383301,
+  "unexplained": 0.8268001079559326,
+  "planner horizon ran out (piece ended before the next pass)": 1.389449954032898,
+  "waiting for the next pass (no reason logged)": 0.7063000202178955,
+  "no curve fits from a stand": 1.0309998989105225,
+  "other (train)": 0.6705999374389648
+ },
+ "idle_empty_queue_s": {
+  "Right": 669.1520922353811
+ },
+ "did_not_move": {
+  "Right": [
+   0,
+   12
+  ]
+ },
+ "wait_to_next_step_median_s": 0.572950005531311,
+ "pass_median_s": 0.020079999999999997
+}
