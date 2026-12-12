@@ -699,6 +699,7 @@ CAM_BIAS_TRACK = SG.flag("MIRLT_CAM_BIAS_TRACK")  # (e33) camera bias also from 
 CAM_BIAS_GAP_S = 0.3    # the other camera's two sightings around the picture time at most this far apart (its ~4-10 Hz).
                         # CHOSEN; DOE: no
 CAM_BIAS_DRIVE_N = 2000  # the last 2000 across-gaps (a few minutes of driving). CHOSEN; DOE: no
+PARKED_REID = SG.flag("MIRLT_PARKED_REID")        # (e33) a hand-moved parked robot found by a roaming robot's touch
 OFFPLAN_SCATTER = SG.flag("MIRLT_OFFPLAN_SCATTER")  # (e33) the off-plan line from the robot's own scatter at its speed
 OFFPLAN_BAND = 2.0      # cm/s either side. CHOSEN (the 19:05 pieces run at 2.5, 6 and 9 cm/s: bands that keep them apart);
                         # DOE: no
@@ -2969,8 +2970,9 @@ class Controller:
 
     def cam_bias_drive(self, r, ck, t_pic, x, y):
         """(e33, MIRLT_CAM_BIAS_TRACK; 19:05: the standing-pair learner learned nothing in 4 h, the robot never stood 1 s)
-        While it drives, each sighting is paired with the other camera's track at the same picture time (its two
-        sightings either side, within CAM_BIAS_GAP_S, interpolated; each camera's own clock offset applied): only the gap
+        While it drives, each of the other camera's sightings between this camera's last two (at most CAM_BIAS_GAP_S
+        apart) is paired with this camera's track interpolated to its picture time (each camera's own clock offset
+        applied): only the gap
         ACROSS the robot's own heading is kept (a leftover timing error moves sightings along the track, not across it).
         With the robot's heading changing round the loop those across-gaps fix the whole bias vector (least squares,
         together with the standing pairs' full vectors): cam_bias_solve."""
@@ -2981,27 +2983,31 @@ class Controller:
         hk = H.setdefault(ck, [])
         hk.append((tc, x, y))
         del hk[:-40]
+        if len(hk) < 2 or hk[-1][0] - hk[-2][0] > CAM_BIAS_GAP_S or hk[-1][0] <= hk[-2][0]:
+            return
+        (tp, xp, yp), (tn, xn, yn) = hk[-2], hk[-1]
         h = math.radians(float(r.own[3]))
         nx, ny = -math.sin(h), math.cos(h)
+        done = r.__dict__.setdefault("cb_done", {})
         for ok_, ho in H.items():
-            if ok_ == ck or len(ho) < 2:
+            if ok_ == ck:
                 continue
-            for i in range(len(ho) - 1, 0, -1):
-                a_, b_ = ho[i - 1], ho[i]
-                if a_[0] <= tc <= b_[0] and b_[0] - a_[0] <= CAM_BIAS_GAP_S:
-                    f = (tc - a_[0]) / max(1e-6, b_[0] - a_[0])
-                    xo, yo = a_[1] + f * (b_[1] - a_[1]), a_[2] + f * (b_[2] - a_[2])
-                    A, B = sorted((ck, ok_))
-                    sg = 1.0 if A == ck else -1.0          # the pair's gap is always A minus B
-                    c = sg * ((x - xo) * nx + (y - yo) * ny)
-                    E = self.__dict__.setdefault("cam_bias_eq", {}).setdefault("%s|%s" % (A, B), [])
-                    E.append((nx, ny, c))
-                    del E[:-CAM_BIAS_DRIVE_N]
-                    if len(E) % 25 == 0 and len(E) >= CAM_BIAS_MIN_N:
-                        self.cam_bias_solve("%s|%s" % (A, B))
-                    return
-                if b_[0] < tc:
-                    break
+            A, B = sorted((ck, ok_))
+            key = "%s|%s" % (A, B)
+            for (to, xo, yo) in ho[-6:]:
+                # the other camera's sightings between this camera's last two: this camera's track at their time
+                if not (tp <= to <= tn) or to <= done.get(key, -1e18):
+                    continue
+                done[key] = to
+                f = (to - tp) / (tn - tp)
+                xi, yi = xp + f * (xn - xp), yp + f * (yn - yp)
+                sg = 1.0 if A == ck else -1.0          # the pair's gap is always A minus B
+                c = sg * ((xi - xo) * nx + (yi - yo) * ny)
+                E = self.__dict__.setdefault("cam_bias_eq", {}).setdefault(key, [])
+                E.append((nx, ny, c))
+                del E[:-CAM_BIAS_DRIVE_N]
+                if len(E) % 25 == 0 and len(E) >= CAM_BIAS_MIN_N:
+                    self.cam_bias_solve(key)
 
     def cam_bias_solve(self, key):
         """(e33) The bias between two cameras (A minus B, cm) from the driving across-gaps (one equation each) and the
@@ -7609,6 +7615,10 @@ class Controller:
         self.counts["front_stops"] += 1
         who = [o.name for o in self.R.values() if o is not r and self.pos(o) is not None and
                math.dist(self.pos(o), f) < HALF + 3.0]
+        if PARKED_REID and not who and m and "tilted" not in info and not ("edge" in info and not m):
+            o_ = self.parked_found_by_touch(r, f, u)
+            if o_ is not None:
+                who = [o_.name]
         src = "edge guard" if "edge" in info and not m else "front sensor"
         if "tilted" in info:
             src = "tilt"
@@ -12378,6 +12388,33 @@ class Controller:
         self.counts["out_moved"] = self.counts.get("out_moved", 0) + 1
         self.event(r, "parked robot moved", "the camera sees parked %s at %.1f, %.1f, %.1f cm from where it was kept "
                    "clear: kept clear there now" % (r.name, x, y, math.hypot(x - x0, y - y0)))
+
+    def parked_found_by_touch(self, r, f, u):
+        """(e33, MIRLT_PARKED_REID; the e32 contacts gate: Left parked for a failed wheel, slid by a hand, never seen
+        again (a standing robot makes no motion in the picture), and Right drove into it at the spot the Pi did not
+        know, 3-5 times) r's front sensor or a stall felt something at f, where no robot is known: a parked (out) robot
+        with no fresh sighting is taken to stand there (its middle half a body beyond the face felt), its stand
+        reservation moved there; the oldest-unseen first. Returns that robot or None."""
+        cand = [o for o in self.R.values() if o is not r and o.mode == "out" and o.traj is not None and not self.fresh(o)]
+        if not cand:
+            return None
+        o = min(cand, key=lambda q: q.cam[0] if q.cam is not None else -1e9)
+        x, y = f[0] + u[0] * HALF, f[1] + u[1] * HALF
+        if edge_dist(self.rect, x, y) < 0.0:
+            return None
+        try:
+            x0, y0 = float(o.traj.x[0]), float(o.traj.y[0])
+            m_ = float(np.max(o.traj.m))
+        except (AttributeError, IndexError, TypeError, ValueError):
+            return None
+        if math.hypot(x - x0, y - y0) < BODY:
+            return o                                      # already kept there
+        o.traj = Traj.stand(self.t, x, y, m=m_)
+        self.counts["parked_found_by_touch"] = self.counts.get("parked_found_by_touch", 0) + 1
+        self.event(o, "parked robot moved", "%s felt something at %.1f, %.1f where no robot is known, while parked %s "
+                   "has not been seen (kept clear %.0f cm away): taken to be %s, kept clear there" % (
+                       r.name, f[0], f[1], o.name, math.hypot(x - x0, y - y0), o.name))
+        return o
 
     def out_moved_to(self, ob):
         """(e32, MIRLT_ROBOT_CLEARANCE=wide; found by the e32 gates: Left parked for a failed wheel, slid by a hand, no

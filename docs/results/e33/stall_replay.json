@@ -1,0 +1,71 @@
+{
+ "version": "e33-stall-replay-2026-12-12a",
+ "run": "20261211-190551-freeroam",
+ "real_calls": 5,
+ "e32_calls": 6,
+ "e32_single": 5,
+ "e32_matching_real": 5,
+ "e33_calls": 1,
+ "e33_single": 0,
+ "e32": [
+  {
+   "t": 1797035155.53,
+   "kind": "left",
+   "src": "its own wheel rows",
+   "length_s": 1.0,
+   "move": "unlisted step 275",
+   "k": 0.0
+  },
+  {
+   "t": 1797035541.22,
+   "kind": "left",
+   "src": "its own wheel rows",
+   "length_s": 1.01,
+   "move": "unlisted step 525",
+   "k": 0.0
+  },
+  {
+   "t": 1797037441.76,
+   "kind": "left",
+   "src": "its own wheel rows",
+   "length_s": 1.02,
+   "move": "unlisted step 1781",
+   "k": 0.0
+  },
+  {
+   "t": 1797038382.78,
+   "kind": "left",
+   "src": "its own wheel rows",
+   "length_s": 1.03,
+   "move": "unlisted step 2496",
+   "k": 0.0
+  },
+  {
+   "t": 1797038468.12,
+   "kind": "left",
+   "src": "its own wheel rows",
+   "length_s": 1.0,
+   "move": "unlisted step 2559",
+   "k": 0.0
+  },
+  {
+   "t": 1797049137.44,
+   "kind": "both",
+   "src": "its own wheel rows",
+   "length_s": 1.0,
+   "move": "unlisted step 7919",
+   "k": 0.0
+  }
+ ],
+ "e33": [
+  {
+   "t": 1797049137.44,
+   "kind": "both",
+   "src": "its own wheel rows",
+   "length_s": 1.0,
+   "move": "unlisted step 7919",
+   "k": 0.0
+  }
+ ],
+ "note": "a 'both' call found by both ways at the same moment is the replay's (an unlisted step taken as a drive), not the run's: the live run made no both-wheels call"
+}

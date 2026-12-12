@@ -1186,9 +1186,10 @@ SWITCHES = [
      "edge; a second wrong reset came right after a contact call) No heading is set from a curved piece's chord, from "
      "the first 0.5 s of a reverse, or within 1.5 s after a contact call. 0: e32", "e33"),
     ("MIRLT_PARKED_REID", "1", "0", "F",
-     "(e33; the e32 contacts gate: a parked robot slid by a hand stopped being named, and the planner kept its old spot "
-     "clear) A parked robot that stops being seen at its spot while an unnamed sighting stands still near it is "
-     "named again there and its keep-out follows. 0: e32", "e33"),
+     "(e33; the e32 contacts gate: a parked robot slid by a hand is never seen again, a standing robot making no motion "
+     "in the picture, and the planner kept its old spot clear while the others drove into it) When a roaming robot's "
+     "front sensor or a stall feels something where no robot is known, a parked robot with no fresh sighting is taken "
+     "to stand there and its keep-clear moves there. 0: e32", "e33"),
     ("MIRLT_SLIP_TILT", "own", "e32", "F",
      "(e33; 19:05: 184 slip calls an hour while roaming, all false: at 9 cm/s the tilt reading crosses the fixed 2.5 deg "
      "line) A slip's 'tilted' sign counts only while standing or slow, or past the robot's own driving tilt noise "
