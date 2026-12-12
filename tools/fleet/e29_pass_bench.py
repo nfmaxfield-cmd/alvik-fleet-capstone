@@ -45,7 +45,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e29-pass-bench-2026-12-11e32"   # e32: timing="model" (the coord bench's default): the pass is timed by a MODELLED cost (each drained row, edge test, pose read, tracking feed and camera-clock fit counted at its fitted cost, MODEL_COST_MS) instead of this machine's CPU clock, and the planner's own budgets read the same count (Controller.cpu_clock): a seed gives the same run on any machine and under any load; timing="cpu" as before. Before: "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
+VERSION = "e29-pass-bench-2026-12-12e33"   # e33: firmware 2026-12-12e33 and later send cl_rpm / cr_rpm (the commanded wheel rpm, the sim's cmd_now; nan when nothing was commanded for 250 ms) appended to each RAW row. Before: "e29-pass-bench-2026-12-11e32"   # e32: timing="model" (the coord bench's default): the pass is timed by a MODELLED cost (each drained row, edge test, pose read, tracking feed and camera-clock fit counted at its fitted cost, MODEL_COST_MS) instead of this machine's CPU clock, and the planner's own budgets read the same count (Controller.cpu_clock): a seed gives the same run on any machine and under any load; timing="cpu" as before. Before: "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
 GATE_S = 1.0           # the e29 gate: median pass on the Pi with three robots roaming. CHOSEN by the coordinator (10 Dec);
                        # DOE: yes (horizon length against pass time; e29 sizes the horizon from the measured pass anyway)
 PI_FACTOR = 31.35      # DERIVED by `factor` (e29, 10 Dec, this container, main's code): the Pi's 3.11 ms a drained row / 0.099 ms here; it reproduces the 10 Dec pass (8.7 s median here, 6.9 s real). See the module text
@@ -57,6 +57,8 @@ STARTS = {"Left": (85.0, 95.0, -120.0), "Right": (88.0, 30.0, 150.0), "Center": 
 RAW_COLS = ("run,ms,step,wl_deg,wr_deg,wl_rpm,wr_rpm,v_cms,w_dps,x_cm,y_cm,th_deg,ax,ay,az,gx,gy,gz,roll_deg,"
             "pitch_deg,yaw_deg,dL_cm,dCL_cm,dC_cm,dCR_cm,dR_cm,dtop_cm,dbot_cm,lineL,lineC,lineR,battery,charging,"
             "lifted,swL,swR,raw_n").split(",")
+RAW_COLS_E33 = RAW_COLS + ["cl_rpm", "cr_rpm"]   # (e33) firmware 2026-12-12e33 appends the commanded wheel rpm
+E33_FW = "2026-12-12e33"
 # the 10 Dec pass profile (pass_profile.txt): drain's inclusive share of the slow passes' 3715.0 s
 PI_PROFILE = dict(work_s=3715.0, drain_share=0.464, slow=729, passes=1000)
 
@@ -268,13 +270,14 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
             if kind == "rawfull":
                 t_, v, ww, gz, still, ax, front, line = args[:8]
                 rr, pp, _ = self.raw_last.get(name, (0.0, 0.0, 0.0))
-                vals = dict.fromkeys(RAW_COLS, "0")
+                vals = dict.fromkeys(self.raw_cols, "0")
                 self.wheels_in_raw = True              # (e31b) the wheels go in the RAW rows, as on the robots
                 wh = getattr(self.bots[name], "wheels_now", None)
                 vals.update(run=run, ms=str(ms), v_cms="%.1f" % (v * 10.0 * 1.08), w_dps="%.2f" % (ww * 1.08),
                             wl_rpm="0.00" if still else ("%.2f" % abs(wh[0]) if wh else "%.2f" % (10.0 + abs(v))),
                             wr_rpm="0.00" if still else ("%.2f" % abs(wh[1]) if wh else "%.2f" % (10.0 + abs(v))),
                             step="1" if (wh and wh[2]) else "0",
+                            cl_rpm=self.cmd_col(name, 0), cr_rpm=self.cmd_col(name, 1),
                             ax="%.4f" % ax, ay="0.0000", az="-0.9800", gz="%.3f" % gz, roll_deg="%.2f" % rr,
                             pitch_deg="%.2f" % pp, dC_cm="%.1f" % (front if front is not None else 200.0),
                             lineL="%d" % line[0], lineC="%d" % line[1], lineR="%d" % line[2], lifted="0")
@@ -283,7 +286,7 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                 self.raw_acc[name] -= k
                 for j in range(k):
                     vals["ms"] = str(ms - int(round(1000.0 * (k - 1 - j) / RAW_HZ.get(name, 35.0))))
-                    q.put((self.t, name, "D", "RAW", [vals[c_] for c_ in RAW_COLS]))
+                    q.put((self.t, name, "D", "RAW", [vals[c_] for c_ in self.raw_cols]))
             elif kind == "raw":
                 self.raw_last[name] = (args[0], args[1], args[2])
             elif kind == "wheels":
@@ -308,6 +311,14 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                 q.put((self.t, name, "D", "FSPD", [run]))
             else:
                 self.ctrl_in(name, kind, args)
+
+        def cmd_col(self, name, i):
+            """(e33) Firmware 2026-12-12e33's cl_rpm / cr_rpm: what setDrive last commanded (nan when nothing for 250 ms)."""
+            b = self.bots[name]
+            c = getattr(b, "cmd_now", None)
+            if c is None or self.t - c[2] > 0.25 or b.cur is None and b.coast is None:
+                return "nan"
+            return "%.1f" % c[i]
 
         def raw(self):
             """A base row every simulated step (20 a second); _arrive sends each as many times as the 10 Dec robots
@@ -392,7 +403,12 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
     # the link process's heartbeats are not lost with the planner's packets: a plain send
     import types
     s.down._send_raw = types.MethodType(lambda self_, t, fn, *a: self_.q.append((t + 0.01, fn, a)), s.down)
+    s.raw_cols = RAW_COLS_E33 if str(fw) >= E33_FW else RAW_COLS      # (e33) the commanded rpm columns
     s.setup_pi()
+    try:
+        s.runner.link.session.headers["RAW"] = list(s.raw_cols)
+    except AttributeError:
+        pass
     return s
 
 

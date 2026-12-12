@@ -9,7 +9,11 @@
 // and right switch, debounced: 1 pressed, 0 free, -1 switches not configured
 // (sw_on 0; switches.h). raw_n stays the LAST column; every tool reads RAW by
 // column name, so older files without swL/swR still load.
-// raw_n (firmware 2026-10-18b+, last column): this row's number in the run,
+// cl_rpm, cr_rpm (firmware 2026-12-12e33, appended AFTER raw_n, append-only): the rpm setDrive last commanded each
+// wheel (pose.h, the follow steps and coasts), "nan" when setDrive has not commanded for 250 ms (a turn, a dance, a
+// brake, standing: no command known). The Pi's stall guard judges a wheel only when it was commanded >= 5 rpm
+// (MIRLT_STALL_CMD; 11 Dec 19:05: all 5 Pi stall calls were the commanded-still inner wheel of a tight turn).
+// raw_n (firmware 2026-10-18b+, the last column until 2026-12-12e33): this row's number in the run,
 // 0, 1, 2, ... with no gaps on the robot's side, so on the laptop a jump in
 // raw_n is a lost row and a gap in ms with consecutive raw_n is a real pause
 // (e.g. the ~200 ms the library blocks in move()).
@@ -27,6 +31,13 @@
 extern Arduino_Alvik alvik;
 extern String gRunId;
 
+// (2026-12-12e33) what setDrive last commanded (pose.h writes it; here so this file needs nothing after it)
+namespace cmdlog {
+float l = 0, r = 0;             // rpm
+unsigned long ms = 0;           // when (0: never)
+inline void set(float l_, float r_, unsigned long now) { l = l_; r = r_; ms = now | 1; }
+}  // namespace cmdlog
+
 namespace rawlog {
 
 bool on = false;
@@ -43,7 +54,8 @@ int step = 0;               // route steps completed so far; matches the DEMO_ST
 void header() {
   net::sendLine("H,RAW,run,ms,step,wl_deg,wr_deg,wl_rpm,wr_rpm,v_cms,w_dps,x_cm,y_cm,th_deg,"
                 "ax,ay,az,gx,gy,gz,roll_deg,pitch_deg,yaw_deg,"
-                "dL_cm,dCL_cm,dC_cm,dCR_cm,dR_cm,dtop_cm,dbot_cm,lineL,lineC,lineR,battery,charging,lifted,swL,swR,raw_n");
+                "dL_cm,dCL_cm,dC_cm,dCR_cm,dR_cm,dtop_cm,dbot_cm,lineL,lineC,lineR,battery,charging,lifted,swL,swR,raw_n,"
+                "cl_rpm,cr_rpm");
 }
 
 void start() {
@@ -81,16 +93,19 @@ void tick() {
   alvik.get_orientation(roll, pitch, yaw);
   alvik.get_distance(dL, dCL, dC, dCR, dR);
   alvik.get_line_sensors(lL, lC, lR);
+  bool cmdKnown = cmdlog::ms && (long)(now - cmdlog::ms) <= 250;      // (2026-12-12e33) the command now, if any
+  float cl = cmdKnown ? cmdlog::l : NAN, cr = cmdKnown ? cmdlog::r : NAN;
   net::logf("D,RAW,%s,%lu,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,"
             "%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,"
-            "%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%d,%d,%d,%d,%d,%d,%d,%d,%lu",
+            "%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%d,%d,%d,%d,%d,%d,%d,%d,%lu,%.1f,%.1f",
             gRunId.c_str(), now, step, wl, wr, sl, sr, v, w, x, y, th,
             ax, ay, az, gx, gy, gz, roll, pitch, yaw,
             dL, dCL, dC, dCR, dR, alvik.get_distance_top(), alvik.get_distance_bottom(), lL, lC, lR,
             alvik.get_battery_charge(), alvik.is_battery_charging() ? 1 : 0,
             alvik.get_lifted() ? 1 : 0,    // picked up: position must be re-found ("kidnapped robot")
             sw::col(0), sw::col(1),        // nose switches: 1 pressed, 0 free, -1 not configured
-            rows);                         // raw_n: rows sent before this one
+            rows,                          // raw_n: rows sent before this one
+            cl, cr);                       // (2026-12-12e33) commanded wheel rpm (nan: none known)
   rows++;
 }
 

@@ -42,7 +42,11 @@
 Arduino_Alvik alvik;
 
 // Bump this whenever the firmware changes, so every logged run says which code it ran.
-#define FW_VERSION "2026-12-11e32"
+#define FW_VERSION "2026-12-12e33"
+// 2026-12-12e33 (the 4-hour run of 11 Dec 19:05: all 5 Pi stall calls were false, the commanded-still inner wheel of a
+//              tight turn): every RAW row carries the rpm setDrive last commanded each wheel, two new columns appended
+//              after raw_n (cl_rpm, cr_rpm; "nan" when nothing was commanded through setDrive in the last 250 ms).
+//              The Pi's stall guard judges a wheel only when commanded >= 5 rpm. Nothing else changed.
 // 2026-12-11e32 (11 Dec: two robots' wheels became intermittent after long stalls): the STALL CUT (motion.h stallcut,
 //              params stall_cut_ms 700, stall_min_rpm 5, stall_frac 0.25, stall_spinup_ms 400): in a follow step a wheel
 //              commanded at least 5 rpm that turns under a quarter of it (or backwards) for 0.7 s ends the step:

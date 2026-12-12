@@ -676,7 +676,26 @@ CAM_SMOOTH_S = 180.0    # CHOSEN: a camera's offset is the median of its fits ov
 CAM_SMOOTH_MIN_N = 10   # CHOSEN: ... once there are at least 10 (two minutes of fits at CLOCK_EVERY_S). DOE: no
 CAM_RATE_S = 0.05       # CHOSEN: the applied offset moves at most this per update (0.6 s a minute: a real 0.65 s offset
                         # is reached in about a minute; one wild fit moves it 0.05 s at most). DOE: no
-LOST_FRAMES = SG.flag("MIRLT_LOST_FRAMES")        # frames from both cameras at lost / seen-again moments
+# (e33, the 4-hour run of 11 Dec 19:05: docs/results/home-2026-12-11-e32-right-4h)
+HDC_UNSTICK = SG.flag("MIRLT_HDCHECK_UNSTICK")    # a heading check never left at "crawl" with no crawl running
+HDC_MAX_CRAWLS = 3      # a doubt gets at most this many check crawls (the e17 rule "tries >= 3: planned as before",
+                        # now also for crawls ended by a halt). Not chosen anew
+ROAM_ALARM = SG.flag("MIRLT_ROAM_ALARM")          # "no roaming piece for N" said, pushed, and a stuck check dropped
+ROAM_KINDS = ("route", "lane", "loop", "menu", "free", "unbunch", "escape", "join", "veer step")   # the planner's
+                        # roaming pieces (moves.csv kinds); creeps, rescues, out-and-backs and checks are not roaming
+ROAM_N_FLOOR_S = 130.0  # DERIVED (moves.csv of the 11 Dec runs, docs/results/e33/roam_gaps.json): the longest gap between
+                        # two roaming pieces of a robot that roamed normally was 65 s (08:31, two robots; 16 s 12:40 and 22 s
+                        # in the 19:05 run's first 67 min, one robot); x2 (CHOSEN margin, DOE: no: an alarm, not a stop)
+ROAM_N_K = 3.0          # CHOSEN: with 200 or more gaps of its own, N is at least 3 x its own 99.9th percentile gap (a run
+                        # whose normal gaps are longer, three robots and a crowded loop, does not alarm on them). DOE: no
+STALL_CMD = SG.flag("MIRLT_STALL_CMD")            # (e33) the Pi judges a wheel only when it was commanded >= STALL_CMD_RPM
+STALL_CMD_RPM = 5.0     # the firmware's own stall_min_rpm (params.h): under it a wheel is not judged. Not chosen here
+OLD_CLOCK = SG.value("MIRLT_OLD_CLOCK")           # (e33) "hold": the start's camera clock held while MIRLT_CAM_CLOCK_SMOOTH
+                        # runs (its live fit only logged); "guard": live, with the e33 refusals; "e32": as before
+CLOCK_EDGE_S = 0.1      # a fit within this of the search's end (+-3 s) is at its edge: refused (0.1 s = 5 search steps)
+CLOCK_JUMP_S = 0.5      # (e33) an applied change larger than this is said loudly. CHOSEN (the 4 runs' starts settled within
+                        # 0.25 s of each other; the false one jumped 2.7 s). DOE: no (a warning)
+LOST_FRAMES =SG.flag("MIRLT_LOST_FRAMES")        # frames from both cameras at lost / seen-again moments
 LOST_FRAME_EVERY_S = 5.0  # CHOSEN: at most one lost-frame picture a robot this often (a few hundred a night at the
                         # battery-out run's 64 episodes; DOE: no, it only limits the card's use)
 LABEL_BASE_CM, LABEL_PER_CM = 1.7, 0.11   # MEASURED (Nick's brief, the odometry record): a label from its own odometry
@@ -5956,6 +5975,14 @@ class Controller:
         other robots' gap (its heading is what is in doubt). No room: the next move is planned as before, said."""
         hc = r.hd_confirm
         p = self.pos(r)
+        if HDC_UNSTICK:
+            if hc.get("stage") == "crawl" and (r.move is None or r.move.get("kind") != "hdconfirm"):
+                # (e33; 19:05 at 67.6 min: the crawl was ended by a halt for a cross-timed dropped piece, end_move ran
+                # without hdconfirm_over, and the check stood at "crawl" for 2.9 h, blocking every roaming piece)
+                self.hdc_crawl_ended(r, "no crawl is running (it was ended from outside)")
+                return
+            if self.hdc_blocked_too_long(r, hc):
+                return
         if hc.get("stage") is None and self.mh_settles(r, hc):
             return                                  # (e20, 2) its own driving since the doubt already measured it
         if hc.get("stage") is None:
@@ -6076,6 +6103,103 @@ class Controller:
             else:
                 hc["stage"] = None
                 hc["t_idle"] = self.t + 0.3
+
+    def hdc_crawl_ended(self, r, why):
+        """(e33, MIRLT_HDCHECK_UNSTICK) A heading-check crawl that ended without its own report (a halt, end_move, a
+        restart): the check starts again from the top, counted as one of its HDC_MAX_CRAWLS crawls; after that many the
+        robot plans as before with the doubt in the edge rule (the e17 rule for checks that could not finish)."""
+        hc = r.__dict__.get("hd_confirm")
+        if hc is None:
+            return
+        hc["tries"] = hc.get("tries", 0) + 1
+        hc["stage"] = None
+        hc.pop("c0", None)
+        hc["t_idle"] = self.t + 0.3
+        self.counts["hd_confirm_unstuck"] = self.counts.get("hd_confirm_unstuck", 0) + 1
+        if hc["tries"] >= HDC_MAX_CRAWLS:
+            r.hd_confirm = None
+            self.event(r, "heading not confirmed", "its check crawl ended from outside (%s), %d crawls tried: the next "
+                       "move is planned as before (the edge rule with its doubt)" % (why, hc["tries"]))
+        else:
+            self.event(r, "heading check again", "its check crawl ended from outside (%s): the check starts again "
+                       "(crawl %d of at most %d)" % (why, hc["tries"] + 1, HDC_MAX_CRAWLS))
+
+    def hdc_blocked_too_long(self, r, hc):
+        """(e33) A heading doubt may hold back roaming at most half the robot's derived no-roaming time (roam_n_s): then
+        the check is dropped and it plans as before with the doubt in the edge rule. True when dropped."""
+        lim = 0.5 * self.roam_n_s(r)
+        if self.t - hc.get("t", self.t) <= lim:
+            return False
+        r.hd_confirm = None
+        self.counts["hd_confirm_timeboxed"] = self.counts.get("hd_confirm_timeboxed", 0) + 1
+        self.event(r, "heading not confirmed", "its heading check has held back roaming for %.0f s (half its derived "
+                   "no-roaming limit): the next move is planned as before (the edge rule with its doubt)" % (
+                       self.t - hc.get("t", self.t)))
+        return True
+
+    # -- (e33) no roaming piece for N ------------------------------------------------------------------------------
+    def roam_n_s(self, r):
+        """(e33) N: how long a robot may go without a roaming piece before it is said and pushed. ROAM_N_FLOOR_S (derived
+        from the 11 Dec runs' normal gaps), or ROAM_N_K x its own 99.9th percentile gap once it has 200."""
+        g = r.__dict__.get("roam_gaps") or []
+        if len(g) >= 200:
+            s_ = sorted(g)
+            return max(ROAM_N_FLOOR_S, ROAM_N_K * s_[int(0.999 * (len(s_) - 1))])
+        return ROAM_N_FLOOR_S
+
+    def roam_watch(self, r):
+        """(e33, MIRLT_ROAM_ALARM; 19:05: Right made only creeps and out-and-backs for 2.9 h and no alarm fired because
+        the creeps kept it moving) Each tick: a roaming piece running (ROAM_KINDS) sets roam_last; a gap that ends is
+        kept (roam_gaps); time since the last roaming piece past roam_n_s is said once, logged with what held it back
+        (roam.csv), pushed, and a heading check still pending is dropped (the doubt stays in the edge rule)."""
+        mv = r.move
+        if r.__dict__.get("roam_last") is None:
+            r.roam_last = self.t
+        if r.mode in ("out", "gone") or r.__dict__.get("wheel_failed"):
+            r.roam_last = self.t
+            return
+        if mv is not None and str(mv.get("kind", "")).startswith(ROAM_KINDS):
+            gap = self.t - r.roam_last
+            if gap > 0.5:
+                g = r.__dict__.setdefault("roam_gaps", [])
+                g.append(gap)
+                del g[:-2000]
+            r.roam_gap_max = max(r.__dict__.get("roam_gap_max", 0.0), gap)
+            r.roam_last = self.t
+            if r.__dict__.get("roam_alarm") is not None:
+                self.event(r, "roaming again", "a roaming piece after %.0f s without one" % gap)
+                self.log("roam", dict(t=round(self.t, 2), robot=r.name, what="roaming again", gap_s=round(gap, 1),
+                                      n_s=round(self.roam_n_s(r), 1), held_by=""))
+                r.roam_alarm = None
+            return
+        gap = self.t - r.roam_last
+        r.roam_gap_open = gap
+        n_s = self.roam_n_s(r)
+        if not ROAM_ALARM or gap <= n_s or r.__dict__.get("roam_alarm") is not None:
+            return
+        held = [k for k in ("hd_confirm", "unsure", "make_room", "probe_ret", "recover", "hd_drive", "held", "late",
+                            "back_off", "head_unknown") if r.__dict__.get(k) is not None]
+        if r.lost is not None:
+            held.append("lost")
+        if getattr(r, "tilted", False):
+            held.append("tilted")
+        hc = r.__dict__.get("hd_confirm")
+        r.roam_alarm = self.t
+        self.counts["roam_alarms"] = self.counts.get("roam_alarms", 0) + 1
+        words = "%s has made no roaming piece for %.0f s (limit %.0f s, from its normal gaps); held by: %s%s" % (
+            r.name, gap, n_s, ", ".join(held) or "nothing named", (" (heading check at stage %s: dropped, it plans with "
+                                                                    "the doubt in the edge rule)" % hc.get("stage"))
+            if hc is not None else "")
+        self.event(r, "NOT ROAMING", words)
+        self.log("roam", dict(t=round(self.t, 2), robot=r.name, what="not roaming", gap_s=round(gap, 1),
+                              n_s=round(n_s, 1), held_by=";".join(held)))
+        if hc is not None:
+            r.hd_confirm = None
+        try:
+            import notify as NT
+            NT.push("%s: NOT ROAMING" % r.name, words, tag="hang")
+        except Exception:  # noqa: BLE001  (a push never stops a run)
+            pass
 
     def hdconfirm_over(self, r, mv, state):
         r.move = None
@@ -8959,6 +9083,8 @@ class Controller:
         if RESCUE_EDGE and r.move is not None and str(r.move.get("kind", "")).startswith(
                 ("rescue out-and-back", "rescue step", "outback", "creep")):
             self.rescue_walk(r, r.move)         # (e28, 3) did it walk toward a side?
+        hdc_cut = HDC_UNSTICK and r.move is not None and r.move.get("kind") == "hdconfirm" and \
+            (r.__dict__.get("hd_confirm") or {}).get("stage") == "crawl"
         if r.move is not None:
             mv_ = r.move                        # (e19, H6) what it was doing, for "the opposite of what tilted it"
             r.last_mv = dict(t=self.t, rev=bool(mv_.get("rev")), turn=float(mv_.get("turn") or 0.0),
@@ -8983,6 +9109,8 @@ class Controller:
         r.busy_until = self.t + PAUSE_S
         if r.mode == "parking":
             self.parked(r)
+        if hdc_cut:
+            self.hdc_crawl_ended(r, "ended by a halt")      # (e33) the crawl ended from outside: the check starts again
 
     def halt(self, r, why):
         self.why_zero(r, "halt: " + why)
@@ -11732,14 +11860,16 @@ class Controller:
 
     # -- battery, parking ----------------------------------------------------------------------------------------
     # -- (e31b) a failed wheel; the calibration guard ---------------------------------------------------------------
-    def on_wheels(self, name, t, wl_rpm, wr_rpm, step_on):
+    def on_wheels(self, name, t, wl_rpm, wr_rpm, step_on, cmd=None):
         """(e31b, MIRLT_WHEEL_FAIL) One RAW row's wheel speeds while a step runs (step_on): counted into the robot's
         current WHEEL_WIN_S window (each wheel turning = over 1 rpm); a full window is judged in the next tick.
         (e32) Every row also goes to the stall guard first (stall_watch, MIRLT_STALL_GUARD)."""
         if STALL_GUARD:
             r0 = self.R.get(name)
             if r0 is not None:
-                self.stall_watch(r0, t, wl_rpm, wr_rpm, step_on)
+                if cmd is not None:
+                    r0.cmd_cols = True             # (e33) its firmware sends the commanded rpm (2026-12-12e33)
+                self.stall_watch(r0, t, wl_rpm, wr_rpm, step_on, cmd)
         if not WHEEL_FAIL:
             return
         r = self.R.get(name)
@@ -11769,7 +11899,7 @@ class Controller:
                 r.wheel_strikes_due = (w["l"] / w["n"], w["r"] / w["n"], w["n"])
             r.wheel_win = None
 
-    def stall_watch(self, r, t, wl, wr, step_on):
+    def stall_watch(self, r, t, wl, wr, step_on, cmd=None):
         """(e32, MIRLT_STALL_GUARD) One RAW row while it drives: one wheel under STALL_RPM while the other turns at
         STALL_OTHER_RPM or more (a jammed or failing wheel, or one side pressed against something), or both under
         STALL_RPM (pushing against something hard, or both held). Lasting STALL_GUARD_S (derived from healthy wheels):
@@ -11800,6 +11930,8 @@ class Controller:
             kk = float((mv if stepping else co).get("k") or 0.0) * HALF_TRACK
             if (kind == "left" and kk > 0.7) or (kind == "right" and kk < -0.7):
                 kind = None                       # a pivot about that wheel: it is commanded (nearly) still
+            if STALL_CMD and kind is not None:
+                kind = self.stall_cmd_kind(r, kind, a, b, cmd)
         if kind != st["kind"] or (st["t_last"] is not None and t - st["t_last"] > 0.5):
             if st["kind"] is not None and st["t0"] is not None:
                 ln = (st["t_last"] or st["t0"]) - st["t0"]
@@ -11809,6 +11941,28 @@ class Controller:
         if kind and not st["acted"] and t - st["t0"] >= STALL_GUARD_S:
             st["acted"] = True
             self.stall_cut(r, kind, "its own wheel rows", t - st["t0"])
+
+    def stall_cmd_kind(self, r, kind, a, b, cmd):
+        """(e33, MIRLT_STALL_CMD; 19:05: 5 of 5 Pi calls were the commanded-still inner wheel of a tight turn) What the Pi
+        may call with what it knows of the command: a wheel is judged only while it was commanded >= STALL_CMD_RPM (the
+        firmware's stall_min_rpm); with no commanded rpm from this robot (firmware before 2026-12-12e33, or "nan": no
+        setDrive command in the last 250 ms) no single-wheel call at all (the firmware's own cut, which knows the
+        command, stays); "both" stays a call (pushing with both wheels held) unless the command is known and neither
+        wheel was commanded to turn."""
+        cl, cr = (cmd if cmd is not None else (None, None))
+        known = cl is not None and cr is not None and cl == cl and cr == cr       # (nan != nan)
+        if kind == "both":
+            if known and abs(cl) < STALL_CMD_RPM and abs(cr) < STALL_CMD_RPM:
+                return None
+            return kind
+        if not known:
+            if not r.__dict__.get("cmd_cols"):
+                self.counts["stall_single_no_cmd"] = self.counts.get("stall_single_no_cmd", 0) + 1
+            return None
+        c_ = cl if kind == "left" else cr
+        if abs(c_) < STALL_CMD_RPM:
+            return None                           # commanded (nearly) still: not a stall
+        return kind
 
     def stall_cut(self, r, kind, src, length=None, ended=False):
         """(e32) A stall: the drive stops at once (unless the firmware's cut already ended the step: ended), it backs off
@@ -11825,6 +11979,8 @@ class Controller:
         self.counts["stall_cuts"] = self.counts.get("stall_cuts", 0) + 1
         self.counts["stall_cuts_fw" if fw else "stall_cuts_pi"] = self.counts.get(
             "stall_cuts_fw" if fw else "stall_cuts_pi", 0) + 1
+        if not fw and kind in ("left", "right"):
+            self.counts["stall_cuts_pi_single"] = self.counts.get("stall_cuts_pi_single", 0) + 1     # (e33)
         near = [o.name for o in self.R.values() if o is not r and o.mode != "gone" and p is not None and
                 self.pos(o) is not None and math.dist(self.pos(o), p) < HARD_CC + 3.0]
         fr = r.__dict__.get("front_now")
@@ -12556,7 +12712,8 @@ class Controller:
             if r.__dict__.get("fpose_pending") is not None:
                 self.fpose_pending_watch(r)            # (e17, 1e) a re-seed waiting for the turn to end
             self.boot_watch(r)                         # (e19) after a restart: its pose sent, its heading checked
-            self.late_fix_watch(r)                     # (e17, 2) late fixes: slow or wait
+            self.roam_watch(r)                         # (e33) no roaming piece for N: said, pushed (MIRLT_ROAM_ALARM)
+            self.late_fix_watch(r)                    # (e17, 2) late fixes: slow or wait
             if PHANTOM_CHECK:
                 self.phantom_watch(r)                  # (coord) look at / touch the camera's suspect objects
             self.gap_forward(r)                        # (e09, B2) the filter's position to the robot in camera gaps

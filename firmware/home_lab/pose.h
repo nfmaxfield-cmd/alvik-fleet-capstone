@@ -300,6 +300,7 @@ void setDrive(float v, float w) {
   float k = 60.0f / (2.0f * 3.14159265f * r);          // cm/s -> rpm
   float l = constrain((v - dv) * k, -70.0f, 70.0f), r_ = constrain((v + dv) * k, -70.0f, 70.0f);
   stallcut::cmd(l, r_, millis(), P("stall_min_rpm"));    // (2026-12-11e32) what the stall cut compares against
+  cmdlog::set(l, r_, millis());                          // (2026-12-12e33) logged in the RAW rows (cl_rpm, cr_rpm)
   alvik.set_wheels_speed(l, r_);
 }
 

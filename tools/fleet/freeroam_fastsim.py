@@ -1228,6 +1228,32 @@ class Sim:
                 return True
         return False
 
+    def tight_spell(self, b, s, k, w):
+        """(e33, --tight R; 11 Dec 19:05: the firmware's path follower tightened escape and loop pieces planned at an inner
+        wheel of 10-16 rpm to a near pivot: the inner wheel commanded under 5 rpm, reading 0, for up to 1.49 s) In a
+        tight piece (planned inner wheel 8-18 rpm) a spell starts at R per robot-minute; for 1.0-1.5 s the inner wheel is
+        commanded under 3 rpm (it reads 0: the motor's dead band) while the outer keeps its planned speed. The body
+        turns tighter, its own pose counts it (the encoders), the follower brings it back afterwards. Returns w."""
+        kr = 60.0 / (2 * math.pi * 1.7)
+        v = max(b.v, 0.0)
+        inner = v * (1.0 - abs(k) * FC.HALF_TRACK) * kr
+        sp = getattr(b, "tight_sp", None)
+        if sp is None or self.t >= sp[0]:
+            b.tight_sp = None
+            if 8.0 <= inner <= 18.0 and b.rng.random() < self.tight / 60.0 * DT:
+                b.tight_sp = (self.t + b.rng.uniform(1.0, 1.5), b.rng.uniform(0.0, 2.9))
+                self.stats["tight_spells"] = self.stats.get("tight_spells", 0) + 1
+            else:
+                return w
+        sp = b.tight_sp
+        sg = 1.0 if k > 0 else -1.0
+        outer = v * (1.0 + abs(k) * FC.HALF_TRACK)
+        wn = sg * math.degrees(outer / (2.0 * FC.HALF_TRACK))      # inner wheel still: a pivot about it
+        b.v = outer / 2.0
+        cin = sp[1] / kr                                           # commanded (logged), cm/s; the wheel reads 0
+        b.cmd_override = ((cin if sg > 0 else outer) * kr, (outer if sg > 0 else cin) * kr, self.t)
+        return wn
+
     def stall_step(self, b, v0, w0, v, w):
         """(e32) The stall truth and the firmware's stall cut, every DT a body is driven. Commanded wheels (v0, w0) of at
         least 3 rpm against what they turned (v, w after a jam or a block): a wheel under 1 rpm is stalled. Truth: each
@@ -1235,6 +1261,12 @@ class Sim:
         700 by default): a stall for that long, past the 0.4 s spin-up, ends the running step "stall ...". True: cut."""
         k = 60.0 / (2 * math.pi * 1.7)
         cl, cr = [(v0 - s_ * math.radians(w0) * FC.HALF_TRACK) * k for s_ in (1.0, -1.0)]
+        rev_ = b.cur is not None and b.cur.get("rev")
+        co_ = getattr(b, "cmd_override", None)
+        if co_ is not None and self.t - co_[2] < DT / 2:
+            b.cmd_now = (co_[0], co_[1], self.t)            # (e33) what the firmware commanded (logged in RAW)
+        else:
+            b.cmd_now = ((-cl, -cr, self.t) if rev_ else (cl, cr, self.t))
         al, ar = [(v - s_ * math.radians(w) * FC.HALF_TRACK) * k for s_ in (1.0, -1.0)]
         sl = abs(cl) >= 3.0 and abs(al) < 1.0
         sr = abs(cr) >= 3.0 and abs(ar) < 1.0
@@ -1380,6 +1412,8 @@ class Sim:
         b.v = min(vt, b.v + 20.0 * DT + 0.3) if b.v < vt else max(vt, b.v - 20.0 * DT - 0.3)
         herr = wrap180(href + lean - b.oth)
         w = ff + max(-60.0, min(60.0, 4.0 * herr))
+        if getattr(self, "tight", None) and k != 0.0:
+            w = self.tight_spell(b, s, k, w)    # (e33) the follower tightened to a near pivot
         self.move_truth(b, b.v, w)
 
     def coast_step(self, b):

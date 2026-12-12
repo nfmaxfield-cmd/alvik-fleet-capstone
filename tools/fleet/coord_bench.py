@@ -24,6 +24,14 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
+  coord-bench-2026-12-12e33  (e33, the 4-hour run of 11 Dec 19:05) --robots 1 (Right alone) or 3; --case hdc@FRAC: the
+                           67.6 min heading-check deadlock replayed (an off-plan heading re-set, then a dropped piece's
+                           "started" as soon as the check's crawl is sent; up to 3 times, 2 min apart); --tight R: the
+                           firmware's path follower tightens tight pieces to a near pivot (inner wheel commanded under
+                           4 rpm, reads 0, 1.0-1.5 s; R per robot-minute); --clock-trap FRAC:S: S seconds of repeated
+                           2.9 s out-and-backs (the 215.7 min clock trap); --e33-cases: all three. Measures: roam_gap_max_s
+                           (the longest time without a roaming piece, per robot, open at the end too), roam_n_s, roam_alarms,
+                           stall_calls_pi_single (Pi single-wheel stall calls), slip_calls, offplan, neg_delay_applied.
   coord-bench-2026-12-11e32  (e32, 11 Dec: wheels failing after long stalls) the pass timed by the MODELLED cost by default
                            (--timing model, e29_pass_bench.MODEL_COST_MS: the same seed gives the same run on any machine;
                            --timing cpu: this machine's CPU x PI_FACTOR as before); --fw: the robots' firmware (default
@@ -79,7 +87,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "coord-bench-2026-12-11e32"
+VERSION = "coord-bench-2026-12-12e33"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
 REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at
@@ -120,6 +128,10 @@ def inject(s, T, faults=FAULTS):
             s.restart = dict(name=n, t=t0, dur=10.0, done=False)
             out.append((kind, n, t0, t0 + 10.0))
     return out
+
+
+ROAM_KINDS = ("route", "lane", "loop", "menu", "free", "unbunch", "escape", "join", "veer step")   # (e33) the
+                        # planner's roaming pieces (freeroam_core.ROAM_KINDS; kept here so the bench runs on older code)
 
 
 def body_edge(rect, x, y, th):
@@ -217,10 +229,14 @@ class Recorder:
             return w0_(what)
         s.ctrl._why = why
         self.k_step = 0
+        self.roam_last, self.roam_gap, self.roam_gaps = {}, {}, {}     # (e33)
         ev0 = s.ctrl.event
+
+        self.ev_counts = {}
 
         def event(r, kind, text, *a, **k):
             n = getattr(r, "name", None)
+            self.ev_counts[kind] = self.ev_counts.get(kind, 0) + 1          # (e33)
             if n in self.evq:
                 b = s.bots[n]
                 c_ = s.ctrl
@@ -252,11 +268,24 @@ class Recorder:
             s.ctrl.on_obstacle(dict(x=x_, y=y_, r=r_, src="camera: new object (sim: a real %s object)" % k_))
         if self.real:
             self.block()
+        if getattr(s, "_case_hdc", None):
+            self.case_hdc()
         hd = getattr(s, "_hand_due", None)
         if hd and s.t >= hd[1]:
             s._hand_due = None
             self.hand(hd[0])
         self.k_step += 1
+        for n_, r_ in s.ctrl.R.items():                 # (e33) time since each robot's last roaming piece (truth of
+            if r_.mode in ("out", "gone") or r_.__dict__.get("wheel_failed"):   # the controller's own pieces)
+                self.roam_last[n_] = s.t
+                continue
+            mv_ = r_.move
+            if mv_ is not None and str(mv_.get("kind", "")).startswith(ROAM_KINDS):
+                g_ = s.t - self.roam_last.get(n_, 0.0)
+                self.roam_gap[n_] = max(self.roam_gap.get(n_, 0.0), g_)
+                if g_ > 0.5:
+                    self.roam_gaps.setdefault(n_, []).append(round(g_, 2))
+                self.roam_last[n_] = s.t
         if self.k_step % 10 == 0 and len(s.bots) >= 2:
             bs = [b for b in s.bots.values() if not b.dead]
             ds = [math.hypot(a.x - b.x, a.y - b.y) for i, a in enumerate(bs) for b in bs[i + 1:]]
@@ -287,6 +316,40 @@ class Recorder:
             if cz is not None and n in cz.routes:
                 re = cz.routes[n].project(b.x, b.y)[3]
             self.series[n].append((mv, ats, round(eb, 2), round(re, 2)))
+
+    def case_hdc(self):
+        """(e33) The 19:05 deadlock replayed (67.6 min of the 4-hour run): while the robot roams, an off-plan heading
+        re-set (44 deg) stops it and asks for a heading check; as soon as the check's crawl is sent, a piece the
+        controller had dropped reports "started" (the cross-timed dropped piece 2808): halt, end_move. Repeated every
+        `every` s while armed (each time the robot roams again) so a seed tests it several times."""
+        s, c = self.s, self.s.ctrl
+        cs = s._case_hdc
+        r = c.R.get(cs["robot"])
+        if r is None or s.t < cs["t"]:
+            return
+        if cs["stage"] == "arm":
+            mv = r.move
+            if mv is None or r.mode != "move" or not str(mv.get("kind", "")).startswith(ROAM_KINDS):
+                return
+            r.hd_confirm = dict(t=c.t, why="off-plan heading re-set (44 deg) (bench: the 19:05 case)", tries=0, stage=None)
+            c.event(r, "off plan", "(bench case) its own heading 14 deg, the camera sees it go 58: heading re-set, stopped")
+            c.halt(r, "off plan: heading re-set")
+            c.end_move(r)
+            sid = r.next_id
+            r.next_id += 1
+            r.steps[sid] = dict(text="fs %d (bench: a queued piece dropped)" % sid, status="dropped", t_sent=c.t)
+            cs.update(stage="wait_crawl", sid=sid, t_reset=s.t)
+            cs["n"] += 1
+        elif cs["stage"] == "wait_crawl":
+            mv = r.move
+            if mv is not None and mv.get("kind") == "hdconfirm":
+                c.on_step(r.name, cs["sid"], "started")          # the cross-timed dropped piece: halt, end_move
+                cs.update(stage="done", t_cut=s.t)
+                cs["cuts"] += 1
+            elif s.t - cs["t_reset"] > 60.0 or r.__dict__.get("hd_confirm") is None:
+                cs.update(stage="done")                         # settled without a crawl (motion heading, no room)
+        elif cs["stage"] == "done" and cs["n"] < cs["times"] and s.t - cs.get("t_cut", cs["t_reset"]) > cs["every"]:
+            cs["stage"] = "arm"
 
     def block(self):
         """A body never enters a real object: it stays where it last was clear (its wheels turn on: the camera sees no
@@ -395,7 +458,7 @@ E32_FAULTS = dict(wheel_jam="Left@0.3:L:6:45", body_block=True, cam_bias=(1.6, 1
 
 def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0,
         floor=None, dead_wheel=None, dead_camera=None, battery=None, timing="model", fw="2026-12-10e29", wheel_jam=None,
-        body_block=False, cam_bias=None):
+        body_block=False, cam_bias=None, robots=3, case=None, tight=None, clock_trap=None):
     os.environ["MIRLT_COORD"] = coord
     if body_block:
         os.environ["MIRLT_SIM_BODY_BLOCK"] = "1"
@@ -404,7 +467,8 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
     for k, v in (env or {}).items():
         os.environ[k] = v
     import e29_pass_bench as PB
-    s = PB.make(seed, minutes, factor or PI_FACTOR, fw=fw, sets=sets, timing=timing)
+    names = PB.NAMES if int(robots) >= 3 else (("Right",) if int(robots) == 1 else ("Left", "Right"))
+    s = PB.make(seed, minutes, factor or PI_FACTOR, fw=fw, sets=sets, timing=timing, names=names)
     if cam_bias:
         s.cam_bias = {"overhead": tuple(float(v) for v in cam_bias)}   # (e32) the overhead camera's sightings off
     s.cam_lag_s = float(cam_lag or 0.0)          # (e31) the overhead camera's stamps that much early
@@ -413,7 +477,8 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         for b_ in s.bots.values():
             b_.follow_look = 12.0                # the firmware's follow_look_cm default (params.h)
     T = minutes * 60.0
-    fl = inject(s, T) if faults else []
+    fl = inject(s, T, FAULTS if len(s.bots) > 1 else tuple((k_, s.names[0], f_) for k_, _n, f_ in FAULTS)) \
+        if faults else []            # (e33) one robot: every fault on it
     dw_t = None
     if dead_wheel:
         # (e31b) NAME@FRAC[:SIDE]: that wheel never turns again from FRAC of the run
@@ -422,7 +487,22 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         dw_t = float(frac) * T
         s.bots[n_].dead_wheel = ((side or "R").upper(), dw_t)
     jam_t = None
-    if wheel_jam:
+    if case:
+        # (e33) hdc[@FRAC[:ROBOT[:TIMES]]]: the 19:05 heading-check deadlock replayed from FRAC of the run
+        kind_, _, rest_ = case.partition("@")
+        if kind_ == "hdc":
+            q_ = (rest_.split(":") if rest_ else []) + [None] * 3
+            rob_ = q_[1] or ("Right" if "Right" in s.bots else s.names[0])
+            s._case_hdc = dict(robot=rob_, t=float(q_[0] or 0.3) * T, times=int(q_[2] or 3), every=120.0, stage="arm",
+                               n=0, cuts=0)
+    if tight:
+        # (e33) TIGHT: the firmware's path follower tightens tight pieces to a near pivot: their inner wheel is
+        # commanded under 4 rpm (reads 0) for 1.0-1.5 s, TIGHT times a robot-minute at most (the 19:05 run's escape and
+        # loop turns, pieces planned at an inner 10-16 rpm)
+        s.tight = float(tight)
+    if clock_trap:
+        s.clock_trap = clock_trap                # (e33) the out-and-back clock trap (see freeroam_fastsim)
+    if wheel_jam and wheel_jam.split("@")[0] in s.bots:
         # (e32) NAME@FRAC:SIDE:ON:OFF
         n_, rest = wheel_jam.split("@")
         frac, side, on_, off_ = (rest.split(":") + ["L", "6", "45"])[:4]
@@ -527,6 +607,24 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                stall_cuts_pi_seen=c.counts.get("stall_cuts", 0), stall_s_seenm_pi=c.counts.get("stall_s", 0.0),
                robot_contacts=s.stats.get("contacts", 0), robot_contact_s=round(s.stats.get("contact_s", 0.0), 1),
                cam_bias_learned=dict(c.__dict__.get("cam_bias") or {}))
+    # (e33) no permanent loss of roaming: the longest time each robot went without a roaming piece (open at the end too)
+    for nm_, r_ in c.R.items():
+        if r_.mode not in ("out", "gone") and not r_.__dict__.get("wheel_failed"):
+            rec.roam_gap[nm_] = max(rec.roam_gap.get(nm_, 0.0), s.t - rec.roam_last.get(nm_, 0.0))
+    rn_ = getattr(c, "roam_n_s", None)
+    out.update(robots_n=len(s.bots), case=case, tight=tight, clock_trap=clock_trap,
+               case_hdc={k: v for k, v in (getattr(s, "_case_hdc", None) or {}).items() if k in ("robot", "n", "cuts")},
+               roam_gap_max_s={nm_: round(v, 1) for nm_, v in rec.roam_gap.items()},
+               roam_n_s={nm_: round(rn_(c.R[nm_]), 1) if rn_ else 130.0 for nm_ in c.R},
+               roam_alarms=c.counts.get("roam_alarms", 0), hdc_unstuck=c.counts.get("hd_confirm_unstuck", 0),
+               hdc_timeboxed=c.counts.get("hd_confirm_timeboxed", 0),
+               tight_spells=s.stats.get("tight_spells", 0),
+               stall_calls_pi_single=c.counts.get("stall_cuts_pi_single", 0),
+               slip_calls=rec.ev_counts.get("slip", 0), offplan=rec.ev_counts.get("off plan", 0),
+               stall_events=rec.ev_counts.get("STALL", 0), not_roaming_events=rec.ev_counts.get("NOT ROAMING", 0),
+               ev_counts=dict(rec.ev_counts),
+               neg_delay_applied=getattr(c, "neg_delay_applied", 0),
+               clock_applied=round(getattr(c, "clock", 0.0), 3))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
                keepouts_end=len(c.keepouts), wall_s=round(time.time() - w0, 1), bench=VERSION,
@@ -578,6 +676,11 @@ def main(argv=None):
     ap.add_argument("--body-block", action="store_true", help="(e32) bodies stall against each other")
     ap.add_argument("--cam-bias", default=None, help="(e32) DX,DY: the overhead camera's sightings that far off")
     ap.add_argument("--e32-faults", action="store_true", help="(e32) E32_FAULTS on top of the others")
+    ap.add_argument("--robots", type=int, default=3, help="(e33) 3 (Left, Right, Center) or 1 (Right alone)")
+    ap.add_argument("--case", default=None, help="(e33) hdc[@FRAC[:ROBOT[:TIMES]]]: the 19:05 heading-check deadlock")
+    ap.add_argument("--tight", type=float, default=None, help="(e33) near-pivot spells per robot-minute in tight pieces")
+    ap.add_argument("--clock-trap", default=None, help="(e33) out-and-back clock trap: FRAC:SECONDS")
+    ap.add_argument("--e33-cases", action="store_true", help="(e33) hdc@0.3 + tight 3.0 + clock trap 0.75:120")
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
     if a.coord is None:
@@ -590,7 +693,10 @@ def main(argv=None):
               wheel_jam=a.wheel_jam or (E32_FAULTS["wheel_jam"] if a.e32_faults else None),
               body_block=a.body_block or (E32_FAULTS["body_block"] if a.e32_faults else False),
               cam_bias=(tuple(float(v) for v in a.cam_bias.split(",")) if a.cam_bias else
-                        (E32_FAULTS["cam_bias"] if a.e32_faults else None)))
+                        (E32_FAULTS["cam_bias"] if a.e32_faults else None)),
+              robots=a.robots, case=a.case or ("hdc@0.3" if a.e33_cases else None),
+              tight=a.tight if a.tight is not None else (3.0 if a.e33_cases else None),
+              clock_trap=a.clock_trap or ("0.75:120" if a.e33_cases else None))
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
@@ -601,7 +707,9 @@ def main(argv=None):
     short["rejoin"] = [(q["fault"], q["rejoin_s"]) for q in out["rejoin"]]
     for k_ in ("wheel_failed", "parks", "parked", "slept", "sleep_busy", "train_holds", "lost_frames", "out_why",
                "moving_pct_robot", "moving_pct_in_run", "stall_s", "stall_s_per_robot_h", "stall_cuts_fw",
-               "stall_cuts_pi", "robot_contacts", "cam_bias_learned"):
+               "stall_cuts_pi", "robot_contacts", "cam_bias_learned", "case_hdc", "roam_gap_max_s", "roam_n_s",
+               "roam_alarms", "hdc_unstuck", "tight_spells", "stall_calls_pi_single", "slip_calls", "offplan",
+               "neg_delay_applied", "clock_applied"):
         short[k_] = out.get(k_)
     if out.get("real_objects"):
         short["object_contacts"] = out["object_contacts"]
