@@ -1,0 +1,93 @@
+e33 full suite, run per test file (89 files, chunked to survive restarts), 12 Dec:
+test_calib_room: 12 passed in 0.11s
+test_cam_bridge: 5 passed, 2 skipped in 2.00s
+test_conference_table: 24 passed in 6.94s
+test_coord: 21 passed in 5.19s
+test_corner_setup: 17 passed in 0.42s
+test_curves: 15 passed in 23.68s
+test_diskguard: 8 passed in 0.21s
+test_doe_loop: 20 passed in 0.46s
+test_e04_baseline_pins: 9 passed in 8.24s
+test_e06_edges: 6 passed in 0.57s
+test_e06_observe: 11 passed in 0.28s
+test_e07_start: 23 passed in 1.98s
+test_e08_phase_a: 22 passed in 9.02s
+test_e09_phase_b: 22 passed in 6.88s
+test_e10_incident: 8 passed in 49.19s
+test_e10_phase_c: 17 passed in 12.30s
+test_e11_school_fixes: 19 passed in 0.21s
+test_e12: 23 passed in 7.62s
+test_e13: 36 passed, 1 skipped in 42.82s
+test_e14: 41 passed in 53.96s
+test_e15: 16 passed in 0.37s
+test_e16_edge_incident: 17 passed in 0.72s
+test_e16_home_fixes: 4 passed in 0.59s
+test_e16_wheel_fit: 4 passed in 0.06s
+test_e17_tracking_trust: 31 passed in 4.75s
+test_e18_safety_blind: 33 passed in 47.01s
+test_e19_audit_fixes: 38 passed in 248.27s (0:04:08)
+test_e20_camera_trust: 23 passed, 1 xpassed in 35.92s
+test_e21_error_shape: 34 passed in 9.73s
+test_e22_no_standing: 40 passed in 186.55s (0:03:06)
+test_e23_school_fixes: 37 passed in 33.23s
+test_e23c_audit_fixes: 17 passed in 0.57s
+test_e24_school_usability: 24 passed in 2.25s
+test_e24b_audit_fixes: 23 passed in 0.81s
+test_e25_home_fixes: 41 passed, 2 xfailed in 201.94s (0:03:21)
+test_e25b_audit_fixes: 37 passed in 102.96s (0:01:42)
+test_e26: 13 passed in 14.46s
+test_e26_audit: 22 passed in 0.66s
+test_e26d: 22 passed in 14.99s
+test_e28: 29 passed in 0.60s
+test_e28_audit: 10 passed in 0.35s
+test_e29: 18 passed in 1.40s
+test_e29b_wake: 2 passed in 0.07s
+test_e29c_objects: 2 passed in 0.26s
+test_e30: 14 passed in 6.41s
+test_e31: 1 failed, 13 passed in 22.40s
+test_e31b: 19 passed in 10.00s
+test_e32: 29 passed in 34.72s
+test_e33: 29 passed in 32.46s
+test_engine_checks: 7 passed, 3 skipped in 0.30s
+test_experiments: 30 passed in 2.12s
+test_facing: 24 passed in 1.02s
+test_feel_table: 18 passed in 125.51s (0:02:05)
+test_fleet: 37 passed, 2 skipped in 47.63s
+test_freeroam: 26 passed in 61.69s (0:01:01)
+test_front_stop: 12 passed in 0.35s
+test_hard_simulator: 10 passed, 1 xpassed in 24.77s
+test_keep_going: 26 passed in 2.93s
+test_keepout_room: 5 passed in 0.38s
+test_ladder: 16 passed in 4.67s
+test_lighting: 15 passed in 0.31s
+test_low_battery_fixes: 13 passed in 110.96s (0:01:50)
+test_mc_build_nov12: 23 passed in 9.80s
+test_mc_conn_default: 3 passed in 0.19s
+test_mc_tab: 9 passed in 11.30s
+test_mirror: 19 passed in 2.81s
+test_monday2_sweep: 6 passed in 2.76s
+test_monday_sweep: 2 passed in 1.31s
+test_night_oct30: 22 passed in 2.38s
+test_observe: 20 passed in 0.08s
+test_one_system: 19 passed in 10.57s
+test_practice_day: 17 passed in 4.19s
+test_ref_tags: 17 passed in 64.50s (0:01:04)
+test_risk_fixes: 20 passed in 3.50s
+test_robot_gap: 6 passed in 1.09s
+test_robots_anywhere: 11 passed, 2 skipped in 0.21s
+test_roof_cal: 9 passed in 2.60s
+test_save_wiggle_multi: 10 passed in 186.16s (0:03:06)
+test_school_calibration: 14 passed in 32.52s
+test_school_camera_seed: 2 passed in 0.11s
+test_school_engine: 31 passed in 13.36s
+test_stale_bridge: 3 passed in 4.45s
+test_sticker_points: 15 passed in 2.25s
+test_stop_lead: 4 passed in 0.07s
+test_straighten: 22 passed in 0.35s
+test_tagfree: 16 passed, 1 skipped in 1.01s
+test_trackfarm: 1 passed in 0.96s
+test_turn_pause: 17 passed in 0.43s
+test_visit_lists_per_robot: 6 passed in 0.17s
+
+TOTAL: 1583 passed, 1 failed, 11 skipped, 2 xfailed, 2 xpassed
+FAILED tools/fleet/tests/test_e31.py::test_clear_board_floor_readings_make_no_kept_keepout_and_stop_stopping (fails alone too; also failed in e32's final suite: docs/results/e32/suite_final.txt)
