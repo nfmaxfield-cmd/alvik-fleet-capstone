@@ -45,7 +45,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "e29-pass-bench-2026-12-12e33"   # e33: firmware 2026-12-12e33 and later send cl_rpm / cr_rpm (the commanded wheel rpm, the sim's cmd_now; nan when nothing was commanded for 250 ms) appended to each RAW row. Before: "e29-pass-bench-2026-12-11e32"   # e32: timing="model" (the coord bench's default): the pass is timed by a MODELLED cost (each drained row, edge test, pose read, tracking feed and camera-clock fit counted at its fitted cost, MODEL_COST_MS) instead of this machine's CPU clock, and the planner's own budgets read the same count (Controller.cpu_clock): a seed gives the same run on any machine and under any load; timing="cpu" as before. Before: "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
+VERSION = "e29-pass-bench-2026-12-14e34"   # e34: another table and robot names (make(board=...), starts_for: a grid 30 cm in for robots not in STARTS); the simulated robots deliver RAW rows at the raw_hz the controller sets (MIRLT_RAW_RATE), the controller told the modelled row cost (row_cost_s). Before: "e29-pass-bench-2026-12-12e33"   # e33: firmware 2026-12-12e33 and later send cl_rpm / cr_rpm (the commanded wheel rpm, the sim's cmd_now; nan when nothing was commanded for 250 ms) appended to each RAW row. Before: "e29-pass-bench-2026-12-11e32"   # e32: timing="model" (the coord bench's default): the pass is timed by a MODELLED cost (each drained row, edge test, pose read, tracking feed and camera-clock fit counted at its fitted cost, MODEL_COST_MS) instead of this machine's CPU clock, and the planner's own budgets read the same count (Controller.cpu_clock): a seed gives the same run on any machine and under any load; timing="cpu" as before. Before: "e29-pass-bench-2026-12-11e31b"   # e31b: each RAW row carries the two wheels' rpm from the simulator (a dead wheel at 0) and the step running; RUNEND rows and the robots' "busy" / "sleeping" lines reach the runner as on the Pi. Before: "e29-pass-bench-2026-12-10a"
 GATE_S = 1.0           # the e29 gate: median pass on the Pi with three robots roaming. CHOSEN by the coordinator (10 Dec);
                        # DOE: yes (horizon length against pass time; e29 sizes the horizon from the measured pass anyway)
 PI_FACTOR = 31.35      # DERIVED by `factor` (e29, 10 Dec, this container, main's code): the Pi's 3.11 ms a drained row / 0.099 ms here; it reproduces the 10 Dec pass (8.7 s median here, 6.9 s real). See the module text
@@ -205,6 +205,19 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
             if self.timing == "model":
                 self.model_hooks(c)
             self.runner = stub_runner(FR, c, self, self.pi_clock)
+            self.raw_set = {}                            # (e34) each robot's raw_hz as set by the controller
+            # (e34, MIRLT_RAW_RATE) the cost of one RAW row on "this computer": the model's row cost x the Pi factor
+            c.row_cost_s = MODEL_COST_MS["row"] * self.pi_factor / 1000.0 if self.timing == "model" else None
+            rc0 = self.robot_cmd
+
+            def robot_cmd(name, text):
+                if text.startswith("set raw_hz "):
+                    try:
+                        self.raw_set[name] = float(text.split()[2])
+                    except (IndexError, ValueError):
+                        pass
+                return rc0(name, text)
+            self.robot_cmd = robot_cmd
             self._tick0 = c.tick
             c.tick = self._tick_stub
             self.pass_s = self._pass
@@ -300,11 +313,12 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
                             ax="%.4f" % ax, ay="0.0000", az="-0.9800", gz="%.3f" % gz, roll_deg="%.2f" % rr,
                             pitch_deg="%.2f" % pp, dC_cm="%.1f" % (front if front is not None else 200.0),
                             lineL="%d" % line[0], lineC="%d" % line[1], lineR="%d" % line[2], lifted="0")
-                self.raw_acc[name] = self.raw_acc.get(name, 0.0) + RAW_HZ.get(name, 35.0) * F.DT
+                hz_ = RAW_HZ.get(name, 35.0) * min(1.0, self.raw_set.get(name, 50.0) / 50.0)   # (e34) set raw_hz
+                self.raw_acc[name] = self.raw_acc.get(name, 0.0) + hz_ * F.DT
                 k = int(self.raw_acc[name])
                 self.raw_acc[name] -= k
                 for j in range(k):
-                    vals["ms"] = str(ms - int(round(1000.0 * (k - 1 - j) / RAW_HZ.get(name, 35.0))))
+                    vals["ms"] = str(ms - int(round(1000.0 * (k - 1 - j) / hz_)))
                     q.put((self.t, name, "D", "RAW", [vals[c_] for c_ in self.raw_cols]))
             elif kind == "raw":
                 self.raw_last[name] = (args[0], args[1], args[2])

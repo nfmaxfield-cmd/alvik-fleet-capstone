@@ -24,6 +24,11 @@ which the robot moves at least 80 % of the time (0 if it kept going); "hands" wh
     python3 tools/fleet/coord_bench.py run --coord train --set coord.INSET=20 ...
 
 Version / changelog:
+  coord-bench-2026-12-14e34  (e34, the new 8 x 8 ft table) --site NAME: the site's typed table and its first --robots
+                           robots (table8: 244 x 244 cm, six robots; the home faults on Left / Right / Center, each
+                           extra robot a slip, a camera loss and a bump shifted by 3 % of the run per robot), the site's
+                           edge policy; halts counted by their reason (halt_why, halts, offplan_halts), the off-plan
+                           steering counts (offplan_steered, offplan_handover).
   coord-bench-2026-12-12e33  (e33, the 4-hour run of 11 Dec 19:05) --robots 1 (Right alone) or 3; --case hdc@FRAC: the
                            67.6 min heading-check deadlock replayed (an off-plan heading re-set, then a dropped piece's
                            "started" as soon as the check's crawl is sent; up to 3 times, 2 min apart); --tight R: the
@@ -87,7 +92,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VERSION = "coord-bench-2026-12-12e33"
+VERSION = "coord-bench-2026-12-14e34"
 MOVE_CMS = 0.3          # the task's "moving" threshold (the e29 report's too)
 STOP_MIN_S = 0.25       # chosen: a dip shorter than this is not a stop (one camera frame at 4 Hz). DOE: no
 REJOIN_WIN_S = 5.0      # chosen: rejoined = the first 5 s window after the fault's end with the robot moving in at

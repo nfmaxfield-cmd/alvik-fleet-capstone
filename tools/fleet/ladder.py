@@ -180,6 +180,9 @@ GATE_CM = 3.0           # line check: each robot's 95th percentile within 3 cm o
 import engine_checks as EC   # noqa: E402
 MIN_BATTERY = EC.battery_floor()
 import safety_group as SG_L        # (e31b) the L0 retry and the health check switches
+LIGHT_PAUSE_S = 10      # (e34) the pause after the lighting box, to read it before anything moves. CHOSEN (reading time);
+                        # DOE: no
+LIGHT_OK_LEVEL = 30.0   # lighting.OVERHEAD_LOW: the contrast the overhead camera needs (words only). Not chosen here
 L0_RETRIES = 2          # (e31b) CHOSEN: two more looks by its lights (each a few seconds) before starting without it.
                         # DOE: no (a robot that is there is found on the second look; one that is not costs seconds)
 HEALTH_TURN_DEG = 30.0  # (e31b) CHOSEN: the health check's turn on the spot each way (a corner swings 1-2 cm; both wheels
@@ -508,6 +511,16 @@ class Eye:
                     time.sleep(1.3)
                     continue
                 f = self.CAM.locate_light(self.cam, before, during, board_rect=self.rect, margin_cm=8.0)
+                if not f and self.side_cam is not None and before_s and SG_L.flag("MIRLT_LIGHT_DEGRADE"):
+                    # (e34) not seen by the first camera (too bright there, or outside its part of a split table): the
+                    # second camera's pictures of the same flash
+                    with self.lock:
+                        during_s = [im for im, t in self.side_frames if t >= time.time() - 1.05]
+                    if len(during_s) >= 2:
+                        f = self.CAM.locate_light(self.side_cam, before_s, during_s, board_rect=self.rect,
+                                                  margin_cm=8.0)
+                        if f:
+                            say("  %s: its lights were found by the second camera only" % name)
                 if f and all(math.hypot(f["x"] - o[0], f["y"] - o[1]) > 12.0 for o in others):
                     if self.facing_on:
                         self.measure_facing(bench, name, before, before_s, (f["x"], f["y"]))
@@ -1424,6 +1437,35 @@ class Ladder:
             p = eye.still(n, timeout=4.0, body_only=True)
             if p is None and eye.still_why:
                 say("  %s: %s" % (n, eye.still_why))
+            if p is None and SG_L.flag("MIRLT_LIGHT_DEGRADE"):
+                # (e34; 14 Dec 13:48: both cameras saw Right's body but disagreed in the bright room (overhead 16 grey
+                # levels from the board), L1 kept the only robot out and the run ended "No robot passed L1") a robot
+                # whose lights are seen is NOT kept out: it runs on the camera's lights or whichever camera has it,
+                # its heading unknown until its first move, with a warning; observe, then trust
+                p2 = eye.still(n, timeout=2.0, body_only=False)
+                src = "the camera's other sightings (lights, one camera)" if p2 is not None else "its lights"
+                p = p2 if p2 is not None else (float(q[0]), float(q[1]))
+                why_ = eye.why_unseen(n)
+                say("  %s: WARNING: its body is hard to see (too little contrast with the board, or the two cameras "
+                    "disagree: %s). It is NOT kept out: it runs on %s at (%.1f, %.1f), its heading found by its first "
+                    "move. Less light on the table (or a darker mat) would make it surer." % (n, why_, src, p[0], p[1]))
+                self.st.setdefault("light_only", {})[n] = dict(t=round(time.time(), 1), how=src, why=why_)
+                try:
+                    import notify as NT
+                    NT.push("Low contrast: %s runs on its lights" % n, "%s: body hard to see (%s); it runs on %s."
+                            % (n, why_, src), tag="lighting")
+                except Exception:  # noqa: BLE001
+                    pass
+                found[n] = p
+                r = self.st["robots"].setdefault(n, {})
+                r.update(x=round(p[0], 2), y=round(p[1], 2), t=round(time.time(), 1), body_unseen=True)
+                h_, how_ = self.facing_heading(n, None, eye.facing.get(n))
+                if h_ is None:
+                    r.pop("h", None)
+                else:
+                    r.update(h=round(wrap180(h_), 2), h_how=how_, h_t=round(time.time(), 1))
+                self.save()
+                continue
             if p is None:
                 # NEITHER camera sees its body (2026-10-27 11:20: the overhead alone could not, on the washed-out board;
                 # the side camera now looks too): it cannot be followed, so it never moves today, but it is on every
@@ -1533,6 +1575,33 @@ class Ladder:
             say("Lighting check (before anything moves):")
             for m in out:
                 say("  %s%s" % ("" if m["verdict"] == "ok" else "WARNING: ", m["words"]))
+            bad = [m for m in out if m["verdict"] != "ok"]
+            if bad and SG_L.flag("MIRLT_LIGHT_DEGRADE"):
+                # (e34; 14 Dec: the warning was one line among many, then L1 kept the only robot out) said plainly in a
+                # box, pushed to the phone, and a short pause to read it before anything moves; the run goes on
+                ok_ = [m["camera"] for m in out if m["verdict"] == "ok"]
+                box = ["LIGHTING: %s" % "; ".join("%s camera %s (robots %s grey levels from the board, it needs about "
+                                                   "%.0f)" % (m["camera"], m["verdict"], "?" if m["min_contrast"] is None
+                                                              else "%.0f" % m["min_contrast"], LIGHT_OK_LEVEL)
+                                                   for m in bad),
+                       "What it means: the camera may lose a robot now and then, or not see its body at all.",
+                       "The run GOES ON: a robot seen by its lights is not kept out; it is followed by %s." % (
+                           "the %s camera and the lights" % " and ".join(ok_) if ok_ else "its lights"),
+                       "To make it surer (now, or before the next run): less light on the table (turn the lamp over it "
+                       "off or away, close the blinds), or a mat that differs more from the robots.",
+                       "Press Ctrl+C in the next %d s to stop and fix the light first." % LIGHT_PAUSE_S]
+                w_ = max(len(x) for x in box)
+                say("  +" + "-" * (w_ + 2) + "+")
+                for x in box:
+                    say("  | " + x.ljust(w_) + " |")
+                say("  +" + "-" * (w_ + 2) + "+")
+                try:
+                    import notify as NT
+                    NT.push("Lighting before the run", box[0], tag="lighting")
+                except Exception:  # noqa: BLE001
+                    pass
+                if not getattr(self.a, "dry", False):
+                    time.sleep(LIGHT_PAUSE_S)
             if out and all(m["verdict"] in ("washed out", "not found") for m in out):
                 say("  Neither camera sees the robots well: expect robots kept out below. Fix the light, then run "
                     "this step again.")

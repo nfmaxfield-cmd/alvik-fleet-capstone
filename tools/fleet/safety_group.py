@@ -1211,10 +1211,12 @@ SWITCHES = [
     ("MIRLT_OFFPLAN_STEER", "1", "0", "F",
      "(e34; 11 Dec 19:05: 155 off-plan halts in 67.6 min, Right pausing 0.2-0.4 s about 40 times an hour; 14 Dec 'very "
      "short stops occasionally') When the robot's own pose and the camera disagree past the off-plan line, it steers "
-     "on: its pieces are kept (or re-aimed as before) and the next piece is handed over from where it really is. It "
-     "halts only when the rest of its pieces, driven from where it really is (the fused spot and the camera's spot), "
-     "could break the edge rule: its error bubble grown by its drift per cm plus its stopping distance against the "
-     "edge. 0: e33 (re-aim, else halt; nothing queued while off plan)", "e34"),
+     "on: it is re-aimed as before when it can be; when it cannot (too little of the piece left, or no re-aim found) "
+     "its queued pieces are dropped WITHOUT a stop (`hold`) and the next piece starts from where it really is. It "
+     "halts only when the rest of its piece, driven from where it really is (the fused spot and the camera's spot), "
+     "could break the edge rule: its doubt plus its stopping distance in the loop it coasts into. 'Unsure near an "
+     "edge' steers on by the same test. handover: also queue the next piece from where it really ends while off plan "
+     "(tried: more dropped-piece races and contacts in the gates). 0: e33 (re-aim, else halt)", "e34"),
     ("MIRLT_EDGE_POLICY", "site", "home", "F M",
      "(e34; Nick 14 Dec for the new table: 'in between': a larger fall, damage acceptable, but not hobbled by "
      "over-caution) The edge rule's position-doubt term is taken at the site's accepted chance of being further out "
@@ -1247,7 +1249,7 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 # else is refused: the default is used and the refusal said (refused())
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
-MORE_CHOICES = {"MIRLT_EDGE_POLICY": ("between", "careful"), "MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
+MORE_CHOICES = {"MIRLT_OFFPLAN_STEER": ("handover",), "MIRLT_EDGE_POLICY": ("between", "careful"), "MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
                 "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v
