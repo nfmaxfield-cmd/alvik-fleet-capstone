@@ -718,6 +718,8 @@ OFFPLAN_HANDOVER = SG.value("MIRLT_OFFPLAN_STEER") == "handover"   # (e34) tried
                         # from where it really ends while off plan (more dropped-piece races and contacts in the gates)
 OFFPLAN_STEER = SG.flag("MIRLT_OFFPLAN_STEER")   # (e34) off plan: steer on (keep / re-aim, next piece from where it
                         # really is); halt only when the rest could break the edge rule from where it really is
+STEER_ADOPT_S = 3.0     # (e34) a piece dropped by a steer that starts on the robot within this long is taken on. CHOSEN
+                        # (several link round trips, 0.1-0.5 s each); DOE: no (a bookkeeping window)
 STEER_SAMPLE_CM = 1.0   # (e34) the rest is checked every cm along it. Not chosen (a sampling step under the camera's 1 cm)
 OFFPLAN_BAND = 2.0      # cm/s either side. CHOSEN (the 19:05 pieces run at 2.5, 6 and 9 cm/s: bands that keep them apart);
                         # DOE: no
@@ -1992,6 +1994,22 @@ class Controller:
             r.controls = [c for c in r.controls if c["kind"] not in ("halt", "hold")]
             return
         st = r.steps.get(sid)
+        sd_ = r.__dict__.get("steer_dropped")
+        if OFFPLAN_STEER and st is not None and st["status"] == "dropped" and state == "started" and sd_ and \
+                sid in sd_["q"] and self.t - sd_["t"] <= STEER_ADOPT_S and r.move is not None and r.move.get("curve"):
+            # (e34, MIRLT_OFFPLAN_STEER) a piece dropped without a stop that had already started on the robot (the
+            # `hold` and its start crossed): taken on as the running piece, not halted; the queue watch checks it from
+            # where the robot really is on the next tick (re-aimed, or halted only for the edge rule)
+            q = sd_["q"].pop(sid)
+            st["status"] = "started"
+            q["t_drive"] = te
+            r.queue = [q]
+            if r.move.get("drive_id") != sid:
+                r.steps.get(r.move["drive_id"], {})["status"] = "done"
+                self.curve_step_over(r, r.move["drive_id"], "done", "")
+            self.counts["steer_adopted"] = self.counts.get("steer_adopted", 0) + 1
+            self.event(r, "off plan", "piece %d had started before the drop reached it: taken on, no stop" % sid)
+            return
         if st is not None and st["status"] == "dropped" and state == "started" and self.queue_watch_on and \
                 st.get("t_sent", -1e9) > -1e8:
             # (e10, run 2 incident a) a queued piece this controller dropped started on the robot anyway (the drop and
@@ -11687,6 +11705,7 @@ class Controller:
         mv["qw_t"] = self.t
         self.counts["queue_watch"] = self.counts.get("queue_watch", 0) + 1
         nq = len(r.queue)
+        dropped_q = list(r.queue)
         for q in r.queue:
             st = r.steps.get(q["drive_id"])
             if st and st["status"] in ("queued_local", "sent", "acked", "started"):
@@ -11722,6 +11741,9 @@ class Controller:
                 self.counts["offplan_steered"] = self.counts.get("offplan_steered", 0) + 1
                 if nq:
                     self.control(r, "hold 0", "hold")
+                    # (e34) a dropped piece the robot had already started (the hold and its start crossed) is taken
+                    # on as the running piece instead of halted (on_step): kept here a few seconds
+                    r.steer_dropped = dict(t=self.t, q={q["drive_id"]: q for q in dropped_q})
                 mv["off_plan"] = True
                 mv.pop("qw_off_t", None)
                 self.event(r, "off plan", "%s; %d queued dropped without a stop: steered on, the next piece from where "
