@@ -1,0 +1,27 @@
+tools/fleet/tests/test_calib_room: 12 passed in 0.20s
+tools/fleet/tests/test_cam_bridge: 5 passed, 2 skipped in 1.45s
+tools/fleet/tests/test_conference_table: 24 passed in 7.92s
+tools/fleet/tests/test_coord: 21 passed in 5.46s
+tools/fleet/tests/test_corner_setup: 17 passed in 0.48s
+tools/fleet/tests/test_curves: 15 passed in 23.74s
+tools/fleet/tests/test_diskguard: 8 passed in 0.29s
+tools/fleet/tests/test_doe_loop: 20 passed in 0.55s
+tools/fleet/tests/test_e04_baseline_pins: 9 passed in 8.42s
+tools/fleet/tests/test_e06_edges: 6 passed in 0.82s
+tools/fleet/tests/test_e06_observe: 11 passed in 0.58s
+tools/fleet/tests/test_e07_start: 23 passed in 2.31s
+tools/fleet/tests/test_e08_phase_a: 22 passed in 9.20s
+tools/fleet/tests/test_e09_phase_b: 22 passed in 6.65s
+tools/fleet/tests/test_e10_incident: 8 passed in 52.49s
+tools/fleet/tests/test_e10_phase_c: 17 passed in 12.71s
+tools/fleet/tests/test_e11_school_fixes: 19 passed in 0.25s
+tools/fleet/tests/test_e12: 23 passed in 8.97s
+tools/fleet/tests/test_e13: 36 passed, 1 skipped in 45.05s
+tools/fleet/tests/test_e14: 1 failed, 40 passed in 59.03s
+tools/fleet/tests/test_e15: 16 passed in 0.56s
+tools/fleet/tests/test_e16_edge_incident: 17 passed in 0.76s
+tools/fleet/tests/test_e16_home_fixes: 4 passed in 1.24s
+tools/fleet/tests/test_e16_wheel_fit: 4 passed in 0.06s
+tools/fleet/tests/test_e17_tracking_trust: 31 passed in 5.78s
+tools/fleet/tests/test_e18_safety_blind: 33 passed in 49.70s
+tools/fleet/tests/test_e19_audit_fixes: 38 passed in 262.28s (0:04:22)

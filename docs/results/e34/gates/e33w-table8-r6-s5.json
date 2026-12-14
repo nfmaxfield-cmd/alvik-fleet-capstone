@@ -1,0 +1,7651 @@
+{
+ "version": "e29-pass-bench-2026-12-14e34",
+ "minutes": 20.0,
+ "robots": {
+  "Left": {
+   "moving_pct": 3.0,
+   "at_speed_pct": 0.6,
+   "longest_s": 11.9,
+   "stops": 11,
+   "stops_per_h": 33.0,
+   "edge_body_min": -6.77,
+   "edge_body_p1": -6.77,
+   "on_route_pct": 9.6,
+   "route_err_p50": 20.5,
+   "route_err_p99": 74.0
+  },
+  "Center": {
+   "moving_pct": 29.2,
+   "at_speed_pct": 4.2,
+   "longest_s": 31.2,
+   "stops": 121,
+   "stops_per_h": 363.0,
+   "edge_body_min": -4.53,
+   "edge_body_p1": 0.59,
+   "on_route_pct": 6.1,
+   "route_err_p50": 12.0,
+   "route_err_p99": 59.8
+  },
+  "Right": {
+   "moving_pct": 19.9,
+   "at_speed_pct": 3.1,
+   "longest_s": 36.1,
+   "stops": 156,
+   "stops_per_h": 468.0,
+   "edge_body_min": -3.33,
+   "edge_body_p1": -3.33,
+   "on_route_pct": 1.6,
+   "route_err_p50": 10.9,
+   "route_err_p99": 60.8
+  },
+  "Four": {
+   "moving_pct": 47.5,
+   "at_speed_pct": 3.8,
+   "longest_s": 66.3,
+   "stops": 73,
+   "stops_per_h": 219.0,
+   "edge_body_min": -2.48,
+   "edge_body_p1": -2.45,
+   "on_route_pct": 28.0,
+   "route_err_p50": 10.8,
+   "route_err_p99": 52.7
+  },
+  "Five": {
+   "moving_pct": 20.2,
+   "at_speed_pct": 2.3,
+   "longest_s": 24.2,
+   "stops": 134,
+   "stops_per_h": 402.0,
+   "edge_body_min": -3.3,
+   "edge_body_p1": -3.25,
+   "on_route_pct": 2.2,
+   "route_err_p50": 14.9,
+   "route_err_p99": 55.0
+  },
+  "Six": {
+   "moving_pct": 40.4,
+   "at_speed_pct": 4.3,
+   "longest_s": 57.7,
+   "stops": 60,
+   "stops_per_h": 180.0,
+   "edge_body_min": 3.01,
+   "edge_body_p1": 4.84,
+   "on_route_pct": 8.5,
+   "route_err_p50": 10.1,
+   "route_err_p99": 62.0
+  }
+ },
+ "pi_factor": 50.0,
+ "fw": "2026-12-12e33",
+ "seed": 5,
+ "passes": 775,
+ "pass_med_s": 1.468,
+ "pass_p95_s": 2.732,
+ "pass_max_s": 3.411,
+ "pass_tmed_s": 1.803,
+ "rows_per_pass_med": 330,
+ "driving_pct": 30.5,
+ "driving_pct_robot": {
+  "Left": 25.8,
+  "Center": 29.2,
+  "Right": 19.9,
+  "Four": 47.5,
+  "Five": 20.2,
+  "Six": 40.4
+ },
+ "stops": 569,
+ "stops_per_robot_h": 284.5,
+ "stop_why": {
+  "the start": 7,
+  "unexplained": 61,
+  "self-rescue": 265,
+  "creep": 76,
+  "no curve fits from a stand": 12,
+  "tilt recovery": 5,
+  "coast ran out": 19,
+  "late fixes": 15,
+  "halt": 17,
+  "its identity light": 2,
+  "step failed": 1,
+  "identity out-and-back": 12,
+  "trophy break": 2,
+  "search": 68,
+  "veer step": 1,
+  "find-me wiggle": 3,
+  "dodge coast ran out": 1,
+  "back off after its own front stop": 2
+ },
+ "watchdog_cuts": 0,
+ "fixes_forwarded": 6713,
+ "fixes_refused": 6015,
+ "fix_refused_pct": 89.6,
+ "refused_by": {
+  "route join: robot": 302,
+  "lane join: robot": 283,
+  "route crawl: robot": 403,
+  "other searches: robot": 1207,
+  "other searches: edge rule": 29646,
+  "route join: edge rule": 2705,
+  "lane join: edge rule": 2128,
+  "route crawl: edge rule": 3097,
+  "unbunch: edge rule": 2811,
+  "route: edge rule": 424,
+  "route lane: edge rule": 296,
+  "route: robot": 65,
+  "route lane: robot": 132,
+  "unbunch: robot": 321,
+  "route join: keep-outs": 18,
+  "lane join: keep-outs": 13,
+  "route crawl: keep-outs": 19,
+  "other searches: keep-outs": 100,
+  "unbunch: keep-outs": 7,
+  "route lane: keep-outs": 5,
+  "route: keep-outs": 1
+ },
+ "zero_s_verdicts": 3,
+ "moves": 738,
+ "falls": 1,
+ "hangs": 7,
+ "contacts": 0,
+ "core": "freeroam-2026-12-14e34",
+ "fall_chains": [
+  {
+   "robot": "Left",
+   "t": 138.9,
+   "chain": [
+    [
+     0.0,
+     "filter settings",
+     "firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0",
+     [
+      60.7,
+      76.0,
+      -180
+     ],
+     null,
+     "None"
+    ],
+    [
+     0.0,
+     "motion",
+     "curves (continuous: firmware 2026-12-12e33)",
+     [
+      60.7,
+      76.0,
+      -180
+     ],
+     [
+      61.0,
+      75.5,
+      -180
+     ],
+     "None"
+    ],
+    [
+     0.3,
+     "filter settings",
+     "firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0",
+     [
+      60.5,
+      76.0,
+      -179
+     ],
+     [
+      61.0,
+      75.5,
+      -180
+     ],
+     "route join"
+    ],
+    [
+     1.9,
+     "lost",
+     "camera lost it at 54.8, 74.4: dead reckoning, bubble 3.0 cm",
+     [
+      46.5,
+      71.8,
+      -149
+     ],
+     [
+      46.5,
+      72.2,
+      -152
+     ],
+     "route join"
+    ],
+    [
+     4.1,
+     "blind check not learnt",
+     "after its blind stretch the camera found 0.2 cm, but camera side is not trusted for position there: its odometry record does not learn from it",
+     [
+      35.8,
+      60.4,
+      -118
+     ],
+     [
+      33.2,
+      58.6,
+      -122
+     ],
+     "route join"
+    ],
+    [
+     4.1,
+     "seen again",
+     "after 1.1 s, 19.3 cm and 30 deg blind: odometry was 0.2 cm off at the picture's time (bubble 21.9; the fix was 2.45 s old)",
+     [
+      35.8,
+      60.4,
+      -118
+     ],
+     [
+      33.2,
+      58.6,
+      -122
+     ],
+     "route join"
+    ],
+    [
+     4.1,
+     "lost",
+     "camera lost it at 42.8, 68.7: dead reckoning, bubble 2.9 cm",
+     [
+      35.8,
+      60.4,
+      -118
+     ],
+     [
+      33.2,
+      58.6,
+      -122
+     ],
+     "route join"
+    ],
+    [
+     6.6,
+     "seen again",
+     "after 0.8 s, 0.6 cm and 3 deg blind: odometry was 5.7 cm off at the picture's time (bubble 3.6; the fix was 1.90 s old)",
+     [
+      35.6,
+      59.9,
+      -114
+     ],
+     [
+      32.9,
+      58.0,
+      -119
+     ],
+     "route join"
+    ],
+    [
+     6.6,
+     "lost",
+     "camera lost it at 35.9, 59.8: dead reckoning, bubble 27.2 cm",
+     [
+      35.6,
+      59.9,
+      -114
+     ],
+     [
+      37.7,
+      61.1,
+      -119
+     ],
+     "route join"
+    ],
+    [
+     9.5,
+     "blind check not learnt",
+     "after its blind stretch the camera found 1.5 cm, but camera side is not trusted for position there: its odometry record does not learn from it",
+     [
+      34.6,
+      42.4,
+      -79
+     ],
+     [
+      37.2,
+      60.4,
+      -117
+     ],
+     "route join"
+    ],
+    [
+     9.5,
+     "seen again",
+     "after 1.0 s, 44.7 cm and 69 deg blind: odometry was 1.5 cm off at the picture's time (bubble 25.3; the fix was 3.50 s old)",
+     [
+      34.6,
+      42.4,
+      -79
+     ],
+     [
+      37.2,
+      60.4,
+      -117
+     ],
+     "route join"
+    ],
+    [
+     9.5,
+     "lost",
+     "camera lost it at 36.6, 60.7: dead reckoning, bubble 26.4 cm",
+     [
+      34.6,
+      42.4,
+      -79
+     ],
+     [
+      37.2,
+      60.4,
+      -117
+     ],
+     "route join"
+    ],
+    [
+     12.8,
+     "halt",
+     "eases to a stop: bubble 44.2 cm",
+     [
+      41.1,
+      26.2,
+      -48
+     ],
+     [
+      31.1,
+      43.9,
+      -92
+     ],
+     "route join"
+    ],
+    [
+     12.8,
+     "find me",
+     "bubble too big (bubble 44.2 cm): eases to a stop, then wiggles",
+     [
+      41.1,
+      26.2,
+      -48
+     ],
+     [
+      31.1,
+      43.9,
+      -92
+     ],
+     "route join"
+    ],
+    [
+     15.9,
+     "search",
+     "no move gains room for its error shape (disc 24.9 cm, 3.6 cm ahead, 25.1 back along its track, 9.4 across): it pauses and is searched for: it turns on the spot, the cameras and detector look within 51",
+     [
+      56.7,
+      19.2,
+      -3
+     ],
+     [
+      37.4,
+      27.2,
+      -49
+     ],
+     "None"
+    ],
+    [
+     15.9,
+     "CORRECTED",
+     "the camera sees Left standing at 57, 19 (the sightings of one picture assigned to the unresolved robots together); its own pose was 22.7 cm off and its wheels drove 55 cm meanwhile (its heading may be",
+     [
+      56.7,
+      19.2,
+      -3
+     ],
+     [
+      56.9,
+      19.4,
+      -49
+     ],
+     "None"
+    ],
+    [
+     15.9,
+     "search over",
+     "found after 0.0 s (0 turns)",
+     [
+      56.7,
+      19.2,
+      -3
+     ],
+     [
+      56.9,
+      19.4,
+      -49
+     ],
+     "None"
+    ],
+    [
+     36.1,
+     "note",
+     "stood 20 s: a: out 6.4 cm and back along its own heading (its shape has that room every way) (self-rescue step 1) (no action needed: it recovers by itself)",
+     [
+      56.7,
+      19.2,
+      -3
+     ],
+     [
+      56.9,
+      18.7,
+      -49
+     ],
+     "rescue out-and-back"
+    ],
+    [
+     88.4,
+     "CORRECTED",
+     "the camera sees Left standing at 65, 20 (the layer has named it all along, beyond its own filter's 6 cm gate); its own pose was 6.6 cm off and its wheels drove 7 cm meanwhile (its heading may be wrong",
+     [
+      63.1,
+      18.9,
+      -3
+     ],
+     [
+      65.0,
+      19.8,
+      -49
+     ],
+     "rescue out-and-back"
+    ],
+    [
+     95.1,
+     "heading not confirmed",
+     "its heading check has held back roaming for 78 s (half its derived no-roaming limit): the next move is planned as before (the edge rule with its doubt)",
+     [
+      58.4,
+      19.7,
+      -3
+     ],
+     [
+      60.4,
+      20.7,
+      -49
+     ],
+     "None"
+    ],
+    [
+     101.4,
+     "re-measured",
+     "2 curve searches in a row found nothing (edge rule): its pose set from the camera (59.6, 19.8)",
+     [
+      58.4,
+      19.7,
+      -3
+     ],
+     [
+      59.6,
+      19.8,
+      -49
+     ],
+     "None"
+    ],
+    [
+     101.4,
+     "creeps",
+     "stood still: 2 cm at 2.0 cm/s toward the middle of the board (turning 108 deg first; its doubt 23.6 cm)",
+     [
+      58.4,
+      19.7,
+      -3
+     ],
+     [
+      59.6,
+      19.8,
+      -49
+     ],
+     "creep"
+    ],
+    [
+     121.6,
+     "late fixes",
+     "slows to 97 %: fixes arrive 5.60 s late and its own pose may be 25.6 cm off by then (0.4 cm driven since the newest picture, drift 0.59 cm per cm measured over 3 corrections); room 15.0 cm",
+     [
+      57.4,
+      22.2,
+      121
+     ],
+     [
+      58.8,
+      21.7,
+      64
+     ],
+     "escape"
+    ],
+    [
+     132.4,
+     "late fixes",
+     "waits for a fix: fixes arrive 5.60 s late and its own pose may be 23.7 cm off by then (3.5 cm driven since the newest picture, drift 0.59 cm per cm measured over 3 corrections); room -9.2 cm",
+     [
+      47.5,
+      6.6,
+      -78
+     ],
+     [
+      46.5,
+      9.5,
+      -132
+     ],
+     "loop"
+    ],
+    [
+     135.6,
+     "tilt stop",
+     "its own tilt stop ended the step (tilted 6.5 deg): kept out at the nearest edge, backs straight away",
+     [
+      45.8,
+      2.7,
+      -131
+     ],
+     [
+      46.5,
+      9.5,
+      170
+     ],
+     "loop"
+    ],
+    [
+     135.6,
+     "keep-out",
+     "tilt felt something 0.0 cm ahead at 46.5, 4.7 (4.7 cm inside the board's edge): kept out of for the rest of the run (confirmed)",
+     [
+      45.8,
+      2.7,
+      -131
+     ],
+     [
+      46.5,
+      9.5,
+      170
+     ],
+     "loop"
+    ],
+    [
+     135.6,
+     "tilt stop",
+     "its own tilt stop ended the step (standing tilt 6.6 deg for 2.0 s (a wheel over an edge?)): kept out at the nearest edge, backs straight away",
+     [
+      45.8,
+      2.7,
+      -131
+     ],
+     [
+      40.5,
+      5.7,
+      170
+     ],
+     "None"
+    ],
+    [
+     135.6,
+     "keep-out",
+     "tilt felt something 0.0 cm ahead at 40.5, 0.9 (0.8 cm inside the board's edge): kept out of for the rest of the run (confirmed)",
+     [
+      45.8,
+      2.7,
+      -131
+     ],
+     [
+      40.5,
+      5.7,
+      170
+     ],
+     "None"
+    ],
+    [
+     135.6,
+     "keep-out cleared",
+     "its camera track went through the keep-out at 46.5, 4.7",
+     [
+      45.8,
+      2.7,
+      -131
+     ],
+     [
+      46.9,
+      2.7,
+      170
+     ],
+     "None"
+    ],
+    [
+     135.6,
+     "tilt recovery",
+     "tilted 6.3 deg at 46.9, 2.7 (2.7 cm from the edge): tries low_end, pivot_right, hold (backing goes inward: no, by camera and own pose)",
+     [
+      45.8,
+      2.7,
+      -131
+     ],
+     [
+      46.9,
+      2.7,
+      170
+     ],
+     "None"
+    ],
+    [
+     138.5,
+     "slip",
+     "its wheels drove 6 cm while the camera saw it stand at 47.4, 3.1 (tilted): a slip; that travel does not move it, its pose is set to the camera's spot",
+     [
+      44.7,
+      1.4,
+      -131
+     ],
+     [
+      46.9,
+      2.7,
+      170
+     ],
+     "recover:small:forward"
+    ],
+    [
+     138.9,
+     "fell (sim)",
+     "its middle went over the edge",
+     [
+      43.5,
+      -0.1,
+      -131
+     ],
+     [
+      47.0,
+      2.6,
+      170
+     ],
+     "recover:small:forward"
+    ]
+   ]
+  }
+ ],
+ "slow_passes": [
+  [
+   18.6,
+   3.73
+  ],
+  [
+   22.4,
+   3.7
+  ],
+  [
+   1113.2,
+   3.41
+  ],
+  [
+   360.9,
+   3.38
+  ],
+  [
+   335.1,
+   3.37
+  ]
+ ],
+ "counts": {
+  "breaks": 24,
+  "contacts": 9,
+  "front_stops": 26,
+  "keepouts": 20,
+  "backoffs": 1,
+  "cam_refused": 6,
+  "dodges": 8,
+  "pieces": 394,
+  "loops": 23,
+  "coord_pieces": 343,
+  "plans_deferred": 519,
+  "coord_miss": 875,
+  "curve_search_paused": 467,
+  "odo_learn_refused": 25,
+  "lost_frames": 72,
+  "blind_checks": 512,
+  "shape_trajs": 2615,
+  "stall_s": 2.4,
+  "blind_checks_refused": 5,
+  "lost_frames_skipped": 47,
+  "blind_checked": 26,
+  "id_refused_jump": 21,
+  "id_refused": 73,
+  "pose_doubts": 185,
+  "id_sig_turned": 20,
+  "id_refused_motion": 9,
+  "identity_wiggles": 27,
+  "edge_refused": 40255,
+  "speed_limited": 6058,
+  "rescue_skips": 48,
+  "camera_objects": 47,
+  "searches": 27,
+  "outback_no_room": 3,
+  "identity_wiggle_unsafe": 12,
+  "id_pauses": 8,
+  "curve_search_failed": 611,
+  "dropped_started": 22,
+  "joint_assigned": 2,
+  "camera_corrections": 30,
+  "corrections_wheels_drove": 28,
+  "reseeds_deferred": 1,
+  "rescue_j": 5,
+  "creep_waits_search": 96,
+  "id_wait_chain": 24,
+  "picks_deferred": 604,
+  "train_crawl_none": 155,
+  "creeps": 74,
+  "steady_chains": 31,
+  "escape_no_refusal": 175,
+  "doubt_waits": 6,
+  "ekf_disagree": 209,
+  "remeasures": 304,
+  "rescues": 28,
+  "rescue_a": 8,
+  "notes": 77,
+  "veer_steps": 1,
+  "coast_set": 1,
+  "invariant_refused": 880,
+  "rescue_d": 33,
+  "late_waited": 86,
+  "queue_watch": 8,
+  "cam_bias_updates": 33,
+  "creep_outward_refused": 117,
+  "pictures": 6,
+  "reseeds_waiting": 120,
+  "fast_done": 16,
+  "shape_events": 22,
+  "slips_tagged": 16,
+  "steady_gated": 16,
+  "off_plan": 72,
+  "late_slowed": 52,
+  "late_resumed": 37,
+  "reaimed": 8,
+  "hd_confirm_timeboxed": 5,
+  "far_named": 11,
+  "keepouts_faded": 11,
+  "tilt_trips": 14,
+  "tilt_hazards": 7,
+  "recover_tries": 18,
+  "hung_small_tries": 8,
+  "roam_alarms": 6,
+  "slips_seen": 4,
+  "search_holds": 10,
+  "light_asked": 15,
+  "light_none": 9,
+  "floor_stops": 1,
+  "steady_refused": 5,
+  "room_asked": 2,
+  "creep_edge_refused": 398,
+  "track_creeps": 5,
+  "rescue_l": 11,
+  "light_named": 6,
+  "cam_offsets": 19,
+  "stall_cuts": 2,
+  "stall_cuts_pi": 2,
+  "pair_parts": 1,
+  "rescue_p": 1,
+  "held": 1,
+  "pair_part_named": 1,
+  "slip_away_other": 75,
+  "creep_reservation_refused": 6,
+  "rescue_nudges": 174,
+  "search_nudges": 42,
+  "slip_anchors": 15,
+  "rescue_unwalks": 1,
+  "rescue_w": 1,
+  "recovered": 6,
+  "rescue_b": 5,
+  "rescue_e": 132,
+  "motion_headings": 1,
+  "outbacks": 11,
+  "settles_asked": 2,
+  "settles": 2,
+  "id_sig_turned_heading": 1,
+  "proofs_failed": 1,
+  "id_refused_outside": 9,
+  "proofs_passed": 1,
+  "corrections_revoked": 2,
+  "curve_search_skipped": 7,
+  "track_creep_blocked": 14,
+  "gain_cached": 5,
+  "creep_heading_unknown": 324,
+  "creep_turn_refused": 633,
+  "escape_timing": 3,
+  "nopic_held": 4,
+  "nopic_watched": 1,
+  "id_refused_other": 3,
+  "id_refused_other_unseen": 7,
+  "hd_confirm_short": 1,
+  "hd_confirm_no_room": 1,
+  "slip_away_ignored": 3,
+  "absent_unproven": 1,
+  "id_prove": 1,
+  "doubt_cautious": 14,
+  "slip_spots": 1,
+  "hazards": 2,
+  "slip_corrections": 1,
+  "track_back_none": 1,
+  "restarts_seen": 1,
+  "boot_poses": 1,
+  "pictures_skipped": 1,
+  "track_backs": 1
+ },
+ "phantom": null,
+ "real_objects": 0,
+ "object_contacts": 0,
+ "object_contact_s": 0.0,
+ "touch_pieces": 0,
+ "move_time_by_kind_pct": {
+  "rescue out-and-back": 27.4,
+  "route join": 24.1,
+  "escape": 7.2,
+  "creep": 5.9,
+  "creep back": 5.2,
+  "loop": 3.7,
+  "route": 3.4,
+  "lane join": 3.3,
+  "unbunch": 3.3,
+  "route lane": 3.3,
+  "rescue turn": 2.8,
+  "outback": 2.4,
+  "route crawl": 1.4,
+  "wiggle": 1.1,
+  "lane join+bend+bend": 0.9,
+  "route join+bend+bend": 0.8,
+  "route crawl+bend+bend+bend": 0.6,
+  "recover:reverse_left": 0.5,
+  "rescue step": 0.5,
+  "lane join+bend": 0.3,
+  "recover:small:reverse_left": 0.3,
+  "recover:pivot_left": 0.3,
+  "recover:small:reverse": 0.3,
+  "veer step": 0.2,
+  "rescue pair part": 0.1,
+  "recover:pivot_right": 0.1,
+  "route join+bend": 0.1,
+  "recover:small:forward_left": 0.1,
+  "search turn": 0.1,
+  "recover:reverse_right": 0.1,
+  "back off": 0.1,
+  "loop+reaimed": 0.0,
+  "unbunch+reaimed": 0.0
+ },
+ "floor_fault": [
+  10.5,
+  16.0,
+  0.01
+ ],
+ "sim_front_stops": 3,
+ "front_keepouts_end": 0,
+ "front_keepouts_kept": 0,
+ "floor_stops": 1,
+ "floor_look_pushed": 0,
+ "wheel_stalls": 0,
+ "stall_felt": 0,
+ "cam_lag_s": 0.55,
+ "cam_offsets": {
+  "overhead": 0.5
+ },
+ "loop_inset": 20.0,
+ "inset_log": [],
+ "own_cam_gap_med": 1.32,
+ "own_cam_gap_p99": 17.44,
+ "within_half_body_pct": 86.47,
+ "dead_wheel": null,
+ "dead_camera": "0.6:18",
+ "battery_start": null,
+ "wheel_failed": [],
+ "parked": 0,
+ "parks": 0,
+ "slept": 0,
+ "sleep_busy": 0,
+ "train_holds": 0,
+ "lost_frames": 72,
+ "out_why": {},
+ "moving_pct_robot": {
+  "Left": 3.0,
+  "Center": 29.2,
+  "Right": 19.9,
+  "Four": 47.5,
+  "Five": 20.2,
+  "Six": 40.4
+ },
+ "moving_pct_in_run": 26.7,
+ "timing": "model",
+ "wheel_jam": "Left@0.3:L:6:45",
+ "body_block": true,
+ "cam_bias": [
+  1.6,
+  1.5
+ ],
+ "stall_s": {
+  "Left": 0.0,
+  "Center": 0.0,
+  "Right": 0.0,
+  "Four": 0.0,
+  "Five": 0.0,
+  "Six": 0.0
+ },
+ "stall_s_total": 0.0,
+ "stall_s_per_robot_h": 0.0,
+ "stall_eps": {
+  "Left": 0,
+  "Center": 0,
+  "Right": 0,
+  "Four": 0,
+  "Five": 0,
+  "Six": 0
+ },
+ "stall_cuts_fw": 0,
+ "stall_cuts_pi": 2,
+ "stall_cuts_pi_seen": 2,
+ "stall_s_seenm_pi": 2.4,
+ "robot_contacts": 0,
+ "robot_contact_s": 0.0,
+ "cam_bias_learned": {
+  "side": [
+   0.22,
+   0.44
+  ],
+  "both": [
+   -0.81,
+   -0.76
+  ],
+  "overhead": [
+   0.81,
+   0.76
+  ]
+ },
+ "robots_n": 6,
+ "case": "hdc@0.3",
+ "tight": 3.0,
+ "clock_trap": null,
+ "case_hdc": {
+  "robot": "Right",
+  "n": 0,
+  "cuts": 0
+ },
+ "roam_gap_max_s": {
+  "Left": 1064.5,
+  "Center": 500.2,
+  "Right": 925.4,
+  "Four": 120.6,
+  "Five": 590.7,
+  "Six": 202.2
+ },
+ "roam_n_s": {
+  "Left": 130.0,
+  "Center": 130.0,
+  "Right": 130.0,
+  "Four": 327.5,
+  "Five": 130.0,
+  "Six": 245.7
+ },
+ "roam_alarms": 6,
+ "hdc_unstuck": 0,
+ "hdc_timeboxed": 5,
+ "tight_spells": 27,
+ "stall_calls_pi_single": 0,
+ "slip_calls": 4,
+ "offplan": 8,
+ "stall_events": 2,
+ "not_roaming_events": 6,
+ "ev_counts": {
+  "filter settings": 12,
+  "motion": 6,
+  "lost": 70,
+  "blind check not learnt": 5,
+  "seen again": 49,
+  "blind check": 26,
+  "not its sighting": 20,
+  "identity wiggle": 39,
+  "camera object": 47,
+  "search": 27,
+  "trophy break": 24,
+  "identity drive": 15,
+  "halt": 72,
+  "find me": 11,
+  "CORRECTED": 30,
+  "search over": 26,
+  "creeps": 49,
+  "waits for room": 3,
+  "re-measure": 201,
+  "note": 77,
+  "veers": 1,
+  "dodge": 8,
+  "keep-out": 20,
+  "late fixes": 138,
+  "off plan": 8,
+  "camera bias": 1,
+  "did not move": 16,
+  "step failed": 17,
+  "heading not confirmed": 6,
+  "re-measured": 103,
+  "slow move": 1,
+  "tilt stop": 14,
+  "keep-out cleared": 8,
+  "tilt recovery": 12,
+  "NOT ROAMING": 6,
+  "slip": 4,
+  "fell (sim)": 1,
+  "silent": 2,
+  "lost report": 26,
+  "holds for a search": 10,
+  "front stop": 3,
+  "floor, not an obstacle": 1,
+  "camera clock": 4,
+  "roaming again": 2,
+  "overdue piece": 3,
+  "felt a robot": 1,
+  "makes room": 2,
+  "STALL": 2,
+  "contact": 9,
+  "held": 1,
+  "heading from its drive": 1,
+  "correction confirmed": 1,
+  "tilt recovered": 6,
+  "camera trust": 1,
+  "proof unclear": 1,
+  "correction revoked": 2,
+  "wall?": 1,
+  "no pictures": 5,
+  "not where it stood": 1,
+  "camera disagrees": 6,
+  "slid (sim)": 1,
+  "surface feature": 1,
+  "hazard": 2,
+  "restarting (sim)": 1,
+  "restarted (sim)": 1,
+  "heard again": 1,
+  "pose after restart": 1,
+  "unsure near an edge": 1,
+  "backs out along its track": 1
+ },
+ "neg_delay_applied": 0,
+ "halt_why": {
+  "eases to a stop": 11,
+  "a dropped piece 4 started": 1,
+  "off plan": 3,
+  "move timed out": 1,
+  "identity wiggle": 16,
+  "stall": 2,
+  "held": 1,
+  "a dropped piece 45 started": 1,
+  "standing tilt": 3,
+  "a dropped piece 48 started": 1,
+  "a dropped piece 41 started": 1,
+  "identity out-and-back": 6,
+  "holds still while Five is searched for": 2,
+  "a dropped piece 49 started": 1,
+  "holds still while Right is searched for": 1,
+  "a dropped piece 51 started": 1,
+  "a dropped piece 104 started": 1,
+  "a dropped piece 88 started": 1,
+  "a dropped piece 91 started": 1,
+  "a dropped piece 92 started": 1,
+  "no camera pictures for 14.3 s, over its ": 1,
+  "no camera pictures for 35.7 s, over its ": 1,
+  "a dropped piece 106 started": 1,
+  "a dropped piece 102 started": 1,
+  "its identity is checked first": 1,
+  "a dropped piece 141 started": 1,
+  "a dropped piece 144 started": 1,
+  "a dropped piece 148 started": 1,
+  "a dropped piece 123 started": 1,
+  "a dropped piece 143 started": 1,
+  "a dropped piece 169 started": 1,
+  "a dropped piece 174 started": 1,
+  "a dropped piece 182 started": 1,
+  "a dropped piece 202 started": 1,
+  "unsure near an edge": 1,
+  "a dropped piece 207 started": 1
+ },
+ "halts": 72,
+ "offplan_halts": 3,
+ "offplan_steered": 0,
+ "offplan_handover": 0,
+ "offplan_edge": 0,
+ "edge_policy": "home",
+ "clock_applied": 0.0,
+ "coord": "train",
+ "sets": [],
+ "env": {},
+ "false_objects": true,
+ "camera_objects": 47,
+ "camera_objects_ignored": 0,
+ "keepouts_end": 10,
+ "wall_s": 44.7,
+ "bench": "coord-bench-2026-12-14e34",
+ "moving_pct": 26.7,
+ "at_speed_pct": 3.1,
+ "longest_s": 66.3,
+ "longest_min_robot_s": 11.9,
+ "my_stops_per_robot_h": 277.5,
+ "hard_stops": 24,
+ "edge_min_body_cm": -6.58,
+ "edge_body_p1": -6.77,
+ "rejoin": [
+  {
+   "fault": "slip",
+   "robot": "Left",
+   "t": 300.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "cam_loss",
+   "robot": "Right",
+   "t": 480.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "bump",
+   "robot": "Center",
+   "t": 660.0,
+   "rejoin_s": 7.5,
+   "route_s": 36.7,
+   "hands": false
+  },
+  {
+   "fault": "hand",
+   "robot": "Left",
+   "t": 840.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "restart",
+   "robot": "Right",
+   "t": 1020.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "slip",
+   "robot": "Four",
+   "t": 336.0,
+   "rejoin_s": 4.4,
+   "route_s": 62.0,
+   "hands": false
+  },
+  {
+   "fault": "cam_loss",
+   "robot": "Four",
+   "t": 516.0,
+   "rejoin_s": 25.2,
+   "route_s": 0.0,
+   "hands": false
+  },
+  {
+   "fault": "bump",
+   "robot": "Four",
+   "t": 696.0,
+   "rejoin_s": 14.2,
+   "route_s": 0.0,
+   "hands": false
+  },
+  {
+   "fault": "slip",
+   "robot": "Five",
+   "t": 372.0,
+   "rejoin_s": 1.1,
+   "route_s": 223.0,
+   "hands": false
+  },
+  {
+   "fault": "cam_loss",
+   "robot": "Five",
+   "t": 552.0,
+   "rejoin_s": 19.8,
+   "route_s": 27.0,
+   "hands": false
+  },
+  {
+   "fault": "bump",
+   "robot": "Five",
+   "t": 732.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "slip",
+   "robot": "Six",
+   "t": 408.0,
+   "rejoin_s": 0.0,
+   "route_s": 157.5,
+   "hands": false
+  },
+  {
+   "fault": "cam_loss",
+   "robot": "Six",
+   "t": 588.0,
+   "rejoin_s": 6.1,
+   "route_s": 75.1,
+   "hands": false
+  },
+  {
+   "fault": "bump",
+   "robot": "Six",
+   "t": 768.0,
+   "rejoin_s": 1.8,
+   "route_s": 7.6,
+   "hands": false
+  },
+  {
+   "fault": "dead_camera",
+   "robot": "Left",
+   "t": 720.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "dead_camera",
+   "robot": "Center",
+   "t": 720.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "dead_camera",
+   "robot": "Right",
+   "t": 720.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "dead_camera",
+   "robot": "Four",
+   "t": 720.0,
+   "rejoin_s": 13.6,
+   "route_s": 58.0,
+   "hands": false
+  },
+  {
+   "fault": "dead_camera",
+   "robot": "Five",
+   "t": 720.0,
+   "rejoin_s": null,
+   "route_s": null,
+   "hands": true
+  },
+  {
+   "fault": "dead_camera",
+   "robot": "Six",
+   "t": 720.0,
+   "rejoin_s": 5.9,
+   "route_s": 37.6,
+   "hands": false
+  }
+ ],
+ "moving_rle": {
+  "Left": [
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    79
+   ],
+   [
+    0,
+    45
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    506
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    259
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    132
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    304
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    108
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    299
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    275
+   ],
+   [
+    1,
+    115
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    123
+   ],
+   [
+    0,
+    97
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    21223
+   ]
+  ],
+  "Center": [
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    253
+   ],
+   [
+    1,
+    175
+   ],
+   [
+    0,
+    124
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    124
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    58
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    239
+   ],
+   [
+    1,
+    623
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    1,
+    269
+   ],
+   [
+    0,
+    84
+   ],
+   [
+    1,
+    191
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    129
+   ],
+   [
+    0,
+    245
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    100
+   ],
+   [
+    1,
+    131
+   ],
+   [
+    0,
+    105
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    212
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    182
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    81
+   ],
+   [
+    1,
+    99
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    0,
+    1199
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    517
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    209
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    56
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    59
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    1,
+    179
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    99
+   ],
+   [
+    0,
+    106
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    211
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    95
+   ],
+   [
+    1,
+    22
+   ],
+   [
+    0,
+    474
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    91
+   ],
+   [
+    1,
+    423
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    179
+   ],
+   [
+    1,
+    71
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    158
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    80
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    90
+   ],
+   [
+    0,
+    280
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    268
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    186
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    139
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    133
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    158
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    201
+   ],
+   [
+    0,
+    143
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    94
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    44
+   ],
+   [
+    1,
+    87
+   ],
+   [
+    0,
+    145
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    0,
+    149
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    258
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    154
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    1,
+    84
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    181
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    163
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    137
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    125
+   ],
+   [
+    0,
+    705
+   ],
+   [
+    1,
+    142
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    126
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    150
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    205
+   ],
+   [
+    0,
+    86
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    640
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    310
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    196
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    182
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    195
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    176
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    209
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    187
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    81
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    135
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    300
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    66
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    99
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    358
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    207
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    198
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    30
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    373
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    269
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    207
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    226
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    266
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    48
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    67
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    32
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    702
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    40
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    160
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    206
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    96
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    254
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    228
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    31
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    220
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    215
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    203
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    238
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    26
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    210
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    66
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    77
+   ]
+  ],
+  "Right": [
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    75
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    337
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    171
+   ],
+   [
+    1,
+    137
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    150
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    261
+   ],
+   [
+    1,
+    321
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    218
+   ],
+   [
+    0,
+    529
+   ],
+   [
+    1,
+    194
+   ],
+   [
+    0,
+    461
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    130
+   ],
+   [
+    0,
+    305
+   ],
+   [
+    1,
+    388
+   ],
+   [
+    0,
+    92
+   ],
+   [
+    1,
+    65
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    88
+   ],
+   [
+    0,
+    118
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    1,
+    115
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    88
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    75
+   ],
+   [
+    0,
+    66
+   ],
+   [
+    1,
+    223
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    29
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    269
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    96
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    279
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    519
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    215
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    63
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    211
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    260
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    253
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    65
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    216
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    189
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    287
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    274
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    30
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    206
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    59
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    48
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    52
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    112
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    211
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    157
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    206
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    175
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    30
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    181
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    177
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    142
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    46
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    155
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    176
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    211
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    196
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    83
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    125
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    187
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    254
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    156
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    71
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    142
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    263
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    198
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    190
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    77
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    99
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    0,
+    52
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    134
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    216
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    148
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    50
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    153
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    64
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    207
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    58
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    157
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    189
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    109
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    30
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    176
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    160
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    67
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    132
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    264
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    255
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    228
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    239
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    197
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    151
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    202
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    189
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    46
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    206
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    181
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    455
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    202
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    193
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    44
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    210
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    131
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    270
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    41
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    217
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    192
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    192
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    113
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    53
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    211
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    246
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    195
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "Four": [
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    160
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    216
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    169
+   ],
+   [
+    1,
+    103
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    395
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    1,
+    66
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    121
+   ],
+   [
+    0,
+    385
+   ],
+   [
+    1,
+    104
+   ],
+   [
+    0,
+    240
+   ],
+   [
+    1,
+    131
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    199
+   ],
+   [
+    0,
+    255
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    111
+   ],
+   [
+    1,
+    102
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    85
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    54
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    200
+   ],
+   [
+    0,
+    216
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    154
+   ],
+   [
+    1,
+    151
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    137
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    146
+   ],
+   [
+    0,
+    628
+   ],
+   [
+    1,
+    170
+   ],
+   [
+    0,
+    63
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    60
+   ],
+   [
+    1,
+    119
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    102
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    89
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    122
+   ],
+   [
+    0,
+    125
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    347
+   ],
+   [
+    1,
+    93
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    137
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    58
+   ],
+   [
+    0,
+    80
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    71
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    99
+   ],
+   [
+    0,
+    581
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    100
+   ],
+   [
+    0,
+    46
+   ],
+   [
+    1,
+    134
+   ],
+   [
+    0,
+    96
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    510
+   ],
+   [
+    1,
+    94
+   ],
+   [
+    0,
+    156
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    176
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    248
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    94
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    186
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    130
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    119
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    145
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    109
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    582
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    1,
+    73
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    90
+   ],
+   [
+    0,
+    153
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    127
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    134
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    0,
+    58
+   ],
+   [
+    1,
+    212
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    177
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    135
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    85
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    81
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    91
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    203
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    145
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    157
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    81
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    74
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    138
+   ],
+   [
+    0,
+    282
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    66
+   ],
+   [
+    1,
+    143
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    103
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    42
+   ],
+   [
+    0,
+    466
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    40
+   ],
+   [
+    1,
+    85
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    0,
+    68
+   ],
+   [
+    1,
+    133
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    114
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    212
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    92
+   ],
+   [
+    0,
+    77
+   ],
+   [
+    1,
+    301
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    96
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    71
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    193
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    87
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    46
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    127
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    48
+   ],
+   [
+    1,
+    34
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    205
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    110
+   ],
+   [
+    0,
+    1703
+   ],
+   [
+    1,
+    58
+   ],
+   [
+    0,
+    308
+   ],
+   [
+    1,
+    22
+   ],
+   [
+    0,
+    50
+   ],
+   [
+    1,
+    151
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    131
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    136
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    192
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    55
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    95
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    266
+   ],
+   [
+    0,
+    242
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    74
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    74
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    75
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    59
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    152
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    215
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    87
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    151
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    262
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    118
+   ],
+   [
+    1,
+    75
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    56
+   ],
+   [
+    0,
+    54
+   ],
+   [
+    1,
+    148
+   ],
+   [
+    0,
+    100
+   ],
+   [
+    1,
+    105
+   ],
+   [
+    0,
+    300
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    361
+   ]
+  ],
+  "Five": [
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    94
+   ],
+   [
+    0,
+    1903
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    324
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    244
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    322
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    394
+   ],
+   [
+    1,
+    74
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    170
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    139
+   ],
+   [
+    0,
+    107
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    201
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    161
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    38
+   ],
+   [
+    0,
+    53
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    334
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    118
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    1,
+    118
+   ],
+   [
+    0,
+    122
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    239
+   ],
+   [
+    1,
+    62
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    92
+   ],
+   [
+    0,
+    182
+   ],
+   [
+    1,
+    27
+   ],
+   [
+    0,
+    230
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    270
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    1,
+    179
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    220
+   ],
+   [
+    0,
+    215
+   ],
+   [
+    1,
+    172
+   ],
+   [
+    0,
+    559
+   ],
+   [
+    1,
+    157
+   ],
+   [
+    0,
+    148
+   ],
+   [
+    1,
+    45
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    280
+   ],
+   [
+    1,
+    86
+   ],
+   [
+    0,
+    226
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    340
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    1,
+    131
+   ],
+   [
+    0,
+    292
+   ],
+   [
+    1,
+    39
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    101
+   ],
+   [
+    0,
+    349
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    121
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    111
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    467
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    111
+   ],
+   [
+    1,
+    327
+   ],
+   [
+    0,
+    382
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    244
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    128
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    98
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    81
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    199
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    83
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    106
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    182
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    30
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    338
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    51
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    57
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    46
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    46
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    270
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    160
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    124
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    96
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    76
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    27
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    199
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    143
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    90
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    219
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    59
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    0,
+    410
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    155
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    315
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    213
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    338
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    171
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    44
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    21
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    32
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    22
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    433
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    263
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    41
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    248
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    86
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    25
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    37
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    11
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    678
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    82
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    172
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    0,
+    23
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    167
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    191
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    277
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    227
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    244
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    0,
+    63
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    127
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    40
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    245
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    241
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    128
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    61
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    34
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "Six": [
+   [
+    0,
+    33
+   ],
+   [
+    1,
+    48
+   ],
+   [
+    0,
+    435
+   ],
+   [
+    1,
+    56
+   ],
+   [
+    0,
+    146
+   ],
+   [
+    1,
+    62
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    158
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    51
+   ],
+   [
+    0,
+    508
+   ],
+   [
+    1,
+    224
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    1423
+   ],
+   [
+    1,
+    118
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    35
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    89
+   ],
+   [
+    0,
+    199
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    246
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    1842
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    90
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    257
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    306
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    982
+   ],
+   [
+    1,
+    50
+   ],
+   [
+    0,
+    45
+   ],
+   [
+    1,
+    156
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    76
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    109
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    65
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    80
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    117
+   ],
+   [
+    0,
+    91
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    0,
+    209
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    79
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    386
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    124
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    158
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    1,
+    25
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    58
+   ],
+   [
+    0,
+    342
+   ],
+   [
+    1,
+    24
+   ],
+   [
+    0,
+    86
+   ],
+   [
+    1,
+    57
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    87
+   ],
+   [
+    0,
+    305
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    224
+   ],
+   [
+    1,
+    101
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    276
+   ],
+   [
+    0,
+    95
+   ],
+   [
+    1,
+    115
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    63
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    70
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    387
+   ],
+   [
+    1,
+    101
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    83
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    44
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    203
+   ],
+   [
+    0,
+    53
+   ],
+   [
+    1,
+    137
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    1,
+    84
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    64
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    174
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    79
+   ],
+   [
+    1,
+    68
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    49
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    1,
+    105
+   ],
+   [
+    0,
+    19
+   ],
+   [
+    1,
+    105
+   ],
+   [
+    0,
+    232
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    0,
+    255
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    486
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    37
+   ],
+   [
+    0,
+    218
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    167
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    135
+   ],
+   [
+    0,
+    233
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    502
+   ],
+   [
+    1,
+    53
+   ],
+   [
+    0,
+    52
+   ],
+   [
+    1,
+    52
+   ],
+   [
+    0,
+    190
+   ],
+   [
+    1,
+    33
+   ],
+   [
+    0,
+    809
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    0,
+    81
+   ],
+   [
+    1,
+    114
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    60
+   ],
+   [
+    0,
+    52
+   ],
+   [
+    1,
+    216
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    1,
+    195
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    251
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    157
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    119
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    222
+   ],
+   [
+    0,
+    152
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    110
+   ],
+   [
+    1,
+    321
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    80
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    74
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    226
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    69
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    47
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    40
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    91
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    128
+   ],
+   [
+    0,
+    82
+   ],
+   [
+    1,
+    32
+   ],
+   [
+    0,
+    216
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    0,
+    232
+   ],
+   [
+    1,
+    31
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    28
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    105
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    89
+   ],
+   [
+    0,
+    29
+   ],
+   [
+    1,
+    186
+   ],
+   [
+    0,
+    56
+   ],
+   [
+    1,
+    94
+   ],
+   [
+    0,
+    246
+   ],
+   [
+    1,
+    22
+   ],
+   [
+    0,
+    124
+   ],
+   [
+    1,
+    144
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    89
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    1,
+    43
+   ],
+   [
+    0,
+    125
+   ],
+   [
+    1,
+    329
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    86
+   ],
+   [
+    0,
+    315
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    122
+   ],
+   [
+    1,
+    140
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    59
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    36
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    30
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    82
+   ],
+   [
+    0,
+    31
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    0,
+    88
+   ],
+   [
+    1,
+    34
+   ]
+  ]
+ },
+ "edge_hist": {
+  "Left": [
+   0,
+   14028,
+   109,
+   8,
+   5,
+   17,
+   22,
+   14,
+   14,
+   16,
+   15,
+   384,
+   1821,
+   37,
+   59,
+   30,
+   6,
+   4,
+   4,
+   142,
+   8,
+   6,
+   6,
+   5,
+   5,
+   4,
+   4,
+   4,
+   4,
+   4,
+   3,
+   4,
+   9,
+   0,
+   0
+  ],
+  "Center": [
+   0,
+   0,
+   91,
+   15,
+   13,
+   3766,
+   3828,
+   1860,
+   461,
+   8,
+   557,
+   441,
+   373,
+   67,
+   76,
+   696,
+   933,
+   857,
+   485,
+   465,
+   1396,
+   1799,
+   1429,
+   354,
+   597,
+   228,
+   640,
+   529,
+   329,
+   270,
+   234,
+   152,
+   167,
+   51,
+   124
+  ],
+  "Right": [
+   0,
+   0,
+   0,
+   302,
+   141,
+   5962,
+   10743,
+   1367,
+   9,
+   7,
+   6,
+   6,
+   5,
+   294,
+   260,
+   78,
+   343,
+   675,
+   112,
+   92,
+   40,
+   47,
+   51,
+   43,
+   55,
+   83,
+   91,
+   155,
+   94,
+   233,
+   98,
+   401,
+   117,
+   710,
+   165
+  ],
+  "Four": [
+   0,
+   0,
+   0,
+   524,
+   1217,
+   544,
+   310,
+   161,
+   1242,
+   595,
+   1575,
+   1261,
+   945,
+   1086,
+   1737,
+   1487,
+   1512,
+   496,
+   561,
+   244,
+   436,
+   1847,
+   563,
+   554,
+   400,
+   443,
+   341,
+   432,
+   362,
+   603,
+   263,
+   1030,
+   293,
+   116,
+   121
+  ],
+  "Five": [
+   0,
+   0,
+   0,
+   2110,
+   7437,
+   1857,
+   530,
+   49,
+   5,
+   6,
+   395,
+   48,
+   33,
+   33,
+   169,
+   923,
+   207,
+   1091,
+   267,
+   368,
+   1465,
+   711,
+   110,
+   604,
+   3814,
+   700,
+   135,
+   138,
+   32,
+   32,
+   32,
+   31,
+   32,
+   43,
+   58
+  ],
+  "Six": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   189,
+   115,
+   2190,
+   108,
+   744,
+   430,
+   413,
+   675,
+   2955,
+   2627,
+   1340,
+   732,
+   923,
+   935,
+   803,
+   548,
+   523,
+   863,
+   750,
+   385,
+   584,
+   506,
+   498,
+   278,
+   219,
+   237,
+   694,
+   631,
+   177
+  ]
+ },
+ "coord_pieces": 343,
+ "coord_miss": 875,
+ "pieces": 394,
+ "fallbacks": {
+  "loop": 23,
+  "find-me wiggle": 14,
+  "escape curve": 36,
+  "back off": 1,
+  "reverse": 1
+ },
+ "break_why": {
+  "searched for, no room to turn on the spot": 10,
+  "lost near an edge": 5,
+  "no camera pictures": 2,
+  "reflex hard stop": 3,
+  "hazard": 2
+ },
+ "min_gap_cm": 0.26,
+ "on_route_pct": 9.3,
+ "bunch_pct": 81.0,
+ "bunch3_pct": 0.0,
+ "nearest_pair_med_cm": 21.1,
+ "loop_gap_med": 0.124,
+ "route_err_p99": 74.0
+}

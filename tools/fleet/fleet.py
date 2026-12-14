@@ -264,7 +264,10 @@ def cmd_freeroam(args):
     finally:
         if rec is not None:
             try:
-                rec.send_signal(signal.CTRL_C_EVENT if PT.system() == "windows" else signal.SIGINT)
+                if PT.system() == "windows":
+                    rec.terminate()             # (Ctrl+C there would reach this window too)
+                else:
+                    rec.send_signal(signal.SIGINT)
                 rec.wait(timeout=10)
             except Exception:  # noqa: BLE001
                 rec.terminate()
