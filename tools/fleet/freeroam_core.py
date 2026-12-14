@@ -703,6 +703,9 @@ PARKED_REID = SG.value("MIRLT_PARKED_REID") == "touch"       # (e33) a hand-move
 PARKED_TOUCH_S = 120.0  # two touches at one spot within this long. CHOSEN (the same 2-minute window as the stall guard's
                         # STALL_FAIL_WIN_S); DOE: no (false moves are cheap to undo: the next two touches move it again)
 OFFPLAN_SCATTER = SG.flag("MIRLT_OFFPLAN_SCATTER")  # (e33) the off-plan line from the robot's own scatter at its speed
+OFFPLAN_STEER = SG.flag("MIRLT_OFFPLAN_STEER")   # (e34) off plan: steer on (keep / re-aim, next piece from where it
+                        # really is); halt only when the rest could break the edge rule from where it really is
+STEER_SAMPLE_CM = 1.0   # (e34) the rest is checked every cm along it. Not chosen (a sampling step under the camera's 1 cm)
 OFFPLAN_BAND = 2.0      # cm/s either side. CHOSEN (the 19:05 pieces run at 2.5, 6 and 9 cm/s: bands that keep them apart);
                         # DOE: no
 OFFPLAN_N = 1500        # its last 1500 driving gaps (~5 min of fixes). CHOSEN; DOE: no
@@ -838,6 +841,40 @@ def edge_dist(rect, x, y):
     if f is not None:
         return f(x, y)
     return min(x - rect[0], rect[2] - x, y - rect[1], rect[3] - y)
+
+def steer_margin(rect, p0, segs, unc_cm, speed, side, tracking="lights", leads=None):
+    """(e34, MIRLT_OFFPLAN_STEER) Does the rest of a robot's pieces, driven from where it REALLY is (segs: [(x, y, h,
+    k, L, v)] chained from the fused position or the camera's spot p0), keep the planner's own edge rule (edge_ok_one's
+    derived rule, the same numbers): at every sample the board's edge distance less the derived clearance
+    (safety_rules.clearance_cm: half diagonal + its doubt now + the plan's execution margin growing PLAN_M_PER_CM per
+    cm up to PLAN_M_MAX + the camera's edge bias), and the loop disc it coasts into at the end with its stopping
+    distance on the rim; a robot already inside the clearance only if it never gets worse and ends better. Returns
+    (ok, room cm: the worst sample's margin). Pure: the real-log replay uses the same function."""
+    mar = [edge_dist(rect, p0[0], p0[1]) - SR.clearance_cm(unc_cm, None, tracking, False, leads)]
+    s_tot = 0.0
+    end = None
+    for (x, y, h, k, L, v) in segs:
+        if L <= 0.0:
+            continue
+        n = max(2, int(L / STEER_SAMPLE_CM) + 1)
+        ss = (np.arange(n) + 0.5) * L / n
+        xs, ys, _ = arc_at(x, y, h, k, ss)
+        u = unc_cm + np.minimum(PLAN_M_MAX, PLAN_M_PER_CM * (s_tot + ss))
+        base = SR.clearance_cm(0.0, None, tracking, False, leads)
+        mar.extend((np.array([edge_dist(rect, float(a), float(b)) for a, b in zip(xs, ys)]) - base - u).tolist())
+        s_tot += L
+        ex, ey, eh = arc_at(x, y, h, k, L)
+        end = (float(ex), float(ey), float(eh))
+    if end is not None:
+        c = loop_centre(end[0], end[1], end[2], side)
+        need = SR.clearance_cm(unc_cm + min(PLAN_M_MAX, PLAN_M_PER_CM * s_tot), speed, tracking, True, leads)
+        mar.append(edge_dist(rect, c[0], c[1]) - LOOP_R - need)
+    m0 = mar[0]
+    if m0 >= 0:
+        ok = min(mar) >= 0
+    else:
+        ok = all(m >= min(0.0, m0) - 0.5 for m in mar) and (mar[-1] >= 0 or mar[-1] > m0 + 0.5)
+    return bool(ok), float(min(mar))
 
 
 def edge_dist_v(rect, xs, ys):
@@ -7275,8 +7312,10 @@ class Controller:
     def need_cm(self, r, speed=None, stops_here=False, unc=None):
         """The derived edge clearance for r now (safety_rules.clearance_cm): half diagonal + its uncertainty + its stop
         distance where it stops + the camera's edge bias for this tracking."""
-        return SR.clearance_cm(self.unc(r) if unc is None else unc, speed, self.tracking, stops_here,
-                               self.lead_tab.get(r.name))
+        u_ = self.unc(r) if unc is None else unc
+        if self.__dict__.get("edge_policy") not in (None, "home"):
+            u_ = u_ * SR.edge_policy_factor(self.edge_policy)     # (e34) the site's edge policy (table8: between)
+        return SR.clearance_cm(u_, speed, self.tracking, stops_here, self.lead_tab.get(r.name))
 
     def alt_spot(self, r):
         """(e28, 2) The camera's own idea of where r is when it differs from r's belief: a lost robot's seen spot
@@ -10182,8 +10221,20 @@ class Controller:
             end_now = self.predicted_end(r) if mv is not None else None
             if r.mode == "move" and mv is not None and not str(mv["kind"]).startswith(("unsure", "recover")) and \
                     edge_dist(self.rect, *end_now) <= edge_dist(self.rect, *p) + 0.5:
-                self.halt(r, "unsure near an edge")
-                self.end_move(r)
+                room_ = None
+                if OFFPLAN_STEER and mv.get("curve") and mv.get("t_drive") is not None and mv["phase"] == "drive":
+                    # (e34) the disagreement matters only if the rest, driven from where it really is (both spots,
+                    # its bubble, its stopping distance), could break the edge rule: else it steers on
+                    c_, e_, _ = self.course(r)
+                    ok_, room_, _ = self.steer_room(r, p, c_ if e_ is not None else self.heading(r))
+                    room_ = room_ if ok_ else None
+                if room_ is not None:
+                    self.counts["unsure_steered"] = self.counts.get("unsure_steered", 0) + 1
+                    self.event(r, "unsure near an edge", "steered on: its pieces from where it really is keep "
+                               "%.1f cm of room to the edge rule" % room_)
+                else:
+                    self.halt(r, "unsure near an edge")
+                    self.end_move(r)
             if self.attended_live():
                 self.ask(r, "%s may be near the board's edge (%s). Is it near the edge?" % (r.name, j["why"]),
                          ("It is near the edge", "It is clear of the edge"))
@@ -11530,6 +11581,41 @@ class Controller:
                 x, y, h = float(ex), float(ey), float(eh)
         return segs, (r.queue[-1]["side"] if r.queue else mv["side"])
 
+    def real_chain_end(self, r, p=None):
+        """(e34) Where r's running piece and its queued pieces really end, chained from where it is (the fused
+        position) the way it really goes (the camera's course when it has one): (x, y, heading) or None."""
+        p = p if p is not None else self.pos(r)
+        if p is None or r.move is None:
+            return None
+        c, err, _ = self.course(r)
+        if err is None:
+            c = self.heading(r)
+        segs, _ = self.real_segs(r, p, c)
+        if not segs:
+            return (float(p[0]), float(p[1]), float(c))
+        x, y, h, k, L, _ = segs[-1]
+        ex, ey, eh = arc_at(x, y, h, k, L)
+        return (float(ex), float(ey), float(eh))
+
+    def steer_room(self, r, p, c):
+        """(e34, MIRLT_OFFPLAN_STEER) Does the rest of r's pieces, driven from where it really is, keep the planner's
+        own edge rule (steer_margin) at the fused position AND at the camera's own spot (alt_spot, with the camera's
+        doubt), with its doubt now (unc, at the site's edge policy) and its stopping distance in the loop it coasts
+        into? Returns (ok, room cm, segs)."""
+        segs, side = self.real_segs(r, p, c)
+        sp = r.move["v"] * (r.scale if r.scale > 0 else 1.0) if r.move is not None else None
+        f_ = SR.edge_policy_factor(self.__dict__.get("edge_policy"))
+        lt = self.lead_tab.get(r.name)
+        ok, room = steer_margin(self.rect, p, segs, self.unc(r) * f_, sp, side, self.tracking, lt)
+        q = self.alt_spot(r) if EDGE_WORSE else None
+        if q is not None and segs:
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            segs2 = [(x + dx, y + dy, h, k, L, v) for (x, y, h, k, L, v) in segs]
+            ok2, room2 = steer_margin(self.rect, q, segs2, 2.45 * (self.trust[r.name].cam_sd or 1.0) * f_, sp, side,
+                                      self.tracking, lt)
+            ok, room = ok and ok2, min(room, room2)
+        return ok, room, segs
+
     def queue_watch(self, r):
         """(e10, run 2 incident a, c) Every tick while a curve piece runs: is r where the piece says (the fused
         position, and the camera's own fix at its time: ACROSS the path, OFFPLAN_CM for OFFPLAN_S)? Do the piece's rest
@@ -11586,6 +11672,26 @@ class Controller:
             return
         mv["qw_t"] = self.t
         self.counts["queue_watch"] = self.counts.get("queue_watch", 0) + 1
+        if OFFPLAN_STEER and why.startswith("off its piece") and \
+                (err is None or abs(err) <= self.course_gate(COURSE_RESET_DEG, 0.99)):
+            # (e34; 11 Dec 19:05: 155 off-plan halts in 67.6 min, each a 0.2-0.4 s stop) steer, don't stop: the
+            # pieces stay as they are and the next one is handed over from where it really is (plan_next), unless
+            # the rest driven from where it really is could break the edge rule (its error bubble and stopping
+            # distance against the edge): only then the old re-aim or halt below
+            ok_, room, segs_ = self.steer_room(r, p, c)
+            if ok_ and (not segs_ or self.invariant_ok(r, curve_traj(self.t, segs_, mv["side"] if not r.queue else
+                                                                     r.queue[-1]["side"], m0=self.margin0(r)),
+                                                          edge=False)):
+                self.counts["offplan_steered"] = self.counts.get("offplan_steered", 0) + 1
+                mv["off_plan"] = True
+                mv.pop("qw_off_t", None)
+                self.event(r, "off plan", "%s; steered on: its %d piece%s kept, the next from where it really is "
+                           "(%.1f cm of room to the edge rule from there)" % (why, 1 + len(r.queue),
+                                                                              "" if not r.queue else "s", room))
+                self.retraj_curve(r)
+                return
+            self.counts["offplan_edge"] = self.counts.get("offplan_edge", 0) + 1
+            why += " (from where it really is the rest could break the edge rule: %.1f cm of room)" % room
         nq = len(r.queue)
         for q in r.queue:
             st = r.steps.get(q["drive_id"])
@@ -11733,6 +11839,7 @@ class Controller:
             return                  # (e17, 2) slowed / waiting on late fixes, or its heading in doubt: nothing queued
                                     # (coord, MIRLT_FLOW_FIXES: slowed but still driving, the next piece is queued)
         v_now = max(0.5, mv["v"] * (r.scale if r.scale > 0 else 1.0))
+        real_end = None             # (e34) set when off plan and steering on
         if self.pose_rule != "wait2s" and mv.get("t_drive") is not None:
             # (e08, A1) the next piece is chained from this one's PLANNED end only while the robot is where the plan
             # says (the fused position: the camera, latency-compensated); off it by more than SURE_TOL_CM, nothing is
@@ -11752,7 +11859,14 @@ class Controller:
                     self.log("pose", dict(t=round(self.t, 2), robot=r.name, cam=self.cam_name(r), what="off plan: next piece from the "
                                           "fused position", d_cm=round(math.hypot(p[0] - float(ex), p[1] - float(ey)), 2),
                                           unc_cm=round(self.unc(r), 2)))
-                return
+                if not OFFPLAN_STEER:
+                    return
+                # (e34, MIRLT_OFFPLAN_STEER) the next piece handed over from where the robot REALLY ends (its running
+                # piece and the queued ones chained from the fused position, the way it really goes), so it does not
+                # run out and stand while the next piece is planned
+                real_end = self.real_chain_end(r, p)
+                if real_end is None:
+                    return
         if mv.get("t_drive") is not None:
             t_end = mv["t_drive"] + mv["L"] / v_now
         else:
@@ -11762,6 +11876,9 @@ class Controller:
             t_end += sum(q["L"] / max(0.5, q["v"]) for q in r.queue)     # (e26) after every piece already queued
         last = r.queue[-1] if r.queue else mv
         x, y, h = last["end"][0], last["end"][1], last["h1"]
+        if OFFPLAN_STEER and real_end is not None:
+            x, y, h = real_end
+            self.counts["offplan_handover"] = self.counts.get("offplan_handover", 0) + 1
         res = self.pick_curve(r, x, y, h, t_end, mv["v"], loop_side=None, budget=True)
         if res is DEFER:
             return                  # (e29) the search goes on next tick (the robot still has its horizon to drive)

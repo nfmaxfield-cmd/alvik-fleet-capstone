@@ -37,7 +37,7 @@ stops every robot. Everything is kept in logs/<date>-ladder/ (state.json: what p
 folder per step). --dry runs it all against the simulator (tools/sim/fleet_sim.py --persist --serve-live: the
 simulated overhead camera, robots at random spots and headings; --turn-err for a robot whose turns are off).
 """
-VERSION = "ladder-2026-12-11e32"   # e32 (11 Dec 08:31: the health check's turns were refused before calibration): the health check moves each robot by `run dance` (timed wheel moves, accepted before any compass check) and judges its signed RAW wheel speeds: each wheel both ways, no stall, no failed-wheel ratio (health_dance, judge_dance, MIRLT_HEALTH_WHEELS). Before: "ladder-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run; brief item 6): L0 looks again for a robot its lights did not find and then starts with the robots found (MIRLT_L0_RETRY); a pre-run health check (health_check: each wheel turns both ways on the spot, read from its RAW wheel speeds; battery; cameras; health.csv, pushed; MIRLT_HEALTH_CHECK). Before: "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
+VERSION = "ladder-2026-12-14e34"   # e34: a run told which robots to use (--robots / robots=...) waits for, wakes and runs only those; a robot heard but not named is stopped and kept clear of, never driven (named, MIRLT_NAMED_ROBOTS); a robot whose body is low contrast but whose lights are seen is run on its lights with a warning instead of kept out, and the L0 lighting check says what to change before anything moves (MIRLT_LIGHT_DEGRADE). Before: "ladder-2026-12-11e32"   # e32 (11 Dec 08:31: the health check's turns were refused before calibration): the health check moves each robot by `run dance` (timed wheel moves, accepted before any compass check) and judges its signed RAW wheel speeds: each wheel both ways, no stall, no failed-wheel ratio (health_dance, judge_dance, MIRLT_HEALTH_WHEELS). Before: "ladder-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run; brief item 6): L0 looks again for a robot its lights did not find and then starts with the robots found (MIRLT_L0_RETRY); a pre-run health check (health_check: each wheel turns both ways on the spot, read from its RAW wheel speeds; battery; cameras; health.csv, pushed; MIRLT_HEALTH_CHECK). Before: "ladder-2026-12-10e29b"   # e29b (home 10 Dec 13:53: "Robots heard: none", the start stopped while the robots slept from the idle sleeper): L0 wakes robots not heard through one check-in (wake_missing, MIRLT_WAKE_AT_START). Before: "ladder-2026-12-05e26d"   # e26d (home 5 Dec: Center's calibration stopped "tilted 88.7 deg" while it stood level, L1 said PASS): a calibration stopped by a tilt the robot's own accelerometer contradicts is a bad stored level (bad_level): firmware 2026-12-05e26d is told `level` and calibrated once more, older firmware is kept out with the exact fix said (MIRLT_BAD_LEVEL); a step that keeps a robot out says so in its verdict (kept_out_words, MIRLT_KEPT_OUT_LOUD); the Bench keeps each robot's latest RAW row. Before: "ladder-2026-11-10e13"   # e13: run from the command line, its robots are put to sleep 10 min after it ends with no new run (idle_after_run). No version string before
 import argparse
 import csv
 import datetime as dt
@@ -1194,6 +1194,18 @@ class Ladder:
             r.update(h=round(wrap180(h), 2), h_how=how, h_t=round(time.time(), 1))
         self.save()
 
+    def named(self):
+        """(e34, MIRLT_NAMED_ROBOTS; 14 Dec: a Right-alone run waited a whole 10-min check-in for Left and Center,
+        switched off) The robots this run was told to use (--robots, from `robots=...` or the site's list), or None
+        (the switch off, or none given: every robot heard, as before)."""
+        if not SG_L.flag("MIRLT_NAMED_ROBOTS"):
+            return None
+        v = getattr(self.a, "robots", None)
+        if not v:
+            return None
+        out = [q.strip() for q in str(v).split(",") if q.strip()]
+        return out or None
+
     def keep_out(self, n, why):
         self.st["kept_out"][n] = why
         self.save()
@@ -1549,6 +1561,17 @@ class Ladder:
     def L0(self, sub):
         bench = self.need_bench(sub)
         say("Robots heard: %s" % (", ".join(bench.robots()) or "none"))
+        nm = self.named()
+        not_named = [n for n in bench.robots() if nm is not None and n not in nm]
+        if nm is not None:
+            # (e34) only the named robots take part; one heard but not named is stopped (as every robot heard is) and,
+            # if the camera finds it on the board, kept clear of as a parked robot: never driven
+            missing = [n for n in nm if n not in bench.robots()]
+            say("Robots named for this run: %s%s%s" % (", ".join(nm), "; heard but NOT named (left standing, never "
+                                                       "driven): %s" % ", ".join(not_named) if not_named else "",
+                                                       "; named but NOT heard (switched off?): %s: the run starts "
+                                                       "without %s" % (", ".join(missing), "it" if len(missing) == 1
+                                                                        else "them") if missing else ""))
         say("Battery floor: %s" % EC.battery_floor_words(MIN_BATTERY))
         for n in bench.robots():
             bench.send(n, "stop")
@@ -1569,7 +1592,9 @@ class Ladder:
             say("  %s: firmware %s, battery %d%%%s" % (n, fw[0], fw[1], "" if ok else (
                 "  -> kept out: firmware older than %s" % MIN_FIRMWARE if fw[0] < MIN_FIRMWARE else
                 "  -> kept out: battery under the %s floor" % EC.battery_floor_words(MIN_BATTERY))))
-            if ok:
+            if n in not_named:
+                self.keep_out(n, "not named for this run (robots=%s): left standing" % ",".join(nm))
+            elif ok:
                 good.append(n)
             else:
                 self.keep_out(n, "firmware %s, battery %d%%" % fw)
@@ -1588,7 +1613,7 @@ class Ladder:
         found = self.find_all(sub, heard)        # every robot heard, kept out or not: the planner must know where
         self.lighting_check(sub, [self.pos(n) for n in heard if self.pos(n) is not None])
         ignore = [q.strip() for q in (self.a.ignore or "").split(",") if q.strip()]
-        lost = [n for n in heard if self.pos(n) is None and n not in ignore]
+        lost = [n for n in heard if self.pos(n) is None and n not in ignore and n not in not_named]
         for n in ignore:
             self.keep_out(n, "ignored: Nick says it is not on the board")
         if lost and SG_L.flag("MIRLT_L0_RETRY"):

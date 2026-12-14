@@ -35,6 +35,7 @@ Which site is used: MIRLT_SITE in the environment, else the one saved by `sites.
     python3 tools/fleet/sites.py use school-conference
     python3 tools/fleet/sites.py get robot_args  # e.g. "--robot 192.168.1.250 ..." (for the launchers)
     python3 tools/fleet/sites.py env             # export lines for the launchers (MIRLT_CONF_DIR, ...)
+    python3 tools/fleet/sites.py get robot_args_for Right,Left   # (e34) only these robots' addresses (named robots)
 
 (e24, Nick 24 Nov) Choices that belong to ONE computer (camera 2 on or off, a capture rate set by hand) live in
 <conf dir>/site_local.json, laid over the site file, so a Pi never differs from GitHub:
@@ -46,6 +47,11 @@ Pi's measured load (tools/pi/capture_rate.py).
 
 No WiFi password is ever stored here or anywhere in this repo: the robots' networks are typed by Nick into the
 firmware's secrets.h (git-ignored) on his laptop.
+
+Changelog (no version block before e34):
+  sites-2026-12-14e34  the table8 site (the new 8 x 8 ft table, six robots, a laptop with two webcams); robot_args_for
+                       (named robots: only these robots' addresses, a name not in the site refused); the site keys
+                       edge_policy (home / between / careful), camera_layout (overhead+side / split) checked.
 """
 import copy
 import json
@@ -53,6 +59,7 @@ import os
 import re
 import sys
 
+VERSION = "sites-2026-12-14e34"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SITES_DIR = os.path.join(HERE, "sites")
@@ -219,6 +226,11 @@ def _type_problems(d):
     rt = d.get("ref_tags")
     if rt is not None and not isinstance(rt, dict):
         probs.append('"ref_tags" should be {...}')
+    # (e34) the edge policy and the camera layout: each a word from its list
+    if d.get("edge_policy") not in (None, "home", "between", "careful"):
+        probs.append('edge_policy should be "home", "between" or "careful", not %s' % json.dumps(d.get("edge_policy")))
+    if d.get("camera_layout") not in (None, "overhead+side", "split"):
+        probs.append('camera_layout should be "overhead+side" or "split", not %s' % json.dumps(d.get("camera_layout")))
     # the keep-going policy (2026-11-03, Nick 2 Nov 21:01): each a word from its list
     for k, ok in POLICY_WORDS.items():
         if k in d and d[k] not in ok:
@@ -515,6 +527,19 @@ def robot_args(site=None):
     return " ".join("--robot %s" % r["ip"] for r in s["robots"] if r.get("ip"))
 
 
+def robot_args_for(names, site=None):
+    """(e34, named robots) '--robot IP ...' for only these robots (a list or "Left,Right"); a name the site does not
+    list is refused (a typo would otherwise start a run with nobody)."""
+    s = site or load()
+    want = [n.strip() for n in (names.split(",") if isinstance(names, str) else names) if n.strip()]
+    known = robot_names(s)
+    bad = [n for n in want if n not in known]
+    if bad:
+        raise SiteValueError("robots=%s: %s %s not in the site %s's robot list (%s). Nothing was started." % (
+            ",".join(want), ", ".join(bad), "is" if len(bad) == 1 else "are", s["name"], ", ".join(known)))
+    return " ".join("--robot %s" % r["ip"] for r in s["robots"] if r.get("ip") and r["name"] in want)
+
+
 def tag_ids(site=None):
     s = site or load()
     return dict((s.get("tags") or {}).get("ids") or {})
@@ -607,6 +632,8 @@ def main(argv=None):
         s = load()
         if key == "robot_args":
             print(robot_args(s))
+        elif key == "robot_args_for":
+            print(robot_args_for(argv[2] if len(argv) > 2 else "", s))      # (e34) named robots
         elif key == "robots":
             print(",".join(robot_names(s)))
         elif key in ("conf_dir", "mc_dir", "tracking", "name"):

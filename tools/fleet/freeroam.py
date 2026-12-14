@@ -259,6 +259,12 @@ class Runner:
                                   shuffle=not getattr(a, "no_shuffle", False),
                                   picture_every_s=getattr(a, "picture_every_s", None),
                                   tracking=getattr(a, "tracking", "lights") or "lights")
+        # (e34, MIRLT_EDGE_POLICY) the site's edge policy (home: home, table8: between) for the edge rule's doubt term
+        try:
+            import sites as SI_
+            self.ctrl.edge_policy = SR.edge_policy_for(SI_.load(getattr(a, "site", None) or None))
+        except Exception:  # noqa: BLE001  (no site: home's rule)
+            self.ctrl.edge_policy = SR.edge_policy_for(None)
         # (e09, Phase B1) the ONE tracking layer: the bridge's fixes (outlines, lights, lock-on) are named again here
         # against the robots' own poses, with the close-pass guard (wiggle first), the camera watch, the parked watch
         import tracking_layer as TL

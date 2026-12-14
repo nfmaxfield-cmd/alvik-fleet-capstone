@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# (2026-12-14 e34) `freeroam ... robots=Right`: only the named robots take part (the run waits and wakes only them; the
+# others heard are stopped and left standing; MIRLT_NAMED_ROBOTS=0 the old way); freeroam passes the site's robot list
+# and name (--robots, --site). A laptop with USB webcams runs the same commands through tools/fleet/fleet.py (no Pi,
+# no tmux, Linux / Mac / Windows).
 # (2026-12-04, ground truth by tape: the instructor's request for truth the cameras did not measure) `tape100 [Left]`:
 # one robot drives 100 cm straight 5 times and Nick types the tape measure's reading; `umbmark [Left|Center|Right|all]
 # [runs] [wheels]`: Borenstein and Feng's square test both ways (default every robot, 3 runs each way, turns on the
@@ -81,6 +85,8 @@
 #     (was) ./run-fleet-pi.sh freeroam [hours] [hold] [full-video]   start it (default 4 h; hold: the old cautious halt when
 #                                          the camera loses a robot instead of dead reckoning; full-video: the recorder
 #                                          keeps its whole video too). CHARGE THE ROBOTS STRAIGHT AFTER IT
+#     ./run-fleet-pi.sh freeroam 2 robots=Right   (e34, 14 Dec) only Right takes part: the run waits and wakes only the
+#                                          named robots (robots=Left,Right for two); the others heard are left standing
 #     ./run-fleet-pi.sh freeroam-status    minutes so far, each robot's battery and moves, reflex events, full stops
 #     ./run-fleet-pi.sh freeroam-stop      stop it (every robot stops), then it uploads as when it finishes
 #     FLEET_DRY=1 ./run-fleet-pi.sh freeroam 0.5    the same against the simulator (no robots, no camera)
@@ -489,7 +495,15 @@ case "$WHAT" in
     # a parked robot stays awake (the default since 11-05h).
     # (e08) attended: a person stays with the robots (the run may ask about a robot near an edge); old-rules: every rule
     # before e08 (fixed edges, 2 s pose rule, permanent keep-outs, out when silent / no heading, no tilt recovery, 5 deg)
-    for x in "$@"; do case "$x" in full-video) FULL=1 ;; hold) LOST="$LOST --lost-mode hold" ;; stopturn) LOST="$LOST --motion stopturn" ;; curves) LOST="$LOST --motion curves" ;; attended|--attended) LOST="$LOST --attended" ;; old-rules) LOST="$LOST --edge-rule fixed --pose-rule wait2s --keepout-rule permanent --silent-out --heading-out --no-tilt-recovery"; RULEENV="MIRLT_TILT_RULE=old MIRLT_EDGE_RULE=fixed" ;; old-tracking) LOST="$LOST --old-tracking --pose-source blend" ;; filter) LOST="$LOST --pose-source ekf" ;; gyro-heading) LOST="$LOST --gyro-heading" ;; sleep-parked) LOST="$LOST --sleep-parked" ;; no-brick-watch) LOST="$LOST --no-brick-watch" ;; probe) LOST="$LOST --probe-ahead" ;; no-discovery) LOST="$LOST --no-discovery" ;; typed-board) LOST="$LOST --typed-board" ;; careful) LOST="$LOST --careful" ;; [0-9]*) HRS="$x" ;; esac; done
+    # (e34) robots=Right or robots=Left,Right: only these robots take part (the site's list when not given); the run
+    # waits and wakes only them, a robot heard but not named is stopped and kept clear of, never driven
+    RUNROBOTS=""
+    for x in "$@"; do case "$x" in robots=*) RUNROBOTS="${x#robots=}" ;; esac; done
+    if [ -n "$RUNROBOTS" ]; then
+      python3 tools/fleet/sites.py get robot_args_for "$RUNROBOTS" > /dev/null || exit 1
+      echo "Robots for this run: $RUNROBOTS (named; the others are left standing)"
+    fi
+    for x in "$@"; do case "$x" in robots=*) ;; full-video) FULL=1 ;; hold) LOST="$LOST --lost-mode hold" ;; stopturn) LOST="$LOST --motion stopturn" ;; curves) LOST="$LOST --motion curves" ;; attended|--attended) LOST="$LOST --attended" ;; old-rules) LOST="$LOST --edge-rule fixed --pose-rule wait2s --keepout-rule permanent --silent-out --heading-out --no-tilt-recovery"; RULEENV="MIRLT_TILT_RULE=old MIRLT_EDGE_RULE=fixed" ;; old-tracking) LOST="$LOST --old-tracking --pose-source blend" ;; filter) LOST="$LOST --pose-source ekf" ;; gyro-heading) LOST="$LOST --gyro-heading" ;; sleep-parked) LOST="$LOST --sleep-parked" ;; no-brick-watch) LOST="$LOST --no-brick-watch" ;; probe) LOST="$LOST --probe-ahead" ;; no-discovery) LOST="$LOST --no-discovery" ;; typed-board) LOST="$LOST --typed-board" ;; careful) LOST="$LOST --careful" ;; [0-9]*) HRS="$x" ;; esac; done
     for s in freeroam doe monday practice ladder ladder2 calib; do close_if_ended $s; done
     if tmux has-session -t freeroam 2>/dev/null; then
       echo "A free roam is already running (tmux session freeroam). Its progress: ./run-fleet-pi.sh freeroam-status"
@@ -503,7 +517,7 @@ case "$WHAT" in
     # (e18) the Safety switches set in this shell go into the tmux session too (it does not inherit them)
     SAFEENV="$(python3 tools/fleet/safety_group.py exports 2>/dev/null)"
     [ -n "$SAFEENV" ] && echo "Safety switches set by hand for this run: $SAFEENV"
-    tmux new-session -d -s freeroam -x 200 -y 50 "cd '$REPO' && $SAFEENV $RULEENV FLEET_DRY=$DRY ./run-fleet-pi.sh freeroam-run $HRS $LOST; FLEET_DRY=$DRY ./run-fleet-pi.sh freeroam-finish; read -r -p 'Free roam finished. Press Enter.'"
+    tmux new-session -d -s freeroam -x 200 -y 50 "cd '$REPO' && $SAFEENV $RULEENV FLEET_DRY=$DRY MIRLT_RUN_ROBOTS='$RUNROBOTS' ./run-fleet-pi.sh freeroam-run $HRS $LOST; FLEET_DRY=$DRY ./run-fleet-pi.sh freeroam-finish; read -r -p 'Free roam finished. Press Enter.'"
     tmux pipe-pane -t freeroam "cat >> '$REPO/logs/freeroam-screen.txt'" 2>/dev/null || true
     echo "Free roam started in tmux session 'freeroam' (time cap $HRS h; each robot parks at 10 % battery)."
     echo "You can close this window and switch Tailscale: it keeps running on the Pi."
@@ -517,13 +531,17 @@ case "$WHAT" in
     if [ "$DRY" = 1 ]; then
       # (e26) the Pi monitor beside a dry run too: the planner loop's pass on the Pi itself (Nick's e26 step a)
       [ "${MIRLT_PI_MONITOR:-1}" != 0 ] && { setsid nice -n 10 python3 tools/pi/pi_monitor.py watch --newest 'logs/*-freeroam-dryrun' --pid $$ > /dev/null 2>&1 < /dev/null & }
-      python3 tools/fleet/freeroam.py run --dry --hours "$H" "$@" ${FREEROAM_DRY_ARGS:-}
+      RR="${MIRLT_RUN_ROBOTS:-}"; RRA=""; [ -n "$RR" ] && RRA="--robots $RR"     # (e34) named robots in a dry run too
+      python3 tools/fleet/freeroam.py run --dry --hours "$H" "$@" $RRA ${FREEROAM_DRY_ARGS:-}
     else
       PIN=""; PIN="$(plan_pin)"
       # (12 Nov) the Pi efficiency monitor (tools/pi/pi_monitor.py): pi_monitor.csv in this free roam's own folder, low
       # priority, ending with this run; MIRLT_PI_MONITOR=0 switches it off
       [ "${MIRLT_PI_MONITOR:-1}" != 0 ] && { setsid nice -n 10 python3 tools/pi/pi_monitor.py watch --newest 'logs/*-freeroam' --pid $$ > /dev/null 2>&1 < /dev/null & }
-      $PIN python3 tools/fleet/freeroam.py run --hours "$H" "$@" $IPS --stream 127.0.0.1:8000 --calib "$CALIB" $SIDE_ARG
+      # (e34) the named robots (robots=... at the start), else the site's whole list (home: Left,Center,Right as before)
+      RR="${MIRLT_RUN_ROBOTS:-}"; [ -z "$RR" ] && RR="$MIRLT_ROBOTS"
+      if [ -n "${MIRLT_RUN_ROBOTS:-}" ]; then IPS="$(python3 tools/fleet/sites.py get robot_args_for "$RR")" || exit 1; fi
+      $PIN python3 tools/fleet/freeroam.py run --hours "$H" "$@" $IPS --robots "$RR" --site "$MIRLT_SITE" --stream 127.0.0.1:8000 --calib "$CALIB" $SIDE_ARG
     fi ;;
   freeroam-finish)  # (inside the tmux session freeroam, after the run): recorder stopped, logs + frames uploaded
     D="$(ls -td logs/*-freeroam 2>/dev/null | head -1)"

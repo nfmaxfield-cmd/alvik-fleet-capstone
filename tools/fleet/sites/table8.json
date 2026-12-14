@@ -1,0 +1,32 @@
+{
+ "title": "New 8 x 8 ft table (244 x 244 cm), six Alviks, a laptop with two USB webcams",
+ "_note": "e34 (14 Dec 2026), for Wednesday 16 Dec. Robot names are Claude's picks: Left, Center and Right are the home robots; Four, Five and Six are the three others. Change a name here AND on the robot (the console's `name` command) before the run; robots are found on the WiFi by their own hello (no fixed address). No WiFi password goes in this file or anywhere in the repo.",
+ "robots": [
+  {"name": "Left", "ip": null},
+  {"name": "Center", "ip": null},
+  {"name": "Right", "ip": null},
+  {"name": "Four", "ip": null},
+  {"name": "Five", "ip": null},
+  {"name": "Six", "ip": null}
+ ],
+ "pi": {"address": "", "hostname": ""},
+ "_note_pi": "No Pi here: the laptop runs everything (tools/fleet/fleet.py). Its address is not needed.",
+ "cameras": {
+  "overhead": {"label": "camera 1 (overhead)"},
+  "side": {"label": "camera 2", "use": true}
+ },
+ "camera_layout": "overhead+side",
+ "_note_camera_layout": "e34: how the two webcams look at the table. overhead+side (home's way: camera 1 above the whole table, camera 2 from the side) or split (both above, each over part of the table; each needs its own floor calibration covering its part). A camera's floor calibration says which part of the table it reads, so either works with the same files; this word only changes what the setup steps and the lighting check say.",
+ "camera_names": {"overhead": "", "side": ""},
+ "_note_camera_names": "Empty: the laptop's first USB webcam is camera 1, the second camera 2 (tools/fleet/laptop_cams.py lists them). Type part of a camera's own name here to pin it.",
+ "capture": {"width": 640, "height": 480, "fps": 25},
+ "tracking": "lights",
+ "table": {"length_cm": 244.0, "width_cm": 244.0, "drop_cm": 76.0},
+ "_note_table": "8 x 8 ft typed (Nick 14 Dec); drop_cm 76 (a typical table height, 30 in) is a GUESS until Nick measures it. The camera's floor calibration measures the real outline; this typed size is a check on it.",
+ "edge_policy": "between",
+ "_note_edge_policy": "e34 (Nick 14 Dec: 'in between': a larger fall, damaging a robot is acceptable, he does not want them to fall but does not want the run hobbled by over-caution). between: the edge rule's position doubt at a wider bound than home's (safety_rules.edge_policy_extra_cm), never-still kept, no freezing holds. home: home's rule. careful: the school's (99.9 % bound). MIRLT_EDGE_POLICY overrides it for one run.",
+ "safety": {"safe_edge": 3},
+ "on_problem": "keep_going",
+ "feel_out_trust": "sensor",
+ "lost_robot_points": "reassign"
+}

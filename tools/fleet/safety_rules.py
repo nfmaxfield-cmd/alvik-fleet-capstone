@@ -33,7 +33,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import safety_group as SG    # noqa: E402  (e18: every safety switch's automatic default lives in safety_group.py)
 
-VERSION = "2026-12-11e31b"   # e31b: free roam's battery floor 15 % (Nick 11 Dec 05:47). Before: "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
+VERSION = "2026-12-14e34"   # e34: the site's edge policy (edge_policy_factor, edge_policy_for: home / between / careful, MIRLT_EDGE_POLICY; table8 is between). Before: "2026-12-11e31b"   # e31b: free roam's battery floor 15 % (Nick 11 Dec 05:47). Before: "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
 #                              without camera pictures, from its speed, heading, uncertainty and the edge room. 2026-11-07a: e08
 VERSION_A = "2026-11-07a"
 
@@ -126,6 +126,35 @@ def clearance_cm(unc_cm=CAM_SIGMA_CM, speed=None, tracking="lights", stops_here=
     known blind error)."""
     return HALF_DIAG_CM + max(0.0, unc_cm) + (stop_cm(speed, leads) if stops_here else 0.0) + \
         tracking_bias_cm(tracking) + max(0.0, extra_cm)
+
+
+# (e34, Nick 14 Dec, the new 8 x 8 ft table: "in between": a larger fall, damaging a robot is acceptable, he does not
+# want them to fall but does not want the run hobbled by over-caution) The edge policy scales the position-doubt term
+# of the edge clearance by the bound it is taken at. The doubt (unc) is a 95 % bound of a round 2-D error
+# (2.45 sigma = sqrt(-2 ln 0.05)); a policy accepts a chance per edge approach that the robot is further out than that:
+#   home     5 %   (as every run before e34: factor 1.00)
+#   between  1 %   (sqrt(-2 ln 0.01) = 3.03 sigma: factor 1.24)  the new table's larger fall
+#   careful  0.1 % (sqrt(-2 ln 0.001) = 3.72 sigma: factor 1.52) the school's 99.9 % bound (MIRLT_SITE_MARGIN's words)
+# The accepted chances are CHOSEN from the fall's cost (Nick's words, a risk preference); DOE: no (falls are too rare
+# to measure a rate in a few runs; what a DOE could measure is the error tail the 95 % bound rests on, which the noise
+# gates already track live). The stop distance, half body and camera bias are not scaled: they are measured lengths.
+EDGE_POLICY_MISS = {"home": 0.05, "between": 0.01, "careful": 0.001}
+
+
+def edge_policy_factor(policy):
+    """(e34) The factor on the doubt term for a site's edge policy (home 1.0, between 1.24, careful 1.52)."""
+    import math as _m
+    p = EDGE_POLICY_MISS.get(str(policy or "home"), EDGE_POLICY_MISS["home"])
+    return _m.sqrt(-2.0 * _m.log(p)) / _m.sqrt(-2.0 * _m.log(EDGE_POLICY_MISS["home"]))
+
+
+def edge_policy_for(site):
+    """(e34) The edge policy in use: MIRLT_EDGE_POLICY (home / between / careful) when not "site", else the site file's
+    edge_policy, else home."""
+    v = SG.value("MIRLT_EDGE_POLICY")
+    if v in EDGE_POLICY_MISS:
+        return v
+    return str((site or {}).get("edge_policy") or "home")
 
 
 def edge_room_cm(caller, tracking=None, speed=13.0, unc_cm=None, rule=None):

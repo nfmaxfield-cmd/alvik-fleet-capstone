@@ -140,8 +140,27 @@ def stub_runner(FR, ctrl, sim, clock):
     return R
 
 
+def starts_for(names, board):
+    """(e34) Start poses for robots not in STARTS (a bigger table, other names): on a grid over the board, 30 cm in and
+    at least 40 cm apart (the free roam's own start rule), headings turning round the grid. Deterministic."""
+    out = {}
+    x0, y0, x1, y1 = board
+    n = len(names)
+    cols = max(1, int(math.ceil(math.sqrt(n))))
+    rows = int(math.ceil(n / float(cols)))
+    for k, nm in enumerate(names):
+        if nm in STARTS and board[2] - board[0] < 130.0:
+            out[nm] = STARTS[nm]
+            continue
+        i, j = k % cols, k // cols
+        x = x0 + 30.0 + (x1 - x0 - 60.0) * (i + 0.5) / cols
+        y = y0 + 30.0 + (y1 - y0 - 60.0) * (j + 0.5) / rows
+        out[nm] = (round(x, 1), round(y, 1), float((k * 137) % 360 - 180))
+    return out
+
+
 def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=NAMES, closed=True, sets=(),
-         timing="cpu"):
+         timing="cpu", board=None):
     for k, v in (env or {}).items():
         os.environ[k] = v
     _paths(code)
@@ -397,7 +416,9 @@ def make(seed, minutes, factor, code=None, env=None, fw="2026-12-09e28", names=N
 
     import fastsim_realism as _R
     kw = dict(camera="detections", sensors=True, edge_physics=True, workspace=True, names=tuple(names),
-              starts={k: STARTS[k] for k in names}, fw=fw)
+              starts=starts_for(names, board or F.BOARD), fw=fw)
+    if board:
+        kw["board"] = tuple(board)      # (e34) another table (table8: 244 x 244 cm)
     s = PiSim(seed, minutes / 60.0, profile="measured", prof=prof_, faults={}, **kw)
     s._timing = timing
     # the link process's heartbeats are not lost with the planner's packets: a plain send

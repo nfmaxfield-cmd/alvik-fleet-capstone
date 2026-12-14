@@ -104,6 +104,16 @@ FAULTS = (("slip", "Left", 0.25), ("cam_loss", "Right", 0.40), ("bump", "Center"
           ("restart", "Right", 0.85))
 
 
+def site_board(site):
+    """(e34) A site's table outline (0, 0, length, width cm) and robot names, from tools/fleet/sites/<site>.json."""
+    import sites as ST
+    d = ST.load(site)
+    tb = d.get("table") or {}
+    if not tb.get("length_cm") or not tb.get("width_cm"):
+        raise SystemExit("site %s has no typed table size" % site)
+    return (0.0, 0.0, float(tb["length_cm"]), float(tb["width_cm"])), [r["name"] for r in d["robots"]]
+
+
 def inject(s, T, faults=FAULTS):
     """Put the fault schedule into a hard-simulator run s of T seconds. Returns [(kind, robot, t_start, t_end)]."""
     out = []
@@ -233,10 +243,15 @@ class Recorder:
         ev0 = s.ctrl.event
 
         self.ev_counts = {}
+        self.halt_why = {}
 
         def event(r, kind, text, *a, **k):
             n = getattr(r, "name", None)
             self.ev_counts[kind] = self.ev_counts.get(kind, 0) + 1          # (e33)
+            if kind == "halt":
+                # (e34) halts by their reason's first words (off plan, a dropped piece started, unsure, ...)
+                w_ = str(text).split(":")[0].split(" (")[0][:40]
+                self.halt_why[w_] = self.halt_why.get(w_, 0) + 1
             if n in self.evq:
                 b = s.bots[n]
                 c_ = s.ctrl
@@ -458,7 +473,7 @@ E32_FAULTS = dict(wheel_jam="Left@0.3:L:6:45", body_block=True, cam_bias=(1.6, 1
 
 def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=True, robj=False, hang=None, cam_lag=0.0,
         floor=None, dead_wheel=None, dead_camera=None, battery=None, timing="model", fw="2026-12-10e29", wheel_jam=None,
-        body_block=False, cam_bias=None, robots=3, case=None, tight=None, clock_trap=None):
+        body_block=False, cam_bias=None, robots=3, case=None, tight=None, clock_trap=None, site=None):
     os.environ["MIRLT_COORD"] = coord
     if body_block:
         os.environ["MIRLT_SIM_BODY_BLOCK"] = "1"
@@ -468,7 +483,17 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
         os.environ[k] = v
     import e29_pass_bench as PB
     names = PB.NAMES if int(robots) >= 3 else (("Right",) if int(robots) == 1 else ("Left", "Right"))
-    s = PB.make(seed, minutes, factor or PI_FACTOR, fw=fw, sets=sets, timing=timing, names=names)
+    board = None
+    if site:
+        # (e34) a site's table and robot list (table8: 244 x 244 cm, 6 robots): its first ROBOTS robots
+        board, snames = site_board(site)
+        names = tuple(snames[:max(1, int(robots))])
+    s = PB.make(seed, minutes, factor or PI_FACTOR, fw=fw, sets=sets, timing=timing, names=names, board=board)
+    if site:
+        s._site = site
+        import safety_rules as SR_
+        import sites as ST_
+        s.ctrl.edge_policy = SR_.edge_policy_for(ST_.load(site))    # (e34) table8: between
     if cam_bias:
         s.cam_bias = {"overhead": tuple(float(v) for v in cam_bias)}   # (e32) the overhead camera's sightings off
     s.cam_lag_s = float(cam_lag or 0.0)          # (e31) the overhead camera's stamps that much early
@@ -478,7 +503,15 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
             b_.follow_look = 12.0                # the firmware's follow_look_cm default (params.h)
     T = minutes * 60.0
     fl = inject(s, T, FAULTS if len(s.bots) > 1 else tuple((k_, s.names[0], f_) for k_, _n, f_ in FAULTS)) \
-        if faults else []            # (e33) one robot: every fault on it
+        if faults else []
+    if faults and len(s.bots) > 3:
+        # (e34) more robots: the home faults on Left / Right / Center as before, and each extra robot gets the same
+        # schedule shifted by 3 % of the run per robot (a slip, a camera loss, a bump, a hand, a restart each)
+        for j_, n_ in enumerate(s.names[3:]):
+            for k_, _n, f_ in FAULTS:
+                if k_ in ("hand", "restart"):
+                    continue          # one hand and one restart at a time (the simulator holds one of each)
+                fl += inject(s, T, ((k_, n_, min(0.95, f_ + 0.03 * (j_ + 1))),))            # (e33) one robot: every fault on it
     dw_t = None
     if dead_wheel:
         # (e31b) NAME@FRAC[:SIDE]: that wheel never turns again from FRAC of the run
@@ -622,6 +655,10 @@ def run(coord, seed, minutes, factor=None, sets=(), faults=True, env=None, fobj=
                stall_events=rec.ev_counts.get("STALL", 0), not_roaming_events=rec.ev_counts.get("NOT ROAMING", 0),
                ev_counts=dict(rec.ev_counts),
                neg_delay_applied=c.counts.get("neg_delay_s", 0),
+               halt_why=dict(rec.halt_why), halts=sum(rec.halt_why.values()),
+               offplan_halts=sum(v for k, v in rec.halt_why.items() if k.startswith("off plan")),
+               offplan_steered=c.counts.get("offplan_steered", 0), offplan_handover=c.counts.get("offplan_handover", 0),
+               offplan_edge=c.counts.get("offplan_edge", 0), edge_policy=c.__dict__.get("edge_policy"),
                clock_applied=round(getattr(c, "clock", 0.0), 3))
     out.update(coord=coord, sets=list(sets), env=dict(env or {}), false_objects=bool(fobj),
                camera_objects=c.counts.get("camera_objects", 0), camera_objects_ignored=c.counts.get("camera_objects_ignored", 0),
@@ -674,7 +711,9 @@ def main(argv=None):
     ap.add_argument("--body-block", action="store_true", help="(e32) bodies stall against each other")
     ap.add_argument("--cam-bias", default=None, help="(e32) DX,DY: the overhead camera's sightings that far off")
     ap.add_argument("--e32-faults", action="store_true", help="(e32) E32_FAULTS on top of the others")
-    ap.add_argument("--robots", type=int, default=3, help="(e33) 3 (Left, Right, Center) or 1 (Right alone)")
+    ap.add_argument("--robots", type=int, default=3, help="(e33) 3 (Left, Right, Center) or 1 (Right alone); (e34) with "
+                    "--site: the site's first N robots")
+    ap.add_argument("--site", default=None, help="(e34) a site's table and robots (e.g. table8: 244 x 244 cm, 6 robots)")
     ap.add_argument("--case", default=None, help="(e33) hdc[@FRAC[:ROBOT[:TIMES]]]: the 19:05 heading-check deadlock")
     ap.add_argument("--tight", type=float, default=None, help="(e33) near-pivot spells per robot-minute in tight pieces")
     ap.add_argument("--e33-cases", action="store_true", help="(e33) hdc@0.3 + tight 3.0")
@@ -692,7 +731,7 @@ def main(argv=None):
               cam_bias=(tuple(float(v) for v in a.cam_bias.split(",")) if a.cam_bias else
                         (E32_FAULTS["cam_bias"] if a.e32_faults else None)),
               robots=a.robots, case=a.case or ("hdc@0.3" if a.e33_cases else None),
-              tight=a.tight if a.tight is not None else (3.0 if a.e33_cases else None))
+              tight=a.tight if a.tight is not None else (3.0 if a.e33_cases else None), site=a.site)
     short = {k: out[k] for k in ("coord", "seed", "moving_pct", "at_speed_pct", "longest_s", "my_stops_per_robot_h",
                                  "hard_stops", "falls", "edge_min_body_cm", "pass_med_s", "pass_p95_s", "coord_pieces",
                                  "coord_miss", "on_route_pct", "bunch_pct", "bunch3_pct", "loop_gap_med", "own_cam_gap_med", "within_half_body_pct", "loop_inset",
@@ -705,7 +744,8 @@ def main(argv=None):
                "moving_pct_robot", "moving_pct_in_run", "stall_s", "stall_s_per_robot_h", "stall_cuts_fw",
                "stall_cuts_pi", "robot_contacts", "cam_bias_learned", "case_hdc", "roam_gap_max_s", "roam_n_s",
                "roam_alarms", "hdc_unstuck", "tight_spells", "stall_calls_pi_single", "slip_calls", "offplan",
-               "neg_delay_applied", "clock_applied"):
+               "neg_delay_applied", "clock_applied", "halts", "offplan_halts", "offplan_steered", "offplan_handover",
+               "pass_p95_s", "edge_policy"):
         short[k_] = out.get(k_)
     if out.get("real_objects"):
         short["object_contacts"] = out["object_contacts"]
