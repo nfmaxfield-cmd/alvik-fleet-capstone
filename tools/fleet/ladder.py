@@ -1326,7 +1326,12 @@ class Ladder:
     def need_bench(self, sub):
         if self.bench is None:
             self.bench = Bench(self.ips, sub)
-            self.bench.wait(lambda: len(self.bench.robots()) >= len(self.ips), 10)
+            nm_ = self.named() if hasattr(self, "named") else None
+            if nm_ and not self.ips:
+                # (e34) a site with no fixed addresses (table8: robots found by their hello): wait for the named ones
+                self.bench.wait(lambda: set(nm_) <= set(self.bench.robots()), 10)
+            else:
+                self.bench.wait(lambda: len(self.bench.robots()) >= len(self.ips), 10)
             self.wake_missing()
             for n in self.bench.robots():           # the edge guard: not kept over a power-off, so every time
                 # (the simulator's robots have no real gyro under-read: dry runs keep factory values)
@@ -1344,8 +1349,8 @@ class Ladder:
         if os.environ.get("MIRLT_WAKE_AT_START", "1") == "0" or getattr(self.a, "dry", False):
             return
         names = [n.strip() for n in str(getattr(self.a, "robots", None) or "Left,Center,Right").split(",") if n.strip()]
-        if len(self.bench.robots()) >= len(self.ips) or set(names) <= set(self.bench.robots()):
-            return
+        if (self.ips and len(self.bench.robots()) >= len(self.ips)) or set(names) <= set(self.bench.robots()):
+            return              # (e34) with no fixed addresses (table8) only the named robots being heard ends it
         try:
             import wake_robots as WR
             w = WR.Waker(self.bench.link, names, list(self.ips or ()), say=say,
@@ -1604,6 +1609,8 @@ class Ladder:
                        "To make it surer (now, or before the next run): less light on the table (turn the lamp over it "
                        "off or away, close the blinds), or a mat that differs more from the robots.",
                        "Press Ctrl+C in the next %d s to stop and fix the light first." % LIGHT_PAUSE_S]
+                import textwrap as TW_
+                box = [ln for x in box for ln in TW_.wrap(x, 96, subsequent_indent="  ")]
                 w_ = max(len(x) for x in box)
                 say("  +" + "-" * (w_ + 2) + "+")
                 for x in box:

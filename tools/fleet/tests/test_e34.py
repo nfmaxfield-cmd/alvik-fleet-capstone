@@ -188,6 +188,7 @@ class _Bench:
         self.heard = list(heard)
         self.sent = []
         self.fw = {n: ("2026-12-12e33", 90) for n in heard}
+        self.link = None
 
     def robots(self):
         return list(self.heard)
@@ -333,3 +334,21 @@ def test_fleet_freeroam_command(monkeypatch):
     assert cmd[cmd.index("--robots") + 1] == "Right,Four" and cmd[cmd.index("--site") + 1] == "table8"
     with pytest.raises(SI.SiteFileError):
         F.freeroam_cmd(s, ["robots=Sevn", "dry"])
+
+
+def test_wake_waits_only_for_named_robots_without_addresses(monkeypatch, tmp_path):
+    """table8 has no fixed addresses: the wake ends as soon as the NAMED robots are heard (no 10-min check-in for the
+    others), and is not skipped when a named one is missing."""
+    import ladder as LD
+    L = object.__new__(LD.Ladder)
+    L.a = types.SimpleNamespace(robots="Right,Four", dry=False, dir=str(tmp_path))
+    L.ips = []
+    L.bench = _Bench(["Right", "Four"])
+    called = []
+    import wake_robots as WR
+    monkeypatch.setattr(WR, "Waker", lambda *a, **k: called.append(a) or (_ for _ in ()).throw(RuntimeError("woke")))
+    L.wake_missing()
+    assert not called                              # both named robots heard: no wait
+    L.bench = _Bench(["Right"])
+    L.wake_missing()
+    assert called and called[0][1] == ["Right", "Four"]    # Four named but not heard: it is woken (only the named)
