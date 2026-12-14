@@ -1226,7 +1226,7 @@ SWITCHES = [
     ("MIRLT_NAMED_ROBOTS", "1", "0", "F",
      "(e34; 14 Dec: a Right-alone run waited a whole 10-min sleep check-in for Left and Center, which were switched "
      "off) A run told which robots to use (robots=Right on the command line, or the site's robot list) waits and wakes "
-     "only those; a robot heard that was not named is left alone (not stopped, not driven). The wake wait for the "
+     "only those; a robot heard that was not named is sent stop and left standing (the others keep clear of it), never driven. The wake wait for the "
      "named robots stays. 0: e33 (every robot of the site is waited for)", "e34"),
     ("MIRLT_RAW_RATE", "fleet", "fixed", "F",
      "(e34; six robots: on the Pi the robots' RAW rows alone would take over half the planner's core, its pass 3-4 s) "

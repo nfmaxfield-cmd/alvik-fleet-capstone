@@ -1807,7 +1807,8 @@ def ending_signals():
     stop; the saving goes on) instead of raising inside a save."""
     def late(*_):
         say("(already ending: every robot was sent stop; saving what can be saved)")
-    for s_ in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+    import portable as PT_
+    for s_ in [signal.SIGINT, signal.SIGTERM] + PT_.hangup_signals():     # (e34) no SIGHUP on Windows
         try:
             signal.signal(s_, late)
         except (ValueError, OSError):
@@ -1893,8 +1894,11 @@ def board_words(rect, calib="", edge_rule=None):
 
 def loopback_up():
     """In a fresh network namespace (unshare -rn) the loopback starts down (calib_run.py / sweeps/rp_shim.py's way);
-    a no-op where it is up already."""
-    import fcntl
+    a no-op where it is up already. (e34) A no-op where there is no fcntl (Windows)."""
+    try:
+        import fcntl
+    except ImportError:
+        return
     import struct
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -2069,7 +2073,8 @@ def real_start(a, outdir):
     if getattr(a, "old_tracking", False):
         bcmd += ["--no-lock"]              # (e09) the lock-on off: the tracking before e09
     bf = open(os.path.join(outdir, "bridge.txt"), "w")
-    br = subprocess.Popen(["nice", "-n", "5"] + bcmd, stdout=bf, stderr=subprocess.STDOUT)
+    import portable as PT_
+    br = subprocess.Popen(PT_.nice_prefix(5) + bcmd, stdout=bf, stderr=subprocess.STDOUT)   # (e34) no nice on Windows
     say("Camera bridge started (%s)." % ", ".join(names))
     time.sleep(5.0)
     frames = guard = None
@@ -2328,7 +2333,8 @@ def main(argv=None):
 
     def hup(*_):
         raise KeyboardInterrupt()
-    signal.signal(signal.SIGHUP, hup)
+    import portable as PT_
+    PT_.on_hangup(hup)                       # (e34) SIGHUP where it exists (not on Windows)
     signal.signal(signal.SIGTERM, hup)
     sim = br = frames = guard = None
     runner = None

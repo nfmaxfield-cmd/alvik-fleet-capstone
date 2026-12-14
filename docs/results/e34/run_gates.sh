@@ -6,7 +6,7 @@ OLD="MIRLT_OFFPLAN_STEER=0 MIRLT_EDGE_POLICY=home MIRLT_RAW_RATE=fixed MIRLT_NAM
 for SR in $2; do SITE=${SR%%:*}; ROB=${SR##*:}; for s in $3; do for cfg in $1; do
   OUTF=${E34_OUT:-/home/claude/work/e31repo/docs/results/e34/gates}/$cfg-$SITE-r$ROB-s$s.json
   [ -s "$OUTF" ] && continue
-  if [ $cfg = e33w ]; then bash $G $cfg $s $ROB $SITE $OLD & else bash $G $cfg $s $ROB $SITE X=1 ${E34_ENV} & fi
+  if [ "${cfg#e33w}" != "$cfg" ]; then bash $G $cfg $s $ROB $SITE $OLD & else bash $G $cfg $s $ROB $SITE X=1 ${E34_ENV} & fi
   while [ $(jobs -r | wc -l) -ge ${E34_J:-2} ]; do sleep 1; done
 done; done; done
 wait

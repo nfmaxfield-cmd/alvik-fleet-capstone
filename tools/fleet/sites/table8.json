@@ -22,6 +22,8 @@
  "capture": {"width": 640, "height": 480, "fps": 25},
  "tracking": "lights",
  "table": {"length_cm": 244.0, "width_cm": 244.0, "drop_cm": 76.0},
+ "board_from_table": true,
+ "_note_board_from_table": "e34: the typed table IS the board the robots drive on (0, 0) to (244, 244) cm: the start, the floor calibration and the planner use it (home: the floor calibration's own 122 cm board, as before).",
  "_note_table": "8 x 8 ft typed (Nick 14 Dec); drop_cm 76 (a typical table height, 30 in) is a GUESS until Nick measures it. The camera's floor calibration measures the real outline; this typed size is a check on it.",
  "edge_policy": "between",
  "_note_edge_policy": "e34 (Nick 14 Dec: 'in between': a larger fall, damaging a robot is acceptable, he does not want them to fall but does not want the run hobbled by over-caution). between: the edge rule's position doubt at a wider bound than home's (safety_rules.edge_policy_extra_cm), never-still kept, no freezing holds. home: home's rule. careful: the school's (99.9 % bound). MIRLT_EDGE_POLICY overrides it for one run.",

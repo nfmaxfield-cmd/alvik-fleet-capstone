@@ -527,6 +527,16 @@ def robot_args(site=None):
     return " ".join("--robot %s" % r["ip"] for r in s["robots"] if r.get("ip"))
 
 
+def board_rect(site=None):
+    """(e34) (0, 0, length, width) cm when the site says its typed table IS the board the robots drive on
+    ("board_from_table": true, table8), else None (home: the floor calibration's own board, as before)."""
+    s = site or load()
+    tb = s.get("table") or {}
+    if s.get("board_from_table") and tb.get("length_cm") and tb.get("width_cm"):
+        return (0.0, 0.0, float(tb["length_cm"]), float(tb["width_cm"]))
+    return None
+
+
 def robot_args_for(names, site=None):
     """(e34, named robots) '--robot IP ...' for only these robots (a list or "Left,Right"); a name the site does not
     list is refused (a typo would otherwise start a run with nobody)."""
@@ -560,6 +570,9 @@ def env_lines(site=None):
            "export MIRLT_CAPTURE=%s" % _q("--width %d --height %d" % (s["capture"]["width"], s["capture"]["height"])),
            "export MIRLT_CAPTURE_FPS=%d" % int(capture_fps(s)[0]),
            "export MIRLT_PI_ADDR=%s" % _q(s["pi"].get("address", ""))]
+    br = board_rect(s)
+    if br is not None:
+        out.append("export MIRLT_BOARD_CM=%s" % _q("%g,%g" % (br[2], br[3])))    # (e34) the table is the board
     return out
 
 

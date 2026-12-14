@@ -180,6 +180,20 @@ GATE_CM = 3.0           # line check: each robot's 95th percentile within 3 cm o
 import engine_checks as EC   # noqa: E402
 MIN_BATTERY = EC.battery_floor()
 import safety_group as SG_L        # (e31b) the L0 retry and the health check switches
+
+
+def site_board():
+    """(e34) The board when the site's typed table is the board (MIRLT_BOARD_CM from the launchers, else the site
+    file's board_from_table: table8 244 x 244 cm), else None (home: 122 x 122 as before)."""
+    v = os.environ.get("MIRLT_BOARD_CM", "").strip()
+    try:
+        if v:
+            w, h = (float(q) for q in v.split(",")[:2])
+            return (0.0, 0.0, w, h)
+        import sites as SI_
+        return SI_.board_rect(SI_.load())
+    except Exception:  # noqa: BLE001  (home's board)
+        return None
 LIGHT_PAUSE_S = 10      # (e34) the pause after the lighting box, to read it before anything moves. CHOSEN (reading time);
                         # DOE: no
 LIGHT_OK_LEVEL = 30.0   # lighting.OVERHEAD_LOW: the contrast the overhead camera needs (words only). Not chosen here
@@ -1177,7 +1191,7 @@ class Ladder:
             self.calib = a.calib
             if a.side_calib:
                 self.side_stream, self.side_calib = a.side_stream, a.side_calib
-        self.rect = tuple(self.st.get("rect") or (0.0, 0.0, 122.0, 122.0))
+        self.rect = tuple(self.st.get("rect") or site_board() or (0.0, 0.0, 122.0, 122.0))
 
     # -- state ----------------------------------------------------------------------------------------
     def load(self):
@@ -2464,7 +2478,8 @@ class Ladder:
         mp = os.path.join(sess, "map.json")
         with open(mp, "w") as f:
             json.dump(m, f, indent=1)
-        bcmd = bridge_pin() + ["nice", "-n", "5", PY, os.path.join(HERE, "cam_bridge.py"), "--map", mp, "--calib", self.calib,
+        import portable as PT_
+        bcmd = bridge_pin() + PT_.nice_prefix(5) + [PY, os.path.join(HERE, "cam_bridge.py"), "--map", mp, "--calib", self.calib,
                 "--stream", self.stream, "--out", os.path.join(sess, "bridge")]
         for n, (x, y, h) in at.items():
             bcmd += ["--at", "%s=%.2f,%.2f,%.2f" % (n, x, y, h)]
@@ -2494,7 +2509,8 @@ class Ladder:
         # the same battery floor as the loop's own check (one source: engine_checks.battery_floor; 2 Nov 2026)
         rcmd += ["--battery-floor", str(MIN_BATTERY)]
         if self.a.dry:
-            rcmd = ["nice", "-n", "10"] + rcmd
+            import portable as PT_
+            rcmd = PT_.nice_prefix(10) + rcmd
         say("    run_plan: %s" % m["notes"])
         code = subprocess.call(rcmd)
         try:
@@ -3037,7 +3053,8 @@ def main(argv=None):
 
     def hup(*_):
         raise KeyboardInterrupt()
-    signal.signal(signal.SIGHUP, hup)          # the SSH link dropped: stop every robot as Ctrl+C does
+    import portable as PT_
+    PT_.on_hangup(hup)                         # the SSH link dropped: stop every robot as Ctrl+C does (e34: not Windows)
     signal.signal(signal.SIGTERM, hup)
     L = None
     try:
