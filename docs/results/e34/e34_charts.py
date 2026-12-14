@@ -98,12 +98,12 @@ def gates(sets):
     from matplotlib.lines import Line2D
     axs[0].legend(handles=[Line2D([], [], marker="o", ls="", color=OLD, label="e33's way (e34 code, e34 switches off)"),
                            Line2D([], [], marker="o", ls="", color=NEW, label="e34")], frameon=False, fontsize=8,
-                  loc="lower left")
+                  loc="upper left", bbox_to_anchor=(0.0, -0.17), ncol=2)
     fig.suptitle("Bench gates, 20 simulated minutes each, every real fault on. Source: coord_bench.py (docs/results/"
                  "e34/gates); Pi = pass timed x50, laptop = x1", fontsize=9, color=INK, x=0.01, ha="left")
-    fig.text(0.01, 0.01, "Home is not worse; on the 8 x 8 ft table six robots drive about 70 % of the time at laptop "
-             "speed, but the Pi is too slow for six (pass well over 1 s).", fontsize=9, color=INK)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.94))
+    fig.text(0.01, 0.01, "At home e34 drives about as much as e33's way; on the 8 x 8 ft table six robots drive about 70 % "
+             "of the time at laptop speed, but on the Pi the pass is far over the 1 s gate.", fontsize=9, color=INK)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.94))
     p = os.path.join(OUT, "e34-feature-chart-gates.png")
     fig.savefig(p, dpi=120)
     print(p)
