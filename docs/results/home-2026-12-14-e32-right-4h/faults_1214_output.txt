@@ -1,0 +1,107 @@
+deadlock {"creeps": 2, "creeps_waiting_for_heading_check": 0, "heading_events": 1, "heading_resets": 0, "stages_crawl": 0, "stages": [[101.78, "veer", "run"], [101.78, "run", "veer"]]}
+stall {"stalls_csv": 0, "stall_events": 0, "hard_stops_breaks_csv": 0, "wheel_failed_events": 0}
+stuck {"n": 36, "camera_saw_it_move": 36, "control_camera_over_wheels": {"side": 0.86, "overhead": 0.87}}
+    {'min': 2.53, 'says': 'its wheels drove 12.7 cm while the camera saw it move 10.3 cm in 3 s: new move', 'wheels_cm': 26.8, 'side_cm': 24.5, 'overhead_cm': 23.0, 'camera_saw_it_move': True}
+    {'min': 2.69, 'says': 'its wheels drove 12.6 cm while the camera saw it move 12.0 cm in 3 s: new move', 'wheels_cm': 14.0, 'side_cm': 10.1, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 10.57, 'says': 'its wheels drove 9.8 cm while the camera saw it move 9.7 cm in 3 s: new move', 'wheels_cm': 11.6, 'side_cm': 8.7, 'overhead_cm': 9.4, 'camera_saw_it_move': True}
+    {'min': 22.19, 'says': 'its wheels drove 12.9 cm while the camera saw it move 12.9 cm in 3 s: new move', 'wheels_cm': 26.7, 'side_cm': 23.3, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 29.12, 'says': 'its wheels drove 17.5 cm while the camera saw it move 15.8 cm in 3 s: new move', 'wheels_cm': 25.7, 'side_cm': 22.4, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 31.95, 'says': 'its wheels drove 17.0 cm while the camera saw it move 16.0 cm in 3 s: new move', 'wheels_cm': 26.3, 'side_cm': 23.2, 'overhead_cm': 22.5, 'camera_saw_it_move': True}
+    {'min': 38.79, 'says': 'its wheels drove 17.7 cm while the camera saw it move 15.2 cm in 3 s: new move', 'wheels_cm': 27.0, 'side_cm': 24.8, 'overhead_cm': 22.0, 'camera_saw_it_move': True}
+    {'min': 57.78, 'says': 'its wheels drove 22.3 cm while the camera saw it move 21.1 cm in 3 s: new move', 'wheels_cm': 26.7, 'side_cm': 23.1, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 63.23, 'says': 'its wheels drove 11.3 cm while the camera saw it move 11.0 cm in 3 s: new move', 'wheels_cm': 12.9, 'side_cm': 10.1, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 72.33, 'says': 'its wheels drove 19.6 cm while the camera saw it move 18.6 cm in 3 s: new move', 'wheels_cm': 26.5, 'side_cm': 22.2, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 75.2, 'says': 'its wheels drove 21.6 cm while the camera saw it move 19.2 cm in 3 s: new move', 'wheels_cm': 26.5, 'side_cm': 21.2, 'overhead_cm': 23.0, 'camera_saw_it_move': True}
+    {'min': 79.7, 'says': 'its wheels drove 12.4 cm while the camera saw it move 14.8 cm in 3 s: new move', 'wheels_cm': 26.7, 'side_cm': 25.9, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 79.86, 'says': 'its wheels drove 8.8 cm while the camera saw it move 9.9 cm in 3 s: new move', 'wheels_cm': 13.1, 'side_cm': 11.5, 'overhead_cm': 0.6, 'camera_saw_it_move': True}
+    {'min': 86.36, 'says': 'its wheels drove 20.6 cm while the camera saw it move 19.4 cm in 3 s: new move', 'wheels_cm': 26.7, 'side_cm': 22.3, 'overhead_cm': 22.3, 'camera_saw_it_move': True}
+    {'min': 87.24, 'says': 'its wheels drove 13.0 cm while the camera saw it move 10.9 cm in 3 s: new move', 'wheels_cm': 26.7, 'side_cm': 25.9, 'overhead_cm': 20.4, 'camera_saw_it_move': True}
+    {'min': 87.44, 'says': 'its wheels drove 11.1 cm while the camera saw it move 6.6 cm in 3 s: new move', 'wheels_cm': 17.6, 'side_cm': 5.6, 'overhead_cm': 18.2, 'camera_saw_it_move': True}
+    {'min': 87.49, 'says': 'its wheels drove 10.4 cm while the camera saw it move 6.8 cm in 3 s: new move', 'wheels_cm': 10.5, 'side_cm': 8.8, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 99.63, 'says': 'its wheels drove 18.3 cm while the camera saw it move 16.3 cm in 3 s: new move', 'wheels_cm': 26.6, 'side_cm': 25.4, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 102.91, 'says': 'its wheels drove 21.8 cm while the camera saw it move 19.5 cm in 3 s: new move', 'wheels_cm': 22.3, 'side_cm': 23.4, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 117.9, 'says': 'its wheels drove 13.3 cm while the camera saw it move 12.6 cm in 3 s: new move', 'wheels_cm': 21.8, 'side_cm': 26.0, 'overhead_cm': 30.1, 'camera_saw_it_move': True}
+    {'min': 125.3, 'says': 'its wheels drove 18.0 cm while the camera saw it move 16.4 cm in 3 s: new move', 'wheels_cm': 26.5, 'side_cm': 22.7, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 136.37, 'says': 'its wheels drove 14.3 cm while the camera saw it move 13.7 cm in 3 s: new move', 'wheels_cm': 22.2, 'side_cm': 18.4, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 149.85, 'says': 'its wheels drove 21.0 cm while the camera saw it move 19.7 cm in 3 s: new move', 'wheels_cm': 26.5, 'side_cm': 24.0, 'overhead_cm': 21.0, 'camera_saw_it_move': True}
+    {'min': 150.33, 'says': 'its wheels drove 18.2 cm while the camera saw it move 16.8 cm in 3 s: new move', 'wheels_cm': 18.8, 'side_cm': 16.3, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 157.67, 'says': 'its wheels drove 15.0 cm while the camera saw it move 13.5 cm in 3 s: new move', 'wheels_cm': 23.3, 'side_cm': 18.0, 'overhead_cm': 15.1, 'camera_saw_it_move': True}
+    {'min': 158.95, 'says': 'its wheels drove 14.3 cm while the camera saw it move 12.6 cm in 3 s: new move', 'wheels_cm': 26.6, 'side_cm': 23.6, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 194.64, 'says': 'its wheels drove 11.5 cm while the camera saw it move 11.0 cm in 3 s: new move', 'wheels_cm': 12.9, 'side_cm': 10.8, 'overhead_cm': 9.8, 'camera_saw_it_move': True}
+    {'min': 195.49, 'says': 'its wheels drove 9.6 cm while the camera saw it move 6.2 cm in 3 s: new move', 'wheels_cm': 15.1, 'side_cm': 14.1, 'overhead_cm': 13.6, 'camera_saw_it_move': True}
+    {'min': 198.5, 'says': 'its wheels drove 21.5 cm while the camera saw it move 20.8 cm in 3 s: new move', 'wheels_cm': 26.8, 'side_cm': 23.5, 'overhead_cm': 17.7, 'camera_saw_it_move': True}
+    {'min': 201.7, 'says': 'its wheels drove 14.4 cm while the camera saw it move 16.2 cm in 3 s: new move', 'wheels_cm': 26.6, 'side_cm': 22.8, 'overhead_cm': 25.1, 'camera_saw_it_move': True}
+    {'min': 201.75, 'says': 'its wheels drove 15.8 cm while the camera saw it move 15.1 cm in 3 s: new move', 'wheels_cm': 22.8, 'side_cm': 20.4, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 202.97, 'says': 'its wheels drove 18.8 cm while the camera saw it move 15.7 cm in 3 s: new move', 'wheels_cm': 22.4, 'side_cm': 18.4, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 203.05, 'says': 'its wheels drove 16.7 cm while the camera saw it move 9.1 cm in 3 s: new move', 'wheels_cm': 17.6, 'side_cm': 7.8, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 205.18, 'says': 'its wheels drove 14.8 cm while the camera saw it move 16.3 cm in 3 s: new move', 'wheels_cm': 23.0, 'side_cm': 22.8, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 206.44, 'says': 'its wheels drove 19.9 cm while the camera saw it move 17.6 cm in 3 s: new move', 'wheels_cm': 15.7, 'side_cm': 18.1, 'overhead_cm': None, 'camera_saw_it_move': True}
+    {'min': 214.89, 'says': 'its wheels drove 19.2 cm while the camera saw it move 17.5 cm in 3 s: new move', 'wheels_cm': 26.8, 'side_cm': 23.6, 'overhead_cm': 22.7, 'camera_saw_it_move': True}
+identity_drives
+    {'min': 2.53, 'gap_cm': 4.6, 'at': ('25.2', '37.9'), 'speed_cms': 9.1, 'newest_sighting_age_s': {'side': 0.07, 'overhead': 0.93}, 'drive_in_newest_side_age_cm': 0.6, 'found_own_pose_off_cm': 0.1, 'took_s': 7.5}
+    {'min': 10.42, 'gap_cm': 5.7, 'at': ('24.9', '59.8'), 'speed_cms': 9.1, 'newest_sighting_age_s': {'side': 0.01, 'overhead': 0.21}, 'drive_in_newest_side_age_cm': 0.1, 'found_own_pose_off_cm': 0.2, 'took_s': 7.3}
+    {'min': 38.79, 'gap_cm': 6.3, 'at': ('30.5', '32.1'), 'speed_cms': 9.1, 'newest_sighting_age_s': {'side': 0.32, 'overhead': 1.16}, 'drive_in_newest_side_age_cm': 2.9, 'found_own_pose_off_cm': 0.1, 'took_s': 7.5}
+    {'min': 63.08, 'gap_cm': 6.7, 'at': ('25.5', '41.8'), 'speed_cms': 9.0, 'newest_sighting_age_s': {'side': 0.04, 'overhead': 0.37}, 'drive_in_newest_side_age_cm': 0.4, 'found_own_pose_off_cm': 0.0, 'took_s': 7.7}
+    {'min': 79.7, 'gap_cm': 5.6, 'at': ('24.6', '39.5'), 'speed_cms': 9.1, 'newest_sighting_age_s': {'side': 0.28, 'overhead': 3.16}, 'drive_in_newest_side_age_cm': 2.5, 'found_own_pose_off_cm': 0.1, 'took_s': 7.4}
+    {'min': 87.24, 'gap_cm': 5.6, 'at': ('23.5', '42.8'), 'speed_cms': 9.0, 'newest_sighting_age_s': {'side': 0.1, 'overhead': 1.01}, 'drive_in_newest_side_age_cm': 0.9, 'found_own_pose_off_cm': 0.1, 'took_s': 7.6}
+    {'min': 163.91, 'gap_cm': 4.0, 'at': ('23.4', '57.1'), 'speed_cms': 9.0, 'newest_sighting_age_s': {'side': 0.09, 'overhead': 0.32}, 'drive_in_newest_side_age_cm': 0.8, 'found_own_pose_off_cm': 0.1, 'took_s': 7.2}
+contacts
+    {'min': 38.95, 'text': "its camera progress 0.0 cm against its wheels' 8.4 cm in 1.0 s: pushing or block", 's_since_identity_correction': 1.7}
+    {'min': 87.57, 'text': "its camera progress 0.8 cm against its wheels' 7.9 cm in 1.0 s: pushing or block", 's_since_identity_correction': 12.1}
+    {'min': 87.65, 'text': "its camera progress 0.7 cm against its wheels' 8.3 cm in 1.0 s: pushing or block", 's_since_identity_correction': 17.1}
+    {'min': 161.26, 'text': "its camera progress 1.4 cm against its wheels' 6.4 cm in 1.0 s: pushing or block", 's_since_identity_correction': 4433.6}
+discovery {"scale": 1.1806, "scale_se": 0.03, "k_used": 1.1806378627278948, "board": [0.0, 0.0, 122.0, 122.0], "board_found": [0.0, 0.0, 103.3, 103.3], "fits": {"Right": {"wheel": 1.0, "wheel_se": 0.0202, "gyro": 1.2364, "gyro_se": 0.0368}}, "say": ["The camera measures distances 18 % longer than the wheels do: the board's size it was set up with is wrong. Board found: 103 x 103 cm (typed 122 x 122): used from now on."], "clock_s": 0.085, "robot_turn_cam_vs_own": {"Right": [89.9, 72.7]}}
+calibration_events
+    (-0.07, 'calibration saved', 'corr save gyro_scale 1.1048 (pooled over 13 runs, the robot keeps it at power-off)')
+    (224.4, 'arc calibration', "curves' calibration from 172 pieces: curvature x1.348 (+-0.036), length x0.881 (+-0.030) of what was asked; arc_k_scale 1.0000 -> 0.7420, arc_d_scale 1.0000 -> 1.1357 (its values in use were not heard")
+    (224.4, 'calibration', 'steady error, running estimate: wheel 0.8570 +- 0.0024 (backward 1.0250), gyro 1.0175 +- 0.0078, curves k 0.773 d 1.226: saved on the Pi, logged only (MIRLT_STEADY_LEARN=log: never sent to the robot)')
+calibration_end
+    {'param': 'wheel_scale', 'new': '0.857', 'sd': '0.0024', 'now': '0.979', 'n': '2010'}
+    {'param': 'gyro_scale', 'new': '1.0175', 'sd': '0.0078', 'now': '1.075', 'n': '2010'}
+    {'param': 'arc_k_scale', 'new': '0.7728', 'sd': '0.0119', 'now': '', 'n': '9451'}
+    {'param': 'arc_d_scale', 'new': '1.2256', 'sd': '0.0073', 'now': '', 'n': '9451'}
+wheel_scale_learner
+    (0.0, 1.03676, 0.97996, 1.073)
+    (4.9, 0.99564, 1.01807, 1.074)
+    (8.9, 0.96951, 1.04194, 1.07074)
+    (12.8, 0.9464, 1.05951, 1.06638)
+    (17.2, 0.92337, 1.0864, 1.05786)
+    (22.0, 0.90597, 1.09892, 1.04934)
+    (26.1, 0.89809, 1.11222, 1.04337)
+    (30.2, 0.89377, 1.13348, 1.04081)
+    (34.3, 0.89016, 1.14819, 1.03685)
+    (38.3, 0.887, 1.1624, 1.03786)
+    (42.8, 0.8857, 1.17124, 1.0399)
+    (47.0, 0.88306, 1.18316, 1.03867)
+    (50.9, 0.87969, 1.18747, 1.03461)
+    (55.0, 0.87665, 1.19439, 1.03314)
+    (58.8, 0.87342, 1.19924, 1.02955)
+    (63.3, 0.87242, 1.20497, 1.02902)
+    (67.6, 0.86994, 1.20825, 1.02759)
+    (72.2, 0.8688, 1.21163, 1.02784)
+    (76.4, 0.86744, 1.21443, 1.02506)
+    (80.4, 0.86415, 1.21578, 1.02244)
+    (84.2, 0.86183, 1.21641, 1.02084)
+    (88.2, 0.85836, 1.21672, 1.0186)
+    (91.8, 0.8562, 1.22025, 1.01567)
+    (96.1, 0.85664, 1.22305, 1.01666)
+    (99.9, 0.85594, 1.22298, 1.01723)
+    (183.5, 0.85701, 1.22555, 1.01755)
+park
+    {'min': 224.12, 'start': ('78.3', '55.2'), 'target': (112.6, 112.6), 'length_cm': '66.8', 'result': 'failed: plywood edge at 107.1 106.6 54.0 line', 'board_used': [0.0, 0.0, 103.3, 103.3], 'target_past_board_cm': 9.3, 'ended_at_camera': ('105.4', '104.0')}
+edge_events
+    (162.62, 'keep-out', "front sensor felt something 11.4 cm ahead at 21.0, 39.5 (21.0 cm inside the board's edge): unconfirmed: fades in 15 s unless felt again")
+    (163.11, 'keep-out', "front sensor felt something 11.4 cm ahead at 19.9, 40.0 (19.9 cm inside the board's edge): unconfirmed: fades in 15 s unless felt again")
+    (163.91, 'keep-out', "front sensor felt something 11.5 cm ahead at 21.7, 40.9 (21.7 cm inside the board's edge): unconfirmed: fades in 15 s unless felt again")
+    (224.12, 'parking', 'battery 15 % (floor 15 %)')
+    (224.4, 'front stop', 'its own edge guard stopped the step: plywood edge at 107.1 106.6 54.0 line')
+    (224.4, 'drop felt', 'its line sensors felt a drop 4 cm ahead at 106.5, 105.2: 14 cells of the workspace marked as a drop')
+    (224.4, 'keep-out', "edge guard felt something 1.0 cm ahead at 109.9, 109.9 (-2.5 cm inside the board's edge): kept out of for the rest of the run (confirmed)")
+    (224.4, 'out', 'parked at 106.5, 105.2 and stopped (battery)')
+edge_csv
+    {'robot': 'Right', 't_recv': '1797275781.8002', 'run': '4567-3', 'ms': '357779', 'event': 'base', 'lineL': '52', 'lineC': '54', 'lineR': '52', 'baseL': '51', 'baseC': '53', 'baseR': '52', 'dbot_cm': '6.7', 'info': ''}
+    {'robot': 'Right', 't_recv': '1797289268.3169', 'run': '4567-3', 'ms': '13844311', 'event': 'trip', 'lineL': '433', 'lineC': '58', 'lineR': '53', 'baseL': '51', 'baseC': '53', 'baseR': '52', 'dbot_cm': '10.1', 'info': 'line sensors'}
+other_counts {"re-measure": 10, "lost report": 27, "dodge": 4, "floor, not an obstacle": 1, "not where it stood": 1, "lost": 1, "seen again": 1}
+identity_csv
+    {'t': '1797281911.01', 'robot': 'Right', 'what': 'identity light asked', 'why': 'no robot is seen where it stood, and one is seen where nobody is believed to be: its lights go steady for 1.5 s, the camera finds the spot'}
+    {'t': '1797281914.48', 'robot': 'Right', 'what': 'identity light not answered', 'why': 'the camera side did not answer in 3.4 s'}

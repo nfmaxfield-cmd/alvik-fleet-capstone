@@ -1,0 +1,12 @@
+Scripts for the 14 Dec 14:03 home run (20261214-140334-freeroam). Run from this folder, run data unzipped elsewhere.
+Unchanged scripts from ../home-2026-12-11-e32-right-4h/ (same thresholds), outputs saved here as *_on_1214*:
+  python3 -I ../home-2026-12-11-e32-right-4h/solo_analysis.py RUN --json solo_analysis_on_1214.json
+  python3 -I ../home-2026-12-11-e32-right-4h/e32_4h.py RUN --json e32_4h_on_1214.json --clockfit solo_analysis_on_1214.json
+  python3 -I ../home-2026-12-11-e32-right-4h/slips_check.py RUN --json slips_check_on_1214.json
+New in this folder:
+  python3 -I drive_compare_1214.py RUN RUN_1211_1905 RUN_1211_1240 --json drive_compare_1214.json
+  python3 -I pauses_1214.py RUN RUN_1211_1905 RUN_1211_1240 --json pauses_1214.json
+  python3 -I camera_1214.py RUN RUN_1211_1905 RUN_1211_1240 --json camera_1214.json
+  python3 -I faults_1214.py RUN --json faults_1214.json
+  python3 -I -B offplan_replay_1214.py RUN 225 <e34 checkout>/tools/fleet offplan_replay_1214.json
+  python3 -I charts_1214.py RUN ../../screenshots/2026-12-14

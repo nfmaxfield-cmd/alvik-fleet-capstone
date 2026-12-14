@@ -1,0 +1,40 @@
+{
+ "version": "home1214-offplan-replay-2026-12-14a (from e34-offplan-replay-2026-12-14a)",
+ "run": "20261214-140334-freeroam",
+ "minutes": 225.0,
+ "pauses": 39,
+ "pauses_per_h": 10.4,
+ "stands": 9,
+ "pause_s_median": 0.34,
+ "offplan_events": 877,
+ "offplan_halts": 466,
+ "offplan_halts_per_h": 124.3,
+ "unsure_halts": 0,
+ "unsure_steer": 0,
+ "pause_causes": {
+  "start (first 2 min)": 3,
+  "off-plan halt": 10,
+  "between pieces (no event)": 21,
+  "stall or contact": 3,
+  "rescue / creep / back-out": 2
+ },
+ "reaim": 411,
+ "heading_resets": 0,
+ "halts_matched_to_pause": 9,
+ "e34_steer": 464,
+ "e34_halt": 0,
+ "e34_halt_with_queued": 0,
+ "e34_steer_with_queued": 464,
+ "e34_halts_per_h": 0.0,
+ "pauses_removed": 9,
+ "pauses_after": 30,
+ "pauses_after_per_h": 8.0,
+ "offplan_pauses_per_h_before": 2.4,
+ "offplan_pauses_per_h_after": 0.0,
+ "rect": [
+  0.0,
+  0.0,
+  103.3,
+  103.3
+ ]
+}

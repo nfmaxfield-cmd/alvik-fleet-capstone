@@ -1,0 +1,1457 @@
+{
+ "14 Dec whole": {
+  "run": "20261214-140334-freeroam",
+  "minutes": 224.4,
+  "pauses": {
+   "all_n": 96,
+   "all_per_h": 25.7,
+   "short_015_05_n": 87,
+   "short_per_h": 23.3,
+   "mid_05_2_n": 1,
+   "mid_per_h": 0.3,
+   "long_2plus_n": 8,
+   "long_per_h": 2.1,
+   "median_s": 0.21,
+   "short_median_s": 0.2,
+   "share_02_04_pct": 35.4,
+   "longest_s": 4.16,
+   "e34_def_n": 37,
+   "e34_def_per_h": 9.9
+  },
+  "duration_hist": {
+   "0.1-0.2": 44,
+   "0.2-0.3": 20,
+   "0.3-0.4": 14,
+   "0.4-0.5": 9,
+   "0.5-0.6": 1,
+   "1.0+": 8
+  },
+  "causes": {
+   "start-up (first 2 min)": {
+    "n": 1,
+    "per_h": 0.3
+   },
+   "identity out-and-back / camera set": {
+    "n": 8,
+    "per_h": 2.1
+   },
+   "contact (pushing)": {
+    "n": 4,
+    "per_h": 1.1
+   },
+   "off-plan halt": {
+    "n": 55,
+    "per_h": 14.7
+   },
+   "stuck halt": {
+    "n": 11,
+    "per_h": 2.9
+   },
+   "creep / rescue / back off": {
+    "n": 1,
+    "per_h": 0.3
+   },
+   "slip call": {
+    "n": 9,
+    "per_h": 2.4
+   },
+   "between pieces (no event)": {
+    "n": 7,
+    "per_h": 1.9
+   }
+  },
+  "causes_short_only": {
+   "start-up (first 2 min)": 1,
+   "contact (pushing)": 4,
+   "off-plan halt": 55,
+   "stuck halt": 11,
+   "creep / rescue / back off": 1,
+   "slip call": 8,
+   "between pieces (no event)": 7
+  },
+  "between_pieces_at_a_piece_end": 3,
+  "per_30min": {
+   "0-30 min": {
+    "all": 11,
+    "start-up (first 2 min)": 1,
+    "identity out-and-back / camera set": 2,
+    "off-plan halt": 6,
+    "stuck halt": 2
+   },
+   "30-60 min": {
+    "all": 8,
+    "stuck halt": 1,
+    "off-plan halt": 4,
+    "identity out-and-back / camera set": 1,
+    "contact (pushing)": 1,
+    "between pieces (no event)": 1
+   },
+   "60-90 min": {
+    "all": 25,
+    "off-plan halt": 10,
+    "between pieces (no event)": 3,
+    "identity out-and-back / camera set": 3,
+    "slip call": 4,
+    "stuck halt": 3,
+    "contact (pushing)": 2
+   },
+   "90-120 min": {
+    "all": 4,
+    "off-plan halt": 3,
+    "identity out-and-back / camera set": 1
+   },
+   "120-150 min": {
+    "all": 6,
+    "off-plan halt": 6
+   },
+   "150-180 min": {
+    "all": 19,
+    "off-plan halt": 12,
+    "contact (pushing)": 1,
+    "between pieces (no event)": 3,
+    "creep / rescue / back off": 1,
+    "identity out-and-back / camera set": 1,
+    "slip call": 1
+   },
+   "180-210 min": {
+    "all": 21,
+    "off-plan halt": 12,
+    "stuck halt": 5,
+    "slip call": 4
+   },
+   "210-240 min": {
+    "all": 2,
+    "off-plan halt": 2
+   }
+  },
+  "per_h": {
+   "off_plan_events": 234.5,
+   "off_plan_halts": 124.6,
+   "re_aims": 109.9,
+   "heading_resets": 0.0,
+   "unsure_halts": 0.0,
+   "slip_calls": 175.4,
+   "stuck_halts": 9.6,
+   "identity_drives": 1.9,
+   "contacts": 1.1
+  },
+  "off_plan_halts_n": 466,
+  "pause_list": [
+   {
+    "min": 0.0,
+    "s": 0.41,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 2.6,
+    "s": 3.57,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 10.49,
+    "s": 3.38,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 13.98,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 20.07,
+    "s": 0.23,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 21.14,
+    "s": 0.31,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 21.37,
+    "s": 0.2,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 22.53,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 29.13,
+    "s": 0.17,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 29.13,
+    "s": 0.27,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 29.94,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 31.95,
+    "s": 0.15,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 35.3,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 38.85,
+    "s": 4.16,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 38.95,
+    "s": 0.43,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 39.0,
+    "s": 0.39,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 40.04,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 44.9,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 45.63,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 60.33,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 63.11,
+    "s": 0.16,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 63.15,
+    "s": 3.7,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 64.54,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 66.15,
+    "s": 0.24,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 66.55,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 69.2,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 70.35,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 71.7,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 75.04,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 77.3,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 79.72,
+    "s": 0.26,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 79.76,
+    "s": 4.15,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 82.35,
+    "s": 0.23,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 87.27,
+    "s": 0.19,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 87.3,
+    "s": 4.13,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 87.4,
+    "s": 0.35,
+    "cause": "slip call"
+   },
+   {
+    "min": 87.44,
+    "s": 0.3,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 87.48,
+    "s": 0.23,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 87.49,
+    "s": 0.23,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 87.54,
+    "s": 0.55,
+    "cause": "slip call"
+   },
+   {
+    "min": 87.58,
+    "s": 0.49,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 87.62,
+    "s": 0.44,
+    "cause": "slip call"
+   },
+   {
+    "min": 87.66,
+    "s": 0.49,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 87.71,
+    "s": 0.43,
+    "cause": "slip call"
+   },
+   {
+    "min": 96.47,
+    "s": 0.3,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 101.79,
+    "s": 2.29,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 110.97,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 114.61,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 135.47,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 136.34,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 136.46,
+    "s": 0.26,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 139.46,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 145.48,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 148.6,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 150.3,
+    "s": 0.31,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 151.27,
+    "s": 0.35,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 153.28,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 158.13,
+    "s": 0.31,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 161.28,
+    "s": 0.21,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 161.31,
+    "s": 0.35,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 162.64,
+    "s": 0.35,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 162.71,
+    "s": 0.33,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 163.94,
+    "s": 0.19,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 163.98,
+    "s": 3.44,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 164.09,
+    "s": 0.4,
+    "cause": "slip call"
+   },
+   {
+    "min": 165.24,
+    "s": 0.22,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 166.34,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 169.16,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 171.85,
+    "s": 0.33,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 176.02,
+    "s": 0.2,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 178.39,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 179.68,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 179.95,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 180.13,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 180.96,
+    "s": 0.26,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 186.96,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 188.06,
+    "s": 0.27,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 188.57,
+    "s": 0.2,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 191.46,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 192.77,
+    "s": 0.26,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 193.04,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 194.65,
+    "s": 0.17,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 195.49,
+    "s": 0.15,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 195.53,
+    "s": 0.43,
+    "cause": "slip call"
+   },
+   {
+    "min": 198.5,
+    "s": 0.16,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 200.58,
+    "s": 0.2,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 202.32,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 202.98,
+    "s": 0.21,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 203.01,
+    "s": 0.39,
+    "cause": "slip call"
+   },
+   {
+    "min": 203.05,
+    "s": 0.33,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 203.1,
+    "s": 0.43,
+    "cause": "slip call"
+   },
+   {
+    "min": 206.4,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 206.48,
+    "s": 0.38,
+    "cause": "slip call"
+   },
+   {
+    "min": 208.64,
+    "s": 0.37,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 216.35,
+    "s": 0.22,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 222.48,
+    "s": 0.24,
+    "cause": "off-plan halt"
+   }
+  ]
+ },
+ "14 Dec first 67.6 min": {
+  "run": "20261214-140334-freeroam",
+  "minutes": 67.6,
+  "pauses": {
+   "all_n": 25,
+   "all_per_h": 22.2,
+   "short_015_05_n": 21,
+   "short_per_h": 18.6,
+   "mid_05_2_n": 0,
+   "mid_per_h": 0.0,
+   "long_2plus_n": 4,
+   "long_per_h": 3.6,
+   "median_s": 0.19,
+   "short_median_s": 0.17,
+   "share_02_04_pct": 20.0,
+   "longest_s": 4.16,
+   "e34_def_n": 6,
+   "e34_def_per_h": 5.3
+  },
+  "duration_hist": {
+   "0.1-0.2": 14,
+   "0.2-0.3": 3,
+   "0.3-0.4": 2,
+   "0.4-0.5": 2,
+   "1.0+": 4
+  },
+  "causes": {
+   "start-up (first 2 min)": {
+    "n": 1,
+    "per_h": 0.9
+   },
+   "identity out-and-back / camera set": {
+    "n": 4,
+    "per_h": 3.6
+   },
+   "contact (pushing)": {
+    "n": 1,
+    "per_h": 0.9
+   },
+   "off-plan halt": {
+    "n": 14,
+    "per_h": 12.4
+   },
+   "stuck halt": {
+    "n": 3,
+    "per_h": 2.7
+   },
+   "between pieces (no event)": {
+    "n": 2,
+    "per_h": 1.8
+   }
+  },
+  "causes_short_only": {
+   "start-up (first 2 min)": 1,
+   "contact (pushing)": 1,
+   "off-plan halt": 14,
+   "stuck halt": 3,
+   "between pieces (no event)": 2
+  },
+  "between_pieces_at_a_piece_end": 1,
+  "per_30min": {
+   "0-30 min": {
+    "all": 11,
+    "start-up (first 2 min)": 1,
+    "identity out-and-back / camera set": 2,
+    "off-plan halt": 6,
+    "stuck halt": 2
+   },
+   "30-60 min": {
+    "all": 8,
+    "stuck halt": 1,
+    "off-plan halt": 4,
+    "identity out-and-back / camera set": 1,
+    "contact (pushing)": 1,
+    "between pieces (no event)": 1
+   },
+   "60-90 min": {
+    "all": 6,
+    "off-plan halt": 4,
+    "between pieces (no event)": 1,
+    "identity out-and-back / camera set": 1
+   }
+  },
+  "per_h": {
+   "off_plan_events": 217.5,
+   "off_plan_halts": 127.8,
+   "re_aims": 89.6,
+   "heading_resets": 0.0,
+   "unsure_halts": 0.0,
+   "slip_calls": 283.1,
+   "stuck_halts": 8.0,
+   "identity_drives": 3.6,
+   "contacts": 0.9
+  },
+  "off_plan_halts_n": 144,
+  "pause_list": [
+   {
+    "min": 0.0,
+    "s": 0.41,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 2.6,
+    "s": 3.57,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 10.49,
+    "s": 3.38,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 13.98,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 20.07,
+    "s": 0.23,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 21.14,
+    "s": 0.31,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 21.37,
+    "s": 0.2,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 22.53,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 29.13,
+    "s": 0.17,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 29.13,
+    "s": 0.27,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 29.94,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 31.95,
+    "s": 0.15,
+    "cause": "stuck halt"
+   },
+   {
+    "min": 35.3,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 38.85,
+    "s": 4.16,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 38.95,
+    "s": 0.43,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 39.0,
+    "s": 0.39,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 40.04,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 44.9,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 45.63,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 60.33,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 63.11,
+    "s": 0.16,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 63.15,
+    "s": 3.7,
+    "cause": "identity out-and-back / camera set"
+   },
+   {
+    "min": 64.54,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 66.15,
+    "s": 0.24,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 66.55,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   }
+  ]
+ },
+ "11 Dec 19:05 first 67.6 min": {
+  "run": "20261211-190551-freeroam",
+  "minutes": 67.6,
+  "pauses": {
+   "all_n": 41,
+   "all_per_h": 36.4,
+   "short_015_05_n": 36,
+   "short_per_h": 32.0,
+   "mid_05_2_n": 5,
+   "mid_per_h": 4.4,
+   "long_2plus_n": 0,
+   "long_per_h": 0.0,
+   "median_s": 0.27,
+   "short_median_s": 0.25,
+   "share_02_04_pct": 61.0,
+   "longest_s": 1.4,
+   "e34_def_n": 33,
+   "e34_def_per_h": 29.3
+  },
+  "duration_hist": {
+   "0.1-0.2": 9,
+   "0.2-0.3": 15,
+   "0.3-0.4": 10,
+   "0.4-0.5": 2,
+   "0.5-0.6": 1,
+   "0.6-0.7": 2,
+   "1.0+": 2
+  },
+  "causes": {
+   "start-up (first 2 min)": {
+    "n": 5,
+    "per_h": 4.4
+   },
+   "contact (pushing)": {
+    "n": 1,
+    "per_h": 0.9
+   },
+   "off-plan halt": {
+    "n": 9,
+    "per_h": 8.0
+   },
+   "unsure near an edge": {
+    "n": 7,
+    "per_h": 6.2
+   },
+   "heading set / confirmed / re-set": {
+    "n": 3,
+    "per_h": 2.7
+   },
+   "creep / rescue / back off": {
+    "n": 6,
+    "per_h": 5.3
+   },
+   "slip call": {
+    "n": 1,
+    "per_h": 0.9
+   },
+   "between pieces (no event)": {
+    "n": 9,
+    "per_h": 8.0
+   }
+  },
+  "causes_short_only": {
+   "start-up (first 2 min)": 4,
+   "contact (pushing)": 1,
+   "off-plan halt": 9,
+   "unsure near an edge": 7,
+   "heading set / confirmed / re-set": 3,
+   "creep / rescue / back off": 4,
+   "between pieces (no event)": 8
+  },
+  "between_pieces_at_a_piece_end": 6,
+  "per_30min": {
+   "0-30 min": {
+    "all": 17,
+    "start-up (first 2 min)": 5,
+    "creep / rescue / back off": 2,
+    "off-plan halt": 3,
+    "between pieces (no event)": 4,
+    "heading set / confirmed / re-set": 1,
+    "unsure near an edge": 2
+   },
+   "30-60 min": {
+    "all": 18,
+    "heading set / confirmed / re-set": 1,
+    "unsure near an edge": 4,
+    "between pieces (no event)": 3,
+    "creep / rescue / back off": 3,
+    "off-plan halt": 6,
+    "contact (pushing)": 1
+   },
+   "60-90 min": {
+    "all": 6,
+    "between pieces (no event)": 2,
+    "heading set / confirmed / re-set": 1,
+    "unsure near an edge": 1,
+    "creep / rescue / back off": 1,
+    "slip call": 1
+   }
+  },
+  "per_h": {
+   "off_plan_events": 220.1,
+   "off_plan_halts": 141.1,
+   "re_aims": 79.0,
+   "heading_resets": 3.6,
+   "unsure_halts": 10.7,
+   "slip_calls": 183.7,
+   "stuck_halts": 0.9,
+   "identity_drives": 0.0,
+   "contacts": 0.9
+  },
+  "off_plan_halts_n": 159,
+  "pause_list": [
+   {
+    "min": 0.0,
+    "s": 0.38,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 0.47,
+    "s": 0.26,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 0.8,
+    "s": 0.21,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 0.81,
+    "s": 0.33,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 1.46,
+    "s": 0.63,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 6.93,
+    "s": 0.23,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 7.96,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 9.92,
+    "s": 0.31,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 9.97,
+    "s": 0.16,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 10.23,
+    "s": 1.03,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 10.28,
+    "s": 0.47,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 20.52,
+    "s": 0.38,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 21.17,
+    "s": 0.22,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 21.2,
+    "s": 0.32,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 21.52,
+    "s": 0.29,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 22.62,
+    "s": 0.17,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 29.4,
+    "s": 0.22,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 31.18,
+    "s": 0.24,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 31.4,
+    "s": 0.27,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 31.46,
+    "s": 0.29,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 32.88,
+    "s": 0.15,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 32.97,
+    "s": 0.29,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 34.09,
+    "s": 0.26,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 34.14,
+    "s": 0.38,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 40.09,
+    "s": 0.32,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 41.44,
+    "s": 0.34,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 44.79,
+    "s": 0.15,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 45.04,
+    "s": 0.22,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 47.0,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 47.81,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 52.35,
+    "s": 0.17,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 53.39,
+    "s": 0.21,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 53.43,
+    "s": 0.33,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 58.25,
+    "s": 0.22,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 59.74,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 65.12,
+    "s": 0.61,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 65.18,
+    "s": 0.42,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 65.59,
+    "s": 0.22,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 65.62,
+    "s": 1.4,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 65.67,
+    "s": 0.3,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 66.51,
+    "s": 0.58,
+    "cause": "slip call"
+   }
+  ]
+ },
+ "11 Dec 12:40": {
+  "run": "20261211-124014-freeroam",
+  "minutes": 29.9,
+  "pauses": {
+   "all_n": 38,
+   "all_per_h": 76.2,
+   "short_015_05_n": 30,
+   "short_per_h": 60.1,
+   "mid_05_2_n": 8,
+   "mid_per_h": 16.0,
+   "long_2plus_n": 0,
+   "long_per_h": 0.0,
+   "median_s": 0.32,
+   "short_median_s": 0.29,
+   "share_02_04_pct": 50.0,
+   "longest_s": 0.8,
+   "e34_def_n": 31,
+   "e34_def_per_h": 62.1
+  },
+  "duration_hist": {
+   "0.1-0.2": 7,
+   "0.2-0.3": 9,
+   "0.3-0.4": 10,
+   "0.4-0.5": 4,
+   "0.5-0.6": 4,
+   "0.6-0.7": 2,
+   "0.7-0.8": 1,
+   "0.8-0.9": 1
+  },
+  "causes": {
+   "start-up (first 2 min)": {
+    "n": 2,
+    "per_h": 4.0
+   },
+   "contact (pushing)": {
+    "n": 1,
+    "per_h": 2.0
+   },
+   "off-plan halt": {
+    "n": 8,
+    "per_h": 16.0
+   },
+   "unsure near an edge": {
+    "n": 8,
+    "per_h": 16.0
+   },
+   "a dropped piece started": {
+    "n": 1,
+    "per_h": 2.0
+   },
+   "heading set / confirmed / re-set": {
+    "n": 6,
+    "per_h": 12.0
+   },
+   "creep / rescue / back off": {
+    "n": 2,
+    "per_h": 4.0
+   },
+   "between pieces (no event)": {
+    "n": 10,
+    "per_h": 20.0
+   }
+  },
+  "causes_short_only": {
+   "start-up (first 2 min)": 1,
+   "contact (pushing)": 1,
+   "off-plan halt": 8,
+   "unsure near an edge": 4,
+   "a dropped piece started": 1,
+   "heading set / confirmed / re-set": 4,
+   "creep / rescue / back off": 2,
+   "between pieces (no event)": 9
+  },
+  "between_pieces_at_a_piece_end": 8,
+  "per_30min": {
+   "0-30 min": {
+    "all": 38,
+    "start-up (first 2 min)": 2,
+    "off-plan halt": 8,
+    "heading set / confirmed / re-set": 6,
+    "unsure near an edge": 8,
+    "between pieces (no event)": 10,
+    "creep / rescue / back off": 2,
+    "contact (pushing)": 1,
+    "a dropped piece started": 1
+   }
+  },
+  "per_h": {
+   "off_plan_events": 202.5,
+   "off_plan_halts": 128.3,
+   "re_aims": 74.2,
+   "heading_resets": 20.0,
+   "unsure_halts": 14.0,
+   "slip_calls": 248.6,
+   "stuck_halts": 2.0,
+   "identity_drives": 0.0,
+   "contacts": 2.0
+  },
+  "off_plan_halts_n": 64,
+  "pause_list": [
+   {
+    "min": 0.0,
+    "s": 0.51,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 1.99,
+    "s": 0.24,
+    "cause": "start-up (first 2 min)"
+   },
+   {
+    "min": 2.92,
+    "s": 0.3,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 3.0,
+    "s": 0.78,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 3.05,
+    "s": 0.67,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 3.1,
+    "s": 0.39,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 7.09,
+    "s": 0.2,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 7.13,
+    "s": 0.31,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 8.6,
+    "s": 0.19,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 8.67,
+    "s": 0.15,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 8.67,
+    "s": 0.35,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 8.85,
+    "s": 0.8,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 8.89,
+    "s": 0.19,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 8.95,
+    "s": 0.43,
+    "cause": "creep / rescue / back off"
+   },
+   {
+    "min": 11.2,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 11.64,
+    "s": 0.23,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 11.78,
+    "s": 0.16,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 11.92,
+    "s": 0.58,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 11.97,
+    "s": 0.53,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 11.99,
+    "s": 0.36,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 13.28,
+    "s": 0.24,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 13.33,
+    "s": 0.54,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 15.87,
+    "s": 0.67,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 15.95,
+    "s": 0.3,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 16.54,
+    "s": 0.48,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 16.57,
+    "s": 0.28,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 22.23,
+    "s": 0.27,
+    "cause": "contact (pushing)"
+   },
+   {
+    "min": 22.28,
+    "s": 0.33,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 22.32,
+    "s": 0.42,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 22.39,
+    "s": 0.33,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 23.1,
+    "s": 0.18,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 24.38,
+    "s": 0.21,
+    "cause": "off-plan halt"
+   },
+   {
+    "min": 24.64,
+    "s": 0.17,
+    "cause": "a dropped piece started"
+   },
+   {
+    "min": 24.82,
+    "s": 0.45,
+    "cause": "heading set / confirmed / re-set"
+   },
+   {
+    "min": 25.73,
+    "s": 0.31,
+    "cause": "unsure near an edge"
+   },
+   {
+    "min": 25.76,
+    "s": 0.21,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 25.8,
+    "s": 0.39,
+    "cause": "between pieces (no event)"
+   },
+   {
+    "min": 27.95,
+    "s": 0.36,
+    "cause": "between pieces (no event)"
+   }
+  ]
+ }
+}

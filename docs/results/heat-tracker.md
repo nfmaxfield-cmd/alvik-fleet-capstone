@@ -60,8 +60,17 @@ pictures a second (-1 to +1; near 0 = no link, or temperature barely varied).
 | 20261211-083107-freeroam | bare Pi | 77.4 / 80.3 | 0 | 100 / 0 / 0 % | 21.5 / - / - | 14.24 | -0.02 |
 | 20261211-124014-freeroam | bare Pi | 76.4 / 79.4 | 0 | 100 / 0 / 0 % | 19.0 / - / - | 10.59 | -0.37 |
 | 20261211-190551-freeroam | bare Pi | 76.9 / 79.9 | 0 | 100 / 0 / 0 % | 25.0 / - / - | 3.39 | -0.03 |
+| 20261214-140334-freeroam | unknown | 77.4 / 79.9 | 0 | 100 / 0 / 0 % | 25.0 / - / - | 2.10 | 0.02 |
 
 ## Readings (newest first)
+- **20261214-140334-freeroam (home free roam, 14:16-18:01, battery floor 15 % at 3.7 h, Right alone, cooling not
+  recorded, Pi code e32 1d45c2b, firmware 2026-12-11e32, a bright afternoon room darkened by Nick):** 77.4 C median,
+  79.9 C max, no minutes at 80 C or more, no throttle flag at the start, the end or in any monitor row; the 30-min
+  medians crept from 75.5 C to 78.4 C, the same as 11 Dec 19:05 (76.9 / 79.9 C), so the daytime room did not warm
+  the Pi noticeably with one robot.
+  ![Pi temperature and camera speed, 14 Dec 14:03](heat/20261214-140334-freeroam.png)
+  The Pi's temperature and the pictures the camera handled each second, over the run; data: the run's cpu.csv and
+  perf.csv.
 - **20261211-190551-freeroam (home free roam, 19:18-23:18, 4 h time cap, Right alone, bare Pi, Pi code e32 1d45c2b,
   firmware 2026-12-11e32):** 76.9 C median, 79.9 C max, no minutes at 80 C or more, no throttle flag at the start, the
   end or in any of the 7,245 monitor rows: heat held flat over four hours with one robot (the 30-min medians crept from
