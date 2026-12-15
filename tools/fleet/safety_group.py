@@ -1249,6 +1249,13 @@ SWITCHES = [
      "from the board itself, at least the edge rule's end room (doubt + stop) from both sides, and the drive there must "
      "pass the edge rule like any other move; otherwise the robot parks by an edge the usual way. 0: e31b-e34 (the "
      "outer limit's corners, the drive not checked against the edge)", "e35"),
+    ("MIRLT_SCALE_GUARD", "1", "0", "F",
+     "(e35; 14 Dec home run: Right's proof drive came back 18 % short, the start discovery shrank the board to 103 cm "
+     "and saved gyro_scale 1.1048, while its gyro read 72.7 deg against the camera's 89.9) The gyro referees the board's "
+     "scale (a turn's angle has no scale in it): a robot whose gyro disagrees with the camera's turn, or whose wheels "
+     "and gyro read short by a similar ratio (a cut-short report), neither votes on the board's size nor pools its fit; "
+     "a cut-short drive is redone once. On a site whose table was measured (table8) the board is never shrunk below it "
+     "without at least two agreeing robots. Said loudly. 0: e10-e34 (the median ratio of every robot rescales)", "e35"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

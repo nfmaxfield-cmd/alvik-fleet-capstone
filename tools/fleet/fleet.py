@@ -17,6 +17,9 @@ Type these in a terminal (Windows: "Command Prompt" or "PowerShell"; Mac: "Termi
                                                        site's list); the recorder is started for it and stopped after
     python3 tools/fleet/fleet.py freeroam 0.2 dry      the same against the simulator (no robots, no cameras)
     python3 tools/fleet/fleet.py stopall               STOP every robot (another window; works mid-run)
+    python3 tools/fleet/fleet.py corr Right            (e35) a robot's saved corrections (its flash and the history here)
+    python3 tools/fleet/fleet.py corr Right reset      back to 1, 0, 1 (the history here moved aside, kept)
+    python3 tools/fleet/fleet.py corr Right set gyro_scale 1.075 wheel_scale 0.979   save these on the robot
 
 Which webcam is which is kept in the site's settings folder (laptop_cams.json); the floor calibrations too (the same
 files the Pi's setup page writes: overhead_calib, side_calib). WHAT CANNOT BE DONE HERE: the Pi-only checks (its
@@ -25,6 +28,7 @@ signed in on the laptop (`uploads` is off by default here); camera names (the Pi
 webcam numbers saved by `cams`.
 
 Changelog: fleet-laptop-2026-12-14e34 first version (the new table, 16 Dec).
+           fleet-laptop-2026-12-15e35 corr (read / reset / set a robot's saved corrections).
 """
 import json
 import os
@@ -42,7 +46,7 @@ for p in (HERE, os.path.join(TOOLS, "pi")):
 
 import portable as PT   # noqa: E402
 
-VERSION = "fleet-laptop-2026-12-14e34"
+VERSION = "fleet-laptop-2026-12-15e35"
 PY = sys.executable
 MAX_CAMS = 6            # webcam numbers looked at by `cams` (a laptop's own camera is usually 0). Not chosen: a range
 CAMS_FILE = "laptop_cams.json"
@@ -210,6 +214,67 @@ def cmd_stopall(args):
     return subprocess.call([PY, os.path.join(HERE, "stop_all.py")] + robot_args(s), cwd=REPO)
 
 
+def pool_file(s, name):
+    import start_discovery as D
+    return D.cal_path(s["conf_dir"], name)
+
+
+def cmd_corr(args):
+    """(e35) A robot's saved corrections: read them (the robot's own flash and this computer's pooled history), reset
+    them, or set them. `corr Right` reads; `corr Right reset` puts the robot back to 1, 0, 1 and moves this computer's
+    history for it aside (kept as a .bak file, never deleted); `corr Right set gyro_scale 1.075 wheel_scale 0.979` saves
+    those on the robot and starts a fresh history from them; `corr Right history` only reads the history here."""
+    if not args:
+        raise SystemExit("corr <robot> [reset | history | set gyro_scale <v> wheel_scale <v>]")
+    s = site_env()
+    name, rest = args[0], args[1:]
+    pf = pool_file(s, name)
+    try:
+        with open(pf) as f:
+            hist = json.load(f)
+    except (OSError, ValueError):
+        hist = None
+    if hist:
+        say("History on this computer (%s): %d runs; pooled: %s" % (pf, len(hist.get("runs", [])), ", ".join(
+            "%s %.4f +- %.4f%s" % (k, v["value"], v["se"], " (sure)" if v.get("sure") else "")
+            for k, v in (hist.get("pooled") or {}).items()) or "nothing yet"))
+    else:
+        say("No history on this computer for %s yet (%s)." % (name, pf))
+    if rest[:1] == ["history"]:
+        return 0
+    cmds = ["corr"]
+    if rest[:1] == ["reset"]:
+        cmds = ["corr reset"]
+    elif rest[:1] == ["set"]:
+        kv = rest[1:]
+        if len(kv) % 2 or not kv:
+            raise SystemExit("corr %s set gyro_scale <v> [wheel_scale <v>] [gyro_drift_dps <v>]" % name)
+        cmds = []
+        for k, v in zip(kv[0::2], kv[1::2]):
+            if k not in ("gyro_scale", "wheel_scale", "gyro_drift_dps"):
+                raise SystemExit("%s: only gyro_scale, wheel_scale or gyro_drift_dps" % k)
+            float(v)
+            cmds.append("corr save %s %s" % (k, v))
+    elif rest:
+        raise SystemExit("corr %s: say reset, history or set ..." % name)
+    if cmds != ["corr"] and hist:
+        bak = pf + ".bak-" + time.strftime("%Y%m%d-%H%M%S")
+        os.replace(pf, bak)
+        say("This computer's history for %s moved aside to %s (the old rows are kept there)." % (name, bak))
+        if rest[:1] == ["set"]:
+            import start_discovery as D
+            for k, v in zip(rest[1::2], rest[2::2]):
+                if k in ("gyro_scale", "wheel_scale"):
+                    D.pool_fit(s["conf_dir"], name, {k.split("_")[0]: float(v), k.split("_")[0] + "_se": 0.02,
+                                                     "abs": True}, source="set by hand")
+    rc = subprocess.call([PY, os.path.join(HERE, "robot_cmd.py"), cmds[0]] + sum((["--then", c] for c in cmds[1:]), [])
+                         + ["--then", "corr"] * (cmds != ["corr"]) + robot_args(s) + ["--to", name, "--wait-s", "2"],
+                         cwd=REPO)
+    say("The robot's answer is above (the line starting with its name and 'calibration'). The robot keeps these at "
+        "power-off.")
+    return rc
+
+
 def freeroam_cmd(s, args):
     """(command, dry, named robots) for freeroam.py from `freeroam [hours] [robots=..] [dry]`."""
     hours, robots, dry, extra = "4", "", False, []
@@ -274,7 +339,7 @@ def cmd_freeroam(args):
 
 
 COMMANDS = {"setup": cmd_setup, "site": cmd_site, "cams": cmd_cams, "floorcal": cmd_floorcal, "rec": cmd_rec,
-            "check": cmd_check, "stopall": cmd_stopall, "freeroam": cmd_freeroam}
+            "check": cmd_check, "stopall": cmd_stopall, "freeroam": cmd_freeroam, "corr": cmd_corr}
 
 
 def main(argv=None):
