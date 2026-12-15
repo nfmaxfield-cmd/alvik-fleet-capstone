@@ -1,0 +1,71 @@
+{
+ "home rr1 e35": {
+  "seeds": 6,
+  "moving_pct": 74.2,
+  "falls": 0,
+  "falls_by_seed": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "halts_per_robot_h": 131.0,
+  "offplan_halts_per_robot_h": 42.5,
+  "stops_per_robot_h": 358.0,
+  "roam_over_n": "1 of 6",
+  "roam_gap_max": 136.8,
+  "false_stall": 0,
+  "pass_p95_max": 0.05,
+  "pass_p95_med": 0.038,
+  "pass_med": 0.021,
+  "contacts": 0,
+  "edge_min_body": -3.26
+ },
+ "home rr3 e35": {
+  "seeds": 3,
+  "moving_pct": 47.2,
+  "falls": 0,
+  "falls_by_seed": [
+   0,
+   0,
+   0
+  ],
+  "halts_per_robot_h": 76.3,
+  "offplan_halts_per_robot_h": 17.7,
+  "stops_per_robot_h": 267.3,
+  "roam_over_n": "0 of 9",
+  "roam_gap_max": 228.3,
+  "false_stall": 0,
+  "pass_p95_max": 0.596,
+  "pass_p95_med": 0.584,
+  "pass_med": 0.1,
+  "contacts": 2,
+  "edge_min_body": -3.12
+ },
+ "table8 rr6 e35L": {
+  "seeds": 6,
+  "moving_pct": 72.5,
+  "falls": 0,
+  "falls_by_seed": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "halts_per_robot_h": 103.7,
+  "offplan_halts_per_robot_h": 17.6,
+  "stops_per_robot_h": 215.8,
+  "roam_over_n": "0 of 36",
+  "roam_gap_max": 94.7,
+  "false_stall": 0,
+  "pass_p95_max": 0.019,
+  "pass_p95_med": 0.017,
+  "pass_med": 0.009,
+  "contacts": 3,
+  "edge_min_body": -3.94
+ }
+}
