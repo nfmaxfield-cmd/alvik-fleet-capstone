@@ -577,7 +577,31 @@ def cmd_freeroam(args):
                 say("WARNING: no pictures from camera 1 yet. Look at logs/laptop-recorder.txt.")
     tb = None
     if not dry and "--external-bridge" in cmd:
+        # (e35) a robot restarted (switched on, woken from sleep) refuses `run follow` until its compass check (a few
+        # degrees of wiggle): the lights path does it in its calibration (L1); the tags path does it here, for each
         found = tag_mode(s)
+        try:
+            import calib_run as CR
+            cdir = os.path.join(REPO, "logs", time.strftime("%Y%m%d-%H%M%S") + "-compass")
+            os.makedirs(cdir, exist_ok=True)
+            link = CR.Link(cdir)
+            try:
+                for _ in range(3):
+                    link.send("255.255.255.255", "status")
+                    time.sleep(1.0)
+                for n in cmd[cmd.index("--robots") + 1].split(","):
+                    ip = link.ips.get(n)
+                    if ip is None:
+                        say("  %s: not heard yet (the run waits for it)" % n)
+                        continue
+                    for c_ in CR.EDGE_GUARD:
+                        link.send(ip, c_)
+                    okc, why = CR.compass_check(link, CR.Robot(link, n, ip), log=say)
+                    say("  %s: compass check %s" % (n, "ok (%s)" % why if okc else "FAILED (%s)" % why))
+            finally:
+                link.close()
+        except SystemExit as e:
+            say("(compass checks skipped: %s)" % e)
         out = os.path.join(REPO, "logs", time.strftime("%Y%m%d-%H%M%S") + "-tagbridge")
         bc = tag_bridge_cmd(s, found, cmd[cmd.index("--robots") + 1].split(","), out)
         tb = subprocess.Popen(bc, cwd=REPO, stdout=open(os.path.join(out, "bridge.txt"), "w"), stderr=subprocess.STDOUT)
