@@ -530,3 +530,52 @@ def test_workspace_takes_out_ground_no_camera_sees():
     assert k > 0 and int(ws.proven_mask().sum()) == before - k
     assert ws.edge_dist(5.0, 5.0) <= 0.0                                 # a far corner no camera sees: not ground
     assert SG.DEFAULT["MIRLT_CAMERA_COVERAGE"] == "1"
+
+
+# -- 6. false stuck halts and needless out-and-backs --------------------------------------------------------------------
+def _moving(c, r, t1=10.0, v=6.0):
+    """r drove straight along +x at v cm/s for 3 s up to t1; its own history and the camera's agree."""
+    r.own_hist = [(t1 - 3.0 + 0.05 * k, 30.0 + v * 0.05 * k, 60.0, 0.0) for k in range(61)]
+    r.own = (t1, r.own_hist[-1][1], 60.0, 0.0, "curve")
+
+
+def test_wheel_stall_not_called_when_the_camera_saw_it_move(monkeypatch):
+    """The 14 Dec pattern: sightings in ARRIVAL order (two cameras, different lags): two late side sightings from the
+    window's start appended after the newest, so the old medians read 'no camera travel'."""
+    c, _ = ctl(("Right",), HOME, ws=False)
+    r = c.R["Right"]
+    _moving(c, r)
+    cam_t = [7.1, 7.3, 7.5, 8.0, 8.5, 9.0, 9.5, 7.2, 7.4, 9.8]          # two early ones arrived late
+    hist = [(t, 30.0 + 6.0 * (t - 7.0), 60.0) for t in cam_t]
+    monkeypatch.setattr(FC, "STALL_SORTED", False)
+    assert c.wheel_stall(r, hist)                                         # the bug, kept behind the switch
+    monkeypatch.setattr(FC, "STALL_SORTED", True)
+    assert not c.wheel_stall(r, hist)
+    stand = [(t, 31.0 + 0.1 * (k % 2), 60.0) for k, t in enumerate(sorted(cam_t))]
+    assert c.wheel_stall(r, stand)                                        # a real stall is still called
+
+
+def test_settle_by_agreement_corrects_without_a_test_move(monkeypatch):
+    c, sent = ctl(("Right",), HOME, ws=False)
+    r = c.R["Right"]
+    c.t = 20.0
+    r.own = (20.0, 25.0, 40.0, 90.0, "idle")
+    r.own_hist = [(19.0 + 0.1 * k, 25.0, 40.0, 90.0) for k in range(11)]
+    r.cam = (19.9, 27.3, 34.8, None)
+    r.idh = [(19.3 + 0.2 * k, 27.3, 34.8 + 0.1 * k, None) for k in range(4)]
+    monkeypatch.setattr(c, "id_check", lambda *a, **k: (True, ""))
+    assert c.settle_by_agreement(r, (27.3, 35.0))
+    assert c.counts.get("settles_by_agreement") == 1
+    assert any("fpose" in t for _n, t in sent)
+
+
+def test_settle_by_agreement_refused_when_another_robot_is_near(monkeypatch):
+    c, _ = ctl(("Right", "Left"), HOME, ws=False)
+    r, o = c.R["Right"], c.R["Left"]
+    c.t = 20.0
+    r.own = (20.0, 25.0, 40.0, 90.0, "idle")
+    r.own_hist = [(19.0 + 0.1 * k, 25.0, 40.0, 90.0) for k in range(11)]
+    r.idh = [(19.3 + 0.2 * k, 27.3, 34.8, None) for k in range(4)]
+    o.own = (20.0, 30.0, 30.0, 0.0, "idle")                              # Left stands 6 cm from that spot
+    o.cam = (19.9, 30.0, 30.0, None)
+    assert not c.settle_by_agreement(r, (27.3, 34.8))

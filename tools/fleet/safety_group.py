@@ -1276,6 +1276,17 @@ SWITCHES = [
      "planner's ground is the part of the table some camera sees (a robot's middle inside a picture, from the floor "
      "calibrations; said at the start with each camera's share); ground no camera sees is not planned into (felt "
      "ground still counts). 0: the whole typed table, as before", "e35"),
+    ("MIRLT_STALL_SORTED", "1", "0", "F",
+     "(e35; 14 Dec home run: 36 stuck halts in 3.7 h, all false: both cameras saw Right move, e.g. 'wheels 12.9 cm, "
+     "camera 12.9 cm') The wheel-stall check takes the camera's sightings in the order they were TAKEN (they were in "
+     "arrival order: two cameras' different lags put old sightings among the newest), and a robot the camera saw "
+     "travel more than a quarter of its wheels' path is never called stuck. 0: e31-e34 (arrival order, medians only)",
+     "e35"),
+    ("MIRLT_SETTLE_AGREE", "1", "0", "F",
+     "(e35; 14 Dec: 7 identity out-and-backs near the x 23-31 side, each finding Right 0.0-0.2 cm off) A gap between a "
+     "robot's belief and the camera near an edge is settled by correcting to the camera, with no out-and-back, when "
+     "its last 3 fresh sightings agree within the camera's noise and no other robot is near that spot (the identity "
+     "guard still checks the correction); otherwise the test move as before. 0: e28-e34 (always the test move)", "e35"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

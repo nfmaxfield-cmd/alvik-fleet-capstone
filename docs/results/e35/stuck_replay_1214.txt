@@ -1,0 +1,11 @@
+stuck halts as run: 36 (9.6 an hour over 3.74 h of events)
+vetoed by e35 (camera saw it move >= a quarter of the wheels' path): 36 of 36; left: 0
+camera / wheels in those halts: min 0.54, median 0.94, max 1.19
+identity out-and-backs: 7
+  t=1797275955.99 gap 5 cm
+  t=1797276429.46 gap 6 cm
+  t=1797278131.76 gap 6 cm
+  t=1797279588.85 gap 7 cm
+  t=1797280586.17 gap 6 cm
+  t=1797281038.82 gap 6 cm
+  t=1797285638.82 gap 4 cm
