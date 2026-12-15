@@ -1,6 +1,8 @@
 {
  "title": "New 8 x 8 ft table (244 x 244 cm), six Alviks, a laptop with two USB webcams",
  "_note": "e34 (14 Dec 2026), for Wednesday 16 Dec. Robot names are Claude's picks: Left, Center and Right are the home robots; Four, Five and Six are the three others. Change a name here AND on the robot (the console's `name` command) before the run; robots are found on the WiFi by their own hello (no fixed address). No WiFi password goes in this file or anywhere in the repo.",
+ "robots_from": "heard",
+ "_note_robots_from": "e35 (Nick 15 Dec: six NEW school robots, named AL-xxxx when flashed): fleet.py uses whatever robots it hears on the WiFi today (or the ones named with robots=, each of which must be heard); the list below is kept only as the e34 names.",
  "robots": [
   {"name": "Left", "ip": null},
   {"name": "Center", "ip": null},

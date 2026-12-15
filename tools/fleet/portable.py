@@ -6,6 +6,7 @@ temporary files go. The Pi's behaviour is unchanged: every helper gives exactly 
     python3 tools/fleet/portable.py        # what this computer is, in words
 
 Changelog: portable-2026-12-14e34 first version (the laptop path for the new 8 x 8 ft table, 16 Dec).
+           portable-2026-12-15e35 laptop_words (the Pi's commands and words said as the laptop's).
 """
 import os
 import shutil
@@ -13,7 +14,7 @@ import signal
 import sys
 import tempfile
 
-VERSION = "portable-2026-12-14e34"
+VERSION = "portable-2026-12-15e35"
 
 
 def system():
@@ -69,3 +70,28 @@ def words():
 
 if __name__ == "__main__":
     print(words())
+
+
+# (e35) the laptop's own wording: messages written for the Pi (tmux sessions, ./run-fleet-pi.sh commands, "on the Pi")
+# say what to type on the laptop instead, when fleet.py started the program (it sets MIRLT_LAPTOP=1)
+LAPTOP_WORDS = (
+    ("Ctrl+C (or ./run-fleet-pi.sh freeroam-stop) stops", "Ctrl+C in this window (or `python3 tools/fleet/fleet.py "
+     "stopall` in another window) stops"),
+    ("./run-fleet-pi.sh freeroam-stop", "python3 tools/fleet/fleet.py stopall (in another window)"),
+    ("./run-fleet-pi.sh stopall", "python3 tools/fleet/fleet.py stopall (in another window)"),
+    ("Ctrl+C, freeroam-stop, or the tmux session closed", "Ctrl+C, fleet.py stopall, or this window closed"),
+    ("(tmux attach -t fleet)", "(the recorder's messages: logs/laptop-recorder.txt)"),
+    ("./run-fleet-pi.sh space", "free some disk space on this laptop"),
+    ("saved on the Pi", "saved on this laptop"),
+    ("on the Pi", "on this laptop"),
+    ("the Pi's", "this laptop's"),
+)
+
+
+def laptop_words(s):
+    """(e35) s with the Pi's commands and words replaced by the laptop's (only when MIRLT_LAPTOP=1)."""
+    if os.environ.get("MIRLT_LAPTOP") != "1" or not isinstance(s, str):
+        return s
+    for a, b in LAPTOP_WORDS:
+        s = s.replace(a, b)
+    return s

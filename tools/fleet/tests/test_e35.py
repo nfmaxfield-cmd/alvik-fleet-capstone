@@ -288,3 +288,97 @@ def test_freeroam_uses_the_tag_bridge_when_tags_were_paired(monkeypatch, tmp_pat
 def test_tag_size_needs_1280_on_table8():
     s = json.load(open(os.path.join(FLEET, "sites", "table8.json")))
     assert (s["capture"]["width"], s["capture"]["height"]) == (1280, 720)
+
+
+# -- 3. the dry run on table8 with six robots ---------------------------------------------------------------------------
+def test_dry_starts_fit_six_on_table8_and_never_loop():
+    import random as R
+    import freeroam as FR
+    pts = FR.dry_starts(R.Random(1), TABLE8, 6)
+    assert len(pts) == 6
+    assert all(math.dist(p, q) >= 40 for i, p in enumerate(pts) for q in pts[i + 1:])
+    assert all(30 <= p[0] <= 214 and 30 <= p[1] <= 214 for p in pts)
+    g = FR.dry_starts(R.Random(1), HOME, 4, tries=0)          # the grid fallback alone: 62 cm of room, 40 cm apart
+    assert len(g) == 4
+    with pytest.raises(SystemExit) as e:
+        FR.dry_starts(R.Random(1), HOME, 6)                    # six never fit home's board: a clear error, no hang
+    assert "do not fit" in str(e.value)
+
+
+def test_dry_run_isolates_a_site_folder(monkeypatch, tmp_path):
+    import freeroam as FR
+    home = tmp_path / "h"
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("MIRLT_DRY_CONF_DIR", raising=False)
+    real = os.path.join(str(home), ".config", "mirlt", "sites", "table8")
+    rel = os.path.relpath(real, os.path.join(str(home), ".config", "mirlt"))
+    assert os.path.join(FR.dry_conf_dir(), rel).startswith(os.path.join(str(home), ".config", "mirlt-dry"))
+    assert FR.DRY_ISOLATE_SITES
+
+
+# -- 7. small setup commands --------------------------------------------------------------------------------------------
+def test_check_fails_and_explains_when_no_robot_answers(monkeypatch, tmp_path, capsys):
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    monkeypatch.setattr(F, "heard_robots", lambda **k: {})
+    assert F.main(["check"]) == 1
+    out = capsys.readouterr().out
+    assert "NO ROBOT ANSWERED" in out and "ufw" in out and "Windows" in out
+
+
+def test_check_lists_missing_named_robots(monkeypatch, tmp_path, capsys):
+    import sites as SI
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    monkeypatch.setattr(SI, "robot_names", lambda s: ["Left", "Right"])
+    monkeypatch.setattr(F, "heard_robots", lambda **k: {"Left": ("1.2.3.4", "2026-12-12e33", 90)})
+    assert F.main(["check"]) == 1
+    assert "NOT HEARD: Right" in capsys.readouterr().out
+
+
+def test_name_refuses_when_two_robots_answer(monkeypatch, tmp_path, capsys):
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    monkeypatch.setattr(F, "heard_robots", lambda **k: {"AL-1": ("a", "x", 1), "AL-2": ("b", "x", 1)})
+    assert F.main(["name", "R1"]) == 1
+    assert "REFUSED" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        F.main(["name", "bad name!"])
+
+
+def test_cams_side_none_saves_one_camera(monkeypatch, tmp_path, capsys):
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    assert F.main(["cams", "overhead=2", "side=none"]) == 0
+    assert F.cams_saved(s) == {"overhead": 2, "side": None}
+    assert "one camera" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as e:
+        F.main(["cams", "overhead=x"])
+    assert "Not understood" in str(e.value)
+
+
+def test_heard_site_uses_the_robots_heard_today(monkeypatch, tmp_path):
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    s["robots_from"] = "heard"
+    monkeypatch.setattr(F, "heard_robots", lambda **k: {"AL-1A2B": ("a", "x", 1), "AL-3C4D": ("b", "x", 1)})
+    assert F.site_robots(s) == "AL-1A2B,AL-3C4D"
+    assert F.site_robots(s, "AL-3C4D") == "AL-3C4D"
+    with pytest.raises(SystemExit):
+        F.site_robots(s, "AL-9999")
+
+
+def test_pack_zips_the_newest_run(monkeypatch, tmp_path):
+    import zipfile
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    logs = tmp_path / "repo" / "logs"
+    run = logs / "20261216-100000-freeroam"
+    run.mkdir(parents=True)
+    (run / "events.csv").write_text("t,x\n")
+    monkeypatch.setattr(F, "REPO", str(tmp_path / "repo"))
+    assert F.main(["pack"]) == 0
+    z = [p for p in os.listdir(str(logs)) if p.startswith("pack-")]
+    assert z and "logs/20261216-100000-freeroam/events.csv" in zipfile.ZipFile(str(logs / z[0])).namelist()
+
+
+def test_laptop_words(monkeypatch):
+    import portable as PT
+    monkeypatch.setenv("MIRLT_LAPTOP", "1")
+    assert "fleet.py stopall" in PT.laptop_words("to stop now: ./run-fleet-pi.sh stopall")
+    monkeypatch.setenv("MIRLT_LAPTOP", "0")
+    assert PT.laptop_words("on the Pi") == "on the Pi"

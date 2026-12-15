@@ -17,6 +17,8 @@ Type these in a terminal (Windows: "Command Prompt" or "PowerShell"; Mac: "Termi
                                                        site's list); the recorder is started for it and stopped after
     python3 tools/fleet/fleet.py freeroam 0.2 dry      the same against the simulator (no robots, no cameras)
     python3 tools/fleet/fleet.py stopall               STOP every robot (another window; works mid-run)
+    python3 tools/fleet/fleet.py name R1               (e35) names the ONE robot switched on (refused if 2+ answer)
+    python3 tools/fleet/fleet.py pack                  (e35) the newest run zipped into logs/ for a USB stick
     python3 tools/fleet/fleet.py tags                  (e35) AprilTags: family, ids, which robot wears which (each turns
                                                        a quarter turn on its spot, one at a time), the tag height; saved
     python3 tools/fleet/fleet.py tags scan             only look (nothing moves); tags height 6.8: typed; tags forget
@@ -31,7 +33,10 @@ signed in on the laptop (`uploads` is off by default here); camera names (the Pi
 webcam numbers saved by `cams`.
 
 Changelog: fleet-laptop-2026-12-14e34 first version (the new table, 16 Dec).
-           fleet-laptop-2026-12-15e35 corr (read / reset / set a robot's saved corrections).
+           fleet-laptop-2026-12-15e35 corr (read / reset / set a robot's saved corrections); tags (AprilTags found,
+           paired, measured; tag-bridge free roam, MIRLT_TAG_TRACKING); name (the one robot heard); check fails when no
+           robot answers or a named one is missing, with the network and firewall steps; cams side=none; the robots
+           heard today on a 'heard' site (table8); pack (a zip for a USB stick); the laptop's own wording to freeroam.
 """
 import json
 import os
@@ -63,6 +68,7 @@ def site_env():
     """The site's settings as environment variables (sites.py env_lines), for this process and its children."""
     import sites as SI
     s = SI.load()
+    os.environ["MIRLT_LAPTOP"] = "1"          # (e35) the programs it starts say the laptop's commands, not the Pi's
     for ln in SI.env_lines(s):
         k, _, v = ln[len("export "):].partition("=")
         os.environ[k] = v.strip("'")
@@ -136,14 +142,19 @@ def cmd_cams(args):
         c = cams_saved(s)
         for a in args:
             k, _, v = a.partition("=")
+            if k == "side" and v.lower() in ("none", "off", "no"):
+                c["side"] = None                       # (e35) one camera: no camera 2 (quit silently before)
+                continue
             if k not in ("overhead", "side") or not v.isdigit():
-                raise SystemExit("cams overhead=<number> side=<number> (side=none: no camera 2)" if v != "none" else "")
+                raise SystemExit("cams overhead=<number> side=<number> (side=none: no camera 2). Not understood: %s"
+                                 % a)
             c[k] = int(v)
         os.makedirs(s["conf_dir"], exist_ok=True)
         with open(cams_path(s), "w") as f:
             json.dump(c, f, indent=1)
-        say("Saved (%s): camera 1 (overhead) = webcam %s, camera 2 = webcam %s." % (cams_path(s), c.get("overhead"),
-                                                                                  c.get("side")))
+        say("Saved (%s): camera 1 (overhead) = webcam %s, camera 2 = %s." % (
+            cams_path(s), c.get("overhead"), "webcam %s" % c["side"] if c.get("side") is not None else
+            "none (one camera)"))
         return 0
     import cv2
     out = os.path.join(REPO, "logs", "laptop-cams")
@@ -206,10 +217,118 @@ def robot_args(s, names=None):
     return a.split()
 
 
+NOT_HEARD = ("NO ROBOT ANSWERED. Check, in this order: (1) each robot is switched on and its lights show it joined the "
+             "WiFi; (2) this laptop is on the SAME WiFi network as the robots (the room's 2.4 GHz network typed into "
+             "secrets.h), not a guest network or a wired network; (3) the firewall lets the robots' answers in (UDP "
+             "port 5005). Linux (Ubuntu): in a terminal type `sudo ufw status`; if it says active, type `sudo ufw "
+             "allow 5005/udp`. Windows: the first time Python listens, Windows asks 'Allow access?': tick Private AND "
+             "Public networks and click Allow; if you missed it: Start > 'Allow an app through Windows Firewall' > "
+             "Change settings > tick Python on both. Then type this again.")
+
+
+def heard_robots(wait_s=3.0, tries=3, folder=None):
+    """(e35) {name: (ip, firmware, battery)} of every robot answering `status` on the WiFi (broadcast)."""
+    import re
+    import calib_run as CR
+    folder = folder or os.path.join(REPO, "logs", time.strftime("%Y%m%d-%H%M%S") + "-heard")
+    os.makedirs(folder, exist_ok=True)
+    link = CR.Link(folder)
+    rx = re.compile(r"status (\S+) \(firmware ([^,)]+).*battery (\d+)%")
+    try:
+        for _ in range(tries):
+            link.send("255.255.255.255", "status")
+            time.sleep(wait_s / float(tries))
+        out = {}
+        with link.cond:
+            lines = list(link.lines)
+        for _t, name, ip, line in lines:
+            m = rx.search(line)
+            if m:
+                out[name] = (ip, m.group(2), int(m.group(3)))
+            elif name and name not in out:
+                out[name] = (ip, "?", None)
+        return out
+    finally:
+        link.close()
+
+
+def site_robots(s, given=""):
+    """(e35) The robots for a run: robots=... (on a 'heard' site each must be heard), else the site's list, or on a
+    'heard' site (table8: six new robots named AL-xxxx) whatever answers today."""
+    import sites as SI
+    if s.get("robots_from") != "heard":
+        if given:
+            SI.robot_args_for(given, s)
+        return given or ",".join(SI.robot_names(s))
+    h = heard_robots()
+    if not h:
+        raise SystemExit(NOT_HEARD)
+    if given:
+        miss = [n for n in given.split(",") if n and n not in h]
+        if miss:
+            raise SystemExit("robots=%s: %s not heard on the WiFi (heard: %s). Nothing was started." % (
+                given, ", ".join(miss), ", ".join(sorted(h))))
+        return given
+    return ",".join(sorted(h))
+
+
 def cmd_check(args):
+    """(e35) Every robot's firmware and battery; failure (exit 1) when none answers, and the site's named robots that
+    did not answer are listed."""
     s = site_env()
-    return subprocess.call([PY, os.path.join(HERE, "robot_cmd.py"), "status"] + robot_args(s) + ["--wait-s", "3"],
-                           cwd=REPO)
+    import sites as SI
+    h = heard_robots()
+    if not h:
+        say(NOT_HEARD)
+        return 1
+    for n, (ip, fw, bat) in sorted(h.items()):
+        say("  %-10s firmware %-16s battery %s%%   (%s)" % (n, fw, "?" if bat is None else bat, ip))
+    say("%d robot(s) answered." % len(h))
+    if s.get("robots_from") != "heard":
+        miss = [n for n in SI.robot_names(s) if n not in h]
+        if miss:
+            say("NOT HEARD: %s (switched off, asleep, or on another WiFi)." % ", ".join(miss))
+            return 1
+    want = os.environ.get("MIRLT_FW_EXPECTED", "2026-12-12e33")
+    old = [n for n, v in h.items() if v[1] not in ("?", want)]
+    if old:
+        say("NOT ON FIRMWARE %s: %s (flash them first)." % (want, ", ".join(sorted(old))))
+        return 1
+    return 0
+
+
+def cmd_name(args):
+    """(e35) `name NEWNAME`: names the ONE robot that answers (switch only that one on); refused when none or more
+    than one answers. The name is kept on the robot (letters, digits, - and _, at most 10)."""
+    import re
+    if not args or not re.fullmatch(r"[A-Za-z0-9_-]{1,10}", args[0]):
+        raise SystemExit("name <NEWNAME>: letters, digits, - and _ only, at most 10 (e.g. R1). Switch ON only the "
+                         "robot to be named.")
+    site_env()
+    h = heard_robots()
+    if not h:
+        say(NOT_HEARD)
+        return 1
+    if len(h) > 1:
+        say("REFUSED: %d robots answered (%s). Switch OFF all but the one to be named, then type this again." % (
+            len(h), ", ".join(sorted(h))))
+        return 1
+    (old, (ip, _fw, _b)), = h.items()
+    import calib_run as CR
+    folder = os.path.join(REPO, "logs", time.strftime("%Y%m%d-%H%M%S") + "-name")
+    os.makedirs(folder, exist_ok=True)
+    link = CR.Link(folder)
+    try:
+        k = link.mark()
+        link.send(ip, "stop")
+        time.sleep(0.3)
+        link.send(ip, "name %s" % args[0])
+        ok = link.wait_for(lambda n, l: l if "is now called %s" % args[0] in l else None, k, 4.0)
+    finally:
+        link.close()
+    say("%s is now called %s (kept after power-off)." % (old, args[0]) if ok else
+        "%s did not confirm the new name: type this again." % old)
+    return 0 if ok else 1
 
 
 def cmd_stopall(args):
@@ -412,6 +531,46 @@ def cmd_tags(args):
         g.close()
 
 
+def cmd_pack(args):
+    """(e35) The newest run's folder (or the one named), with the laptop's recorder, tag bridge and floor-calibration
+    logs and this site's settings, zipped into logs/pack-<date-time>.zip for a USB stick (no GitHub sign-in needed)."""
+    import glob
+    import zipfile
+    s = site_env()
+    logs = os.path.join(REPO, "logs")
+    if args:
+        runs = [os.path.join(logs, a) if not os.path.isabs(a) else a for a in args]
+    else:
+        runs = sorted(glob.glob(os.path.join(logs, "*-freeroam")) + glob.glob(os.path.join(logs, "*-edgecheck")))
+        runs = runs[-1:]
+    if not runs:
+        say("No run folder in %s yet." % logs)
+        return 1
+    t0 = min(os.path.getmtime(r) for r in runs) - 3600
+    extra = [p for p in glob.glob(os.path.join(logs, "*")) if os.path.isdir(p) and os.path.getmtime(p) >= t0 and
+             any(p.endswith(k) for k in ("-tagbridge", "-tags", "-compass", "-heard", "-name", "floorcal"))]
+    extra += [p for p in (os.path.join(logs, "laptop-recorder.txt"),) if os.path.exists(p)]
+    out = os.path.join(logs, "pack-%s.zip" % time.strftime("%Y%m%d-%H%M%S"))
+    n = 0
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for top in runs + extra + [s["conf_dir"]]:
+            if os.path.isfile(top):
+                z.write(top, os.path.join("logs", os.path.basename(top)))
+                n += 1
+                continue
+            base = "settings" if top == s["conf_dir"] else os.path.join("logs", os.path.basename(top))
+            for root, _d, files in os.walk(top):
+                for f in files:
+                    p = os.path.join(root, f)
+                    if f.endswith((".mp4", ".mkv", ".avi")) or os.path.getsize(p) > 200e6:
+                        continue                         # videos stay on the laptop (too big for a quick copy)
+                    z.write(p, os.path.join(base, os.path.relpath(p, top)))
+                    n += 1
+    say("Packed %d files (%.1f MB): %s" % (n, os.path.getsize(out) / 1e6, out))
+    say("Copy that one file to the USB stick (drag it in the file manager), or upload it later.")
+    return 0
+
+
 def pool_file(s, name):
     import start_discovery as D
     return D.cal_path(s["conf_dir"], name)
@@ -504,7 +663,7 @@ def tag_bridge_cmd(s, found, names, out):
     cmd = [PY, os.path.join(HERE, "tag_bridge.py"), "--tags", tj, "--cam", "overhead=127.0.0.1:8000,%s" % cal,
            "--board", "0,0,%g,%g" % (W, L), "--robots", ",".join(names), "--out", os.path.join(out, "bridge"),
            "--no-ref-watch"]
-    if sp:
+    if sp and cams_saved(s).get("side", 0) is not None:
         cmd += ["--cam", "side=127.0.0.1:8001,%s" % sp]
     return cmd
 
@@ -522,9 +681,13 @@ def freeroam_cmd(s, args):
         else:
             extra.append(a)
     import sites as SI
-    if robots:
-        SI.robot_args_for(robots, s)          # a name not in the site stops here, before anything starts
-    rr = robots or ",".join(SI.robot_names(s))
+    if dry:
+        if robots:
+            SI.robot_args_for(robots, s)          # the simulator's robots carry the site's listed names
+        rr = robots or ",".join(SI.robot_names(s))      # a dry run: the site's names, the simulator's robots
+    else:
+        rr = site_robots(s, robots)       # (e35) a name not in the site / not heard stops here, before anything starts
+        robots = robots or (rr if s.get("robots_from") == "heard" else "")
     cmd = [PY, os.path.join(HERE, "freeroam.py"), "run", "--hours", hours, "--robots", rr, "--site", s["name"],
            "--conf-dir", s["conf_dir"]]
     if dry:
@@ -553,9 +716,10 @@ def freeroam_cmd(s, args):
         cmd[i + 1] = ",".join(want)
         cmd += ["--tracking", "tags", "--external-bridge", "--board", "0,0,%g,%g" % (W, L)]
         return cmd + extra, False, ",".join(want)
-    cmd += robot_args(s, robots or None) + ["--stream", "127.0.0.1:8000", "--calib", cal]
+    cmd += (robot_args(s, robots or None) if s.get("robots_from") != "heard" else []) + [
+        "--stream", "127.0.0.1:8000", "--calib", cal]
     sp, _ = SC.side_calib()
-    if sp:
+    if sp and cams_saved(s).get("side", 0) is not None:     # (e35) side=none: camera 2 left out
         cmd += ["--side-stream", "127.0.0.1:8001", "--side-calib", sp]
     return cmd + extra, False, robots
 
@@ -631,7 +795,8 @@ def cmd_freeroam(args):
 
 
 COMMANDS = {"setup": cmd_setup, "site": cmd_site, "cams": cmd_cams, "floorcal": cmd_floorcal, "rec": cmd_rec,
-            "check": cmd_check, "stopall": cmd_stopall, "freeroam": cmd_freeroam, "corr": cmd_corr, "tags": cmd_tags}
+            "check": cmd_check, "stopall": cmd_stopall, "freeroam": cmd_freeroam, "corr": cmd_corr, "tags": cmd_tags,
+            "name": cmd_name, "pack": cmd_pack}
 
 
 def main(argv=None):
