@@ -67,6 +67,8 @@ SEPARATE_K = 2.0          # CHOSEN: the drop's change must be at least this many
 SEPARATE_ADD = 20.0       # to learn a threshold. DOE: yes (crawls over the real edge with the learned threshold: trips
                           # at the edge and none on the table)
 BOT_MARGIN_CM = FT.BOT_MARGIN_CM
+TABLE_MIN_N = 10          # CHOSEN: table readings needed before a threshold is learned (the table's swing must be seen).
+                          # DOE: no (more is better; 10 is a floor)
 EDGE_THR_DEFAULT = FT.EDGE_THR
 EDGE_BOT_DEFAULT = FT.EDGE_BOT_CM
 SIDES = ("x_min", "x_max", "y_min", "y_max")
@@ -105,6 +107,9 @@ def learn_threshold(table_dev, drop_dev):
     (in the drop's direction), refused when they are not clearly apart."""
     if not drop_dev:
         return dict(ok=False, thr=None, dir=0, words="no line reading at the drop: edge_thr kept")
+    if len(table_dev) < TABLE_MIN_N:
+        return dict(ok=False, thr=None, dir=0, words="only %d line readings on the table (needs %d: the robot sends "
+                    "RAW rows only in some modes): edge_thr kept" % (len(table_dev), TABLE_MIN_N))
     sgn = 1 if sum(drop_dev) >= 0 else -1
     drop = min(sgn * d for d in drop_dev)
     swing = max([abs(d) for d in table_dev] or [0.0])

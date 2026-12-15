@@ -478,8 +478,9 @@ def test_edgecheck_crawl_learns_the_threshold_and_never_passes_the_edge(monkeypa
 
 def test_edgecheck_refuses_a_threshold_when_table_and_drop_look_alike():
     import edgecheck as EC
-    lt = EC.learn_threshold([30.0, -40.0, 35.0], [60.0, 70.0])
+    lt = EC.learn_threshold([30.0, -40.0, 35.0] * 4, [60.0, 70.0])
     assert not lt["ok"] and "CANNOT" in lt["words"]
+    assert not EC.learn_threshold([5.0] * 3, [300.0])["ok"]          # too few table readings: kept
 
 
 def test_edgecheck_moves_a_side_in_capped_and_logs_the_suspect_one():

@@ -110,20 +110,21 @@ def coverage_png(rep, board, path, title=""):
     code = np.where(a & b, 3, np.where(a, 1, np.where(b, 2, 0)))
     cols = ["#c0392b", "#7fb3d5", "#f5cba7", "#52be80"]
     from matplotlib.colors import ListedColormap
-    fig, ax = plt.subplots(figsize=(6.2, 6.6))
+    fig, ax = plt.subplots(figsize=(7.0, 7.2))
     ax.imshow(code.T, origin="lower", extent=(board[0], board[2], board[1], board[3]), cmap=ListedColormap(cols),
               vmin=0, vmax=3, interpolation="nearest")
     ax.set_xlabel("x (cm), along the table")
     ax.set_ylabel("y (cm)")
-    ax.set_title(title or "Which camera sees each part of the table")
+    ax.set_title(title or "Which camera sees each part of the table", fontsize=10)
     leg = [Patch(color=cols[1], label="%s only" % names[0]), Patch(color=cols[3], label="both cameras")]
     if len(names) > 1:
         leg.insert(1, Patch(color=cols[2], label="%s only" % names[1]))
     leg.append(Patch(color=cols[0], label="no camera"))
     ax.legend(handles=leg, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, frameon=False)
-    fig.text(0.5, 0.01, "Measured: a robot's middle (4 cm up) inside each picture by %.0f px; source: the floor "
-             "calibrations. Together: %.1f %% of the table." % (MARGIN_PX, rep["union"]), ha="center", fontsize=8)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.text(0.5, 0.01, "Measured: where a robot's middle (4 cm up) is at least %.0f px inside each picture;\nsource: "
+             "the floor calibrations. Together the cameras see %.1f %% of the table." % (MARGIN_PX, rep["union"]),
+             ha="center", fontsize=8)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(path, dpi=110)
     plt.close(fig)
     return path
