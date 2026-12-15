@@ -25,6 +25,7 @@ picture; it is saved as the site's floor calibration for that camera (tools/pi/s
 side_calib in the site's settings folder) and a check picture goes to logs/floorcal/.
 
 Changelog: floorcal-marks-2026-12-14e34 first version.
+           floorcal-marks-2026-12-15e35 the picture taken at the site's capture size (table8: 1280 x 720), MJPG.
 """
 import argparse
 import json
@@ -42,7 +43,7 @@ for p in (HERE, os.path.join(TOOLS, "recognition"), os.path.join(TOOLS, "pi")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-VERSION = "floorcal-marks-2026-12-14e34"
+VERSION = "floorcal-marks-2026-12-15e35"
 MIN_MARKS = 6           # cameras.from_points needs 6 points. Not chosen here
 FT_CM = 30.48
 GOOD_CM = 1.5           # the left-one-out error a good fit stays under (the home calibrations: 1.1 cm). CHOSEN as a
@@ -152,11 +153,22 @@ def save(cam, role, img=None, W=None, L=None, clicks=()):
     return path, ptr, pic
 
 
+def capture_size():
+    """(e35) The site's picture size (the recorder's): a calibration must be made at the size the run uses."""
+    try:
+        import sites as SI
+        c = SI.load().get("capture") or {}
+        return int(c.get("width", 640)), int(c.get("height", 480))
+    except Exception:  # noqa: BLE001
+        return 640, 480
+
+
 def grab(camera, width=640, height=480, warm=20):
     """One picture from webcam number `camera` (after a few to let its exposure settle)."""
     import cv2
     import portable as PT
     cap = cv2.VideoCapture(int(camera), PT.camera_backend(cv2))
+    cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))   # (e35) the webcam's fast mode at 1280 x 720
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
     img = None
@@ -235,7 +247,13 @@ def main(argv=None):
         if img is None:
             raise SystemExit("cannot read %s" % a.picture)
     else:
-        img = grab(a.camera if a.camera is not None else (0 if a.role == "overhead" else 1))
+        w_, h_ = capture_size()
+        img = grab(a.camera if a.camera is not None else (0 if a.role == "overhead" else 1), w_, h_)
+        if (img.shape[1], img.shape[0]) != (w_, h_):
+            print("NOTE: the webcam gave %d x %d, not the site's %d x %d: the recorder will get the same, so the "
+                  "calibration matches it; to make it the site's size: python3 tools/fleet/sites.py local set "
+                  "capture.width %d (and capture.height %d)" % (img.shape[1], img.shape[0], w_, h_, img.shape[1],
+                                                                 img.shape[0]))
     print("Table %.0f x %.0f cm; camera %s; picture %d x %d." % (W, L, a.role, img.shape[1], img.shape[0]))
     if a.clicks:
         uv = [tuple(float(q) for q in c.split(",")) for c in a.clicks.split(";") if c.strip()]

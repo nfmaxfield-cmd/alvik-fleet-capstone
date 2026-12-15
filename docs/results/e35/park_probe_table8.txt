@@ -1,0 +1,13 @@
+PUSH (no ntfy topic set: logged only): Right parked: parked at 203, 222 (battery 15 % at the edge)
+PUSH (no ntfy topic set: logged only): Four parked: parked at 40, 16 (battery)
+PUSH (no ntfy topic set: logged only): Five parked: parked at 19, 135 (battery)
+PUSH (no ntfy topic set: logged only): Left parked: parked at 219, 41 (battery)
+PUSH (no ntfy topic set: logged only): Center parked: parked at 156, 225 (battery)
+PUSH (no ntfy topic set: logged only): Six parked: parked at 224, 105 (battery)
+{"seed": 1, "site": "table8", "parks": 6, "pockets": 0, "falls": 0, "out_why": {"Left": "battery", "Center": "battery", "Right": "battery 15 % at the edge", "Four": "battery", "Five": "battery", "Six": "battery"}}
+{"t": 23.2, "robot": "Four", "pos": [40.4, 16.2], "rect": [-20.0, -20.0, 264.0, 264.0], "board": [0.0, 0.0, 244.0, 244.0], "corner_targets": [[-9.3, -9.3], [-9.3, 253.3], [253.3, -9.3], [253.3, 253.3]], "chosen": null}
+{"t": 23.2, "robot": "Five", "pos": [19.2, 135.4], "rect": [-20.0, -20.0, 264.0, 264.0], "board": [0.0, 0.0, 244.0, 244.0], "corner_targets": [[-9.3, -9.3], [-9.3, 253.3], [253.3, -9.3], [253.3, 253.3]], "chosen": null}
+{"t": 37.8, "robot": "Left", "pos": [218.6, 41.4], "rect": [-20.0, -20.0, 264.0, 264.0], "board": [0.0, 0.0, 244.0, 244.0], "corner_targets": [[-9.3, -9.3], [-9.3, 253.3], [253.3, -9.3], [253.3, 253.3]], "chosen": null}
+{"t": 46.2, "robot": "Center", "pos": [156.2, 216.1], "rect": [-20.0, -20.0, 264.0, 264.0], "board": [0.0, 0.0, 244.0, 244.0], "corner_targets": [[-9.3, -9.3], [-9.3, 253.3], [253.3, -9.3], [253.3, 253.3]], "chosen": null}
+{"t": 115.2, "robot": "Six", "pos": [224.2, 104.7], "rect": [-20.0, -20.0, 264.0, 264.0], "board": [0.0, 0.0, 244.0, 244.0], "corner_targets": [[-9.3, -9.3], [-9.3, 253.3], [253.3, -9.3], [253.3, 253.3]], "chosen": null}
+pocket calls: 5 chosen: 0

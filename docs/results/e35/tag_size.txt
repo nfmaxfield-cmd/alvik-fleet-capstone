@@ -1,0 +1,18 @@
+{"res": "640x480", "hfov": 66.0, "cam_h": 200.0, "tag_cm": 6.0, "family": "tag36h11", "ppcm_far": 1.7, "ppcm_mid": 2.55, "px_per_cell_far": 1.28, "read_window": 0.0, "read_full": 0.0, "err_cm_med": null, "err_deg_med": null}
+{"res": "640x480", "hfov": 66.0, "cam_h": 200.0, "tag_cm": 6.0, "family": "tag25h9", "ppcm_far": 1.7, "ppcm_mid": 2.55, "px_per_cell_far": 1.46, "read_window": 0.08333333333333333, "read_full": 0.0, "err_cm_med": 0.2620588073105836, "err_deg_med": 1.5001747584722551}
+skip tagStandard41h12 (simulator draws OpenCV families only)
+{"res": "640x480", "hfov": 66.0, "cam_h": 200.0, "tag_cm": 8.0, "family": "tag36h11", "ppcm_far": 1.7, "ppcm_mid": 2.55, "px_per_cell_far": 1.7, "read_window": 0.041666666666666664, "read_full": 0.08333333333333333, "err_cm_med": 0.15311373104009454, "err_deg_med": 0.5540213152443414}
+{"res": "640x480", "hfov": 66.0, "cam_h": 200.0, "tag_cm": 8.0, "family": "tag25h9", "ppcm_far": 1.7, "ppcm_mid": 2.55, "px_per_cell_far": 1.94, "read_window": 0.5833333333333334, "read_full": 0.2916666666666667, "err_cm_med": 0.2015696138975963, "err_deg_med": 0.6571493379297806}
+skip tagStandard41h12 (simulator draws OpenCV families only)
+{"res": "640x480", "hfov": 66.0, "cam_h": 200.0, "tag_cm": 9.0, "family": "tag36h11", "ppcm_far": 1.7, "ppcm_mid": 2.55, "px_per_cell_far": 1.91, "read_window": 0.4583333333333333, "read_full": 0.3333333333333333, "err_cm_med": 0.24312875199901418, "err_deg_med": 0.5900559736605544}
+{"res": "640x480", "hfov": 66.0, "cam_h": 200.0, "tag_cm": 9.0, "family": "tag25h9", "ppcm_far": 1.7, "ppcm_mid": 2.55, "px_per_cell_far": 2.19, "read_window": 0.875, "read_full": 0.625, "err_cm_med": 0.18169916211930381, "err_deg_med": 0.672672716305641}
+skip tagStandard41h12 (simulator draws OpenCV families only)
+{"res": "1280x720", "hfov": 70.0, "cam_h": 200.0, "tag_cm": 6.0, "family": "tag36h11", "ppcm_far": 3.16, "ppcm_mid": 4.72, "px_per_cell_far": 2.37, "read_window": 1.0, "read_full": 1.0, "err_cm_med": 0.12141242319196532, "err_deg_med": 0.22438109232358272}
+{"res": "1280x720", "hfov": 70.0, "cam_h": 200.0, "tag_cm": 6.0, "family": "tag25h9", "ppcm_far": 3.16, "ppcm_mid": 4.72, "px_per_cell_far": 2.7, "read_window": 1.0, "read_full": 1.0, "err_cm_med": 0.10519574531335957, "err_deg_med": 0.2778282675200785}
+skip tagStandard41h12 (simulator draws OpenCV families only)
+{"res": "1280x720", "hfov": 70.0, "cam_h": 200.0, "tag_cm": 8.0, "family": "tag36h11", "ppcm_far": 3.16, "ppcm_mid": 4.72, "px_per_cell_far": 3.16, "read_window": 1.0, "read_full": 1.0, "err_cm_med": 0.11620090716947115, "err_deg_med": 0.0678974955975633}
+{"res": "1280x720", "hfov": 70.0, "cam_h": 200.0, "tag_cm": 8.0, "family": "tag25h9", "ppcm_far": 3.16, "ppcm_mid": 4.72, "px_per_cell_far": 3.61, "read_window": 1.0, "read_full": 1.0, "err_cm_med": 0.11054783530620767, "err_deg_med": 0.07086577948366823}
+skip tagStandard41h12 (simulator draws OpenCV families only)
+{"res": "1280x720", "hfov": 70.0, "cam_h": 200.0, "tag_cm": 9.0, "family": "tag36h11", "ppcm_far": 3.16, "ppcm_mid": 4.72, "px_per_cell_far": 3.55, "read_window": 1.0, "read_full": 1.0, "err_cm_med": 0.11245317935950047, "err_deg_med": 0.09335543342720598}
+{"res": "1280x720", "hfov": 70.0, "cam_h": 200.0, "tag_cm": 9.0, "family": "tag25h9", "ppcm_far": 3.16, "ppcm_mid": 4.72, "px_per_cell_far": 4.06, "read_window": 1.0, "read_full": 1.0, "err_cm_med": 0.11109900416205055, "err_deg_med": 0.06489237394296765}
+skip tagStandard41h12 (simulator draws OpenCV families only)

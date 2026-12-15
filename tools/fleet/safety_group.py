@@ -1256,6 +1256,12 @@ SWITCHES = [
      "and gyro read short by a similar ratio (a cut-short report), neither votes on the board's size nor pools its fit; "
      "a cut-short drive is redone once. On a site whose table was measured (table8) the board is never shrunk below it "
      "without at least two agreeing robots. Said loudly. 0: e10-e34 (the median ratio of every robot rescales)", "e35"),
+    ("MIRLT_TAG_TRACKING", "auto", "lights", "F",
+     "(e35; the new school robots carry AprilTags, so their lights may be hidden) auto: a laptop free roam tracks the "
+     "robots by their AprilTags when `fleet.py tags` paired them (family, ids and which robot wears which found from "
+     "the cameras and a quarter turn per robot, nothing typed; the tag plane's height measured where both cameras see "
+     "a tag), the tag bridge's lock-on and motion detector covering a tag it misses; robots not paired are left out. "
+     "lights: the robots' lights and outlines as before (every robot). tags: tags or refuse", "e35"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
@@ -1265,7 +1271,7 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 # else is refused: the default is used and the refusal said (refused())
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
-MORE_CHOICES = {"MIRLT_OFFPLAN_STEER": ("handover",), "MIRLT_EDGE_POLICY": ("between", "careful"), "MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
+MORE_CHOICES = {"MIRLT_TAG_TRACKING": ("tags",), "MIRLT_OFFPLAN_STEER": ("handover",), "MIRLT_EDGE_POLICY": ("between", "careful"), "MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
                 "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v

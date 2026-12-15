@@ -198,3 +198,93 @@ def test_fleet_corr_set_and_reset_keep_the_history(monkeypatch, tmp_path):
     h = json.load(open(D.cal_path(str(tmp_path), "Right")))
     assert h["pooled"]["gyro"]["value"] == pytest.approx(1.075)
     assert F.main(["corr", "Right", "reset"]) == 0 and calls[-1][2] == "corr reset"
+
+
+# -- AprilTags found, paired and measured with nothing typed -----------------------------------------------------------
+def _split_cams(res=(1280, 720), H=200.0, hfov=70.0):
+    sys.path.insert(0, os.path.join(TOOLS, "sim"))
+    import tag_cam as CAMS
+    a = CAMS.TagCamera((122.0, 61.0, H), (122.01, 61.0, 0.0), size=res, hfov_deg=hfov, seed=3, name="overhead",
+                       table=(0, 0, 244, 244), blur_px=0.8, noise=3.0)
+    b = CAMS.TagCamera((122.0, 183.0, H), (122.01, 183.0, 0.0), size=res, hfov_deg=hfov, seed=4, name="side",
+                       table=(0, 0, 244, 244), blur_px=0.8, noise=3.0)
+    return a, b
+
+
+def _robot(x, y, th_deg, tid, z=6.5, fam="tag36h11", tag_cm=9.0):
+    return dict(x=x, y=y, th=math.radians(th_deg), z=z, family=fam, id=tid, tag_cm=tag_cm, roof_cm=9.5, vx=0, vy=0)
+
+
+def test_tag_family_ids_pairing_and_landmarks_found_without_typing():
+    import tag_discover as TD
+    a, b = _split_cams()
+    robots = [_robot(80, 50, 30, 7), _robot(160, 70, -60, 12), _robot(100, 190, 120, 3)]
+    landmark = _robot(200, 20, 0, 40, z=0.0)                 # a reference tag lying on the table: never turns
+    frames = {"overhead": [a.render(robots + [landmark]) for _ in range(5)],
+              "side": [b.render(robots + [landmark]) for _ in range(5)]}
+    sc, _missing = TD.scan(frames, families=("tag36h11", "tag25h9", "tag16h5"))
+    fam, ids, words = TD.pick_family(sc, {"overhead": 5, "side": 5})
+    assert fam == "tag36h11", words
+    assert {7, 12, 40} <= set(ids["overhead"]) and 3 in ids["side"]
+    # robot 12 turns a quarter turn on its spot: its tag is found, the others stay still
+    det = __import__("tagcore").TagDetector("tag36h11", upscale=2.0)
+    before = TD.summary({d.id: [d] for d in det.detect_full(a.render(robots + [landmark]))})
+    turned = [dict(r, th=r["th"] + math.radians(90)) if r["id"] == 12 else r for r in robots]
+    after = TD.summary({d.id: [d] for d in det.detect_full(a.render(turned + [landmark]))})
+    tid, why = TD.pair_by_turn(before, after, px_per_cm=a.px_per_cm(160, 70, 6.5))
+    assert tid == 12, why
+
+
+def test_tag_plane_height_measured_from_the_overlap():
+    """A tag both cameras see (the split layout's middle strip): the height where their readings agree is the tag's."""
+    import tag_discover as TD
+    a, b = _split_cams()
+    cams = {"overhead": a.true_model(), "side": b.true_model()}
+    det = __import__("tagcore").TagDetector("tag36h11", upscale=2.0)
+    pairs = []
+    for k, (x, th) in enumerate(((60, 10), (122, 100), (190, -40))):
+        r = [_robot(x, 122.0 + (k - 1) * 4, th, 5, z=6.5)]
+        da = [d for d in det.detect_full(a.render(r)) if d.id == 5]
+        db = [d for d in det.detect_full(b.render(r)) if d.id == 5]
+        if da and db:
+            pairs.append(("overhead", da[0], "side", db[0]))
+    assert len(pairs) >= 2
+    z, gap, gap0, n = TD.estimate_height(pairs, cams)
+    assert abs(z - 6.5) < 1.5 and gap < 1.0 and gap0 > gap
+    assert TD.parallax_cm(100.0, 6.5, 200.0) == pytest.approx(3.36, abs=0.05)
+
+
+def _fleet_site(monkeypatch, tmp_path):
+    import fleet as F
+    import setup_conf as SC
+    s = dict(conf_dir=str(tmp_path), name="table8", robots=[], table=dict(length_cm=244.0, width_cm=244.0))
+    monkeypatch.setattr(F, "site_env", lambda: s)
+    monkeypatch.setattr(SC, "overhead_calib", lambda relative=False: (str(tmp_path / "o.json"), None))
+    monkeypatch.setattr(SC, "side_calib", lambda: (str(tmp_path / "s.json"), None))
+    monkeypatch.setattr(F, "robot_args", lambda s, names=None: [])
+    return F, s
+
+
+def test_freeroam_uses_the_tag_bridge_when_tags_were_paired(monkeypatch, tmp_path):
+    import sites as SI
+    import tag_discover as TD
+    F, s = _fleet_site(monkeypatch, tmp_path)
+    monkeypatch.setattr(SI, "robot_names", lambda s: ["AL-1", "AL-2", "AL-3"])
+    monkeypatch.setattr(SI, "robot_args_for", lambda r, s: "")
+    TD.save_found(str(tmp_path), dict(family="tag36h11", ids={"AL-1": 3, "AL-2": 9}, landmarks=[40], height_cm=6.4))
+    monkeypatch.delenv("MIRLT_TAG_TRACKING", raising=False)
+    cmd, dry, robots = F.freeroam_cmd(s, ["0.2"])
+    assert "--external-bridge" in cmd and cmd[cmd.index("--tracking") + 1] == "tags"
+    assert cmd[cmd.index("--robots") + 1] == "AL-1,AL-2"
+    bc = F.tag_bridge_cmd(s, TD.load_found(str(tmp_path)), ["AL-1", "AL-2"], str(tmp_path / "tb"))
+    tj = json.load(open(bc[bc.index("--tags") + 1]))
+    assert tj["family"] == "tag36h11" and tj["ids"] == {"AL-1": 3, "AL-2": 9} and tj["height_cm"] == 6.4
+    assert any(a.startswith("side=127.0.0.1:8001") for a in bc)
+    monkeypatch.setenv("MIRLT_TAG_TRACKING", "lights")                     # the old way: the lights
+    cmd2, _d, _r = F.freeroam_cmd(s, ["0.2"])
+    assert "--external-bridge" not in cmd2 and "--calib" in cmd2
+
+
+def test_tag_size_needs_1280_on_table8():
+    s = json.load(open(os.path.join(FLEET, "sites", "table8.json")))
+    assert (s["capture"]["width"], s["capture"]["height"]) == (1280, 720)

@@ -17,7 +17,8 @@ A detection: tag id, its 4 corners in pixels (the printed tag's top-left, top-ri
 
     python3 tools/fleet/tagcore.py --selftest      # draws tags, finds them (each family the OpenCV here has)
 
-Changelog: 2026-11-10e14 (school 17:46, a slow detector in dim light): WindowTracker.speed_px_s, each window's speed
+Changelog: 2026-12-15e35 tagStandard41h12 in FAMILIES (pupil-apriltags only), for tag_discover.py.
+2026-11-10e14 (school 17:46, a slow detector in dim light): WindowTracker.speed_px_s, each window's speed
 allowance from the tag's own measured speed, a miss searched again with the full allowance (MIRLT_TAG_ROI=max: as before). No version string before.
 """
 import math
@@ -27,7 +28,7 @@ import time
 
 import numpy as np
 
-VERSION = "2026-11-10e14"
+VERSION = "2026-12-15e35"   # e35: tagStandard41h12. Before: "2026-11-10e14"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 try:
@@ -42,6 +43,10 @@ FAMILIES = {
     "tag25h9": ("DICT_APRILTAG_25h9", 7, "tag25h9"),
     "tag36h11": ("DICT_APRILTAG_36h11", 8, "tag36h11"),
     "aruco4x4": ("DICT_4X4_50", 6, None),
+    # (e35, the new school robots' tags: family unknown) tried by tag_discover.py; OpenCV has no 41h12 (pupil-apriltags
+    # only: pip install pupil-apriltags); 9 cells across its outline (its data ring lies OUTSIDE the black border, so
+    # the corners pupil gives are the border's, 5 of the 9 cells: the printed size is learned from the reads)
+    "tagStandard41h12": ("DICT_APRILTAG_41h12", 9, "tagStandard41h12"),
 }
 TAG_FAMILY = "tag25h9"    # CHOSEN by the sizing tests (report, section 2): at 8 cm and >= 3.8 px/cm (1280 x 720, two
                           # cameras over the 396 cm table) it read in 100 % of synthetic pictures with blur and noise;
