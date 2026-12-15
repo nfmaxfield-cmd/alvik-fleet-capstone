@@ -505,3 +505,28 @@ def test_edgecheck_results_used_by_free_roam_behind_switches(monkeypatch, tmp_pa
     monkeypatch.setenv("MIRLT_EDGE_LEARNED", "0")
     monkeypatch.setenv("MIRLT_EDGE_CHECK_BOARD", "0")
     assert EC.robot_cmds(str(tmp_path), "AL-1") == [] and EC.board_from_check(str(tmp_path), TABLE8) is None
+
+
+# -- 5. camera coverage -------------------------------------------------------------------------------------------------
+def test_coverage_of_the_split_layout_and_a_gap_warned(tmp_path):
+    import camera_coverage as CC
+    a, b = _split_cams(res=(1280, 720), H=200.0, hfov=70.0)
+    rep = CC.report({"overhead": a.true_model(), "side": b.true_model()}, TABLE8)
+    assert rep["union"] > 95.0 and rep["per_camera"]["overhead"] < 70
+    png = CC.coverage_png(rep, TABLE8, str(tmp_path / "cov.png"))
+    assert os.path.getsize(png) > 1000
+    low_a, low_b = _split_cams(res=(1280, 720), H=120.0, hfov=70.0)       # cameras too low: gaps
+    rep2 = CC.report({"overhead": low_a.true_model(), "side": low_b.true_model()}, TABLE8)
+    assert rep2["union"] < 99.0 and any("SEEN BY NO CAMERA" in w for w in rep2["words"])
+
+
+def test_workspace_takes_out_ground_no_camera_sees():
+    import camera_coverage as CC
+    low_a, low_b = _split_cams(res=(1280, 720), H=120.0, hfov=70.0)
+    ws = PW.ProvenWorkspace(TABLE8)
+    ws.see()
+    before = int(ws.proven_mask().sum())
+    k = ws.unsee_where(CC.seen_fn({"overhead": low_a.true_model(), "side": low_b.true_model()}))
+    assert k > 0 and int(ws.proven_mask().sum()) == before - k
+    assert ws.edge_dist(5.0, 5.0) <= 0.0                                 # a far corner no camera sees: not ground
+    assert SG.DEFAULT["MIRLT_CAMERA_COVERAGE"] == "1"

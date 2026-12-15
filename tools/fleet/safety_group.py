@@ -1271,6 +1271,11 @@ SWITCHES = [
      "(e35) A side the edge check felt more than 2 cm inside the camera's board line (AprilTag positions) is moved in "
      "by the median of its feels, at most 10 cm (feel_table's limits), for every later run on this board size; a "
      "larger difference is not applied (the camera setup is suspect: said). 0: the typed board", "e35"),
+    ("MIRLT_CAMERA_COVERAGE", "1", "0", "F",
+     "(e35; two webcams each over half of the new table: nobody had checked that together they see all of it) The "
+     "planner's ground is the part of the table some camera sees (a robot's middle inside a picture, from the floor "
+     "calibrations; said at the start with each camera's share); ground no camera sees is not planned into (felt "
+     "ground still counts). 0: the whole typed table, as before", "e35"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

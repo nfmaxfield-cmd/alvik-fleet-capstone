@@ -25,7 +25,9 @@ picture; it is saved as the site's floor calibration for that camera (tools/pi/s
 side_calib in the site's settings folder) and a check picture goes to logs/floorcal/.
 
 Changelog: floorcal-marks-2026-12-14e34 first version.
-           floorcal-marks-2026-12-15e35 the picture taken at the site's capture size (table8: 1280 x 720), MJPG.
+           floorcal-marks-2026-12-15e35 the picture taken at the site's capture size (table8: 1280 x 720), MJPG; the
+           camera coverage after each calibration (camera_coverage.py: the shares, the map, the outline on the check
+           picture, a loud warning when part of the table is seen by no camera).
 """
 import argparse
 import json
@@ -272,9 +274,38 @@ def main(argv=None):
         return 0
     path, ptr, pic = save(cam, a.role, img, W, L, clicks)
     print("Saved: %s (the %s camera's calibration for this site: %s)." % (path, a.role, ptr))
+    rc = 0
+    try:                       # (e35) what each camera sees of the table, and both together
+        import camera_coverage as CC
+        models = CC.site_models()
+        models[a.role] = cam
+        rep = CC.report(models, (0.0, 0.0, W, L))
+        for w in rep["words"]:
+            print(w)
+        if pic:
+            import cv2
+            im = cv2.imread(pic)
+            mk = rep["masks"][a.role]
+            xs, ys = rep["xs"], rep["ys"]
+            edge = mk & ~(np.roll(mk, 1, 0) & np.roll(mk, -1, 0) & np.roll(mk, 1, 1) & np.roll(mk, -1, 1))
+            for i, j in zip(*np.where(edge)):
+                u, v = cam.project((float(xs[i]), float(ys[j]), CC.OBJ_Z_CM))
+                if np.isfinite(u) and np.isfinite(v):
+                    cv2.circle(im, (int(u), int(v)), 1, (0, 220, 255), -1)
+            cv2.putText(im, "%s sees %.0f%% of the table; all cameras %.0f%%" % (
+                a.role, rep["per_camera"].get(a.role, 0.0), rep["union"]), (10, im.shape[0] - 12),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 220, 255), 2)
+            cv2.imwrite(pic, im)
+        d = os.path.join(REPO, "logs", "floorcal")
+        print("Coverage map (top-down): %s" % CC.coverage_png(rep, (0.0, 0.0, W, L), os.path.join(
+            d, "coverage-%s.png" % time.strftime("%Y%m%d-%H%M%S"))))
+        rc = 0 if rep["union"] >= CC.WARN_PCT else 0      # said loudly; the calibration itself is still good
+    except Exception as e:  # noqa: BLE001  (never loses a calibration)
+        print("(coverage not worked out: %s)" % e)
     if pic:
-        print("Check picture (the green 1 ft grid should lie on the table, the red line on its edge): %s" % pic)
-    return 0
+        print("Check picture (the green 1 ft grid should lie on the table, the red line on its edge, the yellow dots "
+              "where this camera's view ends): %s" % pic)
+    return rc
 
 
 if __name__ == "__main__":
