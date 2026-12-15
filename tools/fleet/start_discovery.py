@@ -61,11 +61,8 @@ CAL_MAX_DEV = 0.12        # as corr save's limits: a fit further than this from 
 # (e35) the scale guard (the 14 Dec home run: own turn 72.7 deg against the camera's 89.9, legs 18 % short, the board
 # shrunk to 103 cm and gyro_scale 1.1048 saved). A turn's angle does not depend on the board's scale, so the gyro is the
 # referee: a camera-vs-wheels ratio is a board-scale vote only from a robot whose gyro agrees with the camera's turn.
-try:
-    import safety_group as _SG
-    SCALE_GUARD = _SG.flag("MIRLT_SCALE_GUARD")
-except Exception:  # noqa: BLE001
-    SCALE_GUARD = os.environ.get("MIRLT_SCALE_GUARD", "1") != "0"
+import safety_group as _SG       # noqa: E402  (the one place every safety switch is read)
+SCALE_GUARD = _SG.flag("MIRLT_SCALE_GUARD")
 GYRO_AGREE_TOL = 0.08     # CHOSEN: a robot's gyro "agrees" with the camera's turn when cam_turn / own_turn is within
                           # 8 % of 1, or within 3 of its own standard errors if wider (healthy fits in the 14 Dec
                           # wed-sim probe: 0.97-1.02; the cut-short one 1.16-1.24; saved gyro scales so far 0.98-1.10).
