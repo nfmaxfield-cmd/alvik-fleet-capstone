@@ -382,3 +382,126 @@ def test_laptop_words(monkeypatch):
     assert "fleet.py stopall" in PT.laptop_words("to stop now: ./run-fleet-pi.sh stopall")
     monkeypatch.setenv("MIRLT_LAPTOP", "0")
     assert PT.laptop_words("on the Pi") == "on the Pi"
+
+
+# -- 4. the six-robot edge check ----------------------------------------------------------------------------------------
+class _FakeEdgeRobot:
+    """A robot placed with its front PLACE_CM from an edge, facing it: `go` legs stop where its cues trip (the bottom
+    zone BOT ahead of the axle, the line sensors 3.5 cm ahead) and EDGE records / RAW rows say the line readings."""
+
+    def __init__(self, rl, name, bot_reach=9.0, table=600.0, drop=900.0, noise=15.0, place=20.0):
+        self.rl, self.name, self.ip = rl, name, "1.1.1.1"
+        self.axle = place + 4.75                  # the axle's distance to the edge
+        self.bot, self.table, self.drop, self.noise = bot_reach, table, drop, noise
+        self.safe = 3
+        self.min_axle = self.axle
+
+    def leg(self, kind, value, timeout=0):
+        import edgecheck as EC
+        start = (0.0, 0.0, 0.0, 0)
+        a0 = self.axle
+        if value > 0:
+            stop_bot = self.axle - self.bot if self.safe & 2 else 1e9
+            stop_line = self.axle - 3.5 if self.safe & 1 else 1e9
+            go = min(value, max(0.0, stop_bot), max(0.0, stop_line) + 0.3)
+            self.axle -= go
+            for k in range(8):                       # RAW rows along the way
+                a = a0 - go * (k + 1) / 8.0
+                over = a - 3.5 < 0
+                self.rl.add(self.name, dict(lineL=self.drop if over else self.table + self.noise * ((-1) ** k),
+                                            lineC=self.table, lineR=self.table, dbot_cm=20.0 if a - self.bot < 0 else 6.0))
+            if go < value:
+                cue = "bottom" if go == max(0.0, stop_bot) else "line"
+                self.rl.edge(self.name, dict(event="trip", info=cue, lineL=self.drop if cue == "line" else self.table,
+                                             baseL=self.table, baseC=self.table, baseR=self.table,
+                                             dbot_cm=20.0 if cue == "bottom" else 6.0))
+        else:
+            self.axle -= value
+        self.min_axle = min(self.min_axle, self.axle)
+        return dict(result="done", info="", start=start, end=(a0 - self.axle, 0.0, 0.0, 1))
+
+
+class _FakeRL:
+    def __init__(self):
+        self.r, self.e = {}, {}
+        rl = self
+
+        class L:
+            def send(self_, ip, c):
+                if c.startswith("set safe_edge"):
+                    for rb in rl.robots:
+                        rb.safe = int(c.split()[-1])
+        self.link = L()
+        self.robots = []
+
+    def add(self, n, row):
+        self.r.setdefault(n, []).append((time.time(), row))
+
+    def edge(self, n, row):
+        self.e.setdefault(n, []).append((time.time(), row))
+
+    def rows(self, n, t0, t1):
+        return [r for t, r in self.r.get(n, []) if t0 - 0.01 <= t <= t1 + 0.01]
+
+    def edges(self, n, since):
+        return [(t, r) for t, r in self.e.get(n, []) if t >= since - 0.01]
+
+
+import time   # noqa: E402
+
+
+def test_edgecheck_plan_spreads_six_robots_over_four_sides():
+    import collections
+    import edgecheck as EC
+    sp = EC.plan(["A", "B", "C", "D", "E", "F"], TABLE8)
+    assert len(sp) == 8 and set(collections.Counter(s["side"] for s in sp).values()) == {2}
+    c = collections.Counter(s["robot"] for s in sp)
+    assert set(c) == set("ABCDEF") and max(c.values()) == 2
+    assert {s["side"] for s in sp if s["round"] == 1} == {"x_min", "x_max", "y_min", "y_max"}
+
+
+def test_edgecheck_crawl_learns_the_threshold_and_never_passes_the_edge(monkeypatch):
+    import edgecheck as EC
+    monkeypatch.setattr(EC.time, "sleep", lambda s: None)
+    rl = _FakeRL()
+    rb = _FakeEdgeRobot(rl, "AL-1")
+    rl.robots = [rb]
+    spot = dict(id="S1", side="x_max", along=73.2, x=219.3, y=73.2, heading=0.0, robot="AL-1", round=1)
+    r = EC.crawl_one(rl, rb, spot, log=lambda s: None)
+    assert r["cue1"] == "bottom" and r["leg1"]["travel_cm"] == pytest.approx(24.75 - 9.0, abs=0.01)
+    assert rb.min_axle >= 2.0                                   # the axle stayed on the table (2.5 cm inside)
+    res = EC.analyse([r], TABLE8)
+    lt = res["robots"]["AL-1"]["line"]
+    assert lt["ok"] and lt["dir"] == 1 and 15 < lt["thr"] < 300
+    assert res["feels"][0]["tape_off_cm"] == pytest.approx(0.0, abs=0.01)
+
+
+def test_edgecheck_refuses_a_threshold_when_table_and_drop_look_alike():
+    import edgecheck as EC
+    lt = EC.learn_threshold([30.0, -40.0, 35.0], [60.0, 70.0])
+    assert not lt["ok"] and "CANNOT" in lt["words"]
+
+
+def test_edgecheck_moves_a_side_in_capped_and_logs_the_suspect_one():
+    import edgecheck as EC
+    feels = [dict(side="x_max", off_cm=4.0), dict(side="x_max", off_cm=5.0), dict(side="y_min", off_cm=1.0),
+             dict(side="y_max", off_cm=14.0), dict(side="y_max", off_cm=15.0)]
+    mv = EC.side_moves(feels)
+    assert mv["x_max"]["move_cm"] == pytest.approx(4.5) and mv["y_min"]["move_cm"] == 0.0
+    assert mv["y_max"]["move_cm"] == 0.0 and "NOT applied" in mv["y_max"]["words"]
+    assert EC.moved_board(TABLE8, mv) == [0.0, 0.0, 239.5, 244.0]
+
+
+def test_edgecheck_results_used_by_free_roam_behind_switches(monkeypatch, tmp_path):
+    import edgecheck as EC
+    res = dict(robots={"AL-1": dict(line=dict(ok=True, thr=210.0, dir=1)), "AL-2": dict(line=dict(ok=False))},
+               board=list(TABLE8), board_moved=[0.0, 0.0, 239.5, 244.0])
+    EC.save(str(tmp_path), res)
+    monkeypatch.delenv("MIRLT_EDGE_LEARNED", raising=False)
+    assert EC.robot_cmds(str(tmp_path), "AL-1") == ["set edge_thr 210", "set edge_dir 1"]
+    assert EC.robot_cmds(str(tmp_path), "AL-2") == []
+    assert EC.board_from_check(str(tmp_path), TABLE8) == (0.0, 0.0, 239.5, 244.0)
+    assert EC.board_from_check(str(tmp_path), HOME) is None             # another board size: not used
+    monkeypatch.setenv("MIRLT_EDGE_LEARNED", "0")
+    monkeypatch.setenv("MIRLT_EDGE_CHECK_BOARD", "0")
+    assert EC.robot_cmds(str(tmp_path), "AL-1") == [] and EC.board_from_check(str(tmp_path), TABLE8) is None

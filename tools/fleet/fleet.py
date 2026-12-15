@@ -17,6 +17,8 @@ Type these in a terminal (Windows: "Command Prompt" or "PowerShell"; Mac: "Termi
                                                        site's list); the recorder is started for it and stopped after
     python3 tools/fleet/fleet.py freeroam 0.2 dry      the same against the simulator (no robots, no cameras)
     python3 tools/fleet/fleet.py stopall               STOP every robot (another window; works mid-run)
+    python3 tools/fleet/fleet.py edgecheck             (e35) every robot crawls slowly at the edges (8 spots, 4 sides):
+                                                       the edge sensors learned on this table, the edges checked
     python3 tools/fleet/fleet.py name R1               (e35) names the ONE robot switched on (refused if 2+ answer)
     python3 tools/fleet/fleet.py pack                  (e35) the newest run zipped into logs/ for a USB stick
     python3 tools/fleet/fleet.py tags                  (e35) AprilTags: family, ids, which robot wears which (each turns
@@ -571,6 +573,72 @@ def cmd_pack(args):
     return 0
 
 
+def cmd_edgecheck(args):
+    """(e35) The six-robot edge check on a new table (edgecheck.py): every robot heard (or robots=...) crawls slowly at
+    the edges, 8 spots over the 4 sides; the line sensors' threshold learned on this tabletop; with AprilTags, the felt
+    edges compared with the camera's board line. Saved for every later free roam."""
+    import threading as TH
+    import edgecheck as EC
+    s = site_env()
+    given = next((a[len("robots="):] for a in args if a.startswith("robots=")), "")
+    h = heard_robots()
+    if not h:
+        say(NOT_HEARD)
+        return 1
+    names = [n for n in (given.split(",") if given else sorted(h)) if n]
+    miss = [n for n in names if n not in h]
+    if miss:
+        raise SystemExit("Not heard: %s. Nothing moved." % ", ".join(miss))
+    W = float((s.get("table") or {}).get("length_cm") or 244.0)
+    L = float((s.get("table") or {}).get("width_cm") or 244.0)
+    folder = os.path.join(REPO, "logs", time.strftime("%Y%m%d-%H%M%S") + "-edgecheck")
+    os.makedirs(folder, exist_ok=True)
+    at_stop = None
+    found = None
+    try:
+        found = tag_mode(s)
+    except SystemExit:
+        found = None
+    g = None
+    if found is not None:
+        try:
+            import tag_discover as TD
+            import tag_geom as TG
+            import tagcore as TC
+            models = cam_models()
+            g = Grabber(s)
+            det = TC.TagDetector(found["family"], upscale=2.0)
+            lock = TH.Lock()
+            z, tcm = float(found.get("height_cm") or TD.HEIGHT_GUESS_CM), float(found.get("tag_cm") or TD.TAG_CM_GUESS)
+
+            def at_stop(name, spot):
+                tid = (found.get("ids") or {}).get(name)
+                if tid is None:
+                    return None
+                with lock:
+                    fr = g.grab(2)
+                for role, pics in fr.items():
+                    if role not in models or not pics:
+                        continue
+                    for d in det.detect_full(pics[-1], cam=role):
+                        if d.id == int(tid):
+                            p = TG.pose_from_detection(models[role], d, z, tcm)
+                            if p is not None:
+                                return (p.x, p.y, p.heading)
+                return None
+            say("Tags found: each stop is also measured by the camera (tag plane %.1f cm)." % z)
+        except SystemExit as e:
+            say("(the camera comparison is off: %s)" % e)
+            at_stop = None
+    try:
+        EC.run({n: h[n][0] for n in names}, (0.0, 0.0, W, L), s["conf_dir"], folder, log=say, at_stop=at_stop)
+    finally:
+        if g is not None:
+            g.close()
+    say("Logs: %s" % folder)
+    return 0
+
+
 def pool_file(s, name):
     import start_discovery as D
     return D.cal_path(s["conf_dir"], name)
@@ -796,7 +864,7 @@ def cmd_freeroam(args):
 
 COMMANDS = {"setup": cmd_setup, "site": cmd_site, "cams": cmd_cams, "floorcal": cmd_floorcal, "rec": cmd_rec,
             "check": cmd_check, "stopall": cmd_stopall, "freeroam": cmd_freeroam, "corr": cmd_corr, "tags": cmd_tags,
-            "name": cmd_name, "pack": cmd_pack}
+            "name": cmd_name, "pack": cmd_pack, "edgecheck": cmd_edgecheck}
 
 
 def main(argv=None):

@@ -1138,7 +1138,14 @@ class Runner:
         self.pump(1.0)
         safe = safe_cmds(self.safe_edge_used)
         for n in live:
-            for cmd in safe + ["set follow_look_cm %.1f" % FOLLOW_LOOK_CM] + border_cmds(self.rect):
+            try:                     # (e35, MIRLT_EDGE_LEARNED) this robot's edge threshold learned on this table
+                import edgecheck as EC_
+                learned = EC_.robot_cmds(self.a.conf_dir, n) if not self.a.dry else []
+            except Exception:  # noqa: BLE001
+                learned = []
+            if learned:
+                say("  %s: edge sensors as learned on this table by the edge check: %s" % (n, "; ".join(learned)))
+            for cmd in safe + learned + ["set follow_look_cm %.1f" % FOLLOW_LOOK_CM] + border_cmds(self.rect):
                 self.send(n, cmd)
                 time.sleep(0.01)
             self.send(n, "status")

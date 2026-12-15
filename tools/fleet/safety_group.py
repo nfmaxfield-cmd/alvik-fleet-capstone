@@ -1262,6 +1262,15 @@ SWITCHES = [
      "the cameras and a quarter turn per robot, nothing typed; the tag plane's height measured where both cameras see "
      "a tag), the tag bridge's lock-on and motion detector covering a tag it misses; robots not paired are left out. "
      "lights: the robots' lights and outlines as before (every robot). tags: tags or refuse", "e35"),
+    ("MIRLT_EDGE_LEARNED", "1", "0", "F",
+     "(e35; a new tabletop: the edge guard's line threshold 150 was set on plywood) Each robot's edge_thr and edge_dir "
+     "as the edge check (`fleet.py edgecheck`) learned them on this table (half-way between the table's swing and the "
+     "drop's change; refused, and the plywood value kept, when the two cannot be told apart) are sent at the start of "
+     "every free roam. 0: the plywood values (edge_thr 150, edge_dir 0) for every robot", "e35"),
+    ("MIRLT_EDGE_CHECK_BOARD", "1", "0", "F",
+     "(e35) A side the edge check felt more than 2 cm inside the camera's board line (AprilTag positions) is moved in "
+     "by the median of its feels, at most 10 cm (feel_table's limits), for every later run on this board size; a "
+     "larger difference is not applied (the camera setup is suspect: said). 0: the typed board", "e35"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

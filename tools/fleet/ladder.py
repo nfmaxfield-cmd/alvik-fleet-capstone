@@ -189,7 +189,15 @@ def site_board():
     try:
         if v:
             w, h = (float(q) for q in v.split(",")[:2])
-            return (0.0, 0.0, w, h)
+            b = (0.0, 0.0, w, h)
+            cd = os.environ.get("MIRLT_CONF_DIR", "").strip()
+            if cd:                        # (e35, MIRLT_EDGE_CHECK_BOARD) the sides the edge check moved in
+                import edgecheck as EC_
+                m = EC_.board_from_check(cd, b)
+                if m is not None:
+                    say("Board from the edge check: %s (typed %s)" % (tuple(round(q, 1) for q in m), b))
+                    return m
+            return b
         import sites as SI_
         return SI_.board_rect(SI_.load())
     except Exception:  # noqa: BLE001  (home's board)
