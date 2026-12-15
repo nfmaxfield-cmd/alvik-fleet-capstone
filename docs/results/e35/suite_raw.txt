@@ -26,3 +26,82 @@ tools/fleet/tests/test_e16_wheel_fit: 4 passed in 0.07s
 tools/fleet/tests/test_e17_tracking_trust: 31 passed in 6.04s
 tools/fleet/tests/test_e18_safety_blind: 33 passed in 48.11s
 tools/fleet/tests/test_e19_audit_fixes: 38 passed in 269.54s (0:04:29)
+tools/fleet/tests/test_e20_camera_trust: 23 passed, 1 xpassed in 47.74s
+tools/fleet/tests/test_e21_error_shape: 34 passed in 13.74s
+tools/fleet/tests/test_e22_no_standing: 40 passed in 187.42s (0:03:07)
+tools/fleet/tests/test_e23_school_fixes: 37 passed in 34.82s
+tools/fleet/tests/test_e23c_audit_fixes: 17 passed in 0.58s
+tools/fleet/tests/test_e24_school_usability: 24 passed in 2.62s
+tools/fleet/tests/test_e24b_audit_fixes: 23 passed in 1.12s
+tools/fleet/tests/test_e25_home_fixes: 41 passed, 2 xfailed in 313.50s (0:05:13)
+tools/fleet/tests/test_e25b_audit_fixes: 37 passed in 124.99s (0:02:04)
+tools/fleet/tests/test_e26: 13 passed in 14.88s
+tools/fleet/tests/test_e26_audit: 22 passed in 0.78s
+tools/fleet/tests/test_e26d: 22 passed in 14.91s
+tools/fleet/tests/test_e28: 29 passed in 0.65s
+tools/fleet/tests/test_e28_audit: 10 passed in 0.42s
+tools/fleet/tests/test_e29: 18 passed in 1.39s
+tools/fleet/tests/test_e29b_wake: 2 passed in 0.11s
+tools/fleet/tests/test_e29c_objects: 2 passed in 0.38s
+tools/fleet/tests/test_e30: 14 passed in 7.55s
+tools/fleet/tests/test_e31: 1 failed, 13 passed in 29.16s
+tools/fleet/tests/test_e31b: 19 passed in 11.64s
+tools/fleet/tests/test_e32: 29 passed in 54.32s
+tools/fleet/tests/test_e33: 29 passed in 42.34s
+tools/fleet/tests/test_e34: 20 passed in 10.73s
+tools/fleet/tests/test_e35: 42 passed in 3.88s
+tools/fleet/tests/test_engine_checks: 7 passed, 3 skipped in 0.48s
+tools/fleet/tests/test_experiments: 30 passed in 3.25s
+tools/fleet/tests/test_facing: 24 passed in 1.07s
+tools/fleet/tests/test_feel_table: 18 passed in 125.80s (0:02:05)
+tools/fleet/tests/test_fleet: 37 passed, 2 skipped in 58.34s
+tools/fleet/tests/test_freeroam: 26 passed in 80.35s (0:01:20)
+tools/fleet/tests/test_front_stop: 12 passed in 0.43s
+tools/fleet/tests/test_hard_simulator: 10 passed, 1 xfailed in 31.41s
+tools/fleet/tests/test_keep_going: 26 passed in 2.13s
+tools/fleet/tests/test_keepout_room: 5 passed in 0.50s
+tools/fleet/tests/test_ladder: 16 passed in 4.90s
+tools/fleet/tests/test_lighting: 15 passed in 0.31s
+tools/fleet/tests/test_low_battery_fixes: 13 passed in 112.98s (0:01:52)
+tools/fleet/tests/test_mc_build_nov12: 23 passed in 9.21s
+tools/fleet/tests/test_mc_conn_default: 3 passed in 0.22s
+tools/fleet/tests/test_mc_tab: 9 passed in 11.74s
+tools/fleet/tests/test_mirror: 19 passed in 3.27s
+tools/fleet/tests/test_monday2_sweep: 6 passed in 3.38s
+tools/fleet/tests/test_monday_sweep: 2 passed in 1.23s
+tools/fleet/tests/test_night_oct30: 22 passed in 2.25s
+tools/fleet/tests/test_observe: 20 passed in 0.08s
+tools/fleet/tests/test_one_system: 19 passed in 11.47s
+tools/fleet/tests/test_practice_day: 17 passed in 4.89s
+tools/fleet/tests/test_ref_tags: 17 passed in 78.57s (0:01:18)
+tools/fleet/tests/test_risk_fixes: 20 passed in 3.68s
+tools/fleet/tests/test_robot_gap: 6 passed in 1.62s
+tools/fleet/tests/test_robots_anywhere: 11 passed, 2 skipped in 0.22s
+tools/fleet/tests/test_roof_cal: 9 passed in 2.68s
+tools/fleet/tests/test_save_wiggle_multi: 10 passed in 186.33s (0:03:06)
+tools/fleet/tests/test_school_calibration: 14 passed in 32.36s
+tools/fleet/tests/test_school_camera_seed: 2 passed in 0.10s
+tools/fleet/tests/test_school_engine: 31 passed in 18.46s
+tools/fleet/tests/test_stale_bridge: 3 passed in 4.85s
+tools/fleet/tests/test_sticker_points: 15 passed in 2.65s
+tools/fleet/tests/test_stop_lead: 4 passed in 0.11s
+tools/fleet/tests/test_straighten: 22 passed in 0.44s
+tools/fleet/tests/test_tagfree: 16 passed, 1 skipped in 1.11s
+tools/fleet/tests/test_trackfarm: 1 passed in 1.25s
+tools/fleet/tests/test_turn_pause: 17 passed in 0.66s
+tools/fleet/tests/test_visit_lists_per_robot: 6 passed in 0.21s
+tools/pi/tests/test_camera_setup: 18 passed in 4.70s
+tools/pi/tests/test_camrec_dual: 12 passed in 13.51s
+tools/pi/tests/test_camrec_no_stall: 3 passed in 6.74s
+tools/pi/tests/test_camrec_washout: 4 passed in 0.21s
+tools/pi/tests/test_checker_pieces: 26 passed in 5.75s
+tools/pi/tests/test_clean_uploaded: 9 passed in 0.06s
+tools/pi/tests/test_clean_uploaded_quick: 13 passed in 0.05s
+tools/pi/tests/test_launcher: 39 passed in 5.75s
+tools/pi/tests/test_rec_alive: 3 passed in 10.00s
+tools/pi/tests/test_school_cameras: 5 passed in 0.16s
+tools/pi/tests/test_update_pi: 6 passed in 28.11s
+tools/pi/tests/test_upload_session: 5 passed in 0.08s
+tools/site/tests/test_site: 4 failed, 11 passed in 1.37s
+tools/site/tests/test_site_touch: 1 failed, 1 passed in 1.21s
+SUITE DONE Tue Dec 15 07:20:39 EST 2026
