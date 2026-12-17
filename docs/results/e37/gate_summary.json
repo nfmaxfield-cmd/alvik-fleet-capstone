@@ -1,0 +1,398 @@
+[
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   1,
+   "MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0",
+   false
+  ],
+  "runs": 2,
+  "robot_h": 0.67,
+  "driving_pct": 84.7,
+  "stops_per_h": 187.7,
+  "median_drive_s": 7.4,
+  "median_drive_min_max": [
+   3.0,
+   11.8
+  ],
+  "falls": 0,
+  "contacts": 0,
+  "pass_p95_s": 0.044,
+  "causes_per_robot_h": {
+   "heading check / heading re-set": 52.6,
+   "lost / camera fix wait": 43.5,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 22.5,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 22.5,
+   "off-plan halt": 21.0,
+   "identity (out-and-back, light, camera set)": 7.5,
+   "self-rescue ladder / creep": 4.5,
+   "tilt / hang recovery": 4.5,
+   "front stop / reflex (collision yield)": 3.0,
+   "start-up (first 30 s)": 1.5,
+   "between pieces (no reason logged)": 1.5,
+   "contact or wheel stall (pushing, stall cut, back off)": 1.5,
+   "no curve fits: other": 1.5
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   1,
+   "",
+   false
+  ],
+  "runs": 2,
+  "robot_h": 0.67,
+  "driving_pct": 83.3,
+  "stops_per_h": 207.2,
+  "median_drive_s": 4.2,
+  "median_drive_min_max": [
+   2.8,
+   5.5
+  ],
+  "falls": 0,
+  "contacts": 0,
+  "pass_p95_s": 0.045,
+  "causes_per_robot_h": {
+   "heading check / heading re-set": 76.6,
+   "off-plan halt": 27.0,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 27.0,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 24.0,
+   "lost / camera fix wait": 24.0,
+   "identity (out-and-back, light, camera set)": 10.5,
+   "self-rescue ladder / creep": 6.0,
+   "tilt / hang recovery": 4.5,
+   "front stop / reflex (collision yield)": 3.0,
+   "start-up (first 30 s)": 1.5,
+   "between pieces (no reason logged)": 1.5,
+   "contact or wheel stall (pushing, stall cut, back off)": 1.5
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   2,
+   "MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0",
+   false
+  ],
+  "runs": 4,
+  "robot_h": 2.67,
+  "driving_pct": 76.4,
+  "stops_per_h": 239.5,
+  "median_drive_s": 3.2,
+  "median_drive_min_max": [
+   1.8,
+   14.2
+  ],
+  "falls": 0,
+  "contacts": 1,
+  "pass_p95_s": 0.316,
+  "causes_per_robot_h": {
+   "heading check / heading re-set": 55.1,
+   "lost / camera fix wait": 39.4,
+   "no curve fits: edge rule": 28.5,
+   "waits for another robot (holds on the loop, no room, reservation)": 24.7,
+   "off-plan halt": 21.7,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 16.9,
+   "identity (out-and-back, light, camera set)": 12.4,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 9.4,
+   "front stop / reflex (collision yield)": 8.2,
+   "piece late (coast ran out, horizon ran out, replan pause)": 7.5,
+   "self-rescue ladder / creep": 4.9,
+   "contact or wheel stall (pushing, stall cut, back off)": 2.6,
+   "tilt / hang recovery": 2.2,
+   "no curve fits: other": 1.9,
+   "start-up (first 30 s)": 1.5,
+   "between pieces (no reason logged)": 1.5,
+   "other halt": 1.1
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   2,
+   "",
+   false
+  ],
+  "runs": 4,
+  "robot_h": 2.67,
+  "driving_pct": 81.3,
+  "stops_per_h": 200.9,
+  "median_drive_s": 5.7,
+  "median_drive_min_max": [
+   1.7,
+   25.3
+  ],
+  "falls": 0,
+  "contacts": 0,
+  "pass_p95_s": 0.343,
+  "causes_per_robot_h": {
+   "heading check / heading re-set": 52.1,
+   "no curve fits: edge rule": 26.6,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 22.1,
+   "off-plan halt": 21.0,
+   "waits for another robot (holds on the loop, no room, reservation)": 21.0,
+   "lost / camera fix wait": 17.2,
+   "identity (out-and-back, light, camera set)": 8.6,
+   "piece late (coast ran out, horizon ran out, replan pause)": 7.5,
+   "front stop / reflex (collision yield)": 7.1,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 5.2,
+   "self-rescue ladder / creep": 3.7,
+   "other halt": 2.6,
+   "between pieces (no reason logged)": 1.9,
+   "start-up (first 30 s)": 1.5,
+   "contact or wheel stall (pushing, stall cut, back off)": 1.5,
+   "no curve fits: other": 1.1
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   3,
+   "MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0",
+   false
+  ],
+  "runs": 6,
+  "robot_h": 6.0,
+  "driving_pct": 72.7,
+  "stops_per_h": 247.8,
+  "median_drive_s": 4.0,
+  "median_drive_min_max": [
+   1.7,
+   12.8
+  ],
+  "falls": 0,
+  "contacts": 1,
+  "pass_p95_s": 0.739,
+  "causes_per_robot_h": {
+   "waits for another robot (holds on the loop, no room, reservation)": 64.3,
+   "lost / camera fix wait": 40.3,
+   "no curve fits: edge rule": 35.3,
+   "heading check / heading re-set": 32.3,
+   "off-plan halt": 17.8,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 16.3,
+   "self-rescue ladder / creep": 9.7,
+   "identity (out-and-back, light, camera set)": 8.0,
+   "front stop / reflex (collision yield)": 7.5,
+   "piece late (coast ran out, horizon ran out, replan pause)": 4.8,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 3.7,
+   "between pieces (no reason logged)": 3.2,
+   "other halt": 1.8,
+   "start-up (first 30 s)": 1.2,
+   "contact or wheel stall (pushing, stall cut, back off)": 1.2,
+   "no curve fits: other": 0.3
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   3,
+   "",
+   false
+  ],
+  "runs": 6,
+  "robot_h": 6.0,
+  "driving_pct": 79.9,
+  "stops_per_h": 211.0,
+  "median_drive_s": 4.8,
+  "median_drive_min_max": [
+   2.0,
+   24.5
+  ],
+  "falls": 0,
+  "contacts": 0,
+  "pass_p95_s": 0.689,
+  "causes_per_robot_h": {
+   "waits for another robot (holds on the loop, no room, reservation)": 58.2,
+   "heading check / heading re-set": 29.0,
+   "no curve fits: edge rule": 25.5,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 19.3,
+   "off-plan halt": 17.0,
+   "lost / camera fix wait": 15.8,
+   "self-rescue ladder / creep": 12.5,
+   "front stop / reflex (collision yield)": 9.3,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 5.8,
+   "identity (out-and-back, light, camera set)": 5.2,
+   "other halt": 4.5,
+   "piece late (coast ran out, horizon ran out, replan pause)": 3.5,
+   "between pieces (no reason logged)": 2.5,
+   "contact or wheel stall (pushing, stall cut, back off)": 1.2,
+   "start-up (first 30 s)": 1.0,
+   "no curve fits: other": 0.7
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "table8",
+   6,
+   "MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0",
+   false
+  ],
+  "runs": 2,
+  "robot_h": 4.0,
+  "driving_pct": 62.3,
+  "stops_per_h": 278.0,
+  "median_drive_s": 4.5,
+  "median_drive_min_max": [
+   2.1,
+   5.9
+  ],
+  "falls": 0,
+  "contacts": 0,
+  "pass_p95_s": 2.024,
+  "causes_per_robot_h": {
+   "no curve fits: edge rule": 67.0,
+   "waits for another robot (holds on the loop, no room, reservation)": 34.0,
+   "lost / camera fix wait": 30.8,
+   "piece late (coast ran out, horizon ran out, replan pause)": 28.2,
+   "self-rescue ladder / creep": 26.2,
+   "heading check / heading re-set": 23.5,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 14.2,
+   "front stop / reflex (collision yield)": 12.2,
+   "identity (out-and-back, light, camera set)": 10.8,
+   "tilt / hang recovery": 8.5,
+   "between pieces (no reason logged)": 7.5,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 4.8,
+   "other halt": 3.0,
+   "off-plan halt": 3.0,
+   "start-up (first 30 s)": 2.8,
+   "no curve fits: other": 0.8,
+   "contact or wheel stall (pushing, stall cut, back off)": 0.8
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "table8",
+   6,
+   "",
+   false
+  ],
+  "runs": 2,
+  "robot_h": 4.0,
+  "driving_pct": 64.7,
+  "stops_per_h": 204.0,
+  "median_drive_s": 4.5,
+  "median_drive_min_max": [
+   1.7,
+   12.8
+  ],
+  "falls": 0,
+  "contacts": 0,
+  "pass_p95_s": 2.157,
+  "causes_per_robot_h": {
+   "heading check / heading re-set": 40.0,
+   "no curve fits: edge rule": 24.8,
+   "waits for another robot (holds on the loop, no room, reservation)": 23.5,
+   "lost / camera fix wait": 19.2,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 16.2,
+   "front stop / reflex (collision yield)": 16.0,
+   "identity (out-and-back, light, camera set)": 15.8,
+   "self-rescue ladder / creep": 14.0,
+   "piece late (coast ran out, horizon ran out, replan pause)": 9.2,
+   "between pieces (no reason logged)": 6.5,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 6.0,
+   "start-up (first 30 s)": 3.2,
+   "off-plan halt": 3.0,
+   "other halt": 2.8,
+   "tilt / hang recovery": 2.8,
+   "contact or wheel stall (pushing, stall cut, back off)": 0.8,
+   "no curve fits: other": 0.2
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   3,
+   "MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0",
+   true
+  ],
+  "runs": 2,
+  "robot_h": 1.44,
+  "driving_pct": 57.6,
+  "stops_per_h": 290.4,
+  "median_drive_s": 2.5,
+  "median_drive_min_max": [
+   2.2,
+   4.1
+  ],
+  "falls": 1,
+  "contacts": 2,
+  "pass_p95_s": 0.584,
+  "causes_per_robot_h": {
+   "no curve fits: edge rule": 57.5,
+   "waits for another robot (holds on the loop, no room, reservation)": 47.1,
+   "lost / camera fix wait": 41.6,
+   "heading check / heading re-set": 36.7,
+   "off-plan halt": 24.3,
+   "front stop / reflex (collision yield)": 20.1,
+   "self-rescue ladder / creep": 13.9,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 13.9,
+   "identity (out-and-back, light, camera set)": 11.8,
+   "between pieces (no reason logged)": 8.3,
+   "contact or wheel stall (pushing, stall cut, back off)": 6.2,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 4.9,
+   "start-up (first 30 s)": 1.4,
+   "piece late (coast ran out, horizon ran out, replan pause)": 1.4,
+   "other halt": 0.7,
+   "no curve fits: other": 0.7
+  }
+ },
+ {
+  "group": [
+   "",
+   "sim",
+   "home",
+   3,
+   "",
+   true
+  ],
+  "runs": 2,
+  "robot_h": 1.56,
+  "driving_pct": 61.0,
+  "stops_per_h": 382.1,
+  "median_drive_s": 2.2,
+  "median_drive_min_max": [
+   1.5,
+   3.4
+  ],
+  "falls": 0,
+  "contacts": 2,
+  "pass_p95_s": 0.557,
+  "causes_per_robot_h": {
+   "heading check / heading re-set": 70.3,
+   "no curve fits: edge rule": 67.1,
+   "waits for another robot (holds on the loop, no room, reservation)": 52.4,
+   "front stop / reflex (collision yield)": 42.8,
+   "lost / camera fix wait": 38.3,
+   "off-plan halt": 36.4,
+   "self-rescue ladder / creep": 19.8,
+   "identity (out-and-back, light, camera set)": 16.6,
+   "no wheel rows for over 1 s (a gap in the robot's own reports)": 11.5,
+   "edge-uncertainty hold (unsure near an edge, veer, edge rescue)": 8.9,
+   "contact or wheel stall (pushing, stall cut, back off)": 5.1,
+   "other halt": 3.2,
+   "no curve fits: other": 3.2,
+   "between pieces (no reason logged)": 2.6,
+   "tilt / hang recovery": 2.6,
+   "start-up (first 30 s)": 1.3
+  }
+ }
+]

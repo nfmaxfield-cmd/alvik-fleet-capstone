@@ -1,0 +1,25 @@
+sim seed 1 20.0 min robots=6 MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0
+  Center  driving  72.9 %  stops/h  261.1  median drive    4.5 s  longest   93.0 s  (20.0 min)
+  Five    driving  63.8 %  stops/h  285.1  median drive    4.8 s  longest   68.3 s  (20.0 min)
+  Four    driving  66.8 %  stops/h  228.1  median drive    5.9 s  longest   92.6 s  (20.0 min)
+  Left    driving  65.1 %  stops/h  303.1  median drive    2.1 s  longest   60.1 s  (20.0 min)
+  Right   driving  61.3 %  stops/h  282.1  median drive    2.4 s  longest   57.0 s  (20.0 min)
+  Six     driving  72.4 %  stops/h  228.1  median drive    5.4 s  longest  128.1 s  (20.0 min)
+     28.2 %   149    74.5 /robot-h   791.5 s  no curve fits: edge rule
+     13.4 %    71    35.5 /robot-h   346.9 s  waits for another robot (holds on the loop, no room, reservation)
+     11.3 %    60    30.0 /robot-h   196.9 s  self-rescue ladder / creep
+     10.0 %    53    26.5 /robot-h   163.4 s  lost / camera fix wait
+      9.6 %    51    25.5 /robot-h    80.8 s  piece late (coast ran out, horizon ran out, replan pause)
+      7.9 %    42    21.0 /robot-h   227.3 s  heading check / heading re-set
+      4.5 %    24    12.0 /robot-h    54.1 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      4.0 %    21    10.5 /robot-h   144.0 s  front stop / reflex (collision yield)
+      2.3 %    12     6.0 /robot-h    48.0 s  between pieces (no reason logged)
+      2.1 %    11     5.5 /robot-h    72.1 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      1.9 %    10     5.0 /robot-h    65.3 s  identity (out-and-back, light, camera set)
+      1.5 %     8     4.0 /robot-h    25.5 s  off-plan halt
+      1.3 %     7     3.5 /robot-h    14.1 s  other halt
+      0.8 %     4     2.0 /robot-h     8.3 s  start-up (first 30 s)
+      0.6 %     3     1.5 /robot-h    24.4 s  tilt / hang recovery
+      0.4 %     2     1.0 /robot-h    19.4 s  contact or wheel stall (pushing, stall cut, back off)
+      0.2 %     1     0.5 /robot-h     1.9 s  no curve fits: other
+  falls 0  robot contacts 0 (0.0 s)  min gap 2.0 cm  pass p95 2.024 s  halts 43 (off-plan 6)

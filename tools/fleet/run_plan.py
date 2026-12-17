@@ -9146,8 +9146,8 @@ def install_signals(coord):
 
 def result_words(s):
     """(e36, item 6; school 16 Dec 20:43: a run that had dropped every visit of P02 ended "result: done") The result
-    as it is SAID: a run that worked through its lists with points not reached is not called done; the count and the
-    missed points are named. The summary's own "result" stays "done" (the chains and Run again read it);
+    as it is SAID: a run that worked through its lists with points not reached is said as done WITH the count and the
+    missed points named (Nick 17 Dec: "say done and which points are missed"; before that day's merge: "NOT all done"). The summary's own "result" stays "done" (the chains and Run again read it);
     MIRLT_RESULT_WORDS=plain: said as stored, as before."""
     res = s.get("result")
     vr = s.get("visit_result") or {}
@@ -9162,7 +9162,7 @@ def result_words(s):
         for q in o.get("missed") or []:
             if q.get("point") and q["point"] not in missed:
                 missed.append(str(q["point"]))
-    return "ended with %d of %d points reached, NOT all done (missed: %s)" % (
+    return "done, %d of %d points reached (missed: %s)" % (
         reached, asked, ", ".join(missed[:12]) + (" ..." if len(missed) > 12 else "") if missed else "see the list")
 
 

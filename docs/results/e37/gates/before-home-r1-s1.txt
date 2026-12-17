@@ -1,0 +1,15 @@
+sim seed 1 20.0 min robots=1 MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0
+  Right   driving  80.8 %  stops/h  233.8  median drive    3.0 s  longest  214.3 s  (20.0 min)
+     32.1 %    25    75.1 /robot-h    47.9 s  heading check / heading re-set
+     19.2 %    15    45.0 /robot-h    48.3 s  lost / camera fix wait
+     12.8 %    10    30.0 /robot-h    45.5 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+     10.3 %     8    24.0 /robot-h    11.8 s  off-plan halt
+      9.0 %     7    21.0 /robot-h     9.0 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      3.8 %     3     9.0 /robot-h     4.9 s  tilt / hang recovery
+      3.8 %     3     9.0 /robot-h    12.1 s  identity (out-and-back, light, camera set)
+      2.6 %     2     6.0 /robot-h     5.2 s  self-rescue ladder / creep
+      2.6 %     2     6.0 /robot-h     2.3 s  front stop / reflex (collision yield)
+      1.3 %     1     3.0 /robot-h     1.3 s  start-up (first 30 s)
+      1.3 %     1     3.0 /robot-h     1.4 s  between pieces (no reason logged)
+      1.3 %     1     3.0 /robot-h    11.7 s  contact or wheel stall (pushing, stall cut, back off)
+  falls 0  robot contacts 0 (0.0 s)  min gap inf cm  pass p95 0.044 s  halts 38 (off-plan 8)

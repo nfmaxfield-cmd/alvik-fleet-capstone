@@ -72,6 +72,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import e26_old                     # noqa: E402  (e26)
 E26_OLD = dict(e26_old.ENV)        # (e26) every e26 part on its old way (the e25b mechanisms on their own numbers)
 E26_OLD["MIRLT_CAMERA_OBJECTS"] = "keep"   # (e29c) camera objects kept out, as e25b had them
+E26_OLD["MIRLT_LATE_CRAWL"] = "0"          # (e37) the late-fix crawl off, as e25b had it: with it the pair_hand case on
+                                           # old firmware passes 3 of 8 seeds, without it 4 of 8 (seed 3 flips: named
+                                           # after 315 s, not 15 s); an open item in the e37 build report
 
 
 # ------------------------------------------------------------------------------------------------------------- F15

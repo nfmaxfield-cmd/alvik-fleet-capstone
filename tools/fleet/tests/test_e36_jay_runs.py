@@ -451,7 +451,7 @@ def test_a_stop_where_the_robot_already_stands_is_not_a_new_visit(monkeypatch):
 def test_done_is_not_said_for_a_run_that_missed_points():
     s = {"result": "done", "visit_result": {"asked": 8, "reached": 7, "robots": {
         "Bravo": {"missed": [{"point": "P31", "why": "held"}]}}}}
-    assert RP.result_words(s) == "ended with 7 of 8 points reached, NOT all done (missed: P31)"
+    assert RP.result_words(s) == "done, 7 of 8 points reached (missed: P31)"
     assert s["result"] == "done"                                # the stored result is unchanged (chains read it)
     assert RP.result_words({"result": "done", "visit_result": {"asked": 8, "reached": 8}}) == "done"
     assert RP.result_words({"result": "timeout", "visit_result": {"asked": 8, "reached": 2}}) == "timeout"

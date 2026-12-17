@@ -1,0 +1,12 @@
+before home   1 robot(s)  runs 2  robot-h 0.67  driving 84.7 %  stops/robot-h 187.7  median unbroken drive 7.4 s (robots 3.0-11.8)  falls 0  contacts 0  pass p95 0.04 s
+e37    home   1 robot(s)  runs 2  robot-h 0.67  driving 83.3 %  stops/robot-h 207.2  median unbroken drive 4.2 s (robots 2.8-5.5)  falls 0  contacts 0  pass p95 0.04 s
+before home   2 robot(s)  runs 4  robot-h 2.67  driving 76.4 %  stops/robot-h 239.5  median unbroken drive 3.2 s (robots 1.8-14.2)  falls 0  contacts 1  pass p95 0.32 s
+e37    home   2 robot(s)  runs 4  robot-h 2.67  driving 81.3 %  stops/robot-h 200.9  median unbroken drive 5.7 s (robots 1.7-25.3)  falls 0  contacts 0  pass p95 0.34 s
+before home   3 robot(s)  runs 6  robot-h 6.00  driving 72.7 %  stops/robot-h 247.8  median unbroken drive 4.0 s (robots 1.7-12.8)  falls 0  contacts 1  pass p95 0.74 s
+e37    home   3 robot(s)  runs 6  robot-h 6.00  driving 79.9 %  stops/robot-h 211.0  median unbroken drive 4.8 s (robots 2.0-24.5)  falls 0  contacts 0  pass p95 0.69 s
+before table8 6 robot(s)  runs 2  robot-h 4.00  driving 62.3 %  stops/robot-h 278.0  median unbroken drive 4.5 s (robots 2.1-5.9)  falls 0  contacts 0  pass p95 2.02 s
+e37    table8 6 robot(s)  runs 2  robot-h 4.00  driving 64.7 %  stops/robot-h 204.0  median unbroken drive 4.5 s (robots 1.7-12.8)  falls 0  contacts 0  pass p95 2.16 s
+before home   3 robot(s) +faults  runs 2  robot-h 1.44  driving 57.6 %  stops/robot-h 290.4  median unbroken drive 2.5 s (robots 2.2-4.1)  falls 1  contacts 2  pass p95 0.58 s
+e37    home   3 robot(s) +faults  runs 2  robot-h 1.56  driving 61.0 %  stops/robot-h 382.1  median unbroken drive 2.2 s (robots 1.5-3.4)  falls 0  contacts 2  pass p95 0.56 s
+
+smallest body gap per run (cm): after-faults-home-r3 [0.0, 7.32]; after-home-r1 [inf, inf]; after-home-r2 [1.98, 2.15, 3.38, 5.83]; after-home-r3 [0.06, 0.22, 1.1, 2.28, 2.41, 3.91]; after-table8-r6 [0.02, 0.89]; before-faults-home-r3 [0.0, 0.03]; before-home-r1 [inf, inf]; before-home-r2 [0.0, 1.48, 5.58, 7.63]; before-home-r3 [0.0, 1.19, 1.33, 1.77, 3.45, 4.59]; before-table8-r6 [2.0, 2.68]

@@ -1,0 +1,24 @@
+PUSH (no ntfy topic set: logged only): Left: FAILED WHEEL (left): Left's LEFT WHEEL HAS FAILED: it stalled 3 times in 120 s while the other wheel turned (the firmware's stall cut). It is parked where it stands for the rest of the run, as an obstacle; its calibration and odometry record are not saved. Check the wheel by hand (something jammed, a loose connector) before the next run.
+PUSH (no ntfy topic set: logged only): Right: NOT ROAMING: Right has made no roaming piece for 130 s (limit 130 s, from its normal gaps); held by: nothing named
+PUSH (no ntfy topic set: logged only): Center: NOT ROAMING: Center has made no roaming piece for 130 s (limit 130 s, from its normal gaps); held by: unsure, held, head_unknown
+sim seed 2 20.0 min robots=3 MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0
+  Center  driving  60.3 %  stops/h  332.2  median drive    2.6 s  longest   47.3 s  (11.0 min)
+  Left    driving  49.4 %  stops/h  430.5  median drive    2.2 s  longest   33.3 s  (7.0 min)
+  Right   driving  34.0 %  stops/h  182.8  median drive    2.4 s  longest   47.0 s  (20.0 min)
+     22.1 %    38    60.0 /robot-h   180.3 s  no curve fits: edge rule
+     19.8 %    34    53.7 /robot-h    94.3 s  lost / camera fix wait
+     15.1 %    26    41.1 /robot-h   402.9 s  heading check / heading re-set
+     12.8 %    22    34.8 /robot-h   181.4 s  waits for another robot (holds on the loop, no room, reservation)
+      7.6 %    13    20.5 /robot-h   174.4 s  front stop / reflex (collision yield)
+      7.0 %    12    19.0 /robot-h    59.7 s  off-plan halt
+      4.7 %     8    12.6 /robot-h    71.0 s  identity (out-and-back, light, camera set)
+      2.9 %     5     7.9 /robot-h     6.8 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      2.3 %     4     6.3 /robot-h     5.7 s  between pieces (no reason logged)
+      1.7 %     3     4.7 /robot-h     3.0 s  contact or wheel stall (pushing, stall cut, back off)
+      1.2 %     2     3.2 /robot-h    17.3 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      0.6 %     1     1.6 /robot-h     1.5 s  start-up (first 30 s)
+      0.6 %     1     1.6 /robot-h     2.7 s  other halt
+      0.6 %     1     1.6 /robot-h     1.4 s  piece late (coast ran out, horizon ran out, replan pause)
+      0.6 %     1     1.6 /robot-h     1.1 s  self-rescue ladder / creep
+      0.6 %     1     1.6 /robot-h     1.2 s  no curve fits: other
+  falls 1  robot contacts 0 (0.0 s)  min gap 0.03 cm  pass p95 0.477 s  halts 37 (off-plan 9)

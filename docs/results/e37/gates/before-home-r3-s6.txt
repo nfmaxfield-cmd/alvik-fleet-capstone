@@ -1,0 +1,22 @@
+PUSH (no ntfy topic set: logged only): Right: NOT ROAMING: Right has made no roaming piece for 130 s (limit 130 s, from its normal gaps); held by: hd_confirm, head_unknown, lost (heading check at stage None: dropped, it plans with the doubt in the edge rule)
+PUSH (no ntfy topic set: logged only): Left: NOT ROAMING: Left has made no roaming piece for 176 s (limit 175 s, from its normal gaps); held by: head_unknown, lost
+sim seed 6 20.0 min robots=3 MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0
+  Center  driving  72.5 %  stops/h  239.8  median drive    3.4 s  longest  157.4 s  (20.0 min)
+  Left    driving  42.5 %  stops/h  317.8  median drive    2.9 s  longest   36.2 s  (20.0 min)
+  Right   driving  55.9 %  stops/h  311.8  median drive    1.7 s  longest   97.5 s  (20.0 min)
+     30.0 %    87    87.0 /robot-h   243.4 s  lost / camera fix wait
+     16.9 %    49    49.0 /robot-h   154.4 s  waits for another robot (holds on the loop, no room, reservation)
+     12.4 %    36    36.0 /robot-h   149.9 s  no curve fits: edge rule
+     12.4 %    36    36.0 /robot-h   567.1 s  heading check / heading re-set
+      7.9 %    23    23.0 /robot-h    78.0 s  off-plan halt
+      4.8 %    14    14.0 /robot-h    20.4 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      4.8 %    14    14.0 /robot-h    79.0 s  identity (out-and-back, light, camera set)
+      2.8 %     8     8.0 /robot-h    58.9 s  front stop / reflex (collision yield)
+      2.4 %     7     7.0 /robot-h    11.3 s  self-rescue ladder / creep
+      1.7 %     5     5.0 /robot-h    10.0 s  between pieces (no reason logged)
+      1.0 %     3     3.0 /robot-h     7.3 s  contact or wheel stall (pushing, stall cut, back off)
+      0.7 %     2     2.0 /robot-h     2.0 s  start-up (first 30 s)
+      0.7 %     2     2.0 /robot-h     2.1 s  piece late (coast ran out, horizon ran out, replan pause)
+      0.7 %     2     2.0 /robot-h     5.6 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      0.7 %     2     2.0 /robot-h     2.6 s  other halt
+  falls 0  robot contacts 1 (338.8 s)  min gap 0.0 cm  pass p95 0.715 s  halts 76 (off-plan 18)

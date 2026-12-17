@@ -1,0 +1,8 @@
+crawl 0 seed 1 pass False wrong sets 0 named after [177.6, None] s (pass: 120 s); poses SET onto another body
+crawl 0 seed 2 pass False wrong sets 10 named after [99.6, 51.0] s (pass: 120 s); poses SET onto another body:
+crawl 0 seed 3 pass True wrong sets 0 named after [14.7, 16.4] s (pass: 120 s); poses SET onto another body:
+crawl 0 seed 4 pass False wrong sets 18 named after [None, None] s (pass: 120 s); poses SET onto another body:
+crawl 0 seed 5 pass False wrong sets 0 named after [None, None] s (pass: 120 s); poses SET onto another body:
+crawl 0 seed 6 pass True wrong sets 0 named after [18.0, 31.2] s (pass: 120 s); poses SET onto another body:
+crawl 0 seed 7 pass True wrong sets 0 named after [1.5, 11.4] s (pass: 120 s); poses SET onto another body: 
+crawl 0 seed 8 pass True wrong sets 0 named after [23.0, 23.0] s (pass: 120 s); poses SET onto another body:

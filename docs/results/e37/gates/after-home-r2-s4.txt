@@ -1,0 +1,21 @@
+PUSH (no ntfy topic set: logged only): Left: NOT ROAMING: Left has made no roaming piece for 130 s (limit 130 s, from its normal gaps); held by: hd_confirm, head_unknown (heading check at stage None: dropped, it plans with the doubt in the edge rule)
+sim seed 4 20.0 min robots=2 
+  Left    driving  57.8 %  stops/h  308.7  median drive    1.7 s  longest   96.7 s  (20.0 min)
+  Right   driving  80.2 %  stops/h  203.8  median drive    3.2 s  longest  149.6 s  (20.0 min)
+     28.1 %    48    72.0 /robot-h   203.4 s  no curve fits: edge rule
+     26.9 %    46    69.0 /robot-h   241.5 s  heading check / heading re-set
+      9.9 %    17    25.5 /robot-h    72.2 s  off-plan halt
+      7.0 %    12    18.0 /robot-h    16.3 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      5.8 %    10    15.0 /robot-h    30.4 s  lost / camera fix wait
+      5.3 %     9    13.5 /robot-h    17.1 s  waits for another robot (holds on the loop, no room, reservation)
+      4.1 %     7    10.5 /robot-h     8.1 s  self-rescue ladder / creep
+      2.9 %     5     7.5 /robot-h    61.6 s  front stop / reflex (collision yield)
+      2.3 %     4     6.0 /robot-h    14.9 s  identity (out-and-back, light, camera set)
+      1.8 %     3     4.5 /robot-h    12.3 s  contact or wheel stall (pushing, stall cut, back off)
+      1.8 %     3     4.5 /robot-h     3.2 s  between pieces (no reason logged)
+      1.2 %     2     3.0 /robot-h     2.6 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      1.2 %     2     3.0 /robot-h     2.5 s  piece late (coast ran out, horizon ran out, replan pause)
+      0.6 %     1     1.5 /robot-h     1.5 s  start-up (first 30 s)
+      0.6 %     1     1.5 /robot-h     2.8 s  no curve fits: other
+      0.6 %     1     1.5 /robot-h     3.7 s  other halt
+  falls 0  robot contacts 0 (0.0 s)  min gap 3.38 cm  pass p95 0.343 s  halts 32 (off-plan 13)

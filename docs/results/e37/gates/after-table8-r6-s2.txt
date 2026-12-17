@@ -1,0 +1,24 @@
+sim seed 2 20.0 min robots=6 
+  Center  driving  76.2 %  stops/h  179.9  median drive    5.7 s  longest   72.5 s  (20.0 min)
+  Five    driving  53.3 %  stops/h  242.8  median drive    3.0 s  longest   82.6 s  (20.0 min)
+  Four    driving  46.0 %  stops/h  290.8  median drive    2.4 s  longest   61.0 s  (20.0 min)
+  Left    driving  46.4 %  stops/h  314.7  median drive    2.1 s  longest   47.9 s  (20.0 min)
+  Right   driving  66.3 %  stops/h  173.9  median drive    1.7 s  longest   97.4 s  (20.0 min)
+  Six     driving  65.1 %  stops/h  203.8  median drive    6.6 s  longest   78.3 s  (20.0 min)
+     20.7 %    97    48.5 /robot-h   818.5 s  heading check / heading re-set
+     12.8 %    60    30.0 /robot-h   555.2 s  no curve fits: edge rule
+     11.3 %    53    26.5 /robot-h   346.5 s  waits for another robot (holds on the loop, no room, reservation)
+      9.2 %    43    21.5 /robot-h   186.8 s  lost / camera fix wait
+      8.1 %    38    19.0 /robot-h   287.7 s  front stop / reflex (collision yield)
+      7.2 %    34    17.0 /robot-h   153.4 s  self-rescue ladder / creep
+      6.8 %    32    16.0 /robot-h   188.6 s  identity (out-and-back, light, camera set)
+      6.0 %    28    14.0 /robot-h    47.7 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      5.3 %    25    12.5 /robot-h    51.7 s  piece late (coast ran out, horizon ran out, replan pause)
+      3.6 %    17     8.5 /robot-h    54.2 s  between pieces (no reason logged)
+      2.3 %    11     5.5 /robot-h    47.4 s  tilt / hang recovery
+      1.9 %     9     4.5 /robot-h    15.3 s  start-up (first 30 s)
+      1.9 %     9     4.5 /robot-h    25.1 s  off-plan halt
+      1.5 %     7     3.5 /robot-h    24.3 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      1.1 %     5     2.5 /robot-h     8.3 s  other halt
+      0.2 %     1     0.5 /robot-h     2.8 s  contact or wheel stall (pushing, stall cut, back off)
+  falls 0  robot contacts 0 (0.0 s)  min gap 0.02 cm  pass p95 1.981 s  halts 62 (off-plan 6)
