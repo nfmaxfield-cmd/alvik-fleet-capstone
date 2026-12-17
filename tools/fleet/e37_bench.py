@@ -146,6 +146,7 @@ def stops_of(R):
     return stands, dict(span_min=round(span / 60.0, 1), driving_pct=round(100.0 * drv / max(tot, 1e-9), 1),
                         stops_per_h=round(len(stands) * 3600.0 / max(span, 1e-9), 1), stops=len(stands),
                         stand_s=round(sum(b - a for a, b in stands), 1),
+                        drives_s=[round(g, 1) for g in gaps], stands_s=[round(b - a, 2) for a, b in stands],
                         median_drive_s=round(st.median(gaps), 1) if gaps else 0.0,
                         longest_drive_s=round(max(gaps), 1) if gaps else 0.0)
 
@@ -260,8 +261,8 @@ def run_sim(a):
     if a.gate:
         # the e34 / e35 gate's set (docs/results/e34/gate.sh): every real fault on
         kw.update(cam_lag=0.55, floor=(10.5, 16.0, 0.01), dead_camera="0.6:18", tight=3.0, case="hdc@0.3",
-                  wheel_jam=CB.E32_FAULTS.get("wheel_jam") if isinstance(getattr(CB, "E32_FAULTS", None), dict) else None,
-                  body_block=True, cam_bias=(2.2, 0.0))
+                  wheel_jam=CB.E32_FAULTS["wheel_jam"], body_block=CB.E32_FAULTS["body_block"],
+                  cam_bias=CB.E32_FAULTS["cam_bias"])
     else:
         kw.update(cam_lag=0.55, body_block=True)
     out = CB.run(a.coord or os.environ.get("MIRLT_COORD") or "train", a.seed, a.minutes, **kw)

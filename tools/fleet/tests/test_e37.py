@@ -229,3 +229,32 @@ def test_bench_three_robots_three_minutes():
     assert all(0.0 <= v["driving_pct"] <= 100.0 for v in o["robots"].values())
     assert sum(o["causes"].values()) == sum(v["stops"] for v in o["robots"].values())
     assert o["bench"]["falls"] == 0
+
+
+# -- 6. MIRLT_GIVE_WAY (tried, not kept: off by default, kept behind its switch) ----------------------------------------
+def test_give_way_is_off_by_default_and_kept_behind_its_switch():
+    assert SG.DEFAULT["MIRLT_GIVE_WAY"] == "0" and "1" in SG.CHOICES["MIRLT_GIVE_WAY"]
+
+
+def test_give_way_arc_reserves_no_loop_disc_and_keeps_the_reflex_gap(monkeypatch):
+    monkeypatch.setattr(FC, "GIVE_WAY", True)
+    c, _ = ctl()
+    r = stand(c, "Left", 60.0, 60.0, 0.0)
+    o = stand(c, "Right", 60.0 + FC.REFLEX_CC + 6.0, 60.0, 180.0)      # just ahead: a straight arc would close the gap
+    o.traj = FC.Traj.stand(c.t, o.own[1], o.own[2], m=1.0)
+    g = c.give_way_gen(r, [60.0, 60.0, 180.0, c.t + 0.2], c.margin0(r))   # facing away from Right
+    try:
+        while True:
+            next(g)
+    except StopIteration as e:
+        res = e.value
+    assert res is not None and res[0] == "give way" and res[4] == FC.GIVE_V
+    tr = res[6]
+    assert tr.loop_c is None                                            # no loop disc reserved
+    assert FC.clearance(tr, o.traj, now=c.t) >= FC.REFLEX_CC
+    g = c.give_way_gen(r, [60.0, 60.0, 0.0, c.t + 0.2], c.margin0(r))     # facing Right: every arc closes the gap
+    try:
+        while True:
+            next(g)
+    except StopIteration as e:
+        assert e.value is None
