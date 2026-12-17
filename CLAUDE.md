@@ -38,7 +38,7 @@
   direction checks the tag's heading). (2) When evidence disagrees, the evidence wins: adapt, log what was learned,
   carry on; stop only when safety can't be kept. (3) Fuse every available signal (tag pose, motion in the picture,
   wheel odometry, gyro, accelerometer, front and line sensors); a disagreement between sources is information, not a
-  reason to drop one. RFID: see "Jay-Sun's RFID data" below. (4) Degrade gracefully: a lost tag, a missing
+  reason to drop one. RFID: see "RFID data" below. (4) Degrade gracefully: a lost tag, a missing
   camera or an unreadable area narrows what a run does instead of ending it. (5) The simulator deliberately breaks the
   guesses (tags turned, wrong camera names, a missing camera, clock skew, surface marks, robots restarting, dark
   patches) so tests catch rigidity before the real table does. "Discover, don't pre-map" above is this rule's surface
@@ -61,13 +61,11 @@
   its switch there. Never still applies everywhere (free roam, missions, calibration). A robot may drive where the camera
   cannot see only as far as its OWN measured odometry record allows (odo_trust: predicted error at every point keeps the
   margins, with a way back), and that prediction is checked against the error found when it is seen again.
-- **Jay-Sun's RFID data (Nick, 2026-11-10; Jay-Sun agreed):** Nick's project and Jay-Sun's thesis are two separate
-  projects sharing hardware and most of the software; each may use the other's data, as long as neither interferes with
-  the other's experiments. RFID data may be an input to Nick's own runs and analyses, but only behind a switch that is
-  OFF for every run made for Jay-Sun's experiments (tours, experiment routes), so his runs never use his own RFID data.
-  Raw RFID data may be public (Nick and Jay-Sun, 2026-11-12: nothing in this project needs to be private, notes and
-  RFID included); Jay-Sun keeps full access to all raw data. Whether RFID
-  improves accuracy is an open question to test against camera truth, not an assumption.
+- **RFID data (Nick, 2026-12-17; replaces the 2026-11-10 sharing rule):** Jay-Sun has finished his thesis and released
+  the project: the RFID work, its data and the hardware are now Nick's to continue, and the earlier sharing rules
+  (separate projects, the RFID switch kept OFF for his experiment runs) no longer apply. RFID data may be used in any run
+  or analysis. Whether RFID improves accuracy is still an open question to test against camera truth, not an assumption.
+  The old switch stays in the code (Keep features, switch them off), decided by the run, not by whose experiment it is.
 - **Derived, risk-based thresholds (Nick, 2026-11-10):** thresholds and timeouts (e.g. how long without camera pictures
   before warning, how long before acting on a robot) are derived from the data and vary with the actual risk (e.g. how
   likely the robot has drifted near an edge given its speed, heading and uncertainty), never fixed arbitrary times;
