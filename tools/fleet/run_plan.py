@@ -2979,7 +2979,7 @@ class Coordinator:
             self.say("%s: %s. %s" % (
                 "NEEDS A HAND, NO ROBOT IS RUNNING" if not self.names else "QUIET ROBOTS",
                 "; ".join("%s: %s" % (b.name, w) for b, sn, ans, w in q),
-                "The run does not end by itself: each is checked again when it answers and takes up its list where "
+                "The run never ends by itself: each is checked again when it answers and takes up its list where "
                 "it left off (Stop or Ctrl+C ends the run)" if not self.names else "The others carry on"))
         return False
 

@@ -63,7 +63,7 @@ def test_the_last_robot_going_out_does_not_end_the_run(monkeypatch):
     assert c.rejoinable(a) and a.retry_at > RP.now()            # it is checked again, with a wait
     c.rejoin_watch()
     assert c.abort is None
-    assert any("NO ROBOT IS RUNNING" in s_ and "does not end by itself" in s_ for s_ in c.said)
+    assert any("NO ROBOT IS RUNNING" in s_ and "never ends by itself" in s_ for s_ in c.said)
     # the old way stays behind the switch
     monkeypatch.setattr(RP, "QUIET_NEVER_END", False)
     c = new_coord()
