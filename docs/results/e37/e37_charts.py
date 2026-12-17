@@ -87,9 +87,9 @@ for n, site in ((1, "home"), (2, "home"), (3, "home"), (6, "table8")):
     for tag in ("before", "after"):
         runs = load(tag, site, n)
         if runs:
-            groups.append(("%d robot%s\n%s" % (n, "" if n == 1 else "s", "before" if tag == "before" else "e37"), tag,
+            groups.append(("%d\n%s" % (n, "before" if tag == "before" else "e37"), tag,
                            [v for o in runs for v in o["robots"].values()]))
-fig, axs = plt.subplots(1, 3, figsize=(12.5, 4.6))
+fig, axs = plt.subplots(1, 3, figsize=(13.5, 5.0))
 for ax, (key, lab, log) in zip(axs, (("driving_pct", "time driving (%)", False), ("stops_per_h", "stops per hour", False),
                                      ("median_drive_s", "median unbroken drive (s, log scale)", True))):
     for i, (name, tag, per) in enumerate(groups):
@@ -99,19 +99,25 @@ for ax, (key, lab, log) in zip(axs, (("driving_pct", "time driving (%)", False),
         ax.scatter(xs, sorted(ys), s=22, color=col, edgecolor="white", linewidth=0.8, zorder=3)
         m = st.median(ys)
         ax.plot([i - 0.32, i + 0.32], [m, m], color=INK, lw=1.6, zorder=4)
-        ax.text(i, m, " %.0f" % m if m >= 10 else " %.1f" % m, fontsize=7.5, color=INK, va="bottom", ha="center")
+        ax.text(i + 0.36, m, "%.0f" % m if m >= 10 else "%.1f" % m, fontsize=7.5, color=INK, va="center", ha="left")
     ax.set_xticks(range(len(groups)))
-    ax.set_xticklabels([g[0] for g in groups], fontsize=7.5)
+    ax.set_xticklabels([g[0] for g in groups], fontsize=8)
+    ax.set_xlabel("robots in the run (6: the 8 x 8 ft table)")
+    ax.set_xlim(-0.6, len(groups) - 0.2)
     ax.set_title(lab, loc="left", fontsize=10)
     ax.yaxis.grid(True, color=GRID)
     ax.set_axisbelow(True)
     if log:
         ax.set_yscale("log")
+        ax.set_yticks([2, 3, 5, 10, 20])
+        ax.set_yticklabels(["2", "3", "5", "10", "20"])
+        ax.minorticks_off()
 axs[0].scatter([], [], s=22, color=BLUE, label="before e37")
 axs[0].scatter([], [], s=22, color=ORANGE, label="e37")
 axs[0].plot([], [], color=INK, lw=1.6, label="median of the robots")
 axs[0].legend(frameon=False, fontsize=8, loc="lower left")
-fig.subplots_adjust(left=0.05, right=0.99, bottom=0.24, top=0.9, wspace=0.2)
+fig.suptitle("Every robot of every gate run, before e37 and with it", x=0.05, ha="left", fontsize=11)
+fig.subplots_adjust(left=0.05, right=0.99, bottom=0.27, top=0.86, wspace=0.2)
 note(fig, "Measured: each dot is one robot in one 20-minute simulator run (its own wheel readings; standing = under 1 cm/s and 4 deg/s; a stop = 0.5 s or more). "
      "Source: docs/results/e37/gates\n(1-3 robots: the home board; 6 robots: the 8 x 8 ft table). "
      "The dots show how far apart the robots of the same setting are, and where e37 moved the middle one.")
