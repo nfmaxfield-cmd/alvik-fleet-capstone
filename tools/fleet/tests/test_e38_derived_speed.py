@@ -306,3 +306,15 @@ def test_the_simulated_brake_has_a_scatter_that_grows_with_the_speed():
                                 m=types.SimpleNamespace(brake_tau_s=0.03))
     SIMR.Robot.brake(rb2)
     assert not hasattr(rb2, "brake_tau_now")            # no spread asked: as before
+
+
+def test_the_ladder_says_which_points_only_teach_the_slow_level():
+    """Simulator, 17 Dec: every leg ending at P02 (beside a keep-out) was finished at 5 cm/s whatever its level."""
+    def leg(lab, v):
+        return [{"type": "turn", "speed": 60.0}, {"type": "drive", "speed": v, "label": "point " + lab},
+                {"type": "wait", "label": "at point " + lab}]
+    plan = {"robots": {"Alpha": leg("P01", 12.0) + leg("P02", 5.0) + leg("P11", 7.5) + leg("P02", 5.0)}}
+    w = MR.ladder_plan_words(plan, {"Alpha": [12.0, 10.0, 7.5, 5.0]})
+    assert "arrives at its stops at 5 cm/s x 2, 7.5 cm/s x 1, 12 cm/s x 1" in w[0]
+    assert w[1].startswith("WARNING: SPEED LADDER Alpha: 1 legs were finished slower than their level (P02 x 1)")
+    assert len(MR.ladder_plan_words({"robots": {"Alpha": leg("P01", 12.0)}}, {"Alpha": [12.0]})) == 1

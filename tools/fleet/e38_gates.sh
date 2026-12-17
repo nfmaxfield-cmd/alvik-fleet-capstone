@@ -14,11 +14,11 @@ mkdir -p "$OUT/after" "$OUT/before"
 # speed-dependent overrun and scatter of the size the 16 Dec stops showed; not a measurement of a real robot)
 COAST='--sim-arg=--stop-coast=*=0.25,0.3'
 COMMON="--dry --site school-conference --tracking tags --robots auto --split auto --sim-robots 1 --motion stopturn --visit-chunk-cm 0 --feel-table skip --no-frames --no-run-exports --timeout-s 3000"
-TOUR="P01,P02,P11,P02,P01,P11,P02,P01,P11,P01,P02,P11,P02,P01,P11,P02,P01,P11,P01,P02"
+TOUR="P01,P13,P11,P13,P01,P11,P13,P01,P11,P01,P13,P11,P13,P01,P11,P13,P01,P11,P01,P13"
 # a two-speed calibration's stop lead (what a robot had on 16 Dec), for both tours
 echo '{"Alpha": {"stop_lead_cm": {"5": 1.25, "10": 2.5}}}' > "$OUT/after/stop_leads.json"
 cp "$OUT/after/stop_leads.json" "$OUT/before/stop_leads.json"
-python3 tools/fleet/mission_run.py $COMMON --visit-order "P01,P02,P11" --speed-ladder "$N" --session "$OUT/after/ladder" "$COAST" > "$OUT/ladder.txt" 2>&1
+python3 tools/fleet/mission_run.py $COMMON --visit-order "P01,P11,P13" --speed-ladder "$N" --session "$OUT/after/ladder" "$COAST" > "$OUT/ladder.txt" 2>&1
 MIRLT_VISIT_SPEED=typed python3 tools/fleet/mission_run.py $COMMON --visit-order "$TOUR" --visit-speed-cms 15 --visit-dwell-s 2 --seed 2 --session "$OUT/before/typed15" "$COAST" > "$OUT/typed15.txt" 2>&1
 python3 tools/fleet/mission_run.py $COMMON --visit-order "$TOUR" --visit-dwell-s 2 --seed 2 --session "$OUT/after/derived" "$COAST" > "$OUT/derived.txt" 2>&1
 python3 tools/fleet/speed_ladder.py show --file "$OUT/after/speed_ladder.json" --site school-conference

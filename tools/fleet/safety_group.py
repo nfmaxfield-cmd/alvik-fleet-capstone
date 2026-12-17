@@ -1397,7 +1397,7 @@ SWITCHES = [
      "(e38) Every stop at a point is logged with the speed it arrived at, how far past the point it stood along its "
      "approach and to the side (pictures taken after the wheels stopped), the lead its drive was sent with and how "
      "old the pictures were; each finished Visit points run adds its stops to the robot's speed-ladder record, so "
-     "ordinary tours keep teaching the derived speed. 0: not logged, nothing added (before e38)", "e38"),
+     "ordinary tours keep teaching the derived speed (not with MIRLT_VISIT_SPEED=typed). 0: not logged, nothing added (before e38)", "e38"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}

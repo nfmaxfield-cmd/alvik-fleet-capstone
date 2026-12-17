@@ -3635,6 +3635,7 @@ class Coordinator:
                 rec.update(approach_cms=round(ap_["v"], 2), approach_leg_cm=round(L_, 1), lead_cm=ap_["lead"],
                            along_cm=round(mx * ux + my * uy, 2), cross_cm=round(-mx * uy + my * ux, 2),
                            pic_age_s=round(statistics.median(ages), 3) if ages else None)
+            self._approach.pop(b.name, None)      # one stop per drive: a second stand here has no approach of its own
         if lg:
             xs, ys = [f["x"] for f in lg], [f["y"] for f in lg]
             x, y = statistics.median(xs), statistics.median(ys)

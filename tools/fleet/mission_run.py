@@ -606,6 +606,9 @@ def build(args, out):
         over["skip_unreachable"] = True     # keep going (2026-11-03): a point no route reaches is skipped and listed,
         #                                     not a plan refused
     plan = MS.plan_synced(mm, over=over, t_limit_s=PLAN_LIMIT_S, log=say)
+    if getattr(args, "ladder_speeds_", None):
+        for w_ in ladder_plan_words(plan, args.ladder_speeds_):
+            say(w_)
     gap = EC.plan_gap(plan, mm, gate_cm=args.min_gap_cm)
     bad = EC.gate_words(gap, args.min_gap_cm)
     mp, pp = os.path.join(out, "mission.json"), os.path.join(out, "plan.json")
@@ -1111,6 +1114,44 @@ def speed_choice(args, out, mm, site_speed):
     except OSError:
         pass
     return min(c["speed"] for c in choice.values()) if choice else site_speed
+
+
+def ladder_plan_words(plan, asked):
+    """(e38) What the speed ladder's plan will really measure: the speed each stop is ARRIVED at (the plan's last
+    drive before each stop at a point) counted per level, against what was asked. A leg that ends inside the edge
+    rule's room of an edge or a keep-out is finished at 5 cm/s whatever its level (SLOW ENDS), so such a point only
+    teaches the slowest level: said, with the points, so better points can be chosen."""
+    out = []
+    for n in sorted(asked):
+        steps = (plan.get("robots") or {}).get(n) or []
+        steps = steps.get("steps", []) if isinstance(steps, dict) else steps
+        got, slow, last = {}, {}, None
+        k = 0
+        for st in steps:
+            if not isinstance(st, dict):
+                continue
+            if st.get("type") == "drive":
+                last = st
+            elif st.get("type") == "wait" and last is not None and str(
+                    st.get("label") or st.get("task") or "").startswith("at point"):
+                v = float(last.get("speed") or 0.0)
+                got[v] = got.get(v, 0) + 1
+                want = asked[n][k] if k < len(asked[n]) else None
+                if want is not None and v < want - 1e-6:
+                    lab = str(st.get("label") or st.get("task")).replace("at point ", "")
+                    slow[lab] = slow.get(lab, 0) + 1
+                k += 1
+                last = None
+        if got:
+            out.append("SPEED LADDER %s: this plan arrives at its stops at %s" % (n, ", ".join(
+                "%g cm/s x %d" % (v, c) for v, c in sorted(got.items()))))
+        if slow:
+            out.append("WARNING: SPEED LADDER %s: %s finished slower than their level (%s): within the edge rule's "
+                       "room of an edge or a keep-out every leg ends at the slow speed. Those stops only teach the "
+                       "slowest level: choose points further from edges and keep-outs to measure the faster ones"
+                       % (n, "%d legs were" % sum(slow.values()),
+                          ", ".join("%s x %d" % kv for kv in sorted(slow.items()))))
+    return out
 
 
 def ladder_lead_specs(args, out, robots):
