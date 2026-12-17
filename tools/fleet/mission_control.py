@@ -1779,7 +1779,7 @@ def detect_where(SD, sim_room=""):
 
 
 # ---------------------------------------------------------------------------------------------- (e12) new code after git pull
-VERSION = "2026-12-04e24b"   # e24b: runs are started without preexec_fn (sigint_default.wrap). Before: "2026-11-24e24"   # e24: runs are started with SIGINT at its default (the audit's B1: Stop took 52 s when Mission Control was started from a shell that ignores Ctrl+C), /api/start/log (the whole run's log), /api/start/run takes again (Run again runs the last order) and asked (the start panel's ticks, kept for the session), a preset may hold a list per robot. Before: "2026-11-12mc-2"   # (Part 2) the map-first page (mission_control_table.html) at /; the old page at /classic (page_for; Settings > "Open the old page by default", MIRLT_MC_PAGE=classic). Part 3: "2026-11-12mc-3"   # (Part 3) the Pi efficiency monitor beside every run this page starts (monitor_for), /api/pi_health. 1c: "2026-11-12mc-c"   # (1c) /api/live: the live table (live_view.py). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) RUN_DEFAULTS upload on; an old unchosen false follows it (upload_default_migrate; settings "by_hand"). 1a: Run.stop: Ctrl+C to the run's whole process group (MIRLT_STOP_GROUP=0: the leader only, as before). Before: "2026-11-12e18"   # e18: the Safety group: one box on the Run screen (More > Safety) with every safety switch, "auto" by default (decided automatically); a switch set there goes to the runs this page starts. Before: "2026-11-10e14"   # e14: the Start button's clear-space answer passed to the run. 2026-11-10e13 (e13): /api/tags/corners_confirm (the corner tags pre-fill, the person confirms); the needs-a-hand box. 2026-11-10a (e12, Nick 10 Nov): notices its own code changed after `git pull` and offers a
+VERSION = "2026-12-17e36"   # e36: the build line (build_info: the commit this computer runs, its date, how many commits behind GitHub's main, asked once in the background at start: fetch_main_bg, MIRLT_MC_FETCH=0 never) in /api/status code.build, shown in the page's status line. Before: "2026-12-04e24b"   # e24b: runs are started without preexec_fn (sigint_default.wrap). Before: "2026-11-24e24"   # e24: runs are started with SIGINT at its default (the audit's B1: Stop took 52 s when Mission Control was started from a shell that ignores Ctrl+C), /api/start/log (the whole run's log), /api/start/run takes again (Run again runs the last order) and asked (the start panel's ticks, kept for the session), a preset may hold a list per robot. Before: "2026-11-12mc-2"   # (Part 2) the map-first page (mission_control_table.html) at /; the old page at /classic (page_for; Settings > "Open the old page by default", MIRLT_MC_PAGE=classic). Part 3: "2026-11-12mc-3"   # (Part 3) the Pi efficiency monitor beside every run this page starts (monitor_for), /api/pi_health. 1c: "2026-11-12mc-c"   # (1c) /api/live: the live table (live_view.py). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) RUN_DEFAULTS upload on; an old unchosen false follows it (upload_default_migrate; settings "by_hand"). 1a: Run.stop: Ctrl+C to the run's whole process group (MIRLT_STOP_GROUP=0: the leader only, as before). Before: "2026-11-12e18"   # e18: the Safety group: one box on the Run screen (More > Safety) with every safety switch, "auto" by default (decided automatically); a switch set there goes to the runs this page starts. Before: "2026-11-10e14"   # e14: the Start button's clear-space answer passed to the run. 2026-11-10e13 (e13): /api/tags/corners_confirm (the corner tags pre-fill, the person confirms); the needs-a-hand box. 2026-11-10a (e12, Nick 10 Nov): notices its own code changed after `git pull` and offers a
                           # restart on the page when no run is going (never mid-run). No version string before
 CODE_CHECK_S = 5.0        # chosen: how often the code is looked at (a git call and a few hundred stat calls). No DOE
 
@@ -1804,6 +1804,66 @@ def code_stamp(repo=None):
     return head, newest
 
 
+BUILD_CHECK_S = 60.0      # [chosen] how often the build line (commit, how far behind GitHub's main) is worked out again:
+#                           two git calls on local data. No DOE: a display rate
+
+
+def build_info(repo=None):
+    """(e36; the school Pi ran a 19 Nov build on 16 Dec and nothing on the page said so) The commit this Pi runs, its
+    date, how many commits GitHub's main has that this Pi does not (from what the last fetch brought: no network
+    here), and how long ago that fetch was."""
+    repo = repo or os.path.dirname(os.path.dirname(HERE))
+
+    def git(*a):
+        try:
+            return subprocess.run(["git", "-C", repo] + list(a), capture_output=True, text=True,
+                                  timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    out = {"head": git("rev-parse", "--short", "HEAD"), "date": git("log", "-1", "--format=%cd", "--date=short"),
+           "behind": None, "fetched_days": None}
+    n = git("rev-list", "--count", "HEAD..origin/main")
+    if n.isdigit():
+        out["behind"] = int(n)
+        out["main_date"] = git("log", "-1", "--format=%cd", "--date=short", "origin/main")
+    try:
+        gd = git("rev-parse", "--git-dir")
+        fh = os.path.join(gd if os.path.isabs(gd) else os.path.join(repo, gd), "FETCH_HEAD")
+        out["fetched_days"] = round((time.time() - os.path.getmtime(fh)) / 86400.0, 1)
+    except OSError:
+        pass
+    w = "Code: %s of %s" % (out["head"] or "?", out["date"] or "?")
+    if out["behind"]:
+        w += (". THIS COMPUTER IS %d COMMITS BEHIND GitHub's main (%s): update before a run (in a terminal here: "
+              "./run-fleet-pi.sh update), or today's fixes are not in it" % (out["behind"], out.get("main_date") or "?"))
+    elif out["behind"] == 0:
+        w += ", up to date with GitHub's main"
+    if out["fetched_days"] is not None and out["fetched_days"] > 1.0:
+        w += " (GitHub last asked %.0f days ago)" % out["fetched_days"]
+    elif out["fetched_days"] is None and out["behind"] is not None:
+        w += " (GitHub not asked yet)"
+    out["words"] = w
+    return out
+
+
+def fetch_main_bg(repo=None):
+    """(e36) Ask GitHub once, in the background, what its main is now (git fetch: nothing in the working files changes),
+    so the build line can say how far behind this computer is. MIRLT_MC_FETCH=0: never (the line then speaks from
+    the last fetch). Offline: nothing happens."""
+    if os.environ.get("MIRLT_MC_FETCH", "1") == "0":
+        return None
+    repo = repo or os.path.dirname(os.path.dirname(HERE))
+
+    def go():
+        try:
+            subprocess.run(["git", "-C", repo, "fetch", "--quiet", "origin", "main"], capture_output=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    th = threading.Thread(target=go, daemon=True)
+    th.start()
+    return th
+
+
 class CodeWatch:
     """The code as it was when Mission Control started, against the code now (git pull)."""
 
@@ -1811,6 +1871,7 @@ class CodeWatch:
         self.repo = repo
         self.at_start = code_stamp(repo)
         self.t, self.now = 0.0, self.at_start
+        self.build_t, self.build = 0.0, None
 
     def status(self, running):
         if time.time() - self.t > CODE_CHECK_S:
@@ -1818,6 +1879,9 @@ class CodeWatch:
         changed = self.now != self.at_start
         out = {"changed": changed, "running": bool(running), "head_start": self.at_start[0][:8],
                "head_now": self.now[0][:8]}
+        if self.build is None or time.time() - self.build_t > BUILD_CHECK_S:
+            self.build_t, self.build = time.time(), build_info(self.repo)
+        out["build"] = self.build
         if changed:
             how = ("git pull: %s -> %s" % (out["head_start"] or "?", out["head_now"] or "?")
                    if out["head_start"] != out["head_now"] else "files changed")
@@ -1902,6 +1966,7 @@ def main(argv=None):
     srv, url = serve(s, a.port, a.listen, a.allow_host)
     s.server = srv
     s.code_watch = CodeWatch()                 # (e12) the code as it is now: a git pull later is noticed
+    fetch_main_bg()                            # (e36) how far behind GitHub's main: asked once, in the background
     print("Mission Control: %s  (Ctrl+C to stop)" % url, flush=True)
 
     def _term(*_):

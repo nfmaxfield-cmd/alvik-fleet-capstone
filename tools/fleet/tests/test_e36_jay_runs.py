@@ -280,3 +280,30 @@ def test_a_short_stop_is_measured_from_pictures_carried_to_the_stop(monkeypatch)
         rec = c.points[-1]
         assert abs(rec["x"] - x_want) < 0.3, (at_stop, rec["x"])
         assert rec["reached"] is True if at_stop else rec["miss_cm"] > 5.0
+
+
+# ------------------------------------------------------------------------ item 1 (analysis): the build this Pi runs
+
+def test_mission_control_says_which_build_it_runs_and_when_it_is_behind_githubs_main(tmp_path):
+    import subprocess
+    import mission_control as MC
+
+    def git(d, *a):
+        subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@example.com"] + list(a),
+                       check=True, capture_output=True)
+    up, pi = tmp_path / "github", tmp_path / "pi"
+    up.mkdir()
+    git(up, "init", "-q", "-b", "main")
+    (up / "a.txt").write_text("19 Nov\n")
+    git(up, "add", "a.txt")
+    git(up, "commit", "-qm", "the build of 19 Nov")
+    subprocess.run(["git", "clone", "-q", str(up), str(pi)], check=True, capture_output=True)
+    b = MC.build_info(str(pi))
+    assert b["behind"] == 0 and "up to date" in b["words"]
+    for k in range(3):
+        (up / "a.txt").write_text("fix %d\n" % k)
+        git(up, "commit", "-qam", "fix %d" % k)
+    git(pi, "fetch", "-q", "origin", "main")
+    b = MC.build_info(str(pi))
+    assert b["behind"] == 3 and "3 COMMITS BEHIND GitHub's main" in b["words"] and "run-fleet-pi.sh update" in b["words"]
+    assert MC.CodeWatch(str(pi)).status(False)["build"]["behind"] == 3
