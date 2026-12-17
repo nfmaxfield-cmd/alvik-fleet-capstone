@@ -1,0 +1,20 @@
+PUSH (no ntfy topic set: logged only): Left: FAILED WHEEL (left): Left's LEFT WHEEL HAS FAILED: it stalled 3 times in 120 s while the other wheel turned (the firmware's stall cut). It is parked where it stands for the rest of the run, as an obstacle; its calibration and odometry record are not saved. Check the wheel by hand (something jammed, a loose connector) before the next run.
+sim seed 1 20.0 min robots=3 MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0
+  Center  driving  74.2 %  stops/h  266.8  median drive    4.1 s  longest   53.1 s  (20.0 min)
+  Left    driving  57.1 %  stops/h  425.3  median drive    2.4 s  longest   48.2 s  (8.6 min)
+  Right   driving  70.6 %  stops/h  290.8  median drive    3.1 s  longest   81.1 s  (20.0 min)
+     18.6 %    46    56.8 /robot-h   140.9 s  waits for another robot (holds on the loop, no room, reservation)
+     18.2 %    45    55.6 /robot-h   143.0 s  no curve fits: edge rule
+     10.9 %    27    33.3 /robot-h   122.8 s  heading check / heading re-set
+     10.5 %    26    32.1 /robot-h    62.4 s  lost / camera fix wait
+      9.3 %    23    28.4 /robot-h    71.1 s  off-plan halt
+      7.7 %    19    23.5 /robot-h    41.4 s  self-rescue ladder / creep
+      6.5 %    16    19.8 /robot-h    58.5 s  front stop / reflex (collision yield)
+      6.1 %    15    18.5 /robot-h    19.6 s  no wheel rows for over 1 s (a gap in the robot's own reports)
+      3.6 %     9    11.1 /robot-h    45.7 s  identity (out-and-back, light, camera set)
+      3.2 %     8     9.9 /robot-h    17.9 s  between pieces (no reason logged)
+      2.4 %     6     7.4 /robot-h    16.4 s  contact or wheel stall (pushing, stall cut, back off)
+      2.0 %     5     6.2 /robot-h    19.2 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      0.4 %     1     1.2 /robot-h     1.5 s  start-up (first 30 s)
+      0.4 %     1     1.2 /robot-h     0.7 s  piece late (coast ran out, horizon ran out, replan pause)
+  falls 0  robot contacts 2 (12.8 s)  min gap 0.0 cm  pass p95 0.584 s  halts 65 (off-plan 18)

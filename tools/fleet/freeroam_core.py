@@ -5806,7 +5806,14 @@ class Controller:
         if scale < LATE_SLOW_MIN:
             scale = 0.0
             # (the room where it is now; read only here: the bench's cost model counts every edge test)
-            if LATE_CRAWL and CREEP_V_MIN * delay + base_ <= min(edge_dist(self.rect, *p) - HALF, gap_body):
+            # Not while any robot's identity is in doubt (test_e25b's hand-move case: a robot crawling on while two
+            # were being told apart delayed their naming from under 120 s to 315 s): the stop as before
+            # and only while its newest picture is where its own pose says it was (no further from its own pose now
+            # than it has driven since, plus the camera's noise): late is then only late, not a sighting that moved
+            if LATE_CRAWL and not any(self.unaccounted_why(o_) for o_ in self.R.values() if o_.mode != "gone") and \
+                    r.own is not None and math.dist(r.own[1:3], r.cam[1:3]) <= d_since + 2.45 * (
+                        self.trust[r.name].cam_sd or 1.0) and \
+                    CREEP_V_MIN * delay + base_ <= min(edge_dist(self.rect, *p) - HALF, gap_body):
                 # (e37, MIRLT_LATE_CRAWL) on at the firmware's slowest: what that crawl covers in one fix delay, with
                 # its base error, fits the room to the edge and keeps the bodies apart (HARD_CC). Derived; DOE: no
                 scale = max(LATE_SLOW_MIN, min(1.0, CREEP_V_MIN / v))
