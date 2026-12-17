@@ -1,0 +1,102 @@
+{
+ "145714": {
+  "age_over_med": 0.26,
+  "age_over_p95": 0.47,
+  "age_side_med": 0.29,
+  "age_side_p95": 0.48,
+  "n_drive": 58,
+  "own_minus_cam_along_at_picture_time_med": -0.94,
+  "p5": -2.47,
+  "p95": 0.22
+ },
+ "161245": {
+  "age_over_med": 0.25,
+  "age_over_p95": 0.4,
+  "age_side_med": 0.29,
+  "age_side_p95": 0.41,
+  "n_drive": 180,
+  "own_minus_cam_along_at_picture_time_med": -0.73,
+  "p5": -2.05,
+  "p95": 0.45
+ },
+ "171214": {
+  "age_over_med": 0.27,
+  "age_over_p95": 0.45,
+  "age_side_med": 0.32,
+  "age_side_p95": 0.47,
+  "n_drive": 119,
+  "own_minus_cam_along_at_picture_time_med": -0.73,
+  "p5": -2.39,
+  "p95": 0.14
+ },
+ "174942": {
+  "age_over_med": 0.28,
+  "age_over_p95": 0.49,
+  "age_side_med": 0.33,
+  "age_side_p95": 0.49,
+  "n_drive": 92,
+  "own_minus_cam_along_at_picture_time_med": -0.82,
+  "p5": -1.89,
+  "p95": 0.15
+ },
+ "182428": {
+  "age_over_med": 0.28,
+  "age_over_p95": 0.47,
+  "age_side_med": 0.34,
+  "age_side_p95": 0.55,
+  "n_drive": 30,
+  "own_minus_cam_along_at_picture_time_med": -0.88,
+  "p5": -4.68,
+  "p95": 0.06
+ },
+ "184907": {
+  "age_over_med": 0.26,
+  "age_over_p95": 0.42,
+  "age_side_med": 0.3,
+  "age_side_p95": 0.44,
+  "n_drive": 190,
+  "own_minus_cam_along_at_picture_time_med": -0.82,
+  "p5": -1.68,
+  "p95": 0.13
+ },
+ "192439": {
+  "age_over_med": 0.24,
+  "age_over_p95": 0.36,
+  "age_side_med": 0.3,
+  "age_side_p95": 0.4,
+  "n_drive": 585,
+  "own_minus_cam_along_at_picture_time_med": -0.86,
+  "p5": -2.01,
+  "p95": 0.14
+ },
+ "201216": {
+  "age_over_med": 0.29,
+  "age_over_p95": 0.51,
+  "age_side_med": 0.32,
+  "age_side_p95": 0.5,
+  "n_drive": 118,
+  "own_minus_cam_along_at_picture_time_med": -0.82,
+  "p5": -10.64,
+  "p95": 0.36
+ },
+ "204345": {
+  "age_over_med": 0.28,
+  "age_over_p95": 0.49,
+  "age_side_med": 0.33,
+  "age_side_p95": 0.5,
+  "n_drive": 42,
+  "own_minus_cam_along_at_picture_time_med": -1.14,
+  "p5": -2.29,
+  "p95": 0.58
+ },
+ "205641": {
+  "age_over_med": 0.28,
+  "age_over_p95": 0.48,
+  "age_side_med": 0.32,
+  "age_side_p95": 0.45,
+  "n_drive": 194,
+  "own_minus_cam_along_at_picture_time_med": -0.84,
+  "p5": -2.07,
+  "p95": 0.3
+ }
+}

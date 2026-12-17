@@ -1,0 +1,3660 @@
+{
+ "145714": {
+  "t0": 1797451148.6599998,
+  "raw_rows": 28409,
+  "battery": [
+   65,
+   61
+  ],
+  "span_s": 846,
+  "rowgaps_gt1s": 9,
+  "rowgap_max_s": 9.1,
+  "rowgap_total_s": 69.7,
+  "rowgaps_list": [
+   [
+    64,
+    7.0
+   ],
+   [
+    90,
+    7.2
+   ],
+   [
+    131,
+    7.7
+   ],
+   [
+    274,
+    8.8
+   ],
+   [
+    354,
+    8.3
+   ],
+   [
+    481,
+    7.9
+   ],
+   [
+    586,
+    6.5
+   ],
+   [
+    677,
+    7.2
+   ],
+   [
+    786,
+    9.1
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 3.2,
+  "dbot_max_cm": 223.6,
+  "drive": {
+   "driving_pct": 31.8,
+   "moving_pct": 39.8,
+   "stands": 48,
+   "stands_per_h": 204.2,
+   "median_drive_s": 3.1,
+   "longest_drive_s": 19.5,
+   "stand_s_median": 3.3,
+   "stand_s_max": 79.0
+  },
+  "stand_kinds": {
+   "other": [
+    4,
+    4
+   ],
+   "after-turn camera wait": [
+    18,
+    30
+   ],
+   "re-plan wait": [
+    7,
+    26
+   ],
+   "held": [
+    15,
+    471
+   ],
+   "planned point stop": [
+    4,
+    13
+   ]
+  },
+  "held_total_s": 420,
+  "held_n": 9,
+  "unplanned_stands_per_h": 187.2,
+  "camguard_along_cross": [
+   [
+    24,
+    9.5,
+    -6.8,
+    170,
+    140
+   ],
+   [
+    53,
+    8.6,
+    0.0,
+    318,
+    53
+   ],
+   [
+    61,
+    -9.2,
+    -2.0,
+    323,
+    15
+   ],
+   [
+    115,
+    9.7,
+    -0.0,
+    319,
+    26
+   ],
+   [
+    249,
+    7.1,
+    -5.5,
+    157,
+    139
+   ],
+   [
+    309,
+    3.3,
+    -2.2,
+    322,
+    135
+   ],
+   [
+    415,
+    11.3,
+    -0.5,
+    156,
+    137
+   ],
+   [
+    520,
+    10.4,
+    -1.5,
+    308,
+    127
+   ],
+   [
+    721,
+    8.2,
+    -3.5,
+    168,
+    138
+   ]
+  ],
+  "pi": {
+   "temp_med": 81.8,
+   "temp_max": 83.3,
+   "throttled_now_pct": 24,
+   "core_med": [
+    100.0,
+    33.0,
+    87.95,
+    87.5
+   ],
+   "load1_med": 7.06,
+   "lag_over_med": 0.161,
+   "lag_over_p95": 0.229,
+   "lag_side_med": 0.166,
+   "lag_side_p95": 0.23824999999999993,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 12.99,
+   "loop_work_p95": null,
+   "disk_free_min": 0.65,
+   "mem_min": 2050.0
+  },
+  "clock": {
+   "n": 264,
+   "rtt_med": 28.0,
+   "rtt_p95": 60.404999999999994,
+   "rtt_max": 596.2,
+   "offset_spread_ms": 298.3
+  },
+  "wifi_dbm": [
+   -58,
+   -47
+  ],
+  "stops": {
+   "n_all": 17,
+   "n_cam": 11,
+   "med": 4.5,
+   "p95": 8.95,
+   "max": 10.9,
+   "n_reached": 6,
+   "med_reached": 3.05,
+   "p95_reached": 4.275,
+   "not_reached": 6,
+   "odo_only": 6,
+   "by_point": {
+    "point P13": [
+     3,
+     1.4,
+     2.4
+    ],
+    "point P18": [
+     3,
+     4.5,
+     6.6
+    ],
+    "point P33": [
+     2,
+     7.2,
+     10.5
+    ],
+    "point P40": [
+     3,
+     6.8,
+     7.0
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P18",
+    3.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    3.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P13",
+    0.3,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    4.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P13",
+    1.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    10.9,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    6.8,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.7,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    6.8,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    7.0,
+    false,
+    "one camera (side)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 3.74,
+    "within_pct": 92.7,
+    "misses": {
+     "misses": 313,
+     "single": 28,
+     "runs": 84,
+     "in_runs": 285,
+     "longest": 10,
+     "longest_s": 1.13
+    },
+    "sure_share_pct": 99.8,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 3943,
+    "side": 6801
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 7290,
+     "fixes": 4445,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 489,
+     "lock": 8,
+     "motion": 0,
+     "overhead": 2933,
+     "side": 4357
+    }
+   },
+   "farm": null
+  }
+ },
+ "161245": {
+  "t0": 1797455728.2220001,
+  "raw_rows": 56555,
+  "battery": [
+   57,
+   49
+  ],
+  "span_s": 1536,
+  "rowgaps_gt1s": 1,
+  "rowgap_max_s": 7.0,
+  "rowgap_total_s": 7.0,
+  "rowgaps_list": [
+   [
+    1482,
+    7.0
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 4.0,
+  "dbot_max_cm": 7.6,
+  "drive": {
+   "driving_pct": 73.1,
+   "moving_pct": 83.6,
+   "stands": 122,
+   "stands_per_h": 285.9,
+   "median_drive_s": 12.1,
+   "longest_drive_s": 19.8,
+   "stand_s_median": 1.1,
+   "stand_s_max": 15.6
+  },
+  "stand_kinds": {
+   "other": [
+    3,
+    4
+   ],
+   "after-turn camera wait": [
+    80,
+    100
+   ],
+   "re-plan wait": [
+    17,
+    54
+   ],
+   "planned point stop": [
+    21,
+    78
+   ],
+   "held": [
+    1,
+    16
+   ]
+  },
+  "held_total_s": 12,
+  "held_n": 1,
+  "unplanned_stands_per_h": 236.7,
+  "camguard_along_cross": [
+   [
+    160,
+    6.8,
+    -4.2,
+    170,
+    138
+   ],
+   [
+    462,
+    7.7,
+    -6.1,
+    179,
+    140
+   ],
+   [
+    506,
+    8.2,
+    0.0,
+    261,
+    25
+   ],
+   [
+    619,
+    6.4,
+    -2.8,
+    165,
+    138
+   ],
+   [
+    621,
+    -7.8,
+    1.3,
+    174,
+    135
+   ],
+   [
+    698,
+    7.5,
+    -4.7,
+    159,
+    139
+   ],
+   [
+    701,
+    -8.1,
+    1.1,
+    168,
+    137
+   ],
+   [
+    1075,
+    9.2,
+    -3.6,
+    158,
+    140
+   ],
+   [
+    1155,
+    6.6,
+    -5.3,
+    165,
+    138
+   ],
+   [
+    1455,
+    4.5,
+    10.3,
+    198,
+    119
+   ],
+   [
+    1459,
+    -7.0,
+    1.7,
+    206,
+    116
+   ],
+   [
+    1479,
+    7.8,
+    -0.1,
+    320,
+    121
+   ]
+  ],
+  "pi": {
+   "temp_med": 81.8,
+   "temp_max": 84.2,
+   "throttled_now_pct": 39,
+   "core_med": [
+    100.0,
+    37.25,
+    88.3,
+    88.5
+   ],
+   "load1_med": 6.7,
+   "lag_over_med": 0.159,
+   "lag_over_p95": 0.21570000000000003,
+   "lag_side_med": 0.163,
+   "lag_side_p95": 0.22035000000000002,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 13.905000000000001,
+   "loop_work_p95": null,
+   "disk_free_min": 0.61,
+   "mem_min": 2085.0
+  },
+  "clock": {
+   "n": 479,
+   "rtt_med": 30.0,
+   "rtt_p95": 56.71000000000001,
+   "rtt_max": 130.4,
+   "offset_spread_ms": 73.2
+  },
+  "wifi_dbm": [
+   -54,
+   -47
+  ],
+  "stops": {
+   "n_all": 80,
+   "n_cam": 62,
+   "med": 4.55,
+   "p95": 9.495000000000006,
+   "max": 53.5,
+   "n_reached": 43,
+   "med_reached": 3.1,
+   "p95_reached": 5.19,
+   "not_reached": 19,
+   "odo_only": 18,
+   "by_point": {
+    "point P13": [
+     13,
+     2.7,
+     23.7
+    ],
+    "point P18": [
+     14,
+     5.6,
+     11.2
+    ],
+    "point P33": [
+     17,
+     2.7,
+     10.4
+    ],
+    "point P40": [
+     18,
+     5.4,
+     7.8
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P40",
+    4.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.7,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    4.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    1.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    5.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    3.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    4.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    3.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    4.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.7,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    4.3,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    3.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.7,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    4.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    3.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.7,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    5.0,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.3,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    4.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    4.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    4.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    1.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    5.8,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.9,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    7.5,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    5.6,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    6.1,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.0,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    6.3,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    7.0,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.6,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    5.6,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.1,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    5.7,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    6.4,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    5.6,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.2,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    37.4,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    53.5,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    19.0,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    9.6,
+    false,
+    "one camera (side)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 5.94,
+    "within_pct": 79.4,
+    "misses": {
+     "misses": 1713,
+     "single": 142,
+     "runs": 378,
+     "in_runs": 1571,
+     "longest": 20,
+     "longest_s": 2.48
+    },
+    "sure_share_pct": 100.0,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 7432,
+    "side": 13541
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 13365,
+     "fixes": 8862,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 531,
+     "lock": 0,
+     "motion": 0,
+     "overhead": 4923,
+     "side": 8442
+    }
+   },
+   "farm": null
+  }
+ },
+ "171214": {
+  "t0": 1797459329.183,
+  "raw_rows": 60348,
+  "battery": [
+   42,
+   32
+  ],
+  "span_s": 1694,
+  "rowgaps_gt1s": 10,
+  "rowgap_max_s": 9.2,
+  "rowgap_total_s": 78.8,
+  "rowgaps_list": [
+   [
+    48,
+    7.0
+   ],
+   [
+    145,
+    9.2
+   ],
+   [
+    246,
+    7.3
+   ],
+   [
+    339,
+    8.4
+   ],
+   [
+    484,
+    8.3
+   ],
+   [
+    675,
+    8.2
+   ],
+   [
+    769,
+    7.3
+   ],
+   [
+    860,
+    8.8
+   ],
+   [
+    1061,
+    6.9
+   ],
+   [
+    1224,
+    7.3
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 3.8,
+  "dbot_max_cm": 7.5,
+  "drive": {
+   "driving_pct": 47.8,
+   "moving_pct": 57.3,
+   "stands": 114,
+   "stands_per_h": 242.3,
+   "median_drive_s": 7.9,
+   "longest_drive_s": 19.9,
+   "stand_s_median": 3.0,
+   "stand_s_max": 73.4
+  },
+  "stand_kinds": {
+   "other": [
+    2,
+    2
+   ],
+   "after-turn camera wait": [
+    54,
+    61
+   ],
+   "re-plan wait": [
+    12,
+    54
+   ],
+   "held": [
+    29,
+    604
+   ],
+   "planned point stop": [
+    17,
+    55
+   ]
+  },
+  "held_total_s": 553,
+  "held_n": 11,
+  "unplanned_stands_per_h": 206.2,
+  "camguard_along_cross": [
+   [
+    39,
+    7.7,
+    0.1,
+    317,
+    116
+   ],
+   [
+    41,
+    -8.8,
+    -0.2,
+    316,
+    106
+   ],
+   [
+    45,
+    8.4,
+    -0.0,
+    316,
+    101
+   ],
+   [
+    113,
+    7.6,
+    -5.5,
+    156,
+    139
+   ],
+   [
+    116,
+    -8.5,
+    0.1,
+    166,
+    139
+   ],
+   [
+    221,
+    9.6,
+    -0.2,
+    142,
+    72
+   ],
+   [
+    294,
+    9.0,
+    -0.1,
+    320,
+    128
+   ],
+   [
+    419,
+    9.5,
+    -0.1,
+    273,
+    133
+   ],
+   [
+    694,
+    9.0,
+    0.1,
+    319,
+    15
+   ],
+   [
+    697,
+    -14.4,
+    0.3,
+    303,
+    17
+   ],
+   [
+    995,
+    8.1,
+    -0.1,
+    320,
+    127
+   ],
+   [
+    998,
+    -9.2,
+    -0.1,
+    318,
+    116
+   ],
+   [
+    1077,
+    12.8,
+    0.4,
+    318,
+    108
+   ],
+   [
+    1079,
+    -12.5,
+    -0.1,
+    318,
+    94
+   ],
+   [
+    1158,
+    9.6,
+    -3.8,
+    321,
+    126
+   ],
+   [
+    1689,
+    12.4,
+    -3.7,
+    320,
+    124
+   ]
+  ],
+  "pi": {
+   "temp_med": 82.8,
+   "temp_max": 85.2,
+   "throttled_now_pct": 89,
+   "core_med": [
+    100.0,
+    71.8,
+    91.7,
+    90.5
+   ],
+   "load1_med": 7.66,
+   "lag_over_med": 0.177,
+   "lag_over_p95": 0.2416,
+   "lag_side_med": 0.181,
+   "lag_side_p95": 0.2560000000000002,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 13.62,
+   "loop_work_p95": null,
+   "disk_free_min": 0.57,
+   "mem_min": 1962.0
+  },
+  "clock": {
+   "n": 525,
+   "rtt_med": 27.4,
+   "rtt_p95": 57.260000000000005,
+   "rtt_max": 139.7,
+   "offset_spread_ms": 74.3
+  },
+  "wifi_dbm": [
+   -59,
+   -48
+  ],
+  "stops": {
+   "n_all": 53,
+   "n_cam": 39,
+   "med": 3.6,
+   "p95": 8.590000000000002,
+   "max": 31.4,
+   "n_reached": 28,
+   "med_reached": 2.9,
+   "p95_reached": 4.854999999999999,
+   "not_reached": 11,
+   "odo_only": 14,
+   "by_point": {
+    "point P13": [
+     9,
+     2.7,
+     3.6
+    ],
+    "point P18": [
+     8,
+     5.5,
+     22.9
+    ],
+    "point P33": [
+     11,
+     2.5,
+     3.4
+    ],
+    "point P40": [
+     11,
+     5.8,
+     8.9
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P33",
+    2.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.1,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    4.3,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    5.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    3.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    1.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    4.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    3.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    3.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    4.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    4.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    1.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    3.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P13",
+    3.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.7,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    5.1,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    2.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    2.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    3.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    9.4,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    6.7,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    31.4,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    6.8,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    5.8,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    8.5,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    5.9,
+    false,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.5,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    5.6,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    6.7,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    7.0,
+    false,
+    "one camera (overhead)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 3.8,
+    "within_pct": 89.3,
+    "misses": {
+     "misses": 982,
+     "single": 78,
+     "runs": 213,
+     "in_runs": 904,
+     "longest": 20,
+     "longest_s": 2.57
+    },
+    "sure_share_pct": 100.0,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 6484,
+    "side": 12815
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 12895,
+     "fixes": 9710,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 459,
+     "lock": 0,
+     "motion": 0,
+     "overhead": 3732,
+     "side": 9163
+    }
+   },
+   "farm": null
+  }
+ },
+ "174942": {
+  "t0": 1797461562.822,
+  "raw_rows": 34809,
+  "battery": [
+   30,
+   25
+  ],
+  "span_s": 932,
+  "rowgaps_gt1s": 10,
+  "rowgap_max_s": 7.8,
+  "rowgap_total_s": 72.5,
+  "rowgaps_list": [
+   [
+    107,
+    7.8
+   ],
+   [
+    152,
+    7.0
+   ],
+   [
+    215,
+    7.4
+   ],
+   [
+    301,
+    7.8
+   ],
+   [
+    393,
+    7.5
+   ],
+   [
+    485,
+    6.9
+   ],
+   [
+    593,
+    7.1
+   ],
+   [
+    698,
+    7.2
+   ],
+   [
+    804,
+    6.9
+   ],
+   [
+    897,
+    7.0
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 4.5,
+  "dbot_max_cm": 8.5,
+  "drive": {
+   "driving_pct": 29.6,
+   "moving_pct": 37.9,
+   "stands": 43,
+   "stands_per_h": 166.0,
+   "median_drive_s": 2.0,
+   "longest_drive_s": 26.2,
+   "stand_s_median": 3.6,
+   "stand_s_max": 79.2
+  },
+  "stand_kinds": {
+   "other": [
+    3,
+    3
+   ],
+   "after-turn camera wait": [
+    8,
+    8
+   ],
+   "re-plan wait": [
+    8,
+    26
+   ],
+   "held": [
+    24,
+    583
+   ]
+  },
+  "held_total_s": 547,
+  "held_n": 11,
+  "unplanned_stands_per_h": 166.0,
+  "camguard_along_cross": [
+   [
+    75,
+    9.2,
+    -0.4,
+    95,
+    55
+   ],
+   [
+    101,
+    4.1,
+    0.2,
+    318,
+    46
+   ],
+   [
+    327,
+    10.1,
+    0.1,
+    81,
+    52
+   ],
+   [
+    507,
+    3.6,
+    0.8,
+    317,
+    47
+   ]
+  ],
+  "pi": {
+   "temp_med": 83.3,
+   "temp_max": 84.7,
+   "throttled_now_pct": 94,
+   "core_med": [
+    100.0,
+    97.8,
+    91.0,
+    87.1
+   ],
+   "load1_med": 7.96,
+   "lag_over_med": 0.189,
+   "lag_over_p95": 0.25539999999999985,
+   "lag_side_med": 0.193,
+   "lag_side_p95": 0.26089999999999997,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 12.184999999999999,
+   "loop_work_p95": null,
+   "disk_free_min": 0.54,
+   "mem_min": 2021.0
+  },
+  "clock": {
+   "n": 306,
+   "rtt_med": 26.2,
+   "rtt_p95": 64.95,
+   "rtt_max": 1273.0,
+   "offset_spread_ms": 646.5
+  },
+  "wifi_dbm": [
+   -56,
+   -46
+  ],
+  "stops": {
+   "n_all": 11,
+   "n_cam": 8,
+   "med": 5.55,
+   "p95": 6.555,
+   "max": 6.8,
+   "n_reached": 4,
+   "med_reached": 2.5999999999999996,
+   "p95_reached": 4.745,
+   "not_reached": 4,
+   "odo_only": 3,
+   "by_point": {
+    "point P02": [
+     3,
+     1.9,
+     3.2
+    ],
+    "point P31": [
+     5,
+     6.1,
+     6.7
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P02",
+    1.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.0,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    3.3,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    6.1,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.1,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.8,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.1,
+    false,
+    "one camera (side)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 1.45,
+    "within_pct": 99.1,
+    "misses": {
+     "misses": 45,
+     "single": 4,
+     "runs": 9,
+     "in_runs": 41,
+     "longest": 10,
+     "longest_s": 1.3
+    },
+    "sure_share_pct": 100.0,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 4521,
+    "side": 7912
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 6257,
+     "fixes": 5426,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 52,
+     "lock": 0,
+     "motion": 0,
+     "overhead": 3740,
+     "side": 2517
+    }
+   },
+   "farm": null
+  }
+ },
+ "182428": {
+  "t0": 1797463662.417,
+  "raw_rows": 8722,
+  "battery": [
+   20,
+   19
+  ],
+  "span_s": 142,
+  "rowgaps_gt1s": 0,
+  "rowgap_max_s": 0,
+  "rowgap_total_s": 0,
+  "rowgaps_list": [],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 3.6,
+  "dbot_max_cm": 7.3,
+  "drive": {
+   "driving_pct": 59.3,
+   "moving_pct": 71.2,
+   "stands": 13,
+   "stands_per_h": 329.9,
+   "median_drive_s": 2.9,
+   "longest_drive_s": 19.7,
+   "stand_s_median": 1.1,
+   "stand_s_max": 19.7
+  },
+  "stand_kinds": {
+   "other": [
+    1,
+    1
+   ],
+   "after-turn camera wait": [
+    8,
+    9
+   ],
+   "re-plan wait": [
+    2,
+    7
+   ],
+   "planned point stop": [
+    1,
+    3
+   ],
+   "held": [
+    1,
+    20
+   ]
+  },
+  "held_total_s": 752,
+  "held_n": 1,
+  "unplanned_stands_per_h": 304.6,
+  "camguard_along_cross": [
+   [
+    21,
+    5.9,
+    -5.1,
+    156,
+    140
+   ],
+   [
+    115,
+    6.8,
+    0.0,
+    320,
+    127
+   ],
+   [
+    122,
+    9.2,
+    -0.6,
+    319,
+    107
+   ],
+   [
+    124,
+    -10.1,
+    0.0,
+    319,
+    96
+   ]
+  ],
+  "pi": {
+   "temp_med": 83.3,
+   "temp_max": 85.2,
+   "throttled_now_pct": 95,
+   "core_med": [
+    100.0,
+    98.7,
+    96.9,
+    96.3
+   ],
+   "load1_med": 10.85,
+   "lag_over_med": 0.194,
+   "lag_over_p95": 0.2386,
+   "lag_side_med": 0.202,
+   "lag_side_p95": 0.25360000000000005,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 11.92,
+   "loop_work_p95": null,
+   "disk_free_min": 0.79,
+   "mem_min": 1958.0
+  },
+  "clock": {
+   "n": 288,
+   "rtt_med": 20.9,
+   "rtt_p95": 41.294999999999995,
+   "rtt_max": 236.4,
+   "offset_spread_ms": 116.7
+  },
+  "wifi_dbm": [
+   -55,
+   -53
+  ]
+ },
+ "184347": {
+  "t0": null,
+  "raw_rows": 1152,
+  "battery": [
+   15,
+   15
+  ]
+ },
+ "184907": {
+  "t0": 1797465127.486,
+  "raw_rows": 63605,
+  "battery": [
+   88,
+   74
+  ],
+  "span_s": 1786,
+  "rowgaps_gt1s": 8,
+  "rowgap_max_s": 8.9,
+  "rowgap_total_s": 62.1,
+  "rowgaps_list": [
+   [
+    62,
+    7.1
+   ],
+   [
+    445,
+    6.9
+   ],
+   [
+    464,
+    6.7
+   ],
+   [
+    559,
+    8.8
+   ],
+   [
+    766,
+    8.4
+   ],
+   [
+    1147,
+    8.2
+   ],
+   [
+    1416,
+    7.1
+   ],
+   [
+    1534,
+    8.9
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 4.6,
+  "dbot_max_cm": 7.6,
+  "drive": {
+   "driving_pct": 60.8,
+   "moving_pct": 70.0,
+   "stands": 125,
+   "stands_per_h": 252.0,
+   "median_drive_s": 10.4,
+   "longest_drive_s": 19.8,
+   "stand_s_median": 1.2,
+   "stand_s_max": 70.2
+  },
+  "stand_kinds": {
+   "other": [
+    2,
+    2
+   ],
+   "after-turn camera wait": [
+    74,
+    80
+   ],
+   "re-plan wait": [
+    2,
+    7
+   ],
+   "held": [
+    14,
+    391
+   ],
+   "planned point stop": [
+    33,
+    98
+   ]
+  },
+  "held_total_s": 350,
+  "held_n": 8,
+  "unplanned_stands_per_h": 185.5,
+  "camguard_along_cross": [
+   [
+    53,
+    7.2,
+    -0.1,
+    312,
+    19
+   ],
+   [
+    55,
+    -8.4,
+    -0.3,
+    303,
+    21
+   ],
+   [
+    59,
+    7.2,
+    -0.1,
+    295,
+    21
+   ],
+   [
+    429,
+    11.1,
+    -3.9,
+    321,
+    132
+   ],
+   [
+    432,
+    -10.5,
+    -0.5,
+    321,
+    120
+   ],
+   [
+    461,
+    7.1,
+    -0.1,
+    320,
+    113
+   ],
+   [
+    534,
+    7.4,
+    -4.3,
+    206,
+    137
+   ],
+   [
+    721,
+    6.1,
+    -4.1,
+    163,
+    138
+   ],
+   [
+    1081,
+    10.8,
+    -4.0,
+    154,
+    138
+   ],
+   [
+    1084,
+    -11.7,
+    -0.4,
+    166,
+    138
+   ],
+   [
+    1351,
+    10.0,
+    -0.3,
+    316,
+    19
+   ],
+   [
+    1470,
+    8.3,
+    -4.2,
+    165,
+    138
+   ]
+  ],
+  "pi": {
+   "temp_med": 82.3,
+   "temp_max": 84.2,
+   "throttled_now_pct": 66,
+   "core_med": [
+    100.0,
+    36.2,
+    88.2,
+    88.5
+   ],
+   "load1_med": 6.99,
+   "lag_over_med": 0.16,
+   "lag_over_p95": 0.2,
+   "lag_side_med": 0.163,
+   "lag_side_p95": 0.21,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 13.79,
+   "loop_work_p95": null,
+   "disk_free_min": 0.76,
+   "mem_min": 2044.0
+  },
+  "clock": {
+   "n": 555,
+   "rtt_med": 29.7,
+   "rtt_p95": 77.90999999999983,
+   "rtt_max": 1622.5,
+   "offset_spread_ms": 813.1
+  },
+  "wifi_dbm": [
+   -56,
+   -43
+  ]
+ },
+ "192439": {
+  "t0": 1797467179.8730001,
+  "raw_rows": 59757,
+  "battery": [
+   73,
+   57
+  ],
+  "span_s": 1778,
+  "rowgaps_gt1s": 0,
+  "rowgap_max_s": 0,
+  "rowgap_total_s": 0,
+  "rowgaps_list": [],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 2.5,
+  "dbot_max_cm": 8.7,
+  "drive": {
+   "driving_pct": 82.2,
+   "moving_pct": 93.1,
+   "stands": 83,
+   "stands_per_h": 168.1,
+   "median_drive_s": 25.1,
+   "longest_drive_s": 26.3,
+   "stand_s_median": 1.0,
+   "stand_s_max": 4.4
+  },
+  "stand_kinds": {
+   "other": [
+    3,
+    4
+   ],
+   "after-turn camera wait": [
+    65,
+    63
+   ],
+   "re-plan wait": [
+    3,
+    10
+   ],
+   "planned point stop": [
+    12,
+    38
+   ]
+  },
+  "held_total_s": 0,
+  "held_n": 0,
+  "unplanned_stands_per_h": 143.8,
+  "camguard_along_cross": [],
+  "pi": {
+   "temp_med": 82.3,
+   "temp_max": 83.8,
+   "throttled_now_pct": 60,
+   "core_med": [
+    100.0,
+    33.6,
+    86.25,
+    86.15
+   ],
+   "load1_med": 6.56,
+   "lag_over_med": 0.157,
+   "lag_over_p95": 0.19845000000000004,
+   "lag_side_med": 0.16,
+   "lag_side_p95": 0.204,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 13.74,
+   "loop_work_p95": null,
+   "disk_free_min": 0.72,
+   "mem_min": 2225.0
+  },
+  "clock": {
+   "n": 534,
+   "rtt_med": 29.3,
+   "rtt_p95": 52.110000000000014,
+   "rtt_max": 578.7,
+   "offset_spread_ms": 304.5
+  },
+  "wifi_dbm": [
+   -53,
+   -50
+  ],
+  "stops": {
+   "n_all": 65,
+   "n_cam": 52,
+   "med": 4.85,
+   "p95": 7.890000000000001,
+   "max": 8.3,
+   "n_reached": 43,
+   "med_reached": 4.5,
+   "p95_reached": 6.759999999999999,
+   "not_reached": 9,
+   "odo_only": 13,
+   "by_point": {
+    "point P02": [
+     27,
+     3.8,
+     4.8
+    ],
+    "point P31": [
+     25,
+     6.2,
+     8.1
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P02",
+    4.1,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    4.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.1,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    3.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    5.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    3.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    6.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    4.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    3.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    3.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    6.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    4.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    4.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    0.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    1.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    2.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    7.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    1.8,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    7.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    2.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.6,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    2.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    6.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.1,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    6.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    2.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.9,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    8.0,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    8.1,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    5.9,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.6,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    7.1,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.9,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    8.3,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    7.8,
+    false,
+    "one camera (side)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 4.51,
+    "within_pct": 84.1,
+    "misses": {
+     "misses": 1533,
+     "single": 123,
+     "runs": 378,
+     "in_runs": 1410,
+     "longest": 16,
+     "longest_s": 2.26
+    },
+    "sure_share_pct": 100.0,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 9273,
+    "side": 15706
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 14114,
+     "fixes": 9767,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 430,
+     "lock": 0,
+     "motion": 0,
+     "overhead": 6831,
+     "side": 7283
+    }
+   },
+   "farm": null
+  }
+ },
+ "201216": {
+  "t0": 1797470128.117,
+  "raw_rows": 49437,
+  "battery": [
+   53,
+   42
+  ],
+  "span_s": 1364,
+  "rowgaps_gt1s": 10,
+  "rowgap_max_s": 10.9,
+  "rowgap_total_s": 80.0,
+  "rowgaps_list": [
+   [
+    203,
+    9.9
+   ],
+   [
+    255,
+    8.0
+   ],
+   [
+    314,
+    6.9
+   ],
+   [
+    490,
+    10.9
+   ],
+   [
+    586,
+    6.5
+   ],
+   [
+    676,
+    6.6
+   ],
+   [
+    887,
+    7.9
+   ],
+   [
+    989,
+    7.9
+   ],
+   [
+    1052,
+    7.1
+   ],
+   [
+    1332,
+    8.2
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 3.6,
+  "dbot_max_cm": 7.6,
+  "drive": {
+   "driving_pct": 44.8,
+   "moving_pct": 54.0,
+   "stands": 86,
+   "stands_per_h": 227.0,
+   "median_drive_s": 4.7,
+   "longest_drive_s": 31.1,
+   "stand_s_median": 3.1,
+   "stand_s_max": 74.4
+  },
+  "stand_kinds": {
+   "other": [
+    2,
+    2
+   ],
+   "after-turn camera wait": [
+    41,
+    56
+   ],
+   "re-plan wait": [
+    12,
+    42
+   ],
+   "planned point stop": [
+    12,
+    41
+   ],
+   "held": [
+    19,
+    538
+   ]
+  },
+  "held_total_s": 495,
+  "held_n": 11,
+  "unplanned_stands_per_h": 195.3,
+  "camguard_along_cross": [
+   [
+    10,
+    7.3,
+    -0.3,
+    129,
+    93
+   ],
+   [
+    25,
+    8.1,
+    -4.1,
+    158,
+    139
+   ],
+   [
+    100,
+    9.9,
+    -0.9,
+    141,
+    62
+   ],
+   [
+    154,
+    9.6,
+    0.0,
+    317,
+    19
+   ],
+   [
+    161,
+    9.7,
+    -0.1,
+    287,
+    22
+   ],
+   [
+    200,
+    5.5,
+    -4.3,
+    171,
+    137
+   ],
+   [
+    239,
+    9.4,
+    -3.4,
+    321,
+    131
+   ],
+   [
+    288,
+    8.5,
+    -0.2,
+    296,
+    22
+   ],
+   [
+    442,
+    6.2,
+    -4.6,
+    168,
+    138
+   ],
+   [
+    444,
+    -8.1,
+    -0.3,
+    177,
+    137
+   ],
+   [
+    511,
+    6.1,
+    0.1,
+    220,
+    134
+   ],
+   [
+    514,
+    -9.6,
+    0.1,
+    230,
+    135
+   ],
+   [
+    609,
+    9.6,
+    -0.5,
+    320,
+    130
+   ],
+   [
+    822,
+    8.1,
+    -4.2,
+    164,
+    138
+   ],
+   [
+    924,
+    12.7,
+    -3.7,
+    321,
+    128
+   ],
+   [
+    926,
+    -18.6,
+    3.2,
+    320,
+    114
+   ],
+   [
+    1008,
+    8.9,
+    0.2,
+    318,
+    92
+   ],
+   [
+    1009,
+    -10.7,
+    -0.2,
+    318,
+    80
+   ],
+   [
+    1050,
+    9.8,
+    -0.3,
+    134,
+    32
+   ],
+   [
+    1267,
+    11.8,
+    -0.3,
+    314,
+    19
+   ]
+  ],
+  "pi": {
+   "temp_med": 82.8,
+   "temp_max": 84.2,
+   "throttled_now_pct": 83,
+   "core_med": [
+    100.0,
+    96.6,
+    93.65,
+    91.6
+   ],
+   "load1_med": 8.2,
+   "lag_over_med": 0.179,
+   "lag_over_p95": 0.247,
+   "lag_side_med": 0.187,
+   "lag_side_p95": 0.26104999999999995,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 13.545,
+   "loop_work_p95": null,
+   "disk_free_min": 0.76,
+   "mem_min": 2030.0
+  },
+  "clock": {
+   "n": 432,
+   "rtt_med": 26.299999999999997,
+   "rtt_p95": 55.25999999999999,
+   "rtt_max": 1397.1,
+   "offset_spread_ms": 752.5
+  },
+  "wifi_dbm": [
+   -57,
+   -47
+  ],
+  "stops": {
+   "n_all": 39,
+   "n_cam": 25,
+   "med": 4.7,
+   "p95": 18.28000000000001,
+   "max": 48.6,
+   "n_reached": 22,
+   "med_reached": 4.35,
+   "p95_reached": 6.390000000000001,
+   "not_reached": 3,
+   "odo_only": 14,
+   "by_point": {
+    "point P13": [
+     6,
+     3.7,
+     16.8
+    ],
+    "point P18": [
+     6,
+     5.2,
+     6.2
+    ],
+    "point P33": [
+     7,
+     3.4,
+     8.6
+    ],
+    "point P40": [
+     6,
+     6.1,
+     38.1
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P40",
+    4.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    3.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    6.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    3.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    6.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    6.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    1.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    4.7,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    3.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    1.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    4.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    4.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    2.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    6.0,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P13",
+    2.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P18",
+    4.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P33",
+    4.0,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    0.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    6.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P18",
+    3.9,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P40",
+    6.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P40",
+    48.6,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P33",
+    10.6,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P13",
+    20.2,
+    false,
+    "one camera (overhead)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 4.99,
+    "within_pct": 85.6,
+    "misses": {
+     "misses": 1038,
+     "single": 91,
+     "runs": 218,
+     "in_runs": 947,
+     "longest": 18,
+     "longest_s": 1.95
+    },
+    "sure_share_pct": 99.9,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 4890,
+    "side": 10088
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 10031,
+     "fixes": 7738,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 340,
+     "lock": 8,
+     "motion": 0,
+     "overhead": 3058,
+     "side": 6973
+    }
+   },
+   "farm": null
+  }
+ },
+ "204345": {
+  "t0": 1797471933.9250002,
+  "raw_rows": 14446,
+  "battery": [
+   39,
+   36
+  ],
+  "span_s": 399,
+  "rowgaps_gt1s": 3,
+  "rowgap_max_s": 7.6,
+  "rowgap_total_s": 21.9,
+  "rowgaps_list": [
+   [
+    61,
+    6.9
+   ],
+   [
+    103,
+    7.6
+   ],
+   [
+    182,
+    7.3
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 4.1,
+  "dbot_max_cm": 8.4,
+  "drive": {
+   "driving_pct": 28.4,
+   "moving_pct": 46.7,
+   "stands": 69,
+   "stands_per_h": 621.9,
+   "median_drive_s": 1.6,
+   "longest_drive_s": 25.3,
+   "stand_s_median": 2.8,
+   "stand_s_max": 34.3
+  },
+  "stand_kinds": {
+   "other": [
+    3,
+    4
+   ],
+   "after-turn camera wait": [
+    5,
+    6
+   ],
+   "re-plan wait": [
+    3,
+    21
+   ],
+   "held": [
+    4,
+    75
+   ],
+   "planned point stop": [
+    54,
+    118
+   ]
+  },
+  "held_total_s": 66,
+  "held_n": 3,
+  "unplanned_stands_per_h": 135.2,
+  "camguard_along_cross": [
+   [
+    52,
+    13.9,
+    0.1,
+    307,
+    52
+   ],
+   [
+    54,
+    -10.3,
+    -0.1,
+    295,
+    52
+   ],
+   [
+    59,
+    8.7,
+    -0.1,
+    280,
+    51
+   ]
+  ],
+  "pi": {
+   "temp_med": 82.8,
+   "temp_max": 84.2,
+   "throttled_now_pct": 76,
+   "core_med": [
+    100.0,
+    76.3,
+    92.4,
+    91.8
+   ],
+   "load1_med": 8.08,
+   "lag_over_med": 0.177,
+   "lag_over_p95": 0.2396,
+   "lag_side_med": 0.187,
+   "lag_side_p95": 0.26550000000000007,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 14.62,
+   "loop_work_p95": null,
+   "disk_free_min": 0.75,
+   "mem_min": 2107.0
+  },
+  "clock": {
+   "n": 129,
+   "rtt_med": 29.3,
+   "rtt_p95": 69.13999999999997,
+   "rtt_max": 110.6,
+   "offset_spread_ms": 63.2
+  },
+  "wifi_dbm": [
+   -56,
+   -48
+  ],
+  "stops": {
+   "n_all": 33,
+   "n_cam": 21,
+   "med": 1.2,
+   "p95": 3.5,
+   "max": 6.1,
+   "n_reached": 20,
+   "med_reached": 1.2,
+   "p95_reached": 2.1700000000000013,
+   "not_reached": 1,
+   "odo_only": 12,
+   "by_point": {
+    "point P02": [
+     1,
+     3.5,
+     3.5
+    ],
+    "point P31": [
+     20,
+     1.2,
+     2.3
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P02",
+    3.5,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    2.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    0.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    0.7,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.0,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    0.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.2,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    0.9,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.1,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.4,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.0,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    1.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.1,
+    false,
+    "one camera (side)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 2.29,
+    "within_pct": 96.9,
+    "misses": {
+     "misses": 64,
+     "single": 2,
+     "runs": 14,
+     "in_runs": 62,
+     "longest": 11,
+     "longest_s": 1.21
+    },
+    "sure_share_pct": 100.0,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 1516,
+    "side": 2986
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 2607,
+     "fixes": 2207,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 24,
+     "lock": 0,
+     "motion": 0,
+     "overhead": 821,
+     "side": 1786
+    }
+   },
+   "farm": null
+  }
+ },
+ "205641": {
+  "t0": 1797472727.2350001,
+  "raw_rows": 36098,
+  "battery": [
+   34,
+   26
+  ],
+  "span_s": 1059,
+  "rowgaps_gt1s": 10,
+  "rowgap_max_s": 8.5,
+  "rowgap_total_s": 77.1,
+  "rowgaps_list": [
+   [
+    266,
+    8.1
+   ],
+   [
+    308,
+    8.0
+   ],
+   [
+    377,
+    7.1
+   ],
+   [
+    449,
+    7.2
+   ],
+   [
+    541,
+    7.3
+   ],
+   [
+    645,
+    7.7
+   ],
+   [
+    737,
+    8.4
+   ],
+   [
+    830,
+    7.3
+   ],
+   [
+    934,
+    8.5
+   ],
+   [
+    1027,
+    7.4
+   ]
+  ],
+  "lifted_rows": 0,
+  "tilt_events_gt4deg_0.3s": [],
+  "tilt_max_dev_deg": 4.3,
+  "dbot_max_cm": 8.5,
+  "drive": {
+   "driving_pct": 35.4,
+   "moving_pct": 44.1,
+   "stands": 56,
+   "stands_per_h": 190.4,
+   "median_drive_s": 2.1,
+   "longest_drive_s": 26.3,
+   "stand_s_median": 3.6,
+   "stand_s_max": 52.2
+  },
+  "stand_kinds": {
+   "other": [
+    3,
+    3
+   ],
+   "after-turn camera wait": [
+    14,
+    14
+   ],
+   "re-plan wait": [
+    9,
+    33
+   ],
+   "planned point stop": [
+    2,
+    7
+   ],
+   "held": [
+    28,
+    580
+   ]
+  },
+  "held_total_s": 551,
+  "held_n": 11,
+  "unplanned_stands_per_h": 183.6,
+  "camguard_along_cross": [
+   [
+    49,
+    8.3,
+    -0.1,
+    307,
+    52
+   ],
+   [
+    52,
+    -9.5,
+    -0.3,
+    296,
+    52
+   ],
+   [
+    138,
+    10.3,
+    -0.2,
+    82,
+    54
+   ],
+   [
+    331,
+    3.5,
+    1.5,
+    317,
+    49
+   ],
+   [
+    404,
+    9.7,
+    -0.1,
+    80,
+    51
+   ],
+   [
+    671,
+    9.0,
+    -0.0,
+    80,
+    52
+   ],
+   [
+    961,
+    10.2,
+    0.1,
+    79,
+    53
+   ]
+  ],
+  "pi": {
+   "temp_med": 82.8,
+   "temp_max": 84.2,
+   "throttled_now_pct": 88,
+   "core_med": [
+    100.0,
+    96.35,
+    91.8,
+    88.75
+   ],
+   "load1_med": 8.02,
+   "lag_over_med": 0.18,
+   "lag_over_p95": 0.232,
+   "lag_side_med": 0.189,
+   "lag_side_p95": 0.25105,
+   "det_ms_p50": null,
+   "det_ms_p95": null,
+   "loop_period_ms": 13.08,
+   "loop_work_p95": null,
+   "disk_free_min": 0.72,
+   "mem_min": 2084.0
+  },
+  "clock": {
+   "n": 321,
+   "rtt_med": 27.7,
+   "rtt_p95": 164.4,
+   "rtt_max": 1295.5,
+   "offset_spread_ms": 642.5
+  },
+  "wifi_dbm": [
+   -53,
+   -47
+  ],
+  "stops": {
+   "n_all": 15,
+   "n_cam": 14,
+   "med": 4.75,
+   "p95": 6.5,
+   "max": 6.5,
+   "n_reached": 12,
+   "med_reached": 4.35,
+   "p95_reached": 5.6899999999999995,
+   "not_reached": 2,
+   "odo_only": 1,
+   "by_point": {
+    "point P02": [
+     7,
+     2.2,
+     5.2
+    ],
+    "point P31": [
+     7,
+     5.5,
+     6.5
+    ]
+   }
+  },
+  "miss_list": [
+   [
+    "P02",
+    1.4,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    4.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P02",
+    2.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.3,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    4.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    5.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.8,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    4.1,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.0,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    2.2,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    5.5,
+    true,
+    "one camera (side)"
+   ],
+   [
+    "P02",
+    1.6,
+    true,
+    "one camera (overhead)"
+   ],
+   [
+    "P31",
+    6.5,
+    false,
+    "one camera (side)"
+   ],
+   [
+    "P31",
+    6.5,
+    false,
+    "one camera (side)"
+   ]
+  ],
+  "line_check": {
+   "Alpha": {
+    "p95_cm": 2.4,
+    "within_pct": 96.9,
+    "misses": {
+     "misses": 157,
+     "single": 11,
+     "runs": 25,
+     "in_runs": 146,
+     "longest": 19,
+     "longest_s": 2.44
+    },
+    "sure_share_pct": 100.0,
+    "camera_vs_truth": null
+   }
+  },
+  "camera": {
+   "frames": {
+    "overhead": 4724,
+    "side": 8497
+   },
+   "robots": {
+    "Alpha": {
+     "reads": 6674,
+     "fixes": 5593,
+     "refused_size": 0,
+     "refused_jump": 0,
+     "both": 66,
+     "lock": 0,
+     "motion": 0,
+     "overhead": 3880,
+     "side": 2794
+    }
+   },
+   "farm": null
+  }
+ }
+}
