@@ -61,6 +61,7 @@ CAUSES = (
     "other halt",
     "start-up (first 30 s)",
     "between pieces (no reason logged)",
+    "no wheel rows for over 1 s (a gap in the robot's own reports)",
 )
 
 
@@ -77,7 +78,7 @@ def classify(ev, zw, mv, ref, t_run):
         return CAUSES[2]
     if "heading" in al and ("check" in al or "re-set" in al or "confirm" in al or "in doubt" in al or "unknown" in al):
         return CAUSES[3]
-    if "identity" in al or "out-and-back" in al or "out and back" in al or "light" in z:
+    if ("identity" in al or "its identity light" in z) and "self-rescue" not in z:
         return CAUSES[4]
     lostw = ("lost: " in z or "late fixes" in z or "find-me" in z or "find me" in txt or "waits for the camera" in al
              or "no pictures" in al or "search:" in z)
@@ -182,11 +183,13 @@ def causes_for(raw, events, zeros, moves, refs, t_start):
             for q in window(refs.get(n, []), a - LOOK_BACK_S, b):
                 ref[q[1]] += 1
             c = classify(ev, zw, mv, ref, a - t_start)
+            rw = window(R, a, b)
+            gp = max([y[0] - x[0] for x, y in zip(rw, rw[1:])] or [0.0])
+            if gp > GAP_S and c in (CAUSES[15], CAUSES[16]):
+                c = CAUSES[17]
             cz[c] += 1
             by[c] += 1
             by_s[c] += b - a
-            rw = window(R, a, b)
-            gp = max([y[0] - x[0] for x, y in zip(rw, rw[1:])] or [0.0])
             stops_all.append(dict(robot=n, t=round(a - t_start, 2), dur=round(b - a, 2), cause=c, rows=len(rw),
                                   max_row_gap=round(gp, 2),
                                   ev=[("%s: %s" % e)[:90] for e in ev][:6], zero=[z[:70] for z in zw][:4],
