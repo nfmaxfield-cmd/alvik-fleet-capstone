@@ -249,6 +249,8 @@ def _driving(rate_rec=True, age=1.2):
 
 def test_late_fixes_and_a_measured_drift_slow_or_stop_a_drive_near_an_edge(monkeypatch):
     e26_old.off(monkeypatch)   # (e26) the e25-or-earlier mechanism on its own numbers; the e26 way: test_e26.py
+    import freeroam_core as FC_
+    monkeypatch.setattr(FC_, "LATE_CRAWL", False)   # (e37) e17's stop; the late-fix crawl: test_e37.py
     c, r, sent = _driving()
     c.late_fix_watch(r)
     assert r.__dict__.get("late") is not None and any(s.startswith("fspd") for s in sent)

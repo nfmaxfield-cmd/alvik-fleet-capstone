@@ -79,3 +79,30 @@ tools/fleet/tests/test_risk_fixes: 20 passed in 4.98s
 tools/fleet/tests/test_robot_gap: 6 passed in 1.98s
 tools/fleet/tests/test_robots_anywhere: 11 passed, 2 skipped in 0.29s
 tools/fleet/tests/test_roof_cal: 9 passed in 4.44s
+tools/fleet/tests/test_save_wiggle_multi: 10 passed in 186.88s (0:03:06)
+tools/fleet/tests/test_school_calibration: 14 passed in 32.72s
+tools/fleet/tests/test_school_camera_seed: 2 passed in 0.16s
+tools/fleet/tests/test_school_engine: 31 passed in 24.70s
+tools/fleet/tests/test_stale_bridge: 3 passed in 5.08s
+tools/fleet/tests/test_sticker_points: 15 passed in 3.64s
+tools/fleet/tests/test_stop_lead: 4 passed in 0.15s
+tools/fleet/tests/test_straighten: 22 passed in 0.62s
+tools/fleet/tests/test_tagfree: 16 passed, 1 skipped in 1.69s
+tools/fleet/tests/test_trackfarm: 1 passed in 1.81s
+tools/fleet/tests/test_turn_pause: 17 passed in 0.94s
+tools/fleet/tests/test_visit_lists_per_robot: 6 passed in 0.38s
+tools/pi/tests/test_camera_setup: 18 passed in 7.69s
+tools/pi/tests/test_camrec_dual: 12 passed in 13.38s
+tools/pi/tests/test_camrec_no_stall: 3 passed in 6.85s
+tools/pi/tests/test_camrec_washout: 4 passed in 0.31s
+tools/pi/tests/test_checker_pieces: 26 passed in 11.05s
+tools/pi/tests/test_clean_uploaded: 9 passed in 0.40s
+tools/pi/tests/test_clean_uploaded_quick: 13 passed in 0.24s
+tools/pi/tests/test_launcher: 39 passed in 7.36s
+tools/pi/tests/test_rec_alive: 3 passed in 10.60s
+tools/pi/tests/test_school_cameras: 5 passed in 0.45s
+tools/pi/tests/test_update_pi: 6 passed in 19.56s
+tools/pi/tests/test_upload_session: 5 passed in 0.49s
+tools/site/tests/test_site: 4 failed, 11 passed in 2.78s
+tools/site/tests/test_site_touch: 1 failed, 1 passed in 1.96s
+SUITE DONE Thu Dec 17 12:52:56 EST 2026
