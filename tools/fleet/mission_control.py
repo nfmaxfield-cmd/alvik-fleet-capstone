@@ -1556,7 +1556,8 @@ class Handler(BaseHTTPRequestHandler):
                                                                order=d.get("order") or "",
                                                                keep_unreadable=bool(d.get("keep_unreadable")),
                                                                clear_space=d.get("clear_space"),
-                                                               again=bool(d.get("again")))))
+                                                               again=bool(d.get("again")),
+                                                               ack=d.get("ack_warnings"))))
                 if path == "/api/visit/preset":
                     if ":" in str(d.get("order") or ""):      # (e24) a preset holding a list per robot
                         return self._send(200, clean({"presets": S.start.visit_presets(),

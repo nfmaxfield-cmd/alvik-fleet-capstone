@@ -13,7 +13,7 @@ Per run type (Nick's decisions 1-3):
 Practice: with no real camera (or Mission Control --dry) every button runs the simulator instead, with the guesses
 broken on purpose (turned roof tags, a dark patch, the camera's clock off, a robot restarting), as the rehearsals do.
 """
-VERSION = "2026-12-04e24b"   # e24b (the audit of e24): a refused start is not kept as the order Run again runs; the page is told whether its requests time out (fetch_timeout; MIRLT_MC_FETCH_TIMEOUT=0: as e24). Before: "2026-11-24e24"   # e24 (the 24 Nov usability audit; Nick's D4): Run again runs the last order again (last_order; MIRLT_MC_RUN_AGAIN=empty: as before), a plain phase line (phase_words), the whole run's log (run_log), the end card from the run's own summary (end_card: "Ended: 5 of 6 points reached", each missed point with its reason and what to do next), the run's alerts and held reasons passed on, "last heard" read from the run's own files, the run takes Ctrl+C whatever shell started Mission Control (sigint_default). Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, cause A): a Stop before the robots are named no longer watches slot names for ever (robots_for_stop marks guesses, one watcher at a time, a new Start ends the watcher and waits for the log port), start_wait_words. Before: "2026-11-13e22"   # e22 (Nick 13 Nov): headline() (one plain status line: what runs, since when, each robot found / asleep / not heard, what it waits for), STOP also stops a free roam started from the terminal (its tmux session's Ctrl+C), needs-a-hand requests of an earlier run cleared, the start-failure words say the robots were woken first, note_sleep when robots are sent to sleep. Before: "2026-11-12mc-3"   # (Part 3) the Pi monitor beside practice and calibration runs. 1c: "2026-11-12mc-c"   # (1c) the Start screen's live table (live_view.py, /api/live). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) uploads: upload_state (will upload / uploading / uploaded / failed / off / practice) on the Start screen; home free roam on the robots uploads when it ends (run-fleet-pi.sh freeroam-upload, the recorder left running). 1a: STOP: the StopWatch (stop_confirm.py): "stopping..." until every robot has confirmed, then "stopped" (never "ended"), its record in the run folder (stop.json); robot_refs (each nickname's WiFi name). Before: "2026-11-11e16"   # e16 (9a, home 11 Nov: "No camera model here: use a point below" on Right's needs-a-hand card): the click to locate a held robot uses whatever camera-to-board model the site has: the roof-tag fit where there is one, else the lights tracking's floor calibration (setup_conf: overhead_floorcal_*.json, side_floorcal_*.json) at the robot's top (e02_camera.ROBOT_TOP_CM). Before: "2026-11-10e14"   # e14: the clear-space question's words (clear_space) and the answer to every run (MIRLT_CLEAR_SPACE_OK / --clear-space); the Area line from the readability store (what is used, at what light, on how much evidence); Advanced "Battery floor"; practice runs keep their own readability store. e13: robots waiting for a hand (needs_hand) in the status. 2026-11-10a # 2026-11-10a (e12): Advanced "Curves in the calibration" (calib_curves) passed to calib_run
+VERSION = "2026-12-17e36"   # e36 (item 12): start_warnings (frames not saved, no GitHub token, the card full or nearly full: on the start screen, each needs a click; start(ack=...); MIRLT_START_WARN=0 none). Before: "2026-12-04e24b"   # e24b (the audit of e24): a refused start is not kept as the order Run again runs; the page is told whether its requests time out (fetch_timeout; MIRLT_MC_FETCH_TIMEOUT=0: as e24). Before: "2026-11-24e24"   # e24 (the 24 Nov usability audit; Nick's D4): Run again runs the last order again (last_order; MIRLT_MC_RUN_AGAIN=empty: as before), a plain phase line (phase_words), the whole run's log (run_log), the end card from the run's own summary (end_card: "Ended: 5 of 6 points reached", each missed point with its reason and what to do next), the run's alerts and held reasons passed on, "last heard" read from the run's own files, the run takes Ctrl+C whatever shell started Mission Control (sigint_default). Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, cause A): a Stop before the robots are named no longer watches slot names for ever (robots_for_stop marks guesses, one watcher at a time, a new Start ends the watcher and waits for the log port), start_wait_words. Before: "2026-11-13e22"   # e22 (Nick 13 Nov): headline() (one plain status line: what runs, since when, each robot found / asleep / not heard, what it waits for), STOP also stops a free roam started from the terminal (its tmux session's Ctrl+C), needs-a-hand requests of an earlier run cleared, the start-failure words say the robots were woken first, note_sleep when robots are sent to sleep. Before: "2026-11-12mc-3"   # (Part 3) the Pi monitor beside practice and calibration runs. 1c: "2026-11-12mc-c"   # (1c) the Start screen's live table (live_view.py, /api/live). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) uploads: upload_state (will upload / uploading / uploaded / failed / off / practice) on the Start screen; home free roam on the robots uploads when it ends (run-fleet-pi.sh freeroam-upload, the recorder left running). 1a: STOP: the StopWatch (stop_confirm.py): "stopping..." until every robot has confirmed, then "stopped" (never "ended"), its record in the run folder (stop.json); robot_refs (each nickname's WiFi name). Before: "2026-11-11e16"   # e16 (9a, home 11 Nov: "No camera model here: use a point below" on Right's needs-a-hand card): the click to locate a held robot uses whatever camera-to-board model the site has: the roof-tag fit where there is one, else the lights tracking's floor calibration (setup_conf: overhead_floorcal_*.json, side_floorcal_*.json) at the robot's top (e02_camera.ROBOT_TOP_CM). Before: "2026-11-10e14"   # e14: the clear-space question's words (clear_space) and the answer to every run (MIRLT_CLEAR_SPACE_OK / --clear-space); the Area line from the readability store (what is used, at what light, on how much evidence); Advanced "Battery floor"; practice runs keep their own readability store. e13: robots waiting for a hand (needs_hand) in the status. 2026-11-10a # 2026-11-10a (e12): Advanced "Curves in the calibration" (calib_curves) passed to calib_run
                            # (--arc-phase, --roam-motion); robots left at an edge in the status (edge_parked). No version
                            # string before this.
 import glob
@@ -733,9 +733,17 @@ class Starter:
             json.dump(cur, f, indent=1)
         return self.visit_presets()
 
-    def start(self, kind, attended=False, order="", keep_unreadable=False, clear_space=None, again=False):
+    def start(self, kind, attended=False, order="", keep_unreadable=False, clear_space=None, again=False, ack=None):
         if kind not in KINDS:
             raise ValueError("no such run: %s" % kind)
+        if ack is not None:
+            # (e36, item 12) the start screen's warnings each need a click: a start from the page that did not show one
+            # of them (it appeared since the page last asked) is refused with its words. ack None: a caller that is
+            # not the page (tests, chains started by the server itself) is not asked
+            miss = [w for w in self.start_warnings() if w["key"] not in set(ack or [])]
+            if miss:
+                raise ValueError("Not started, nothing moved: %s. Press Start again and confirm." % "; ".join(
+                    w["title"] for w in miss))
         if again and kind == "visit" and not str(order or "").strip() and RUN_AGAIN_KEEPS:
             # (e24, the audit's finding 2 / B2: after a reload "Run again" ran the 40-point shared tour instead of the
             # per-robot lists) Run again with no order of its own runs the LAST order again (kept by the server, and
@@ -1745,6 +1753,71 @@ class Starter:
         except (OSError, subprocess.TimeoutExpired) as e:
             print("(sleep not sent: %s)" % e, flush=True)
 
+    def start_warnings(self, practice=None):
+        """(e36, item 12; school 16 Dec: every run started with its frames not saved (USB drive 16.4 GB free, 20 GB
+        needed) and no GitHub token (nothing uploaded), and three starts were refused at 0.54 GB against a 0.55 GB
+        floor, each said only in the run's terminal) What a real start would do without that the person may not
+        want: [{key, title, words}], shown on the start screen; Start needs a click on them (start(): ack).
+        MIRLT_START_WARN=0: no warnings, as before. Practice runs: none."""
+        pr = self.practice() if practice is None else practice
+        if pr or os.environ.get("MIRLT_START_WARN", "1") == "0":
+            return []
+        # worked out at most every START_WARN_EVERY_S (the page asks for the state every poll; the card's margin
+        # reads every run folder's size)
+        c_ = getattr(self, "_start_warn", None)
+        if c_ and time.time() - c_[0] < self.START_WARN_EVERY_S:
+            return c_[1]
+        out = self._start_warnings()
+        self._start_warn = (time.time(), out)
+        return out
+
+    START_WARN_EVERY_S = 30.0      # [chosen] a display rate. No DOE
+
+    def _start_warnings(self):
+        out = []
+        try:
+            import diskguard as DG
+            d = DG.drive_mount()
+            logs = os.path.join(DG.REPO, "logs")
+            frames = os.path.join(d, "fleet-frames", "<session>", "frames") if d else os.path.join(logs, "<session>",
+                                                                                                 "frames")
+            g = DG.Guard(frames_dir=frames)
+            st = g.state()
+            c = g.card_gb()
+            if st.get("stop"):
+                out.append({"key": "card_full", "title": "The Pi's card is full: a run will not start",
+                            "words": "%s. Free space first (nothing is deleted): in a terminal on the Pi, in "
+                                     "~/alvik-fleet-capstone, type ./run-fleet-pi.sh space --move (finished run folders "
+                                     "go to the USB drive). Start tries the same move by itself." % st.get("why")})
+            else:
+                try:
+                    margin = float(DG.margin_gb(DG.run_folders(logs), time.time()))
+                except Exception:  # noqa: BLE001  (no record of earlier runs: no margin known)
+                    margin = 0.0
+                if c is not None and margin > 0.0 and c < g.card_stop_gb + margin:
+                    out.append({"key": "card_low", "title": "The Pi's card is nearly full",
+                                "words": "The card has %.2f GB free; runs are refused under %g GB, and a day like the "
+                                         "last one writes about %.2f GB. This run may be the last that starts: "
+                                         "./run-fleet-pi.sh space --move frees room (nothing is deleted)." % (
+                                             c, g.card_stop_gb, margin)})
+            if not st.get("frames_ok", True):
+                out.append({"key": "frames", "title": "Camera frames will NOT be saved in this run",
+                            "words": "%s. The run still drives and logs; only the pictures are not kept. Free the USB "
+                                     "drive (or plug in a bigger one) to keep them." % (
+                                         str(st.get("why_frames") or "no room for frames")[:1].upper() +
+                                         str(st.get("why_frames") or "no room for frames")[1:])})
+        except Exception:  # noqa: BLE001  (a warning never stops the start screen)
+            pass
+        try:
+            if self.upload_on() and not os.path.exists(os.path.expanduser("~/.config/mirlt/github_token")):
+                out.append({"key": "token", "title": "Nothing will be uploaded: no GitHub token on this computer",
+                            "words": "Upload when it ends is on, but ~/.config/mirlt/github_token is missing: the "
+                                     "run's files stay on the Pi and the USB drive only (docs/pi-run.md, 'GitHub "
+                                     "token', sets it up)."})
+        except Exception:  # noqa: BLE001
+            pass
+        return out
+
     def state(self):
         n, names, rw = self.robots_words()
         pr = self.practice()
@@ -1760,6 +1833,7 @@ class Starter:
                 "upload": self.upload_state(None, False, pr),           # (12 Nov, 1b) said before a run starts
                 "upload_migrated": getattr(self.S, "upload_migrated", ""),
                 "clear_space": self.clear_space_words(),
+                "start_warnings": self.start_warnings(pr),          # (e36) what a start would do without, to click on
                 "last_order": self.last_order(),        # (e24) what "Run again" will run, named on its button
                 # (e24b, audit finding 1) the page gives up on a request after its poll period and counts it as a miss
                 "fetch_timeout": os.environ.get("MIRLT_MC_FETCH_TIMEOUT", "1") != "0",

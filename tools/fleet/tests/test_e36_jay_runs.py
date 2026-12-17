@@ -335,3 +335,44 @@ def test_a_rejoined_robot_that_gets_on_is_not_held_at_20_60_or_400_s(monkeypatch
             assert not held and c.rejoined is None and [e for e, k in c.logged if e == "rejoin_settled"]
         else:
             assert held and "nothing moved on for" in held[0]["why"]                   # the 16 Dec false hold
+
+
+# ------------------------------------------------------------------------- item 12: the start's warnings need a click
+
+def test_a_real_start_with_frames_not_saved_no_token_and_a_full_card_needs_a_click(monkeypatch, tmp_path):
+    import diskguard as DG
+    import start_job as SJ
+    st = SJ.Starter.__new__(SJ.Starter)
+    st.S = types.SimpleNamespace(settings={"run": {"upload": True}}, site={})
+    st.practice = lambda: False
+    monkeypatch.setenv("HOME", str(tmp_path))                              # no ~/.config/mirlt/github_token here
+    monkeypatch.setattr(DG, "drive_mount", lambda user=None: None)
+    monkeypatch.setattr(DG, "run_folders", lambda logs: [(0.0, int(0.3 * DG.GB), "x")])
+
+    class G:
+        card_stop_gb = 0.55
+
+        def __init__(self, **k):
+            pass
+
+        def state(self):
+            return {"stop": False, "frames_ok": False,
+                    "why_frames": "the USB drive has 16.4 GB free (frames stop under 20 GB)"}
+
+        def card_gb(self):
+            return 0.6
+    monkeypatch.setattr(DG, "Guard", G)
+    keys = [w["key"] for w in st.start_warnings()]
+    assert keys == ["card_low", "frames", "token"], keys
+    assert "0.60 GB free" in st.start_warnings()[0]["words"] and "16.4 GB" in st.start_warnings()[1]["words"]
+    try:
+        st.start("visit", ack=["frames"])                                 # the page had not shown the other two
+        raise AssertionError("started without the click")
+    except ValueError as e:
+        assert "Not started, nothing moved" in str(e) and "nearly full" in str(e) and "GitHub token" in str(e)
+    st.practice = lambda: True
+    st._start_warn = None
+    assert st.start_warnings() == []                                      # practice: nothing to warn about
+    monkeypatch.setenv("MIRLT_START_WARN", "0")
+    st.practice = lambda: False
+    assert st.start_warnings() == []                                      # the old way, behind its switch
