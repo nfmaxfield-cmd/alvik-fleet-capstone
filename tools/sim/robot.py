@@ -20,7 +20,9 @@ Time: the robot runs on its own clock (self.ms, its millis()). Everything it
 sends is stamped with that clock; the network module turns robot time into
 laptop time later, using the clock offset and drift of this robot.
 
-Changelog: 2026-12-04 (the ground-truth test runner, tools/groundtruth): `run turn` (experiments.h runTurn: repeated
+Changelog: 2026-12-17e38 (the drive speed as a data decision): brake() draws each brake its own run-down time
+constant when the robot has a brake_tau_cv (fleet_sim --stop-coast NAME=TAU,CV): a stop overrun and scatter that grow
+with the speed. 2026-12-04 (the ground-truth test runner, tools/groundtruth): `run turn` (experiments.h runTurn: repeated
 in-place turns, turn_method 0 = the library's rotate() on the wheels alone, 1 = the gyro turn; one TURN record each) and
 library_turn(), so UMBmark with odometry-only turns can be rehearsed. Nothing else changed.
 """
@@ -321,6 +323,7 @@ class Robot(FollowMixin, DockMixin, E02Mixin):
             self.wL, self.wR = dL / h, dR / h
         else:
             bt = getattr(self, "brake_tau_s", None) or m.brake_tau_s    # (11-05h) --stop-coast: this robot's own
+            bt = getattr(self, "brake_tau_now", None) or bt             # (e38) ... this brake's own (the stop scatter)
             tauL = bt if self.cmdL == 0 else m.motor_tau_s
             tauR = bt if self.cmdR == 0 else m.motor_tau_s
             tgtL, tgtR = self.cmdL * self.wheel_free[0], self.cmdR * self.wheel_free[1]
@@ -927,6 +930,15 @@ class Robot(FollowMixin, DockMixin, E02Mixin):
     def brake(self):
         self.mode = "vel"
         self.mv = None
+        cv = getattr(self, "brake_tau_cv", 0.0)
+        if cv and (self.cmdL != 0.0 or self.cmdR != 0.0):
+            # (e38) --stop-coast NAME=TAU,CV: every brake runs down with its own time constant, TAU x (1 + a normal
+            # draw of spread CV), so a stop's overrun (speed x tau) has a mean AND a scatter that both grow with the
+            # speed (what the speed ladder measures). Drawn once per brake, from a stream of its own (the other
+            # draws of a run are unchanged)
+            rg = self.__dict__.setdefault("_brake_rng", __import__("random").Random(sum(ord(c_) for c_ in str(self.name)) + 38))
+            base = getattr(self, "brake_tau_s", None) or self.m.brake_tau_s
+            self.brake_tau_now = max(0.01, base * (1.0 + rg.gauss(0.0, cv)))
         self.cmdL = self.cmdR = 0.0
 
     def should_abort(self):

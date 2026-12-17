@@ -32,7 +32,7 @@ Ctrl+C stops every robot (run_plan's own stop). Free space (diskguard.py, 2026-1
 under its floor; frame saving stops under the frames' floor; under the card's floor during the run, run_plan is sent
 Ctrl+C (every robot stops) and the run ends as it would on Ctrl+C, with the upload.
 """
-VERSION = "2026-12-17e36"   # e36: the last line says the result through run_plan.result_words (a run with points not reached is not called done). Before: "2026-12-05e25b"   # e25b (audit of e25, F8): guard_cmds also sends the tilt-recovery settings (tilt_pitch_sign, tilt_recover) from the safety group; older firmware ignores them. Before: "2026-11-24e24"   # e24: the wrap-up survives a second Ctrl+C (MIRLT_WRAPUP_GUARD; the summary is on the card before the exports), the run's visit_result (how it went, point by point; from the log when run_plan left none), --visit-lists / --visit-missing passed to run_plan, --sim-standin, the capture rate noted from a real run's load. Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov): the wiggle-first binding reads every camera the run uses (bind_side); Visit points warns loudly about a listed point outside every camera of the run (visit_orders, visit_order.json "warning"; MIRLT_VISIT_UNSEEN=quiet: the NOTE only); slow leg ends near an edge for visit tours (planner edge_slow_room_cm); the card-full refusal says exactly how to free space; the summary carries a crash and the stops not reached. Before: "2026-11-16vp"   # (Nick 16 Nov) Mission Control's list per robot: a per-robot visit order ('Alpha:P01,P05;Bravo:P11') whose named robot was not found this run no longer stops the run: the robots found run their own lists and the missing one's points are said as not visited (all named robots missing: refused as before); names match whatever their case. Nothing else changed. Before: "2026-11-12e18"   # e18 (Nick 12 Nov decision 4): a robot sent to the nearest readable point (no readable points of its own) has the right of way in the plan (the planner's priority_first: the others are planned round it) (MIRLT_LOST_PRIORITY=0: as e17). Before: "2026-11-12e17"   # e17 (Nick 12 Nov): the tracking-rate frames kept at 4 a second by default (doe_loop.frames_rates; MIRLT_FRAMES_HZ=12 or =before the old 12 / 10). Before: "2026-11-11e16"   # e16 (Pi audit): the tracking-rate frames' rate is a setting (MIRLT_FRAMES_HZ: pictures a second kept per camera; default unchanged, 12 overhead / 10 side; clips and stills around events are kept at any rate). Before: "2026-11-11e15"   # e15 (school 10 Nov 18:54): each tag's turn on its robot remembered across runs (tag_heading_store, <conf dir>/tag_headings.json; a dry run's own with --tag-heading-store): the binding's patient heading check gets it, a run with no binding starts from it, tags.json carries yaw_state (measured / remembered / motion / unknown) so run_plan never straightens on an unverified raw heading, run_plan records what it re-learns, free roam's proof drive is harvested after the run; --sim-hc-loss (the heading check's tag lost); MIRLT_TAG_HEADING_MEMORY=0 per run only. Before: "2026-11-10e14"   # e14: robot finding by motion inside the binding (dry: the simulator's own cameras drawn from its true poses); the readable area chosen by light and tag (readmap_store; free roam where every tag of the run reads: readmap_roam.json), each run's own evidence kept with its light; the battery floor from the site / Mission Control passed to run_plan; --sim-light, --readmap-store, --sim-tagless; e13's separate discovery step behind MIRLT_CAMERA_DISCOVERY=e13. 2026-11-10e13 (e13): school free roam planned inside the readable area (--readable-map); the camera check before a tags run (camera_feed); --sim-plain-roofs; tracked for the sleep 10 min after a run. 2026-11-10a (e12): the camera self-check at the start of a tags run (camera_selfcheck.py; --no-camera-check). No version string before
+VERSION = "2026-12-17e38"   # e38: Visit points drives each robot at the speed its speed-ladder record derives for requirement R1 (speed_choice, MIRLT_VISIT_SPEED; a typed --visit-speed-cms is an override, warned), the reason said and written to speed_choice.json; --speed-ladder N (the ladder calibration: a tour with every leg at a ladder speed in random blocks); the ladder's measured stop leads; each finished run's stops added to the record. Before: "2026-12-17e36"   # e36: the last line says the result through run_plan.result_words (a run with points not reached is not called done). Before: "2026-12-05e25b"   # e25b (audit of e25, F8): guard_cmds also sends the tilt-recovery settings (tilt_pitch_sign, tilt_recover) from the safety group; older firmware ignores them. Before: "2026-11-24e24"   # e24: the wrap-up survives a second Ctrl+C (MIRLT_WRAPUP_GUARD; the summary is on the card before the exports), the run's visit_result (how it went, point by point; from the log when run_plan left none), --visit-lists / --visit-missing passed to run_plan, --sim-standin, the capture rate noted from a real run's load. Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov): the wiggle-first binding reads every camera the run uses (bind_side); Visit points warns loudly about a listed point outside every camera of the run (visit_orders, visit_order.json "warning"; MIRLT_VISIT_UNSEEN=quiet: the NOTE only); slow leg ends near an edge for visit tours (planner edge_slow_room_cm); the card-full refusal says exactly how to free space; the summary carries a crash and the stops not reached. Before: "2026-11-16vp"   # (Nick 16 Nov) Mission Control's list per robot: a per-robot visit order ('Alpha:P01,P05;Bravo:P11') whose named robot was not found this run no longer stops the run: the robots found run their own lists and the missing one's points are said as not visited (all named robots missing: refused as before); names match whatever their case. Nothing else changed. Before: "2026-11-12e18"   # e18 (Nick 12 Nov decision 4): a robot sent to the nearest readable point (no readable points of its own) has the right of way in the plan (the planner's priority_first: the others are planned round it) (MIRLT_LOST_PRIORITY=0: as e17). Before: "2026-11-12e17"   # e17 (Nick 12 Nov): the tracking-rate frames kept at 4 a second by default (doe_loop.frames_rates; MIRLT_FRAMES_HZ=12 or =before the old 12 / 10). Before: "2026-11-11e16"   # e16 (Pi audit): the tracking-rate frames' rate is a setting (MIRLT_FRAMES_HZ: pictures a second kept per camera; default unchanged, 12 overhead / 10 side; clips and stills around events are kept at any rate). Before: "2026-11-11e15"   # e15 (school 10 Nov 18:54): each tag's turn on its robot remembered across runs (tag_heading_store, <conf dir>/tag_headings.json; a dry run's own with --tag-heading-store): the binding's patient heading check gets it, a run with no binding starts from it, tags.json carries yaw_state (measured / remembered / motion / unknown) so run_plan never straightens on an unverified raw heading, run_plan records what it re-learns, free roam's proof drive is harvested after the run; --sim-hc-loss (the heading check's tag lost); MIRLT_TAG_HEADING_MEMORY=0 per run only. Before: "2026-11-10e14"   # e14: robot finding by motion inside the binding (dry: the simulator's own cameras drawn from its true poses); the readable area chosen by light and tag (readmap_store; free roam where every tag of the run reads: readmap_roam.json), each run's own evidence kept with its light; the battery floor from the site / Mission Control passed to run_plan; --sim-light, --readmap-store, --sim-tagless; e13's separate discovery step behind MIRLT_CAMERA_DISCOVERY=e13. 2026-11-10e13 (e13): school free roam planned inside the readable area (--readable-map); the camera check before a tags run (camera_feed); --sim-plain-roofs; tracked for the sleep 10 min after a run. 2026-11-10a (e12): the camera self-check at the start of a tags run (camera_selfcheck.py; --no-camera-check). No version string before
 
 import argparse
 import datetime as dt
@@ -343,6 +343,38 @@ def visit_orders(args, robots, out):
     warning = unseen_warning(args, final, flagged) if keep else ""
     if warning:
         say(warning)
+    if int(getattr(args, "speed_ladder", 0) or 0) > 0:
+        # (e38) the speed-ladder calibration: each robot's own points (the ones typed, as the pool) visited again and
+        # again, every leg at a ladder speed, each level equally often in random order (speed_ladder.ladder_order)
+        import speed_ladder as SL
+        args.ladder_speeds_ = {}
+        for k_, n in enumerate(sorted(final)):
+            pool = {l: tuple(pts[l][:2]) for l in dict.fromkeys(final[n])}
+            # a leg that ends inside the edge rule's room is finished at 5 cm/s whatever its level (SLOW ENDS, e23):
+            # such a point would only ever teach the slowest level, so the ladder leaves it out while two others remain
+            try:
+                import safety_rules as SR_
+                tb = (args.site_ or {}).get("table") or {}
+                room = SR_.slow_end_room_cm(max(SL.LEVELS), getattr(args, "tracking_", "tags") or "tags")
+                L_, W_ = float(tb["length_cm"]), float(tb["width_cm"])
+                inner = {l: q for l, q in pool.items() if min(q[0], q[1], L_ - q[0], W_ - q[1]) >= room}
+                if len(inner) >= 2 and len(inner) < len(pool) and SG_().flag("MIRLT_EDGE_SLOW_END"):
+                    say("SPEED LADDER %s: %s left out: within %.1f cm of an edge, where every leg is finished at "
+                        "%.0f cm/s whatever its level" % (n, ", ".join(sorted(set(pool) - set(inner))), room,
+                                                         SR_.slow_end_cms()))
+                    pool = inner
+            except (KeyError, TypeError, ValueError):
+                pass
+            if len(pool) < 2:
+                raise SystemExit("NOT STARTED: the speed ladder needs at least two readable points for %s (it drives "
+                                 "between them). Nothing moved." % n)
+            pairs = SL.ladder_order(pool, int(args.speed_ladder), seed=int(getattr(args, "seed", 1)) + k_)
+            final[n] = [l for l, _ in pairs]
+            args.ladder_speeds_[n] = [v for _, v in pairs]
+        say("SPEED LADDER: %d stops at each of %s cm/s per robot, the speeds in random order (a designed experiment "
+            "with speed as its one factor; %d stops at a level give its 95th percentile a bound that assumes no "
+            "shape of the scatter)" % (int(args.speed_ladder), ", ".join("%g" % v for v in SL.LEVELS),
+                                       SL.stops_needed()))
     for n in robots:
         if n in final:
             say("VISIT ORDER %s: %s" % (n, " -> ".join(final[n]) or "(nothing left to visit)"))
@@ -391,7 +423,14 @@ VISIT_DWELL_S = 8.0      # (e11, Jay-Sun 9 Nov, Experiment A tours) the stop at 
 
 def visit_dwell_of(args):
     v = getattr(args, "visit_dwell_s", None)
+    if v is None and int(getattr(args, "speed_ladder", 0) or 0) > 0:
+        return LADDER_DWELL_S      # (e38) the ladder's stops: long enough to be measured standing
     return float(VISIT_DWELL_S if v is None else v)
+
+
+LADDER_DWELL_S = 2.0     # (e38) [chosen] the stand at each stop of the speed ladder: calib_run's settle (0.4 s) plus its
+                         # measuring window (1.2 s), rounded up, so most of a stop's pictures are taken standing.
+                         # DOE: no (longer only costs time; the pictures taken before the stop are carried by e36)
 
 
 def roam_orders(orders, minutes, seed=1):
@@ -526,6 +565,10 @@ def build(args, out):
         sp = dict(((prog.get("production") or {}).get("experiment") or {}).get("speed") or EX.conf(args.site_)["speed"])
         if getattr(args, "visit_order", "") and getattr(args, "visit_speed_cms", None):
             sp["cruise_cms"] = float(args.visit_speed_cms)       # (e11, Jay-Sun's Experiment A tours: 10 cm/s)
+        if getattr(args, "visit_order", ""):
+            # (e38, Nick 17 Dec: "The speed should be a data decision, not arbitrary") each robot's own speed from its
+            # speed-ladder record, for requirement R1; MIRLT_VISIT_SPEED=typed: the typed / site speed as before
+            sp["cruise_cms"] = speed_choice(args, out, mm, sp["cruise_cms"])
         over.update(sp)
         args.speed_ = sp
         say("speeds pinned for this site: drive %.0f cm/s, turn %.0f deg/s, final approach %.0f cm/s" % (
@@ -544,6 +587,8 @@ def build(args, out):
         # drives in the oldest fix a robot accepts); the re-plans inherit it through the plan's settings
         import safety_rules as SR_
         v_ = float(getattr(args, "visit_speed_cms", 0.0) or 10.0)
+        if getattr(args, "speed_choice_", None):
+            v_ = max(c["speed"] for c in args.speed_choice_.values())     # (e38) the fastest any robot drives
         over["edge_slow_room_cm"] = SR_.slow_end_room_cm(v_, getattr(args, "tracking_", "tags") or "tags")
         over["edge_slow_cms"] = SR_.slow_end_cms()
         if over["edge_slow_cms"] < v_:
@@ -980,6 +1025,135 @@ def bind_side(args, tc):
     if not os.path.exists(scal):
         return None
     return (args.side_stream, scal)
+
+
+def ladder_path(args, out):
+    """(e38) Where the speed-ladder record lives: beside stop_leads.json in the site's folder; a dry run's in the
+    folder its session is in (never the Pi's); --speed-ladder-file: that file."""
+    if getattr(args, "speed_ladder_file", ""):
+        return os.path.abspath(os.path.expanduser(args.speed_ladder_file))
+    import speed_ladder as SL
+    if args.dry:
+        return os.path.join(os.path.dirname(os.path.abspath(out)), SL.FILE)
+    return os.path.join((args.site_ or {}).get("conf_dir") or os.path.expanduser("~/.config/mirlt"), SL.FILE)
+
+
+def ladder_names(args, robots):
+    """{run name: the name its record is kept under (its WiFi name through the binding, else the run name)}."""
+    back = {v: k for k, v in (getattr(args, "aliases_", None) or {}).items()}
+    return {n: back.get(n, n) for n in robots}
+
+
+def calibrated_leads(args, out):
+    """{run name: {speed: cm}}: each robot's stop lead from its last calibration (stop_leads.json), no words."""
+    files = [os.path.join((args.site_ or {}).get("conf_dir") or "", "stop_leads.json")]
+    if args.dry:
+        files = [os.path.join(os.path.dirname(out), "stop_leads.json"), os.path.join(out, "stop_leads.json")]
+    leads = {}
+    for f_ in files:
+        try:
+            with open(f_) as fh:
+                leads.update(json.load(fh))
+        except (OSError, ValueError):
+            pass
+    names = dict(getattr(args, "aliases_", None) or {})
+    run_names = [r.strip() for r in str(args.robots).split(",") if r.strip()]
+    out_ = {}
+    for key, rec in leads.items():
+        n = names.get(key) or (key if key in run_names or args.dry else None)
+        if n and (rec or {}).get("stop_lead_cm"):
+            out_[n] = dict(rec["stop_lead_cm"])
+    return out_
+
+
+def speed_choice(args, out, mm, site_speed):
+    """(e38) The drive speed of a Visit points run, per robot, with its reason said and written to speed_choice.json
+    (Mission Control shows it). Each robot's point drives carry its own speed (the planner's per-item cruise_cms);
+    returns the plan's base speed (the slowest robot's: moves that are not point drives). A typed --visit-speed-cms
+    is used as typed and warned about when the record says it breaks R1. --speed-ladder: each leg at its ladder
+    speed. MIRLT_VISIT_SPEED=typed: nothing here (the typed speed, else the site's, as before e38)."""
+    mode = SG_().value("MIRLT_VISIT_SPEED")
+    ladder = getattr(args, "ladder_speeds_", None)
+    if mode == "typed" and not ladder:
+        return site_speed
+    import speed_ladder as SL
+    robots = sorted(mm.get("tasks") or {})
+    names = ladder_names(args, robots)
+    rec = SL.load(ladder_path(args, out))
+    site = (args.site_ or {}).get("name") or ""
+    cal = calibrated_leads(args, out)
+    typed = getattr(args, "visit_speed_cms", None)
+    choice = {}
+    for n in robots:
+        stops = (rec["robots"].get(names[n]) or rec["robots"].get(n) or {}).get("stops") or []
+        c = SL.derive(stops, rec["sites"].get(site), typed=float(typed) if typed else None, calibrated=cal.get(n),
+                      default=site_speed, interpolate=mode != "ladder", robot=n)
+        if ladder and n in ladder:
+            c = dict(c, speed=max(ladder[n]), source="speed ladder",
+                     words="%s drives the speed ladder: %d stops at each of %s cm/s" % (
+                         n, int(args.speed_ladder), ", ".join("%g" % v for v in SL.LEVELS)), warn=None)
+        choice[n] = c
+        say("SPEED %s" % c["words"])
+        if c.get("warn"):
+            say("WARNING: SPEED %s" % c["warn"])
+        k = 0
+        for it in ((mm["tasks"].get(n) or {}).get("visit") or []):
+            if isinstance(it, dict) and "goto" in it and str(it.get("label", "")).startswith("point "):
+                it["cruise_cms"] = float(ladder[n][k]) if (ladder and n in ladder and k < len(ladder[n])) \
+                    else float(c["speed"])
+                k += 1
+    args.speed_choice_ = choice
+    try:
+        with open(os.path.join(out, "speed_choice.json"), "w") as f:
+            json.dump({"version": SL.VERSION, "mode": "speed ladder" if ladder else mode, "r1": SL.R1,
+                       "record": ladder_path(args, out), "robots": choice,
+                       "line": "; ".join(c["words"] for _, c in sorted(choice.items()))}, f, indent=1)
+    except OSError:
+        pass
+    return min(c["speed"] for c in choice.values()) if choice else site_speed
+
+
+def ladder_lead_specs(args, out, robots):
+    """(e38) {run name: "5:0.4,10:1.1,..."}: the stop lead per speed from each robot's speed-ladder record (measured
+    at the speeds driven). run_plan uses these without the two-speed calibration's 1.5 cm cap."""
+    if SG_().value("MIRLT_VISIT_SPEED") == "typed":
+        return {}
+    import speed_ladder as SL
+    rec = SL.load(ladder_path(args, out))
+    names = ladder_names(args, robots)
+    out_ = {}
+    for n in robots:
+        st = SL.level_stats((rec["robots"].get(names[n]) or rec["robots"].get(n) or {}).get("stops") or [])
+        if st:
+            out_[n] = ",".join("%s:%g" % (k, v) for k, v in sorted(SL.leads_from(st).items(), key=lambda kv: float(kv[0])))
+    if out_:
+        say("STOP LEAD (the speed ladder's measured stops): %s" % "; ".join("%s %s" % kv for kv in sorted(out_.items())))
+    return out_
+
+
+def ladder_ingest(args, out):
+    """(e38) This run's measured stops into the speed-ladder record (every tour teaches; MIRLT_STOP_APPROACH_LOG)."""
+    if not getattr(args, "visit_order", "") or not SG_().flag("MIRLT_STOP_APPROACH_LOG"):
+        return None
+    try:
+        import speed_ladder as SL
+        with open(os.path.join(out, "mission.json")) as f:
+            robots = sorted(json.load(f).get("tasks") or {})
+        added = SL.ingest(ladder_path(args, out), out, (args.site_ or {}).get("name") or "",
+                          ladder_names(args, robots))
+        if added:
+            say("SPEED LADDER RECORD: %s added (%s)" % (", ".join("%s %d stops" % kv for kv in sorted(added.items())),
+                                                        ladder_path(args, out)))
+            rec = SL.load(ladder_path(args, out))
+            for rn in sorted(added):
+                for ln in SL.table_words(SL.level_stats(rec["robots"][rn]["stops"])):
+                    say(ln)
+                say("  next run: " + SL.derive(rec["robots"][rn]["stops"], rec["sites"].get(
+                    (args.site_ or {}).get("name") or ""), robot=rn)["words"])
+        return added
+    except Exception as e:     # noqa: BLE001  (a record never stops the run's end)
+        say("(speed-ladder record not updated: %s)" % e)
+        return None
 
 
 def stop_lead_specs(args, out):
@@ -1786,7 +1960,14 @@ def run(args):
             rp += ["--sim-cmd", json.dumps(simc)]
         say("FREE ROAM on the free-roam controller (e10): the same controller as at home, fed by the tag bridge")
         fr_len = len(rp)
-    for n_, spec_ in sorted((stop_lead_specs(args, out) if not getattr(args, "no_stop_lead", False) else {}).items()):
+    sl_ = stop_lead_specs(args, out) if not getattr(args, "no_stop_lead", False) else {}
+    if getattr(args, "visit_order", "") and not getattr(args, "no_stop_lead", False):
+        # (e38) a robot with speed-ladder stops: its lead measured at the speeds driven, used as measured
+        ll_ = ladder_lead_specs(args, out, [r_["name"] for r_ in FM.load(mp)["robots"]])
+        sl_.update(ll_)
+        for n_ in sorted(ll_):
+            rp += ["--stop-lead-measured", n_]
+    for n_, spec_ in sorted(sl_.items()):
         rp += ["--stop-lead", "%s=%s" % (n_, spec_)]     # (e07) each robot's stop lead from its last calibration
     if SG_().value("MIRLT_CALIBRATED_CORR") != "prior" and not roam_fr_early(args):
         for n_, spec_ in sorted(calibrated_specs(args, out).items()):
@@ -2143,6 +2324,9 @@ def run(args):
                                       tracking=args.tracking_)
         if getattr(args, "speed_", None):
             summ["speed_pinned"] = args.speed_
+        if getattr(args, "speed_choice_", None):
+            summ["speed_choice"] = args.speed_choice_          # (e38) each robot's speed and why
+            summ["speed_ladder_added"] = ladder_ingest(args, out)
         wg = EX.wiggle_events(os.path.join(sess, "coordinator.jsonl"))
         if wg:
             summ["sync_wiggle"] = wg
@@ -2601,7 +2785,17 @@ def main(argv=None):
                     help="(e11, Nick 9 Nov) Visit points in this order (repeats allowed): one list for the robots "
                          "(one robot: all of it) or NAME:P01,P05;NAME2:P11 (each its own)")
     ap.add_argument("--visit-speed-cms", type=float, default=None,
-                    help="(e11) with --visit-order: the driving speed, cm/s (default: the site's; school 10)")
+                    help="(e11) with --visit-order: the driving speed, cm/s, typed. (e38) Default: not typed: "
+                         "each robot's own speed from its speed-ladder record (requirement R1); typed, it is used "
+                         "as typed and warned about when the record says it breaks R1. MIRLT_VISIT_SPEED=typed: "
+                         "the site's when not typed (school 10), as before")
+    ap.add_argument("--speed-ladder", type=int, default=0, metavar="N",
+                    help="(e38) the speed-ladder calibration: with --visit-order (the points to drive between), N "
+                         "stops at each ladder speed per robot, the speeds in random order; the stops go into the "
+                         "robot's speed-ladder record, from which later runs derive their speed (59 at a level give "
+                         "the 95th percentile a bound that assumes no shape)")
+    ap.add_argument("--speed-ladder-file", default="", help="(e38) the speed-ladder record to read and add to "
+                                                              "(default: speed_ladder.json in the site's folder)")
     ap.add_argument("--visit-dwell-s", type=float, default=None,
                     help="(e11) with --visit-order: the stop at each point, s (default %g, Jay-Sun's tours)" % 8.0)
     ap.add_argument("--visit-chunk-cm", type=float, default=None,

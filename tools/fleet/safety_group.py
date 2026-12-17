@@ -135,7 +135,7 @@ Changelog
 import os
 import sys
 
-VERSION = "safety-group-2026-12-17e36e37"   # e36 (school Visit points runs of 16 Dec) and e37 (fleet continuity) merged; see the changelog above
+VERSION = "safety-group-2026-12-17e38"   # e38: MIRLT_VISIT_SPEED (the derived drive speed), MIRLT_STOP_APPROACH_LOG. Before: "safety-group-2026-12-17e36e37"   # e36 (school Visit points runs of 16 Dec) and e37 (fleet continuity) merged; see the changelog above
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -1381,6 +1381,23 @@ SWITCHES = [
      "edge and keeps the bodies of the nearest robot apart, no robot's identity is in doubt and its newest picture "
      "is where its own pose says it was; otherwise it stops as before. 0: e17-e35 "
      "(stops, and crawls only after the never-still pause)", "e37"),
+    # -- (e38) the drive speed as a data decision (Nick 17 Dec; requirement R1: a stop within 2 cm at the median and
+    #    3 cm 95 % of the time)
+    ("MIRLT_VISIT_SPEED", "derived", "typed", "M",
+     "(e38; Nick 17 Dec: 'The speed should be a data decision, not arbitrary'; 16 Dec: tours typed at 15 cm/s stopped "
+     "4.1 cm from their points at the median, 5.8 cm at the 95th percentile, and the wheels cannot turn faster than "
+     "12.5 cm/s) Visit points drives each robot at the fastest speed whose measured stops meet requirement R1 (median "
+     "within 2 cm, 95 % within 3 cm, each with a margin for how many stops were measured), from the robot's own "
+     "speed-ladder record (speed_ladder.py), never over the camera guard's limit (speed x the 95th-percentile "
+     "picture age) or the firmware's wheel ceiling; with no ladder stops yet, the fastest speed its stop lead was "
+     "calibrated at. The reason is said in the terminal and in Mission Control. A typed speed is still used as typed "
+     "and warned about when the record says it breaks R1. ladder: only the measured levels themselves, nothing "
+     "between them. typed: the typed speed, else the site's (before e38)", "e38"),
+    ("MIRLT_STOP_APPROACH_LOG", "1", "0", "M",
+     "(e38) Every stop at a point is logged with the speed it arrived at, how far past the point it stood along its "
+     "approach and to the side (pictures taken after the wheels stopped), the lead its drive was sent with and how "
+     "old the pictures were; each finished Visit points run adds its stops to the robot's speed-ladder record, so "
+     "ordinary tours keep teaching the derived speed. 0: not logged, nothing added (before e38)", "e38"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
@@ -1391,7 +1408,7 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
 MORE_CHOICES = {"MIRLT_TAG_TRACKING": ("tags",), "MIRLT_OFFPLAN_STEER": ("handover",), "MIRLT_EDGE_POLICY": ("between", "careful"), "MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
-                "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",), "MIRLT_GIVE_WAY": ("1",)}
+                "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",), "MIRLT_GIVE_WAY": ("1",), "MIRLT_VISIT_SPEED": ("ladder",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v
 _REFUSED = {}

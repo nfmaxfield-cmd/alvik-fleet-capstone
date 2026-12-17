@@ -181,7 +181,8 @@ def test_jay_sun_presets_and_defaults():
     assert P["In order (P01-P20)"][0] == "P01" and P["In order (P01-P20)"][-1] == "P20"
     assert P["Reversed (P20-P01)"] == list(reversed(P["In order (P01-P20)"]))
     assert P["Jay-Sun custom"][:3] == ["P12", "P18", "P09"] and sorted(P["Jay-Sun custom"]) == P["In order (P01-P20)"]
-    assert SJ.ADV_DEFAULTS["visit_speed_cms"] == 10.0 and SJ.ADV_DEFAULTS["visit_dwell_s"] == 8.0
+    # (e38) 0: each robot's speed from its measured stops; the 10 cm/s of before is behind MIRLT_VISIT_SPEED=typed
+    assert SJ.ADV_DEFAULTS["visit_speed_cms"] == 0.0 and SJ.ADV_DEFAULTS["visit_dwell_s"] == 8.0
     assert MR.visit_dwell_of(types.SimpleNamespace(visit_dwell_s=None)) == 8.0
 
 

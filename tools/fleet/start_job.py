@@ -13,7 +13,7 @@ Per run type (Nick's decisions 1-3):
 Practice: with no real camera (or Mission Control --dry) every button runs the simulator instead, with the guesses
 broken on purpose (turned roof tags, a dark patch, the camera's clock off, a robot restarting), as the rehearsals do.
 """
-VERSION = "2026-12-17e36"   # e36 (item 12): start_warnings (frames not saved, no GitHub token, the card full or nearly full: on the start screen, each needs a click; start(ack=...); MIRLT_START_WARN=0 none). Before: "2026-12-04e24b"   # e24b (the audit of e24): a refused start is not kept as the order Run again runs; the page is told whether its requests time out (fetch_timeout; MIRLT_MC_FETCH_TIMEOUT=0: as e24). Before: "2026-11-24e24"   # e24 (the 24 Nov usability audit; Nick's D4): Run again runs the last order again (last_order; MIRLT_MC_RUN_AGAIN=empty: as before), a plain phase line (phase_words), the whole run's log (run_log), the end card from the run's own summary (end_card: "Ended: 5 of 6 points reached", each missed point with its reason and what to do next), the run's alerts and held reasons passed on, "last heard" read from the run's own files, the run takes Ctrl+C whatever shell started Mission Control (sigint_default). Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, cause A): a Stop before the robots are named no longer watches slot names for ever (robots_for_stop marks guesses, one watcher at a time, a new Start ends the watcher and waits for the log port), start_wait_words. Before: "2026-11-13e22"   # e22 (Nick 13 Nov): headline() (one plain status line: what runs, since when, each robot found / asleep / not heard, what it waits for), STOP also stops a free roam started from the terminal (its tmux session's Ctrl+C), needs-a-hand requests of an earlier run cleared, the start-failure words say the robots were woken first, note_sleep when robots are sent to sleep. Before: "2026-11-12mc-3"   # (Part 3) the Pi monitor beside practice and calibration runs. 1c: "2026-11-12mc-c"   # (1c) the Start screen's live table (live_view.py, /api/live). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) uploads: upload_state (will upload / uploading / uploaded / failed / off / practice) on the Start screen; home free roam on the robots uploads when it ends (run-fleet-pi.sh freeroam-upload, the recorder left running). 1a: STOP: the StopWatch (stop_confirm.py): "stopping..." until every robot has confirmed, then "stopped" (never "ended"), its record in the run folder (stop.json); robot_refs (each nickname's WiFi name). Before: "2026-11-11e16"   # e16 (9a, home 11 Nov: "No camera model here: use a point below" on Right's needs-a-hand card): the click to locate a held robot uses whatever camera-to-board model the site has: the roof-tag fit where there is one, else the lights tracking's floor calibration (setup_conf: overhead_floorcal_*.json, side_floorcal_*.json) at the robot's top (e02_camera.ROBOT_TOP_CM). Before: "2026-11-10e14"   # e14: the clear-space question's words (clear_space) and the answer to every run (MIRLT_CLEAR_SPACE_OK / --clear-space); the Area line from the readability store (what is used, at what light, on how much evidence); Advanced "Battery floor"; practice runs keep their own readability store. e13: robots waiting for a hand (needs_hand) in the status. 2026-11-10a # 2026-11-10a (e12): Advanced "Curves in the calibration" (calib_curves) passed to calib_run
+VERSION = "2026-12-17e38"   # e38: Visit points speed 0 = from the data (no --visit-speed-cms sent), speed_line (each robot's speed and why, for the page). Before: "2026-12-17e36"   # e36 (item 12): start_warnings (frames not saved, no GitHub token, the card full or nearly full: on the start screen, each needs a click; start(ack=...); MIRLT_START_WARN=0 none). Before: "2026-12-04e24b"   # e24b (the audit of e24): a refused start is not kept as the order Run again runs; the page is told whether its requests time out (fetch_timeout; MIRLT_MC_FETCH_TIMEOUT=0: as e24). Before: "2026-11-24e24"   # e24 (the 24 Nov usability audit; Nick's D4): Run again runs the last order again (last_order; MIRLT_MC_RUN_AGAIN=empty: as before), a plain phase line (phase_words), the whole run's log (run_log), the end card from the run's own summary (end_card: "Ended: 5 of 6 points reached", each missed point with its reason and what to do next), the run's alerts and held reasons passed on, "last heard" read from the run's own files, the run takes Ctrl+C whatever shell started Mission Control (sigint_default). Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, cause A): a Stop before the robots are named no longer watches slot names for ever (robots_for_stop marks guesses, one watcher at a time, a new Start ends the watcher and waits for the log port), start_wait_words. Before: "2026-11-13e22"   # e22 (Nick 13 Nov): headline() (one plain status line: what runs, since when, each robot found / asleep / not heard, what it waits for), STOP also stops a free roam started from the terminal (its tmux session's Ctrl+C), needs-a-hand requests of an earlier run cleared, the start-failure words say the robots were woken first, note_sleep when robots are sent to sleep. Before: "2026-11-12mc-3"   # (Part 3) the Pi monitor beside practice and calibration runs. 1c: "2026-11-12mc-c"   # (1c) the Start screen's live table (live_view.py, /api/live). 1b: "2026-11-12mc-b"   # (Mission Control build, 12 Nov, 1b) uploads: upload_state (will upload / uploading / uploaded / failed / off / practice) on the Start screen; home free roam on the robots uploads when it ends (run-fleet-pi.sh freeroam-upload, the recorder left running). 1a: STOP: the StopWatch (stop_confirm.py): "stopping..." until every robot has confirmed, then "stopped" (never "ended"), its record in the run folder (stop.json); robot_refs (each nickname's WiFi name). Before: "2026-11-11e16"   # e16 (9a, home 11 Nov: "No camera model here: use a point below" on Right's needs-a-hand card): the click to locate a held robot uses whatever camera-to-board model the site has: the roof-tag fit where there is one, else the lights tracking's floor calibration (setup_conf: overhead_floorcal_*.json, side_floorcal_*.json) at the robot's top (e02_camera.ROBOT_TOP_CM). Before: "2026-11-10e14"   # e14: the clear-space question's words (clear_space) and the answer to every run (MIRLT_CLEAR_SPACE_OK / --clear-space); the Area line from the readability store (what is used, at what light, on how much evidence); Advanced "Battery floor"; practice runs keep their own readability store. e13: robots waiting for a hand (needs_hand) in the status. 2026-11-10a # 2026-11-10a (e12): Advanced "Curves in the calibration" (calib_curves) passed to calib_run
                            # (--arc-phase, --roam-motion); robots left at an edge in the status (edge_parked). No version
                            # string before this.
 import glob
@@ -57,7 +57,8 @@ ADV_DEFAULTS = {
     "recover_reserve": "on",       # Nick 6 Nov: a lost robot's recovery path reserved in the others' plans
     "stop_lead": "on",             # Nick 6 Nov: missions use each robot's stop lead
     "show_all_screens": False,     # the old screens (Connect ... Production), kept
-    "visit_speed_cms": 10.0,       # (e11, Jay-Sun's Experiment A tours) Visit points in an order: driving speed
+    "visit_speed_cms": 0.0,        # (e38) Visit points: 0 = each robot's speed from its own measured stops (the speed
+                                   # ladder, requirement R1); a number = that speed, typed (e11: Jay-Sun's tours, 10)
     "visit_dwell_s": 8.0,          # ... and the stop at each point (his numbers, 9 Nov)
     "visit_chunk_cm": 0.0,         # (Nick 9 Nov) a tour's drives in pieces of at most this (0: each leg in one go, smooth)
     "visit_keep_unreadable": "on", # (Nick 9 Nov) a tour tries points the camera may not read (on) or skips them (off)
@@ -895,6 +896,15 @@ class Starter:
         ("uploading:", "Uploading the run's logs"),
     )
 
+    def speed_line(self, folder):
+        """(e38) What mission_run chose as each robot's Visit points speed and why (speed_choice.json in the run's
+        folder), one line for the page; "" when the run has none (not a Visit points run, or MIRLT_VISIT_SPEED=typed)."""
+        try:
+            with open(os.path.join(folder or "", "speed_choice.json")) as f:
+                return str(json.load(f).get("line") or "")
+        except (OSError, ValueError):
+            return ""
+
     def phase_words(self, folder, live, running, stopping=False):
         """(e24, finding 8: the bar showed raw program output) One plain line for what the run is doing now, and the
         newest WARNING / NEEDS A HAND line of the last 15 s (only warnings interrupt). Returns (phase, warning)."""
@@ -1091,7 +1101,12 @@ class Starter:
         vo = getattr(self, "visit_order_", None)
         if kind == "visit" and vo and vo.get("order"):
             d["order"], d["keep_unreadable"] = vo["order"], vo["keep"]      # (e11) Nick's order
-            d["extra"] = list(d["extra"]) + ["--visit-speed-cms", "%g" % float(self.adv.get("visit_speed_cms") or 10.0),
+            import safety_group as SG_
+            vs_ = float(self.adv.get("visit_speed_cms") or 0.0)
+            if vs_ <= 0.0 and SG_.value("MIRLT_VISIT_SPEED") == "typed":
+                vs_ = 10.0                 # the old way: nothing typed is the site's 10 cm/s
+            # (e38) no speed typed: mission_run derives each robot's from its speed-ladder record
+            d["extra"] = list(d["extra"]) + (["--visit-speed-cms", "%g" % vs_] if vs_ > 0.0 else []) + [
                                              "--visit-dwell-s", "%g" % float(self.adv.get("visit_dwell_s") or 8.0),
                                              "--visit-chunk-cm", "%g" % float(self.adv.get("visit_chunk_cm") or 0.0)]
         if kind == "freeroam":
@@ -1346,6 +1361,7 @@ class Starter:
         try:
             # (e24, findings 3, 8) the plain phase line while it runs; the end card once it has ended
             out["phase"], out["warning_line"] = self.phase_words(out.get("folder"), locals().get("live_"), running)
+            out["speed_line"] = self.speed_line(out.get("folder"))      # (e38) each robot's speed and why
             if not running and kind != "calibrate" and not out.get("refused"):
                 out["end"] = self.end_card(out.get("folder"), kind)
                 if out["end"] and out["end"].get("visit") and not out.get("crashed"):

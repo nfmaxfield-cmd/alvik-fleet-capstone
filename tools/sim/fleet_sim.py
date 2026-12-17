@@ -556,8 +556,11 @@ class FleetSim:
                 # --stop-coast NAME=TAU_S (11-05h, school 5 Nov 19:34): the wheels run down this slowly after a brake,
                 # so a leg ends past where the robot said `done` (AL-1DC0: 0.3 cm at 5 cm/s, 0.5 cm at 10 cm/s)
                 n_, _, v_ = sc_.partition("=")
-                if n_ == name:
-                    rb.brake_tau_s = float(v_)
+                if n_ in (name, "*"):
+                    # (e38) NAME=TAU_S[,CV]: CV = each brake's own spread (robot.brake); * = every robot
+                    tau_, _, cv_ = v_.partition(",")
+                    rb.brake_tau_s = float(tau_)
+                    rb.brake_tau_cv = float(cv_) if cv_ else 0.0
             rb._record()
             rb.fw_yaw_sign = 0 if args.uncalibrated else 1
             for sv_ in getattr(args, "saved", None) or []:
@@ -1232,9 +1235,11 @@ def main(argv=None):
                     help="that robot runs this firmware version (e.g. 2026-10-29b: no save / unsave)")
     ap.add_argument("--tape", action="append", default=[], metavar="X0,Y0,X1,Y1",
                     help="(11-05h) a dark tape line on the table that the line sensors see (a seam's tape)")
-    ap.add_argument("--stop-coast", action="append", default=[], metavar="NAME=TAU_S",
+    ap.add_argument("--stop-coast", action="append", default=[], metavar="NAME=TAU_S[,CV]",
                     help="that robot's wheels run down with this time constant after a brake (default the model's "
-                         "brake_tau_s); 0.08 reproduces AL-1DC0's overrun at school, 5 Nov")
+                         "brake_tau_s); 0.08 reproduces AL-1DC0's overrun at school, 5 Nov. (e38) "
+                         "NAME may be * (every robot); ,CV gives each brake its own time constant, TAU x (1 + a "
+                         "normal draw of spread CV): a stop overrun and scatter that grow with the speed")
     ap.add_argument("--lock-latch", action="append", default=[], metavar="X,Y,R[,SHARE]",
                     help="(2026-11-10) near (X, Y) a share of the fixes are a lock latched onto that fixed spot (no "
                          "heading, src tag_bridge:lock): the 9 Nov P15 case")
