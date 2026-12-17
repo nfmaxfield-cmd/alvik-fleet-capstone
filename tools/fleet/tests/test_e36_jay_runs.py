@@ -226,7 +226,8 @@ def test_a_robot_let_to_start_under_the_floor_is_not_refused_for_it_at_a_recheck
 def test_every_e36_switch_is_in_the_safety_group_on_its_automatic_default():
     for env, d in (("MIRLT_CAM_GUARD_COMPARE", "picture"), ("MIRLT_CAM_GUARD_LIMIT", "measured"),
                    ("MIRLT_CAM_GUARD_RESET", "carried"), ("MIRLT_QUIET_NEVER_END", "1"),
-                   ("MIRLT_BATTERY_RECHECK", "start"), ("MIRLT_HAZARD_EVIDENCE", "place"), ("MIRLT_POINT_FIX_TIME", "stop")):
+                   ("MIRLT_BATTERY_RECHECK", "start"), ("MIRLT_HAZARD_EVIDENCE", "place"), ("MIRLT_POINT_FIX_TIME", "stop"),
+                   ("MIRLT_HAZARD_RECHECK", "1"), ("MIRLT_SAME_POINT_VISIT", "new")):
         assert SG.DEFAULT[env] == d and SG.value(env) == d
 
 
@@ -376,3 +377,80 @@ def test_a_real_start_with_frames_not_saved_no_token_and_a_full_card_needs_a_cli
     monkeypatch.setenv("MIRLT_START_WARN", "0")
     st.practice = lambda: False
     assert st.start_warnings() == []                                      # the old way, behind its switch
+
+
+# ------------------------------------- item 6, the rest: a hazard is re-checked, a stop in place is no visit, "done"
+
+def _moved_drive(c, b, frm, to, t=2000.0):
+    """A 10 cm drive the wheels made in a plausible time."""
+    c.plan = {"robots": {"Alpha": {"steps": [{"type": "drive", "from": list(frm), "to": list(to)}]}}}
+    b.stat = [dict(status="started", t_started=t - 1.2, info="")]
+    b.step_pose0 = {0: (frm[0], frm[1], 0.0)}
+    b.pose = (to[0], to[1], 0.0)
+    return RP.Coordinator.fast_done(c, b, 0, b.stat[0], t)
+
+
+def test_a_place_hazard_is_lifted_by_a_drive_that_moves_from_inside_it_once(monkeypatch):
+    import fleetmap as FM
+    monkeypatch.setattr(FM, "normalize", lambda m: m)
+    c = RP.Coordinator.__new__(RP.Coordinator)
+    c.logged, c.said, c.replans_asked = [], [], []
+    c.log = lambda ev, **k: c.logged.append((ev, k))
+    c.say = c.said.append
+    c.request_replan = c.replans_asked.append
+    b = RP.Bot("Alpha")
+    b.follow, b.cam_hist, b.cam_t = {}, [], None
+    c.bots = {"Alpha": b}
+    hz = dict(id="hazard-Alpha-3-0", center=[75.0, 51.0], radius=6.0, robot="Alpha", t=1.0, confirmed=False)
+    c.hazards = [dict(hz)]
+    c.m = {"obstacles": [{"id": hz["id"]}, {"id": "outlet"}]}
+    c.ledger = {"point P02": {"asked": 5, "reached": 1, "tries": 1, "items": [{"goto": [75.6, 54.0]}]},
+                "point P31": {"asked": 5, "reached": 5, "tries": 0, "items": [{"goto": [300.0, 100.0]}]}}
+    assert _moved_drive(c, b, (75.0, 51.0), (85.0, 51.0)) is False             # the drive happened
+    assert [o["id"] for o in c.m["obstacles"]] == ["outlet"]                    # the hazard is off the map
+    assert c.ledger["point P02"]["tries"] == 0 and c.replans_asked              # P02 gets its retry back
+    assert any("the hazard is lifted" in s_ for s_ in c.said)
+    # set again at the same place: confirmed, a second drive out does not lift it
+    c.hazards.append(dict(hz, id="hazard-Alpha-3-1", confirmed=True))
+    c.m["obstacles"].append({"id": "hazard-Alpha-3-1"})
+    _moved_drive(c, b, (75.0, 51.0), (85.0, 51.0))
+    assert "hazard-Alpha-3-1" in [o["id"] for o in c.m["obstacles"]]
+    # the old way behind the switch
+    monkeypatch.setattr(RP, "HAZARD_RECHECK", False)
+    c.hazards = [dict(hz)]
+    c.m = {"obstacles": [{"id": hz["id"]}]}
+    _moved_drive(c, b, (75.0, 51.0), (85.0, 51.0))
+    assert c.m["obstacles"]
+
+
+def test_a_stop_where_the_robot_already_stands_is_not_a_new_visit(monkeypatch):
+    for new_rule in (True, False):
+        monkeypatch.setattr(RP, "SAME_POINT_NO_VISIT", new_rule)
+        c = new_coord()
+        b = one(c)
+        c.cam_unc = lambda f: 1.6
+        c.cam_info = lambda: {"moved": {}}
+        c.point_csv = lambda rec: None
+        b.pose, b.odo = (300.0, 100.0, 0.0), 500.0
+        t0 = RP.now() - 1.0
+
+        def stop():
+            b.fix_log = [dict(t=t0 + 0.5, tp=t0 + 0.4, x=300.0, y=100.0, sigma=0.5, cams=["side"], apart=0.0, ppc=None,
+                              tagged=True, unc=1.6)]
+            return c.record_point(b, "point P31", t0, t0 + 1.0, target=[300.0, 100.0])
+        assert stop() is True
+        b.odo += 1.0                                            # it has not left the point
+        assert stop() is (False if new_rule else True)
+        if new_rule:
+            assert any("NOT A NEW VISIT" in s_ for s_ in c.said)
+        b.odo += 400.0                                          # away and back: a visit again
+        assert stop() is True
+
+
+def test_done_is_not_said_for_a_run_that_missed_points():
+    s = {"result": "done", "visit_result": {"asked": 8, "reached": 7, "robots": {
+        "Bravo": {"missed": [{"point": "P31", "why": "held"}]}}}}
+    assert RP.result_words(s) == "ended with 7 of 8 points reached, NOT all done (missed: P31)"
+    assert s["result"] == "done"                                # the stored result is unchanged (chains read it)
+    assert RP.result_words({"result": "done", "visit_result": {"asked": 8, "reached": 8}}) == "done"
+    assert RP.result_words({"result": "timeout", "visit_result": {"asked": 8, "reached": 2}}) == "timeout"
