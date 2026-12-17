@@ -126,11 +126,9 @@ def test_the_others_being_done_does_not_end_the_run_while_a_held_robot_can_come_
         st["status"] = "done"
     c.others_done_t = RP.now() - 500.0
     assert c.finished() is False                                # (before: True 90 s after the others finished)
-    keep = [dict(x) for x in b.out_stat]
-    for st in b.out_stat:
-        st["status"] = "done"                                   # no point is left waiting for it: the run ends
+    c.done_labels = {"at point 2", "at point 4", "at point 6"}   # no point is left waiting for it: the run ends
     assert c.finished() is True and any("no point is left waiting for it" in s_ for s_ in c.said)
-    b.out_stat = keep
+    c.done_labels = set()
     b.battery, b.low_refused = 12, True
     assert c.finished() is True                                 # it cannot come back: said, and the run ends
     assert any("cannot rejoin (battery under the 25 % floor)" in s_ for s_ in c.said)
