@@ -162,3 +162,64 @@ The run names the silent robot every minute and doesn't end, and the robot rejoi
 | Camera-check limit floor and ceiling | 3 cm, 12 cm | No. The 3 cm floor is the robot's fix gate, taken from a code note; read it from the robot instead. The 12 cm ceiling is an existing chosen number. |
 | `QUIET_BATTERY_NEAR`, `QUIET_TOGETHER_S`, `WIFI_WEAK_DBM` | 5 %, 2 s, −75 dBm | No: they only word a likely cause. Better: record the battery % at which each robot actually stops answering. |
 | `QUIET_SAY_EVERY_S`, `BUILD_CHECK_S` | 60 s each | No: display rates only. |
+
+## Addendum (17 Dec, later commits acd04f2 to 01c2c75): items 12, 6 (rest) and 11
+
+**Premise.** Three ranked items were left open in the build above.
+
+**Data: what changed.**
+
+| Item | Change | Switch (default / old) |
+|---|---|---|
+| 12 | The start screen lists what a real start would go without: camera frames not saved, nothing uploaded (no GitHub token), the card full or nearly full. Start asks for one click on them, and the server refuses a start from a page that didn't confirm them. "Nearly full" is the card's floor plus room for another day like the last (the existing derived margin). Practice runs get no warnings. | `MIRLT_START_WARN=0` (not a safety switch) |
+| 12 | Moving finished runs to the USB drive when the card is under the floor: no change. Current code already does this at every real start and after every run (since e24); the school Pi's 19 Nov build didn't. | - |
+| 6 | A place hazard is lifted when a drive that started inside it is judged to have moved (by wheels, accelerometer, front range or camera). Every robot re-plans, and the points the hazard hid get their end-of-list retry back. A hazard set again at a place that was lifted before stays for the rest of the run. | `MIRLT_HAZARD_RECHECK` 1 / 0 |
+| 6 | A stop at the same point as the robot's last counted stop, with less driven in between than a stop may be off its point, is not a new visit. The run says so and lists it as not reached. | `MIRLT_SAME_POINT_VISIT` new / count |
+| 6 | A run with points missed no longer ends its terminal output with "done"; it says e.g. "ended with 7 of 8 points reached, NOT all done (missed: P31)". The stored `result` stays "done", because run chains and Run again read it. | `MIRLT_RESULT_WORDS=plain` (not a safety switch) |
+| 11 | Above the fastest calibrated speed, the stop lead carries on along the line through the two fastest calibrated speeds (with only one calibrated speed, in proportion to speed), and its cap grows in the same proportion. The run says once per robot that it's driving above its calibrated speeds. Free roam uses the same lead; nothing changes at or below a calibrated speed. | `MIRLT_STOP_LEAD_ABOVE` extend / hold |
+
+| Case | Before | After |
+|---|---|---|
+| Stop lead at 15 cm/s, calibrated at 5 cm/s: 0.4 cm and 10 cm/s: 0.9 cm (unit test) | 0.9 cm | 1.4 cm |
+| Dry run, two robots, one dead, one point no robot could take | last line "result: done" | "ended with 7 of 8 points reached, NOT all done (missed: P31)" |
+| Three refused drives, then a drive away from the spot (unit test) | hazard for the rest of the run | hazard lifted, point retried |
+| Dry run on the final code (school table, one robot, 15 cm/s, pictures 0.45 s old, 12 points) | — | done; 0 camera-check starts, 0 holds |
+
+**Tests:**
+- `tools/fleet/tests/test_e36_jay_runs.py`: 5 new, 20 in all, all pass.
+- Mission batch (affected files): 413 passed, 2 failed.
+  - One was `test_e07_start.py`'s stop-lead test, which now expects the extended value and keeps the old one behind the switch. It passes.
+  - The other is the build-line test, which fails only inside the test wrapper and passes when run normally.
+- Free-roam batch: 140 passed, 1 failed. That test fails the same way on unchanged main.
+- The full suite was not rerun after these commits.
+
+**Conclusion:**
+- The start screen now shows what was only in the terminal on 16 Dec.
+- A hazard can be lifted by evidence.
+- Repeated stops in place are no longer counted as visits.
+- The stop-lead change is small. The analysis put the overshoot at 3–4 cm, and extrapolating the lead explains only
+  about 1.1 cm of it. *(The build's own reading.)*
+
+**What's next:**
+- Calibrate each tour robot's stop lead at 15 cm/s on the table. That replaces the extrapolation with a measurement.
+- The short-lived-obstacle simulator case (a point returns after its hazard is lifted) still hasn't been run.
+- Question for Nick: should the stored result also stop being "done" when points are missed? That would change what
+  run chains and Run again do, so it was left alone.
+
+**Sweep 1, added: new tests that may be needed.**
+- The start warnings and their click in a browser, on the Pi, with a nearly full card and no token.
+- A real blocked robot: does the hazard lift after it backs out, and is it confirmed when set a second time?
+- Stops at 15 cm/s with the extended lead, against stops with `MIRLT_STOP_LEAD_ABOVE=hold`.
+- A list that asks for the same point twice in a row on purpose (the second stop is now not counted).
+
+**Sweep 2, added: possible inaccuracies.**
+- The lead above the calibrated range is a straight-line extrapolation from two speeds; real stopping distance may
+  not be linear in speed. DOE: no; measure it at 15 cm/s instead.
+- The lead's cap grows in proportion to speed (1.5 cm at 10 cm/s becomes 2.25 cm at 15 cm/s): chosen. DOE: no; same
+  remedy.
+- `HAZARD_POINT_REACH_CM` = 16 (which missed points get their retry back): chosen. DOE: no. The 6 cm hazard radius
+  was already a chosen number before this build.
+- "Lifted once, then confirmed" is a rule of thumb against a set-and-lift loop, not a measured one.
+- `START_WARN_EVERY_S` = 30 s: a chosen display rate. DOE: no.
+- The same-point rule uses the robot's odometer since its last counted stop; if that odometer is reset between two
+  stops, the second stop would be counted.
