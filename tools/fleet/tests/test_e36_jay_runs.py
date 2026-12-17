@@ -126,6 +126,11 @@ def test_the_others_being_done_does_not_end_the_run_while_a_held_robot_can_come_
         st["status"] = "done"
     c.others_done_t = RP.now() - 500.0
     assert c.finished() is False                                # (before: True 90 s after the others finished)
+    keep = [dict(x) for x in b.out_stat]
+    for st in b.out_stat:
+        st["status"] = "done"                                   # no point is left waiting for it: the run ends
+    assert c.finished() is True and any("no point is left waiting for it" in s_ for s_ in c.said)
+    b.out_stat = keep
     b.battery, b.low_refused = 12, True
     assert c.finished() is True                                 # it cannot come back: said, and the run ends
     assert any("cannot rejoin (battery under the 25 % floor)" in s_ for s_ in c.said)
@@ -307,3 +312,28 @@ def test_mission_control_says_which_build_it_runs_and_when_it_is_behind_githubs_
     b = MC.build_info(str(pi))
     assert b["behind"] == 3 and "3 COMMITS BEHIND GitHub's main" in b["words"] and "run-fleet-pi.sh update" in b["words"]
     assert MC.CodeWatch(str(pi)).status(False)["build"]["behind"] == 3
+
+
+# ---------------------------------------- the 16 Dec false holds ("nothing moved on for N s after it rejoined", 64 of 77)
+
+def test_a_rejoined_robot_that_gets_on_is_not_held_at_20_60_or_400_s(monkeypatch):
+    """The school Pi's build held a rejoined robot whenever no step had finished for 20 s, and kept watching for the
+    whole run (the last hold of 171214 came 459 s after the rejoin). Since e24b the watch ends at its first finished
+    step and a step in progress is judged by its own time and by motion; the old rule stays behind its switch."""
+    for step_rule in (True, False):
+        monkeypatch.setattr(RP, "REJOIN_STALL_STEP", step_rule)
+        c = new_coord()
+        b = one(c)
+        c.paused = False
+        t = RP.now()
+        c.rejoined, c.rejoined_t = "Alpha", t - 400.0
+        b.stat[0].update(status="done", t_started=t - 399.0, t_done=t - 395.0)        # it drove on after the rejoin
+        b.stat[1].update(status="started", t_started=t - 30.0)                        # a long leg in progress
+        stp = c.steps("Alpha")[1]
+        stp["t_start"], stp["t_end"] = 0.0, 28.0
+        c.rejoin_stall(t)
+        held = [k for e, k in c.logged if e == "rejoin_undone"]
+        if step_rule:
+            assert not held and c.rejoined is None and [e for e, k in c.logged if e == "rejoin_settled"]
+        else:
+            assert held and "nothing moved on for" in held[0]["why"]                   # the 16 Dec false hold

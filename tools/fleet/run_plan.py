@@ -6870,9 +6870,24 @@ class Coordinator:
             floor = getattr(self.args, "battery_floor", EC.BATTERY_FLOOR_PCT) or 0
             can = [b for b in held if not (floor and b.battery is not None and b.battery < floor and
                                            getattr(b, "low_refused", False))]
-            if can:
+            # ... and only while there is work left that waits for it: a point not reached that is still in a held
+            # robot's list (dry run, a robot dead for good: the other robot did all 8 points and the run then waited
+            # for the dead one until its time limit). Every point reached, or its points done by the others: it ends
+            L_ = self.__dict__.get("ledger") or {}
+            if L_:
+                waits = any(w == "held" for w in self.ledger_open().values())
+            else:
+                waits = any(self.remaining_points(b.out_entry, b.out_stat) for b in can
+                            if getattr(b, "out_entry", None) is not None)
+            if can and waits:
                 return False
-            if not getattr(self, "_low_end_said", False):
+            if can and not getattr(self, "_held_end_said", False):
+                self._held_end_said = True
+                self.say("%s still held, but no point is left waiting for it: the run ends without it" % ", ".join(
+                    b.name for b in can))
+            if can:
+                held = []
+            if held and not getattr(self, "_low_end_said", False):
                 self._low_end_said = True
                 self.say("%s cannot rejoin (battery under the %d %% floor): the others are done, so the run ends; its "
                          "points are listed as not reached" % (", ".join(b.name for b in held), floor))
