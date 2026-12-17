@@ -76,6 +76,11 @@ REJOIN_STALL_STEP = SG.value("MIRLT_REJOIN_STALL") != "fixed"      # (e24b, N9) 
 POINT_LISTED_UNDONE = SG.value("MIRLT_POINT_LISTED") != "order"   # (e24b, audit 2) a point is "listed" only while its steps are not done
 POINT_RETRY = SG.value("MIRLT_POINT_RETRY") != "off"           # (e24, Nick D3) a missed point is tried once more at the end of the list
 HELD_POINTS_WAIT = SG.value("MIRLT_HELD_POINTS") != "reassign"  # (e24, Q-c) with a list per robot, a held robot's points wait for it
+GUARD_AT_PICTURE = SG.value("MIRLT_CAM_GUARD_COMPARE") != "now"   # (e36) the camera guard compares at the picture's own time
+GUARD_LIMIT_MEASURED = SG.value("MIRLT_CAM_GUARD_LIMIT") != "fixed"  # (e36) its limit from the run's own measured agreement
+GUARD_RESET_CARRIED = SG.value("MIRLT_CAM_GUARD_RESET") != "picture"  # (e36) a reset sets the picture carried forward by the drive since
+QUIET_NEVER_END = SG.flag("MIRLT_QUIET_NEVER_END")     # (e36) a run never ends because robots are quiet or held
+BATTERY_ONE_RULE = SG.value("MIRLT_BATTERY_RECHECK") != "floor"   # (e36) a robot let to start under the floor is not refused for it at a re-check
 REJOIN_NO_CAP = SG.value("MIRLT_REJOIN_CAP") != "ten"          # (e24) never give up on a robot: no cap on its rejoins
 REJOIN_STRANDED_WAIT = SG.value("MIRLT_REJOIN_STRANDED") != "hold"   # (e24) a rejoined robot with no route yet waits for one
 BATTERY_LOW_HOME = SG.value("MIRLT_BATTERY_LOW") != "finish"   # (e24, Q-b) under the floor: this point, then home; the rest to the others
@@ -1053,11 +1058,12 @@ class Coordinator:
 
     def cam_guard(self):
         """Stop everyone when a robot's own pose and the camera disagree for long (its fixes are being refused)."""
-        lim = getattr(self.args, "cam_guard_cm", self.CAM_GUARD_CM)
+        lim = lim0 = getattr(self.args, "cam_guard_cm", self.CAM_GUARD_CM)
         if not lim or not self.source.live:
             return
         t = now()
         for b in self.bots.values():
+            lim = lim0
             cam, ct = getattr(b, "last_cam", None), getattr(b, "cam_t", None)
             if b.out or t < b.own_until or getattr(b, "backoff", None):
                 # out of the run; or its own pose stands after a barrier find (10 s); or (11-05h) backing off a trip /
@@ -1067,7 +1073,24 @@ class Coordinator:
             if cam is None or b.pose is None or ct is None or t - ct > 0.3 or t - b.pose_t > 0.3:
                 b.guard_since = None
                 continue
-            d = math.hypot(cam[0] - b.pose[0], cam[1] - b.pose[1])
+            # (e36, school 16 Dec, analysis item 4: pictures 0.25-0.33 s old, 0.5 s at the 95th percentile; at 15 cm/s the
+            # age alone is 4-8 cm, and 63 of 63 first resets had the robot's own pose AHEAD along its heading) the
+            # newest picture is carried forward by what the robot drove since it was taken (motion_since: corrections
+            # taken out), then compared with its pose now: the two are from the same moment. A picture taken before
+            # the last reset cannot judge the pose that reset made. MIRLT_CAM_GUARD_COMPARE=now: as before e36
+            cnow, doubt = None, 0.0
+            if GUARD_AT_PICTURE:
+                ch_ = getattr(b, "cam_hist", None) or []
+                tp = ch_[-1][0] if ch_ else None
+                if tp is not None and tp <= getattr(b, "guard_reset_t", 0.0):
+                    b.guard_since = None
+                    continue
+                mv = self.motion_since(b, tp) if tp is not None else None
+                if mv is not None:
+                    cnow, doubt = (cam[0] + mv[0], cam[1] + mv[1], t - tp, math.hypot(mv[0], mv[1])), mv[3]
+            cx, cy = (cnow[0], cnow[1]) if cnow else (cam[0], cam[1])
+            d = math.hypot(cx - b.pose[0], cy - b.pose[1])
+            lim = self.guard_limit(b, lim0, d if cnow else None, doubt)
             # (11-05h, rehearsal s2: after a restart a robot's own heading was 105 deg off the camera's while its
             # position still agreed; it refused every fix and drove to 9.5 cm of the x = 0 edge before its drop check
             # stopped it) the heading counts too: over HEAD_GUARD_DEG for the same time = the same reset, heading
@@ -1093,7 +1116,8 @@ class Coordinator:
             if getattr(b, "guard_since", None) is None:
                 b.guard_since = t
                 self.log("cam_guard_start", robot=b.name, d_cm=round(d, 2), dth_deg=round(dth, 1), cam=cam,
-                         own=list(b.pose))
+                         own=list(b.pose), limit_cm=round(lim, 2),
+                         carried=[round(v, 2) for v in cnow] if cnow else None)
             elif t - b.guard_since >= self.CAM_GUARD_S and LOCK_GUARD and not self.lock_trusted(b, cam, t):
                 # (e12 item 9, Jay-Sun's 9 Nov tour at P15: a lock fix 7 cm off moved the robot's pose and broke its
                 # dwell) a lock-only fix never resets a pose: declined and logged; the robot keeps its own pose
@@ -1112,7 +1136,9 @@ class Coordinator:
                 hist = [x for x in getattr(b, "guard_resets", []) if t - x < 60.0] + [t]
                 b.guard_resets = hist
                 self.log("cam_guard_reset", robot=b.name, d_cm=round(d, 2), dth_deg=round(dth, 1), cam=cam,
-                         own=list(b.pose), n=len(hist))
+                         own=list(b.pose), n=len(hist), limit_cm=round(lim, 2),
+                         carried=[round(v, 2) for v in cnow] if cnow else None)
+                b.guard_reset_t = t
                 b.guard_since = None
                 if len(hist) >= 3:
                     self.warnings = getattr(self, "warnings", []) + ["%s: camera and own pose disagreed 3 times in a "
@@ -1131,8 +1157,13 @@ class Coordinator:
                                   % (b.name, self.disagree_words(d, dth, lim), self.CAM_GUARD_S), d_cm=round(d, 2),
                                   dth_deg=round(dth, 1), cam=cam, own=list(b.pose))
                 self.control(b, "halt")
-                self.send(b.name, "fpose %.2f %.2f %.2f 1.0 3.0" % (cam[0], cam[1], th))
-                b.pose, b.pose_t = (cam[0], cam[1], th), t
+                # (e36, item 5: 19 of 24 follow-up resets on 16 Dec flipped sign, +7.7 cm then -8.8 cm 2 s later: the
+                # old picture's spot was written as the pose NOW; on 145714 that pushed a pose back 8.6 cm and the
+                # robot drove 10.6 cm past P33 toward the edge) the pose set is the picture carried forward by the
+                # drive since it was taken. MIRLT_CAM_GUARD_RESET=picture: the picture's own spot, as before
+                rx, ry = (cnow[0], cnow[1]) if (cnow and GUARD_RESET_CARRIED) else (cam[0], cam[1])
+                self.send(b.name, "fpose %.2f %.2f %.2f 1.0 3.0" % (rx, ry, th))
+                b.pose, b.pose_t = (rx, ry, th), t
                 b.acc_t, b.acc_odo = t, getattr(b, "odo", 0.0)     # its pose is the camera's again (confidence)
                 self.warnings = getattr(self, "warnings", []) + ["%s: camera and own pose disagreed %s: pose "
                                                                  "reset from the camera" % (
@@ -1149,6 +1180,40 @@ class Coordinator:
                 self.say(self.abort)
                 self.halt_all()
                 return
+
+    GUARD_FIT_MIN_N = 50      # [chosen] agreeing comparisons before the run's own scatter sets the limit (about 5 s of
+    #                           pictures). DOE: no (it only picks when the measurement replaces the prior)
+    GUARD_FIT_SDS = 5.0       # [chosen] the limit is the usual offset + this many robust standard deviations of the
+    #                           run's own agreement. DOE: yes, with the old note: 4 / 5 / 6 sd x 0.5 / 1 / 2 s against
+    #                           false resets and the distance driven on a wrong pose (docs/doe-backlog.md)
+    GUARD_FIX_GATE_CM = 3.0   # the robot's own fix gate refuses a fix this far off a pose it is sure of (REACQUIRE_CM's
+    #                           note): a guard limit under it would reset poses the robot would have corrected itself
+
+    def guard_limit(self, b, prior, d, doubt=0.0):
+        """(e36, item 4) The camera guard's distance limit for this robot. Until the run has GUARD_FIT_MIN_N agreeing
+        comparisons of its own (picture carried to now against the pose now), the prior (--cam-guard-cm, 6 cm: [chosen]
+        on 27 Oct). After: the usual offset (median) + GUARD_FIT_SDS robust standard deviations of what this run has
+        measured, plus the carry's own doubt; never under the robot's fix gate, never over REACQUIRE_MAX_CM (past that
+        the camera may have another robot). School 16 Dec: at the picture's time the two agree to -0.8 cm median,
+        5th to 95th percentile -2.5 to +0.6 cm, which gives about 4-5 cm. A value typed with --cam-guard-cm that is
+        not the default is kept as typed. MIRLT_CAM_GUARD_LIMIT=fixed: the prior always."""
+        if not GUARD_LIMIT_MEASURED or abs(prior - self.CAM_GUARD_CM) > 1e-6:
+            return prior
+        q = b.__dict__.setdefault("guard_d", [])
+        lim = getattr(b, "guard_lim", None) or prior
+        if d is not None and d <= lim:
+            q.append(d)
+            del q[:-400]
+            if len(q) >= self.GUARD_FIT_MIN_N and len(q) % 10 == 0:
+                s_ = sorted(q)
+                med = s_[len(s_) // 2]
+                mad = sorted(abs(v - med) for v in s_)[len(s_) // 2]
+                new = min(self.REACQUIRE_MAX_CM, max(self.GUARD_FIX_GATE_CM, med + self.GUARD_FIT_SDS * 1.4826 * mad))
+                if getattr(b, "guard_lim", None) is None or abs(new - b.guard_lim) >= 0.5:
+                    self.log("cam_guard_limit", robot=b.name, limit_cm=round(new, 2), median_cm=round(med, 2),
+                             mad_cm=round(mad, 2), n=len(q), prior_cm=prior)
+                b.guard_lim = lim = new
+        return lim + (doubt or 0.0)
 
     def heading_moved(self, b, t):
         """(e24b) Has the robot's own heading changed by more than half the guard's limit within the time a picture
