@@ -9,4 +9,5 @@ ENV=""
 [ "$TAG" = "before" ] && ENV="--env MIRLT_YIELD_NOW=0 MIRLT_YIELD_LOOP=0 MIRLT_GIVE_WAY=0 MIRLT_LATE_CRAWL=0"
 [ $# -gt 0 ] && ENV="$@"
 cd $HERE/../../../tools/fleet
+[ -s $OUT/$N-$SITE-r$ROB-s$SEED.json ] && exit 0
 python3 e37_bench.py run --robots $ROB --seed $SEED --minutes $MIN $SA $G $ENV --json $OUT/$N-$SITE-r$ROB-s$SEED.json > $OUT/$N-$SITE-r$ROB-s$SEED.txt 2>&1

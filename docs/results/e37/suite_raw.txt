@@ -1,0 +1,20 @@
+e37 full suite, one file at a time (Thu Dec 17 11:48:18 EST 2026)
+tools/fleet/tests/test_calib_room: 12 passed in 0.94s
+tools/fleet/tests/test_cam_bridge: 5 passed, 2 skipped in 4.63s
+tools/fleet/tests/test_conference_table: 24 passed in 26.65s
+tools/fleet/tests/test_coord: 21 passed in 21.27s
+tools/fleet/tests/test_corner_setup: 17 passed in 1.95s
+tools/fleet/tests/test_curves: 15 passed in 84.35s (0:01:24)
+tools/fleet/tests/test_diskguard: 8 passed in 0.95s
+tools/fleet/tests/test_doe_loop: 20 passed in 1.88s
+tools/fleet/tests/test_e04_baseline_pins: 9 passed in 9.02s
+tools/fleet/tests/test_e06_edges: 6 passed in 1.74s
+tools/fleet/tests/test_e06_observe: 11 passed in 1.03s
+tools/fleet/tests/test_e07_start: 23 passed in 6.77s
+tools/fleet/tests/test_e08_phase_a: 22 passed in 32.01s
+tools/fleet/tests/test_e09_phase_b: 22 passed in 25.69s
+tools/fleet/tests/test_e10_incident: 8 passed in 198.63s (0:03:18)
+tools/fleet/tests/test_e10_phase_c: 17 passed in 44.73s
+tools/fleet/tests/test_e11_school_fixes: 19 passed in 1.00s
+tools/fleet/tests/test_e12: 23 passed in 30.01s
+tools/fleet/tests/test_e13: 36 passed, 1 skipped in 140.57s (0:02:20)

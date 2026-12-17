@@ -1,0 +1,19 @@
+real 20261210-205757-freeroam robots=3 
+  Center  driving  25.3 %  stops/h  652.6  median drive    2.1 s  longest   13.7 s  (13.9 min)
+  Left    driving  70.9 %  stops/h  354.4  median drive    3.7 s  longest   95.9 s  (13.9 min)
+  Right   driving  76.7 %  stops/h  272.3  median drive    3.6 s  longest   92.9 s  (13.9 min)
+     42.6 %   126   181.3 /robot-h   310.8 s  no curve fits: edge rule
+     12.8 %    38    54.7 /robot-h    76.5 s  off-plan halt
+     10.8 %    32    46.0 /robot-h    80.9 s  self-rescue ladder / creep
+      9.8 %    29    41.7 /robot-h    88.0 s  front stop / reflex (collision yield)
+      5.7 %    17    24.5 /robot-h    50.5 s  between pieces (no reason logged)
+      5.4 %    16    23.0 /robot-h    53.8 s  waits for another robot (holds on the loop, no room, reservation)
+      4.1 %    12    17.3 /robot-h    25.2 s  heading check / heading re-set
+      2.0 %     6     8.6 /robot-h    22.6 s  identity (out-and-back, light, camera set)
+      2.0 %     6     8.6 /robot-h     4.8 s  no curve fits: other
+      1.4 %     4     5.8 /robot-h     9.3 s  edge-uncertainty hold (unsure near an edge, veer, edge rescue)
+      1.0 %     3     4.3 /robot-h     4.1 s  tilt / hang recovery
+      1.0 %     3     4.3 /robot-h     6.4 s  contact or wheel stall (pushing, stall cut, back off)
+      0.7 %     2     2.9 /robot-h     1.3 s  other halt
+      0.3 %     1     1.4 /robot-h     1.6 s  start-up (first 30 s)
+      0.3 %     1     1.4 /robot-h     0.7 s  lost / camera fix wait

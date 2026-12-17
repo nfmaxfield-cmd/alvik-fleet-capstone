@@ -5762,7 +5762,7 @@ class Controller:
         h = math.radians(self.heading(r))
         ahead = (p[0] + math.cos(h) * v * delay, p[1] + math.sin(h) * v * delay)
         room = min(edge_dist(self.rect, *p), edge_dist(self.rect, *ahead)) - HALF
-        room_edge, gap_body = edge_dist(self.rect, *p) - HALF, float("inf")   # (e37) the room where it is now
+        gap_body = float("inf")
         for o in self.R.values():
             if o is r or o.mode in ("gone",):
                 continue
@@ -5805,7 +5805,8 @@ class Controller:
         scale = max(0.0, min(1.0, allowed / max(1e-6, v * delay)))
         if scale < LATE_SLOW_MIN:
             scale = 0.0
-            if LATE_CRAWL and CREEP_V_MIN * delay + base_ <= min(room_edge, gap_body):
+            # (the room where it is now; read only here: the bench's cost model counts every edge test)
+            if LATE_CRAWL and CREEP_V_MIN * delay + base_ <= min(edge_dist(self.rect, *p) - HALF, gap_body):
                 # (e37, MIRLT_LATE_CRAWL) on at the firmware's slowest: what that crawl covers in one fix delay, with
                 # its base error, fits the room to the edge and keeps the bodies apart (HARD_CC). Derived; DOE: no
                 scale = max(LATE_SLOW_MIN, min(1.0, CREEP_V_MIN / v))
@@ -12073,6 +12074,8 @@ class Controller:
         res = self.pick_curve(r, x, y, h, t_end, mv["v"], loop_side=None, budget=True)
         if res is DEFER:
             # (e29) the search goes on next tick (the robot still has its horizon to drive)
+            if not (YIELD_LOOP or GIVE_WAY):
+                return              # e29-e35: nothing else (not even the pass's percentile is read: its cache)
             lead_ = (self.pass_p95() or TICK_S) + H_LAT_S
             soon_ = r.lost is None and t_end - self.t <= lead_ and not (OFFPLAN_HANDOVER and real_end)
             if GIVE_WAY and soon_ and last.get("kind") == "give way":
