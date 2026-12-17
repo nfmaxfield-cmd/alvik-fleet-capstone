@@ -1,0 +1,67 @@
+{
+ "version": "stall-seconds-2026-12-12e33",
+ "grace_s": 0.3,
+ "fw_cut": [
+  0.7,
+  0.1
+ ],
+ "pi_cut": [
+  1.0,
+  0.4
+ ],
+ "runs": {
+  "run11/20261211-190551-freeroam": {
+   "Right": {
+    "hours": 4.01,
+    "episodes": 4675,
+    "over_1s": 0,
+    "stall_s": 10.3,
+    "stall_s_per_h": 2.6,
+    "by_kind": {
+     "L": 0,
+     "R": 0,
+     "both": 10.3
+    },
+    "e32_fw_s": 10.3,
+    "e32_fw_parked_at": null,
+    "e32_pi_s": 10.3,
+    "e32_pi_parked_at": null,
+    "prevented_fw_pct": 0.0,
+    "prevented_pi_pct": 0.0,
+    "longest": [
+     [
+      9123.1,
+      0.6,
+      "both"
+     ],
+     [
+      9266.5,
+      0.6,
+      "both"
+     ],
+     [
+      7914.1,
+      0.6,
+      "both"
+     ],
+     [
+      9314.0,
+      0.6,
+      "both"
+     ],
+     [
+      14322.6,
+      0.6,
+      "both"
+     ]
+    ]
+   }
+  }
+ },
+ "healthy_pct": {
+  "50": 0.112,
+  "90": 0.199,
+  "99": 0.412,
+  "99.9": 0.59
+ }
+}

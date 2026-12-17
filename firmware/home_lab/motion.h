@@ -177,6 +177,59 @@ bool over() {
 }
 }  // namespace tilt
 
+
+// ---------- stall cut (2026-12-11e32) ----------
+// (11 Dec: Center's right wheel and Left's left wheel became intermittent after long stalls; the 10-11 Dec battery run
+// commanded Center's dead wheel for 3 hours.) While a follow step drives the wheels through setDrive (pose.h), each
+// wheel's measured speed is compared with what it was commanded: a wheel commanded at least stall_min_rpm that turns
+// under stall_frac of it (or the wrong way) for stall_cut_ms ends the step ("stall left wheel" / "stall right wheel" /
+// "stall both wheels"): the robot stops pushing at once and the Pi backs it off. Not judged: a wheel commanded under
+// stall_min_rpm (a pivot's inner wheel), its first stall_spinup_ms after its command started or changed sign, and any
+// time setDrive has not been called for 250 ms (braked, standing, a dance or another loop: no command known).
+// stall_cut_ms 0 = off (the Pi sends 0 when MIRLT_FW_STALL_CUT=0). Pure logic (tools/fwcheck/stall_test.sh).
+namespace stallcut {
+// (the "| 1" stamps can sit 1 ms ahead of millis(): every difference is taken signed, as tilt::over learned)
+float cmdL = 0, cmdR = 0;            // the last command, rpm
+unsigned long cmdMs = 0;             // when setDrive last commanded (0: never)
+unsigned long onL = 0, onR = 0;      // when each wheel's present command started (on, or its sign changed)
+unsigned long sinceL = 0, sinceR = 0;   // when each wheel's stall began (0: not stalled)
+int cuts = 0;                        // steps ended by a stall this power-on (said in `status`)
+float lastMeasL = 0, lastMeasR = 0;
+
+void cmd(float l, float r, unsigned long now, float minRpm) {
+  bool wasL = fabsf(cmdL) >= minRpm, wasR = fabsf(cmdR) >= minRpm;
+  if (fabsf(l) >= minRpm && (!wasL || (l > 0) != (cmdL > 0) || (long)(now - cmdMs) > 250)) onL = now | 1;
+  if (fabsf(r) >= minRpm && (!wasR || (r > 0) != (cmdR > 0) || (long)(now - cmdMs) > 250)) onR = now | 1;
+  cmdL = l; cmdR = r; cmdMs = now | 1;
+}
+
+void reset() { sinceL = sinceR = 0; cmdMs = 0; }
+
+bool stalled1(float c, float m, float minRpm, float frac) {
+  if (fabsf(c) < minRpm) return false;
+  if ((c > 0) != (m > 0) && fabsf(m) > 0.5f) return true;      // turning the wrong way: pushed back
+  return fabsf(m) < frac * fabsf(c);
+}
+
+// 0: no stall; 1 left, 2 right, 3 both, once a stall has lasted cutMs.
+int check(float mL, float mR, unsigned long now, float minRpm, float frac, unsigned long cutMs, unsigned long spinMs) {
+  lastMeasL = mL; lastMeasR = mR;
+  if (cutMs == 0 || cmdMs == 0 || (long)(now - cmdMs) > 250) { sinceL = sinceR = 0; return 0; }
+  bool jl = fabsf(cmdL) >= minRpm && (long)(now - onL) >= (long)spinMs;
+  bool jr = fabsf(cmdR) >= minRpm && (long)(now - onR) >= (long)spinMs;
+  bool sl = jl && stalled1(cmdL, mL, minRpm, frac);
+  bool sr = jr && stalled1(cmdR, mR, minRpm, frac);
+  if (sl) { if (!sinceL) sinceL = now | 1; } else sinceL = 0;
+  if (sr) { if (!sinceR) sinceR = now | 1; } else sinceR = 0;
+  bool tl = sinceL && (long)(now - sinceL) >= (long)cutMs, tr = sinceR && (long)(now - sinceR) >= (long)cutMs;
+  if (tl && (tr || sr)) return 3;
+  if (tr && sl) return 3;
+  if (tl) return 1;
+  if (tr) return 2;
+  return 0;
+}
+}  // namespace stallcut
+
 // Call often inside every loop. True means stop the experiment (or, with
 // gStepStop set, just the current step).
 bool shouldAbort() {
@@ -234,6 +287,21 @@ bool shouldAbort() {
         gFrontLowSince = 0;
         gFrontLowN = 0;
       }
+    }
+  }
+  // (2026-12-11e32) the stall cut: a follow step only (gEdgeSoft), on the wheels' measured speed against setDrive's
+  if (gEdgeSoft && !gStepStop.length() && !gAbortReason.length() && P("stall_cut_ms") > 0) {
+    float sl, sr;
+    alvik.get_wheels_speed(sl, sr);
+    int w = stallcut::check(sl, sr, millis(), P("stall_min_rpm"), P("stall_frac"), (unsigned long)P("stall_cut_ms"),
+                            (unsigned long)P("stall_spinup_ms"));
+    if (w) {
+      char why[96];
+      snprintf(why, sizeof(why), "stall %s: commanded %.0f %.0f rpm, measured %.0f %.0f",
+               w == 3 ? "both wheels" : w == 1 ? "left wheel" : "right wheel", stallcut::cmdL, stallcut::cmdR, sl, sr);
+      gStepStop = why;
+      stallcut::cuts++;
+      stallcut::reset();
     }
   }
   String cmd;

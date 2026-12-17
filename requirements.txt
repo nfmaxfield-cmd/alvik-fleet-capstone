@@ -2,5 +2,7 @@
 numpy
 scipy
 opencv-python
+# (e34) the free roam's report charts on a laptop
+matplotlib
 # Only for the tests: python -m pytest tools/tests
 pytest

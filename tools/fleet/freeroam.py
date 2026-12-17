@@ -48,6 +48,7 @@ for p in (HERE, TOOLS):
 
 import freeroam_core as FC   # noqa: E402
 import safety_group as _SG   # noqa: E402
+FW_STALL_CUT_MS = 700   # (e32) firmware 2026-12-11e32's stall_cut_ms default (params.h), sent at every start. Chosen there
 PASS_FAST = _SG.flag("MIRLT_PASS_FAST")               # (e29) speed-only changes to the pass, same results
 RAW_BATCH = _SG.value("MIRLT_RAW_BATCH") == "pass"   # (e29) a robot's RAW rows into its filter once per pass (runs)
 PASS_CLOCK = _SG.value("MIRLT_PASS_CLOCK") == "now"  # (e29) messages at their arrival, the tick after the fixes
@@ -57,7 +58,7 @@ OBSTACLE_POINTS = _SG.flag("MIRLT_OBSTACLE_POINTS")   # (e26d) the bridge's poly
 KEPT_OUT_LOUD = _SG.flag("MIRLT_KEPT_OUT_LOUD")       # (e26d) robots kept out named in state.json and the status
 
 PY = sys.executable
-VERSION = "freeroam-runner-2026-12-10e29"   # e29 (10 Dec run: a 6.9 s pass, robots stood 81 %): the pass's work in pass_work, its tick at the time after the fixes (MIRLT_PASS_CLOCK) and each message handled at its arrival time, steps timed by the robot's STEP ms; a robot's RAW rows merged into its filter once per pass (merge_raw, raw_flush: MIRLT_RAW_BATCH); the clock offsets' running minimum (MIRLT_PASS_FAST); the link process's heartbeats follow the measured horizon (MIRLT_HORIZON). Before: "freeroam-runner-2026-12-10e28c"   # e28c (10 Dec run): MIRLT_STEADY_LEARN=log by default: learned and logged, never sent to a robot (the gyro is learned in integrated-rate units, the firmware multiplies library yaw: saving it would put back an 8 percent heading error). Before: "freeroam-runner-2026-12-10e28a"   # e28 audit (A1, A2): the steady-error values are saved on each robot BEFORE its follow run starts (the firmware refuses corr save while a run goes: e28 sent them after, none was ever saved), only inside the firmware's limits and when they differ from the value in use past their error bar, the value replaced is said, and what the robot uses is read back. Before: "freeroam-runner-2026-12-09e28"   # e28: slow passes profiled into pass_profile.txt (pass_profile.py, MIRLT_PASS_PROFILE); the steady-error learner loaded, sent and saved (steady_learn.py, MIRLT_STEADY_LEARN). Before: "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
+VERSION = "freeroam-runner-2026-12-15e35"   # e35: the planner's ground is what a camera sees (MIRLT_CAMERA_COVERAGE); each robot's learned edge settings sent (MIRLT_EDGE_LEARNED); the dry run on the site's board with a bounded placement (dry_starts) and its own settings folder for every site (MIRLT_DRY_ISOLATE); the start discovery's scale guard (a cut-short proof drive redone once, no shrink below a measured table on weak evidence: MIRLT_SCALE_GUARD). Before: "freeroam-runner-2026-12-14e34"   # e34: the site's edge policy handed to the controller (MIRLT_EDGE_POLICY); this computer's RAW row cost measured at the start (row_cost_probe / row_cost_here) so the controller sets each robot's raw_hz (MIRLT_RAW_RATE); the named robots (--robots) reach the ladder's start. Before: "freeroam-runner-2026-12-12e33"   # e33: heading.csv's columns named up front (HEADERS: its refusal rows kept their text); the RAW rows' commanded wheel rpm (cl_rpm, cr_rpm, firmware 2026-12-12e33) passed to the stall guard (on_wheels cmd=; older firmware: as before). Before: "freeroam-runner-2026-12-11e32"   # e32: the camera clock's fit in its own thread (cam_fit_thread, MIRLT_CAM_CLOCK_SMOOTH); the USB cameras and the throttle flags at the start and end (usb_watch, MIRLT_USB_WATCH); the odometry records of a robot with a recent stall skipped by checkpoints and a failed wheel's put back to the start's (MIRLT_ODO_SAVE_GUARD); the firmware stall cut set at every start (MIRLT_FW_STALL_CUT). Before: "freeroam-runner-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run): each RAW row's wheel speeds to the failed-wheel check (on_wheels, MIRLT_WHEEL_FAIL); a parked robot's RUNEND, "busy" and "sleeping" answers to its confirmed sleep (on_runend / on_busy / on_sleep_said, MIRLT_SLEEP_CONFIRM); end-of-run calibration saves skip robots the controller refuses (cal_refused, MIRLT_CAL_SAVE_GUARD); phone pushes logged into notify.csv (notify.py). Before: "freeroam-runner-2026-12-10e29"   # e29 (10 Dec run: a 6.9 s pass, robots stood 81 %): the pass's work in pass_work, its tick at the time after the fixes (MIRLT_PASS_CLOCK) and each message handled at its arrival time, steps timed by the robot's STEP ms; a robot's RAW rows merged into its filter once per pass (merge_raw, raw_flush: MIRLT_RAW_BATCH); the clock offsets' running minimum (MIRLT_PASS_FAST); the link process's heartbeats follow the measured horizon (MIRLT_HORIZON). Before: "freeroam-runner-2026-12-10e28c"   # e28c (10 Dec run): MIRLT_STEADY_LEARN=log by default: learned and logged, never sent to a robot (the gyro is learned in integrated-rate units, the firmware multiplies library yaw: saving it would put back an 8 percent heading error). Before: "freeroam-runner-2026-12-10e28a"   # e28 audit (A1, A2): the steady-error values are saved on each robot BEFORE its follow run starts (the firmware refuses corr save while a run goes: e28 sent them after, none was ever saved), only inside the firmware's limits and when they differ from the value in use past their error bar, the value replaced is said, and what the robot uses is read back. Before: "freeroam-runner-2026-12-09e28"   # e28: slow passes profiled into pass_profile.txt (pass_profile.py, MIRLT_PASS_PROFILE); the steady-error learner loaded, sent and saved (steady_learn.py, MIRLT_STEADY_LEARN). Before: "freeroam-runner-2026-12-05e26d"   # e26d (home 5 Dec): every robot the start kept out and left parked on the board is handed to the controller as a keep-out at its camera spot and followed by the camera bridge (MIRLT_PARKED_KEEPOUT); the bridge's polygon obstacle message read (MIRLT_OBSTACLE_POINTS); open speed-zero stretches written at the end (MIRLT_ZEROS_END); robots kept out named in state.json and freeroam-status (MIRLT_KEPT_OUT_LOUD); the link process feeds the watchdogs from its start (MIRLT_LINK_START). Before: "freeroam-runner-2026-12-05e26c"   # e26c: status without --dry shows the newest run, dry or real (the Pi's dry run of 5 Dec showed the 4 Dec night instead). Before: "freeroam-runner-2026-12-05e26b"   # e26b (Nick 5 Dec 10:07): MIRLT_OLD_FW=refuse by default: a robot on old or unknown firmware stops the start before anything moves. Before: "freeroam-runner-2026-12-05e26a"   # e26a (the independent audit of e26): old or unknown firmware flagged at the start, in state.json and in every status (MIRLT_OLD_FW: e26's planning back to e25b's for the run); a link process that died hands the heartbeats back to the planner's pass at once. Before: "freeroam-runner-2026-12-05e26"   # e26 (tracking and planning rebuilt): the NEWEST fix of each batch forwarded per robot (MIRLT_FIX_FORWARD; e25b forwarded the oldest, 1.8 s old, refused by the robots); the odometry record refitted on each robot's own samples (MIRLT_REFIT, odo_trust); no frame-saving threads when the recorder saves them (MIRLT_FRAMES_IN); the link process for heartbeats (MIRLT_LINK_PROCESS); the identity authority gates every forwarded fix (fix_gate_ok); no watchdog stretch with the link process (MIRLT_WD_STRETCH). Before: "freeroam-runner-2026-12-05e25b"   # e25b (audit of e25, F8): the tilt-recovery settings (tilt_pitch_sign, tilt_recover) sent at every start and restart from the safety group (safe_cmds). Before: "freeroam-runner-2026-12-04e25"   # e25 (home 4 Dec): the identity proofs wired (the layer's steady sightings and proven names, the identity light asked of the camera bridge and its answer), the run report's shares weighted by time. Before: "freeroam-runner-2026-11-24e24"   # e24 (the usability audit's B1): Ctrl+C reaches this program even when its parent ignores it (sigint_default.restore). Before: "freeroam-runner-2026-11-13e22"   # e22: shape_live.json every second (each robot's error shape, stage, lost, self-rescue) for Mission Control's map. Before: "freeroam-runner-2026-11-12e21"   # e21: FOLLOW's five new columns (firmware 2026-11-12e21: refused fixes by reason, escapes) and its pos_sd_cm passed to the controller (on_fw_state: the firmware's real gate for the consistency escape); each robot's error shape and stage written into state.json (Mission Control); a searched robot's shape is the tracking layer's focus. Before: "freeroam-runner-2026-11-12e20"   # e20 (camera trust): every bridge fix says its camera (det_of: cam_bridge:<camera>); the site's learned camera trust (camera_trust.TrustBook) loaded at the start from <conf>/camera_trust/<site>.json, hooked into the layer and the controller, saved with every checkpoint and at every end, written into state.json and camera_trust.json in the run folder (Mission Control's Camera trust view); a motion heading from a trusted camera goes with the next fix. Before: "freeroam-runner-2026-11-12e19"   # e19 (the Fable audit H1, H2, H4, 10, 11): the layer gets the robots' stated doubt (proof_fn) and says the whole-camera verdict; a restart re-establishes pose and heading, the follow run always started again (no 20-restart cap); camera test drives while the camera is not trusted. (H1, H2): a dry run has its own settings folder (dry_conf_dir); every pooled fit and workspace save records its source; a real run checks the settings for dry-run data first (dry_check.at_real_start). H1: stop to every robot FIRST at every ending (the time cap, all out, Stop / Ctrl+C / SIGTERM, an error), then each save in its own try (a full card cannot keep stop or the later steps from running); a second signal while ending is said and ignored. Before: "freeroam-runner-2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 5, 6): the Safety group said at the start and written into run.json; each robot's odometry trust record loaded from the Pi's store (odo_trust.json) and saved at every end and every minute; every calibration correction saved at ANY end (the time cap, Stop / Ctrl+C / SIGTERM, an error: save_corrections in the finally), the wheel and gyro scales in use read back at the start (get); the layer's out-and-back request passed to the controller. Before: "freeroam-runner-2026-11-12e17"   # e17: the layer told who is unaccounted, its corrections (how) to the controller (an fpose, never a fix the robot's filter would refuse), revoked eliminations, the board for the gate's cap, the ML hook (off). Before: "freeroam-runner-2026-11-11e16"
 VERSION_E16 = "freeroam-runner-2026-11-11e16"   # e16 (home 11 Nov 08:48): each RAW row's accelerometer (ax, ay) and lift flag to the controller (on_raw_motion: a jolt while standing is a contact; a lift is evidence a person moved it). Before: "freeroam-runner-2026-11-10e14b"   # e14b: a dark picture holds every robot until the camera has adjusted. e14 (10 Nov): the battery floor from MIRLT_MIN_BATTERY, else Mission Control's Advanced, else the site file, said at the start
 VERSION_E13 = "freeroam-runner-2026-11-10e13"   # e13 (10 Nov): --readable-map (school: plan only where the camera reads tags; MIRLT_ROAM_READABLE=0 the old whole table)
 VERSION_E12 = "freeroam-runner-2026-11-10e12"   # e12 (10 Nov): the bridge's "camera" messages (no pictures) said and logged; one robot held at an edge parked and shown, the others roam on; orderly shutdown
@@ -131,6 +132,11 @@ def safe_cmds(safe_edge=None):
 
 
 def say(s=""):
+    try:
+        import portable as PT_w
+        s = PT_w.laptop_words(s)       # (e35) the laptop's own wording when fleet.py started this
+    except Exception:  # noqa: BLE001
+        pass
     print(s, flush=True)
 
 
@@ -180,6 +186,44 @@ def merge_raw(rows, prev_t=None, span_s=None):
     return out
 
 
+ROW_COST_REF_MS = 0.0508    # (e32) e29_pass_bench.MODEL_COST_MS["row"]: the drain's fitted cost of one RAW row there
+
+
+def row_cost_probe(n=3000):
+    """(e34, MIRLT_RAW_RATE) This computer's time per RAW row of a stand-in for the drain's work on one row (split the
+    line, read its floats, merge the rows: merge_raw), in ms. Compared with the same probe on the machine the bench's
+    row cost was fitted on (ROW_PROBE_REF_MS) it gives the cost of one real row here (row_cost_here)."""
+    line = ("1DDC-3,1256913,0,4.40,-0.80,0.00,0.00,95.00,1.20,0.07,0.21,-0.99,-0.0000,0.0260,-0.9810,0.280,0.490,0.770,"
+            "-1.51,0.05,24.64,15.6,123.6,125.9,128.2,126.4,100.0,7.0,50,55,52,96,0,0,-1,-1,0,10.0,10.0")
+    t0 = time.process_time()
+    rows = []
+    for k in range(n):
+        v = line.split(",")
+        f = [float(x) for x in v[1:]]
+        rows.append((k * 0.02, f[6], f[7], f[16], f[6] < 0.5, f[11], f[22], (f[27], f[28], f[29])))
+        if len(rows) >= 12:
+            merge_raw(rows, None, 0.25)
+            rows = []
+    return 1000.0 * (time.process_time() - t0) / n
+
+
+ROW_PROBE_REF_MS = 0.0030   # (e34) MEASURED: row_cost_probe() on the machine the bench was fitted on (the build's
+                            # sandbox, median of 5): its drain row there cost ROW_COST_REF_MS
+
+
+def row_cost_here():
+    """(e34) The cost of one RAW row on this computer, seconds: the bench's fitted row cost scaled by this computer's
+    probe time against the reference machine's (the median of 3 probes)."""
+    q = sorted(row_cost_probe() for _ in range(3))[1]
+    return ROW_COST_REF_MS * q / ROW_PROBE_REF_MS / 1000.0
+
+
+# (e33; 19:05: heading.csv's refusal rows lost their text, the header being the first row's keys) tables whose rows differ:
+# every column named up front; a key still not in a table's header goes into its "more" column as key=value
+HEADERS = {"heading": ["t", "robot", "kind", "what", "err_deg", "moved_cm", "in_a_row", "cam", "cam_deg", "own_deg",
+                       "L_cm", "sigma", "more"]}
+
+
 class Tables:
     def __init__(self, folder):
         self.dir = folder
@@ -190,9 +234,13 @@ class Tables:
         if w is None:
             p = os.path.join(self.dir, table + ".csv")
             f = open(p, "w", newline="", buffering=1)
-            w = (csv.DictWriter(f, fieldnames=list(row.keys()), extrasaction="ignore"), f)
+            w = (csv.DictWriter(f, fieldnames=list(HEADERS.get(table) or row.keys()), extrasaction="ignore"), f)
             w[0].writeheader()
             self.w[table] = w
+        if "more" in w[0].fieldnames:
+            extra = [k for k in row if k not in w[0].fieldnames]
+            if extra:
+                row = dict(row, more=";".join("%s=%s" % (k, row[k]) for k in extra))
         try:
             w[0].writerow(row)
         except ValueError:
@@ -231,6 +279,8 @@ class Runner:
         self.link.session.listeners.append(lambda *v: self.q.put((AC.now(),) + v))
         self.source = UdpSource(fix_port)
         self.tables = Tables(outdir)
+        import notify as NT_
+        NT_.set_log(lambda row: self.tables("notify", row))     # (e31b) every push (or would-be push) in notify.csv
         import safety_rules as SR
         asks = SR.Questions(run=os.path.basename(outdir.rstrip("/"))) if a.attended else None
         self.ctrl = FC.Controller(names, rect, self.send, self.logrow, seed=a.seed, lost_mode=a.lost_mode,
@@ -246,6 +296,22 @@ class Runner:
                                   shuffle=not getattr(a, "no_shuffle", False),
                                   picture_every_s=getattr(a, "picture_every_s", None),
                                   tracking=getattr(a, "tracking", "lights") or "lights")
+        # (e34, MIRLT_RAW_RATE) the cost of one RAW row on this computer: the controller sets each robot's raw_hz from it
+        if _SG.value("MIRLT_RAW_RATE") == "fleet" and not getattr(a, "dry", False):
+            try:
+                self.ctrl.row_cost_s = row_cost_here()
+                say("This computer: %.2f ms a RAW row (the Pi measured about 2.5): %s" % (
+                    1000.0 * self.ctrl.row_cost_s, "the robots keep 50 rows a second" if
+                    0.30 / (max(1, len(names)) * self.ctrl.row_cost_s * 0.74) >= 50 else
+                    "each robot's rows slowed so the planner keeps up"))
+            except Exception as e:  # noqa: BLE001  (the firmware's rate then)
+                say("  (row cost not measured: %s)" % e)
+        # (e34, MIRLT_EDGE_POLICY) the site's edge policy (home: home, table8: between) for the edge rule's doubt term
+        try:
+            import sites as SI_
+            self.ctrl.edge_policy = SR.edge_policy_for(SI_.load(getattr(a, "site", None) or None))
+        except Exception:  # noqa: BLE001  (no site: home's rule)
+            self.ctrl.edge_policy = SR.edge_policy_for(None)
         # (e09, Phase B1) the ONE tracking layer: the bridge's fixes (outlines, lights, lock-on) are named again here
         # against the robots' own poses, with the close-pass guard (wiggle first), the camera watch, the parked watch
         import tracking_layer as TL
@@ -345,6 +411,30 @@ class Runner:
         ws = PW.ProvenWorkspace(rect)
         if camera:
             ws.see(rect)
+            if CAMERA_COVERAGE and not self.a.dry:
+                # (e35) the planner's ground is what a camera sees, not the typed table: cells no camera sees are not
+                # proven (felt ground still is)
+                try:
+                    import camera_coverage as CC
+                    models = CC.site_models()
+                    for role, pth in (("overhead", getattr(self.a, "calib", None)),
+                                      ("side", getattr(self.a, "side_calib", None))):
+                        if pth and os.path.exists(pth) and role not in models and "overhead_floorcal_roam1" not in pth:
+                            import e02_camera as CAM_
+                            models[role] = CAM_.load_camera(pth)
+                    if models:
+                        rep = CC.report(models, tuple(rect))
+                        for w in rep["words"]:
+                            say(w)
+                        if rep["union"] < CC.APPLY_MIN_PCT:
+                            raise RuntimeError("the cameras see only %.0f %% of the table: a calibration looks wrong; "
+                                               "the typed table is used" % rep["union"])
+                        k = ws.unsee_where(CC.seen_fn(models))
+                        if k:
+                            say("PLANNER: %d cm2 no camera sees is left out of the robots' ground "
+                                "(MIRLT_CAMERA_COVERAGE=0: the whole typed table)" % round(k * ws.cell * ws.cell))
+                except Exception as e:  # noqa: BLE001  (never stops a run: the typed table, as before)
+                    say("(camera coverage not applied: %s)" % e)
         p = PW.site_path(self.a.conf_dir, self.a.site)
         if not getattr(self.a, "careful", False):
             ws.events.append(("saved", ws.merge_saved(p)))
@@ -390,19 +480,40 @@ class Runner:
         first = {n: c.R[n].next_id for n in live}
         # (e10, run 2 incident d) a robot over or at an edge does not make the proof drive (the controller's start
         # check then holds it with a plain message)
-        self.disc_drv = D.ProofDriver(live, self.send, t0=self.AC.now(), first_id=max(first.values()) if first else 1,
-                                      board=tuple(self.rect) if c.start_edge else None, edge_cm=FC.START_EDGE_CM)
-        end = time.time() + D.TIMEOUT_S + 5
-        while time.time() < end and not self.disc_drv.done():
-            self.drain()
-            self.fixes()
-            self.disc_drv.tick(self.AC.now())
-            time.sleep(0.02)
-        data = self.disc_drv.data()
-        self.disc_drv = None
-        for n, d in data.items():
-            c.R[n].next_id = max(c.R[n].next_id, d["last_id"] + 1)          # the robot takes only higher ids
-        res = D.analyse(data, tuple(self.rect), {"mirrored": D.mirror_x(self.rect)})
+        def drive(names):
+            first_ = {n: c.R[n].next_id for n in names}
+            self.disc_drv = D.ProofDriver(names, self.send, t0=self.AC.now(),
+                                          first_id=max(first_.values()) if first_ else 1,
+                                          board=tuple(self.rect) if c.start_edge else None, edge_cm=FC.START_EDGE_CM)
+            end = time.time() + D.TIMEOUT_S + 5
+            while time.time() < end and not self.disc_drv.done():
+                self.drain()
+                self.fixes()
+                self.disc_drv.tick(self.AC.now())
+                time.sleep(0.02)
+            data_ = self.disc_drv.data()
+            self.disc_drv = None
+            for n, d in data_.items():
+                c.R[n].next_id = max(c.R[n].next_id, d["last_id"] + 1)          # the robot takes only higher ids
+            return data_
+        data = drive(live)
+        # (e35, MIRLT_SCALE_GUARD) the site's table measured (table8 exports MIRLT_BOARD_CM): never shrunk on weak evidence
+        measured = bool(os.environ.get("MIRLT_BOARD_CM", "").strip())
+        res = D.analyse(data, tuple(self.rect), {"mirrored": D.mirror_x(self.rect)}, measured=measured)
+        if res.get("redo"):
+            # (e35) a robot whose drive was cut short (wheels and gyro short by a similar ratio) redoes it ONCE; the
+            # whole analysis then runs on the new drive in place of the old one
+            say("!! %s: proof drive looked cut short; doing it again once ..." % ", ".join(res["redo"]))
+            c.event(None, "discovery redo", "cut-short proof drives redone once: %s" % ", ".join(res["redo"]))
+            again = drive([n for n in res["redo"] if n in live])
+            data = dict(data, **{n: d for n, d in again.items() if d.get("cam") or d.get("own")})
+            first_res = res
+            res = D.analyse(data, tuple(self.rect), {"mirrored": D.mirror_x(self.rect)}, measured=measured)
+            res["redone"] = first_res["redo"]
+            res["first_guard"] = first_res.get("guard")
+            if res.get("redo"):
+                say("!! still cut short after the redo: %s; their fits are not pooled and they do not vote on the "
+                    "board's size (they still roam)" % ", ".join(res["redo"]))
         for line in res["say"]:
             say("  " + line)
         c.event(None, "discovery", " ".join(res["say"]))
@@ -588,6 +699,10 @@ class Runner:
                 m = re.search(r"battery (\d+)%", vals)
                 if m:
                     c.on_battery(name, int(m.group(1)), t)
+                if hasattr(c, "on_sleep_said") and "sleeping" in low:
+                    c.on_sleep_said(name)          # (e31b) going to sleep: confirmed
+                elif hasattr(c, "on_busy") and "busy: send stop first" in low:
+                    c.on_busy(name)                # (e31b) a sleep refused while its run still went
                 m = re.search(r"arc_k_scale ([0-9.]+).*arc_d_scale ([0-9.]+)", vals)
                 if m:                       # (11-05d) the curves' calibration in use (boot / saved lines)
                     c.R[name].arc_scales = (float(m.group(1)), float(m.group(2)))
@@ -658,6 +773,8 @@ class Runner:
                     except ValueError:
                         pass
                 elif rtype == "RUNEND" and len(vals) >= 2:
+                    if c.R[name].mode == "out" and hasattr(c, "on_runend"):
+                        c.on_runend(name)              # (e31b) a parked robot's run ended: it may sleep now
                     if self.run_exp.get(name) == "follow" and c.R[name].mode not in ("out", "gone"):
                         self.run_exp[name] = None
                         c.event(c.R[name], "follow ended", "its follow run ended (%s): started again" % vals[1])
@@ -677,6 +794,15 @@ class Runner:
                     if cols:
                         row = dict(zip(cols, vals))
                         c.on_raw(name, t, float(row["roll_deg"]), float(row["pitch_deg"]), float(row.get("v_cms") or 0))
+                        if hasattr(c, "on_wheels"):
+                            if "cl_rpm" in row:
+                                # (e33, firmware 2026-12-12e33) the commanded wheel rpm too (nan: none known)
+                                c.on_wheels(name, t, _fnum(row.get("wl_rpm")) or 0.0, _fnum(row.get("wr_rpm")) or 0.0,
+                                            str(row.get("step") or "0") not in ("0", ""),
+                                            cmd=(_fnum(row.get("cl_rpm")), _fnum(row.get("cr_rpm"))))
+                            else:
+                                c.on_wheels(name, t, _fnum(row.get("wl_rpm")) or 0.0, _fnum(row.get("wr_rpm")) or 0.0,
+                                            str(row.get("step") or "0") not in ("0", ""))   # (e31b) the failed-wheel check
                         c.on_raw_evidence(name, t, float(row.get("ax") or 0.0), _fnum(row.get("dC_cm")),
                                           _fnum(row.get("lineC")))
                         c.on_raw_motion(name, t, _fnum(row.get("ax")), _fnum(row.get("ay")),   # (e16, 8c / 8a)
@@ -1036,7 +1162,14 @@ class Runner:
         self.pump(1.0)
         safe = safe_cmds(self.safe_edge_used)
         for n in live:
-            for cmd in safe + ["set follow_look_cm %.1f" % FOLLOW_LOOK_CM] + border_cmds(self.rect):
+            try:                     # (e35, MIRLT_EDGE_LEARNED) this robot's edge threshold learned on this table
+                import edgecheck as EC_
+                learned = EC_.robot_cmds(self.a.conf_dir, n) if not self.a.dry else []
+            except Exception:  # noqa: BLE001
+                learned = []
+            if learned:
+                say("  %s: edge sensors as learned on this table by the edge check: %s" % (n, "; ".join(learned)))
+            for cmd in safe + learned + ["set follow_look_cm %.1f" % FOLLOW_LOOK_CM] + border_cmds(self.rect):
                 self.send(n, cmd)
                 time.sleep(0.01)
             self.send(n, "status")
@@ -1102,6 +1235,10 @@ class Runner:
             import odo_trust as OT
             c.trust.update(OT.load(list(c.R)))            # (e18, 5) each robot's own record from earlier runs
             OT.link(c.trust)                              # (e18b, the replay) pooled as one fleet record
+            try:                                          # (e32, MIRLT_ODO_SAVE_GUARD) the records as they were at
+                self.trust_start = {n: t_.to_dict() for n, t_ in c.trust.items()}   # the start, to put back
+            except Exception:  # noqa: BLE001
+                self.trust_start = {}
         for t_ in c.trust.values():
             t_.async_fit = True                           # (e19, audit 12) the trust refits off the 50 ms loop
         for n in live:
@@ -1111,6 +1248,12 @@ class Runner:
             new = fw >= FC.FRESH_FW
             if new:
                 self.send(n, "set follow_wd_ms %d" % FC.WD_MS)
+            if fw >= FC.STALL_FW:
+                # (e32, MIRLT_FW_STALL_CUT) the firmware's own stall cut on (its default) or off, said every start
+                self.send(n, "set stall_cut_ms %d" % (FW_STALL_CUT_MS if FC.FW_STALL_CUT else 0))
+            elif FC.STALL_GUARD:
+                c.event(c.R[n], "stall guard", "firmware %s has no stall cut of its own (2026-12-11e32 has): the Pi's "
+                        "guard alone stops a stalled wheel, about %.1f s after it stalls" % (fw, FC.STALL_GUARD_S + 0.4))
             curves = c.motion_style == "curves" and fw >= FC.ARC_FW
             say("  %s: firmware %s, battery %s%%: %s; motion: %s" % (
                 n, fw, c.R[n].battery if c.R[n].battery is not None else "?",
@@ -1186,6 +1329,41 @@ class Runner:
                     "follows it" % (n, q["x"], q["y"], pk.get("why", "kept out"), q["r"]))
 
     # -- the roam --------------------------------------------------------------------------------------------------
+    def cam_fit_thread(self):
+        """(e32, MIRLT_CAM_CLOCK_SMOOTH; the 08:31 run: the camera clock's fit was 72 % of the slow passes' time) The fit
+        runs in its own daemon thread every CLOCK_EVERY_S on copies of the histories (vectorised: a few ms); the planner's
+        pass only applies its result (align_cams_smooth)."""
+        c = self.ctrl
+        if not (FC.CAM_SMOOTH and FC.CAM_CLOCK == "percam"):
+            return
+        import threading
+
+        def loop():
+            while not getattr(self, "_cam_fit_stop", False):
+                time.sleep(FC.CLOCK_EVERY_S)
+                try:
+                    c.cam_fit_bg()
+                except Exception as e:   # noqa: BLE001  (a fit that fails is retried next time; said once)
+                    if not getattr(self, "_cam_fit_said", False):
+                        self._cam_fit_said = True
+                        say("  (camera clock fit failed once: %s; tried again every %.0f s)" % (e, FC.CLOCK_EVERY_S))
+        c.cam_fit_async = True
+        threading.Thread(target=loop, name="cam-clock-fit", daemon=True).start()
+
+    def usb_watch_start(self):
+        """(e32, MIRLT_USB_WATCH) The USB cameras seen now and the Pi's throttle flags at the start (usb_watch.py)."""
+        import safety_group as SG_u
+        self.usbw = None
+        if not SG_u.flag("MIRLT_USB_WATCH") or self.a.dry:
+            return
+        try:
+            import usb_watch as UW
+            self.usbw = UW.Watch(self.dir)
+            for line in self.usbw.start_words():
+                say(line)
+        except Exception as e:   # noqa: BLE001
+            say("  (USB / throttle watch not started: %s)" % e)
+
     def roam(self, hours):
         c = self.ctrl
         self.t0 = self.AC.now()
@@ -1221,6 +1399,8 @@ class Runner:
                 say("Slow passes (over %.1f s) are profiled into pass_profile.txt (%s)." % (PPF_.SLOW_S, PPF_.VERSION))
             except Exception as e:      # noqa: BLE001
                 say("  (pass profile not started: %s)" % e)
+        self.cam_fit_thread()                          # (e32, MIRLT_CAM_CLOCK_SMOOTH) the camera clock's fit off the pass
+        self.usb_watch_start()                         # (e32, MIRLT_USB_WATCH) the USB cameras and the throttle flags
         while True:
             now = self.AC.now()
             if self.linkp is not None and not self.linkp.p.is_alive():
@@ -1357,6 +1537,11 @@ class Runner:
             return
         self._end_saved = True
         c = self.ctrl
+        if getattr(self, "usbw", None) is not None:
+            try:
+                say(self.usbw.end_words())       # (e32, MIRLT_USB_WATCH) the throttle flags at the end
+            except Exception as e:  # noqa: BLE001
+                say("(throttle flags not read at the end: %s)" % e)
         try:
             k = c.end_zeros(why)                 # (e26d, MIRLT_ZEROS_END) the open speed-zero stretches, written first
             if k:
@@ -1478,7 +1663,16 @@ class Runner:
             return None
         try:
             import steady_learn as SLm
-            p = SLm.save(self.steady_folder(), getattr(self.ctrl, "steady_surface", "home"), st,
+            ref = getattr(self.ctrl, "cal_refused", lambda n: None)
+            keep = {}
+            for n_, L_ in st.items():
+                w_ = ref(n_)
+                if w_:
+                    if "checkpoint" not in why:
+                        say("  %s: steady error NOT saved: %s (MIRLT_CAL_SAVE_GUARD)" % (n_, w_))
+                    continue
+                keep[n_] = L_
+            p = SLm.save(self.steady_folder(), getattr(self.ctrl, "steady_surface", "home"), keep,
                          run_ended="checkpoint" not in why)
             if p and "checkpoint" not in why:
                 say("Steady-error estimates saved (%s)." % p)
@@ -1503,9 +1697,29 @@ class Runner:
         if self.a.dry or not (SG.flag("MIRLT_SAVE_CAL_AT_END") and SG.flag("MIRLT_BLIND_ALLOW")):
             return None
         import odo_trust as OT
-        p = OT.save(self.ctrl.trust, why=why)
+        ref = getattr(self.ctrl, "cal_refused", lambda n: None)
+        if SG.flag("MIRLT_ODO_SAVE_GUARD") and hasattr(self.ctrl, "odo_refused"):
+            # (e32; 08:31: Left's record was saved by the minute checkpoints while its wheel stalled) a robot with a
+            # recent stall is skipped by checkpoints; one whose wheel failed gets its start-of-run record put back
+            ref = lambda n: self.ctrl.odo_refused(n, "checkpoint" in why)    # noqa: E731
+        keep = {n: t for n, t in self.ctrl.trust.items() if not ref(n)}
+        back = {}
+        if SG.flag("MIRLT_ODO_SAVE_GUARD"):
+            st_ = getattr(self, "trust_start", None) or {}
+
+            class _D:
+                def __init__(self, d):
+                    self.d = d
+
+                def to_dict(self):
+                    return self.d
+            back = {n: _D(st_[n]) for n in self.ctrl.trust if n not in keep and n in st_ and
+                    getattr(self.ctrl.R.get(n), "wheel_failed", None)}
+        p = OT.save(dict(keep, **back), why=why)   # (e31b) the guard
         if p and "checkpoint" not in why:
-            say("Odometry trust records saved (%s): %s" % (p, "; ".join(t.words() for t in self.ctrl.trust.values())))
+            say("Odometry trust records saved (%s): %s%s" % (p, "; ".join(t.words() for t in keep.values()) or "none",
+                                                            ("; put back to the start's record (a failed wheel): %s" %
+                                                             ", ".join(sorted(back))) if back else ""))
         return p
 
     def shape_fit_save(self, why):
@@ -1639,6 +1853,12 @@ def SG_flag(env):
     return SG.flag(env)
 
 
+import safety_group as SG_cc        # noqa: E402
+CAMERA_COVERAGE = SG_cc.flag("MIRLT_CAMERA_COVERAGE")   # (e35) plan only where a camera sees
+DRY_ISOLATE_SITES = os.environ.get("MIRLT_DRY_ISOLATE", "1") != "0"   # (e35) not a safety switch: where a dry run
+                                                                     # writes (0: e19-e34, home's folder only)
+
+
 def dry_conf_dir():
     """(e19, audit H2) A simulator run's own settings folder: MIRLT_DRY_CONF_DIR, else ~/.config/mirlt-dry (beside the
     real ~/.config/mirlt, never inside it)."""
@@ -1650,7 +1870,8 @@ def ending_signals():
     stop; the saving goes on) instead of raising inside a save."""
     def late(*_):
         say("(already ending: every robot was sent stop; saving what can be saved)")
-    for s_ in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+    import portable as PT_
+    for s_ in [signal.SIGINT, signal.SIGTERM] + PT_.hangup_signals():     # (e34) no SIGHUP on Windows
         try:
             signal.signal(s_, late)
         except (ValueError, OSError):
@@ -1736,8 +1957,11 @@ def board_words(rect, calib="", edge_rule=None):
 
 def loopback_up():
     """In a fresh network namespace (unshare -rn) the loopback starts down (calib_run.py / sweeps/rp_shim.py's way);
-    a no-op where it is up already."""
-    import fcntl
+    a no-op where it is up already. (e34) A no-op where there is no fcntl (Windows)."""
+    try:
+        import fcntl
+    except ImportError:
+        return
     import struct
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -1766,13 +1990,43 @@ def border_cmds(rect):
 
 
 # ---------------------------------------------------------------------------------------------- the dry board
+DRY_GAP_CM = 40.0        # robots start at least this far apart (the real start's instruction). Not chosen here
+DRY_MARGIN_CM = 30.0     # and this far from every edge (the same)
+DRY_TRIES = 2000         # (e35) random draws before the grid fallback. CHOSEN: only bounds the search; DOE: no
+
+
+def dry_starts(rng, board, n, gap=DRY_GAP_CM, margin=DRY_MARGIN_CM, tries=DRY_TRIES):
+    """(e35; `fleet.py freeroam 0.2 dry` hung on table8: six robots never fit home's 122 cm board and the draw looped
+    for ever) n start spots on `board`, at least `gap` apart and `margin` from the edges: random draws (bounded), then
+    a grid with the most room; a clear error when even the grid cannot hold n (never an endless loop)."""
+    x0, y0, x1, y1 = board
+    lo_x, hi_x, lo_y, hi_y = x0 + margin, x1 - margin, y0 + margin, y1 - margin
+    if hi_x < lo_x or hi_y < lo_y:
+        raise SystemExit("The simulated board (%.0f x %.0f cm) has no room %.0f cm from its edges." % (
+            x1 - x0, y1 - y0, margin))
+    for _ in range(tries):
+        pts = [(rng.uniform(lo_x, hi_x), rng.uniform(lo_y, hi_y)) for _ in range(n)]
+        if all(math.dist(pts[i], pts[j]) >= gap for i in range(n) for j in range(i + 1, n)):
+            return pts
+    nx = int((hi_x - lo_x) // gap) + 1
+    ny = int((hi_y - lo_y) // gap) + 1
+    if nx * ny < n:
+        raise SystemExit("%d robots do not fit the simulated board %.0f x %.0f cm (%.0f cm apart, %.0f cm from the "
+                         "edges: at most %d). Name fewer robots (robots=...)." % (n, x1 - x0, y1 - y0, gap, margin,
+                                                                                    nx * ny))
+    cells = [(lo_x + (hi_x - lo_x) * (i / max(1, nx - 1) if nx > 1 else 0.5),
+              lo_y + (hi_y - lo_y) * (j / max(1, ny - 1) if ny > 1 else 0.5)) for j in range(ny) for i in range(nx)]
+    rng.shuffle(cells)
+    return cells[:n]
+
+
 def dry_board(a, outdir, names):
     rng = random.Random(a.seed)
-    x0, y0, x1, y1 = HOME_BOARD
-    while True:
-        pts = [(rng.uniform(30, x1 - 30), rng.uniform(30, y1 - 30)) for _ in names]
-        if all(math.dist(pts[i], pts[j]) >= 40 for i in range(len(pts)) for j in range(i + 1, len(pts))):
-            break
+    import ladder as LD_
+    board = LD_.site_board() or HOME_BOARD           # (e35) the site's board (table8: 244 cm), home's otherwise
+    a._dry_rect = tuple(float(v) for v in board)
+    x0, y0, x1, y1 = a._dry_rect
+    pts = dry_starts(rng, a._dry_rect, len(names))
     starts = {n: [round(p[0], 1), round(p[1], 1), round(rng.uniform(-180, 180), 1)] for n, p in zip(names, pts)}
     for spec in getattr(a, "sim_start", None) or []:
         # (e12) --sim-start NAME=X,Y,HEADING: that robot starts there (e.g. at an edge, facing out: the rehearsal of
@@ -1835,6 +2089,13 @@ def real_start(a, outdir):
         raise SystemExit("NOT STARTED: %s. Nothing moved. Free space first (./run-fleet-pi.sh space)." % st["why"])
     if not L.run_step("L0", in_order=True):
         raise SystemExit("L0 found no robot that can go on: nothing moved.")
+    import safety_group as SG_h
+    if SG_h.flag("MIRLT_HEALTH_CHECK") and hasattr(L, "health_check") and not getattr(a, "dry", False):
+        try:                                   # (e31b) wheels both ways, battery, cameras: a problem keeps that robot out
+            L.health_check(L.sub("health"), list(L.active()))
+            L.save()
+        except LadderStop as e:
+            say("(the health check could not run: %s)" % e)
     if not any(L.st["passed"].get("L1:%s" % n) for n in L.active()):
         L.run_step("L1", in_order=True)
     names = [n for n in L.active("L1")]
@@ -1905,7 +2166,8 @@ def real_start(a, outdir):
     if getattr(a, "old_tracking", False):
         bcmd += ["--no-lock"]              # (e09) the lock-on off: the tracking before e09
     bf = open(os.path.join(outdir, "bridge.txt"), "w")
-    br = subprocess.Popen(["nice", "-n", "5"] + bcmd, stdout=bf, stderr=subprocess.STDOUT)
+    import portable as PT_
+    br = subprocess.Popen(PT_.nice_prefix(5) + bcmd, stdout=bf, stderr=subprocess.STDOUT)   # (e34) no nice on Windows
     say("Camera bridge started (%s)." % ", ".join(names))
     time.sleep(5.0)
     frames = guard = None
@@ -2145,11 +2407,13 @@ def main(argv=None):
                                    ("-dryrun" if a.dry else ""))
     os.makedirs(outdir, exist_ok=True)
     real_conf = os.path.abspath(os.path.expanduser("~/.config/mirlt"))
+    cd_ = os.path.abspath(os.path.expanduser(a.conf_dir))
     if (a.dry or a.dry_chain or (getattr(a, "sim_cmd", "") and not getattr(a, "practice_real", False))) and \
-            os.path.abspath(os.path.expanduser(a.conf_dir)) == real_conf:
+            (cd_ == real_conf or (DRY_ISOLATE_SITES and cd_.startswith(real_conf + os.sep))):
         # (e19, audit H2) a simulator run never writes the real robots' calibration pool or the site's workspace: it
-        # has its own settings folder
-        a.conf_dir = dry_conf_dir()
+        # has its own settings folder. (e35) a site's own folder too (table8: ~/.config/mirlt/sites/table8): the dry
+        # run gets the same sub-folder under the dry folder
+        a.conf_dir = dry_conf_dir() if cd_ == real_conf else os.path.join(dry_conf_dir(), os.path.relpath(cd_, real_conf))
         os.makedirs(a.conf_dir, exist_ok=True)
         try:
             import alvik_console as AC_         # the emergency stop's list of addresses: the dry run's own copy
@@ -2164,7 +2428,8 @@ def main(argv=None):
 
     def hup(*_):
         raise KeyboardInterrupt()
-    signal.signal(signal.SIGHUP, hup)
+    import portable as PT_
+    PT_.on_hangup(hup)                       # (e34) SIGHUP where it exists (not on Windows)
     signal.signal(signal.SIGTERM, hup)
     sim = br = frames = guard = None
     runner = None
@@ -2216,7 +2481,7 @@ def main(argv=None):
             loopback_up()              # run inside `unshare -rn` (its own network namespace): the loopback starts down
             sim, ips, gaps = dry_board(a, outdir, names)
             run_info["sim_gaps"] = gaps
-            rect = HOME_BOARD
+            rect = getattr(a, "_dry_rect", None) or HOME_BOARD      # (e35) the site's board
             pose_to = None
         elif getattr(a, "external_bridge", False):
             # (e10, C3: one controller at every site) the robots and a camera bridge already set up by another runner

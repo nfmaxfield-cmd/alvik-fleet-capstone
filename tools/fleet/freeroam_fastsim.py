@@ -60,7 +60,14 @@ SIM_ARC_SCALES = os.environ.get("MIRLT_SIM_ARC_SCALES", "1") != "0"   # (e28 b) 
 HUNG_GUARD_S = 0.2  # (e28 model) the guard's trip after a forward drive starts (5 Dec: 0.0-0.6 s, median about 0.2). Measured
 E28_FW = "2026-12-09e28"   # (e28) firmware with the tilt escape past the front edge guard
 E29_FW = "2026-12-10e29"   # (e29) firmware whose coast slows down (arc_coast_slow)
-VERSION = "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
+E32_FW = "2026-12-11e32"   # (e32) firmware with the stall cut
+BODY_BLOCK = os.environ.get("MIRLT_SIM_BODY_BLOCK", "0") == "1"   # (e32) bodies cannot drive into each other (stall)
+STALL_TRUTH_GRACE_S = 0.3  # (e32) as tools/analysis/stall_seconds.STALL_GRACE_S (a definition)
+SLEEP_REAL = os.environ.get("MIRLT_SIM_SLEEP_REAL", "1") != "0"   # (e31b) stop / sleep as the firmware does them
+STOP_LAG_S = 0.3        # (e31b) CHOSEN: the firmware's run ends this long after `stop` (one loop and the runend line;
+                        # the battery-out run: RUNEND came 0.02-0.4 s after the stop). DOE: no
+WHEELS_ALWAYS = os.environ.get("MIRLT_SIM_WHEELS", "1") != "0"     # (e31b) wheel rpm rows for every robot
+VERSION = "fastsim-2026-12-12e33"   # e33: tight (Sim.tight, coord_bench --tight R): the firmware's path follower tightens a tight piece (planned inner wheel 8-18 rpm) to a near pivot for 1.0-1.5 s, the inner wheel commanded under 3 rpm and reading 0, R spells per robot-minute (tight_spell); each driven step's commanded wheel rpm kept (cmd_now) for firmware 2026-12-12e33's RAW columns. Before: "fastsim-2026-12-11e32"   # e32 (11 Dec: wheels failing after long stalls): wheel_jam (side, from t, on s, off s): a wheel that jams for spells and frees itself (Left, 11 Dec 08:31: frozen 7 s at 1119 s, for good from 1262 s), handled like the dead wheel while jammed; body_block (MIRLT_SIM_BODY_BLOCK, the e32 bench turns it on): a body cannot drive into another body: it stays and its wheels STALL (they read 0 rpm, its own pose does not move); the stall truth (stall_truth: time with a wheel commanded 3 rpm or more turning under 1 rpm, each episode less 0.3 s, as tools/analysis/stall_seconds.py); firmware 2026-12-11e32's stall cut (stall_cut_ms, default 700; `set stall_cut_ms`): a stalled wheel for that long ends the step "stall ...". Before: "fastsim-2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run): dead_wheel (side, from t): that wheel never turns (Center's right wheel from 22:27): the body pivots on it, its own pose counts the same (the encoder reads 0), RAW rows report the wheel at 0 rpm (wheel_rpm); floor_fault takes a third value, the share of 2 s spells that read the floor (e31: one in five); stop and sleep as the firmware does them: a stop ends the run after STOP_LAG_S and says RUNEND, a sleep while the run still goes is refused ("busy: send stop first"), a sleep says so and goes silent. Before: "fastsim-2026-12-10e31"   # e31: floor_fault (lo, hi): the front sensor reads its own floor in 2 s spells, one in five, while driving; the follow front stop at the Pi's set follow_look_cm (8 until set) and its report gives the five zones. Before: "fastsim-2026-12-10e29"   # e29: the coast follows the Pi's set arc_coast_ms (every firmware) and slows down to 2 cm/s on firmware 2026-12-10e29 (arc_coast_slow). Before: "fastsim-2026-12-09e28b"   # e28b: the curve scales the Pi sets (set arc_k_scale / arc_d_scale) multiply a curve step's curvature and length as pose.h does (MIRLT_SIM_ARC_SCALES; before: ignored). Before: "fastsim-2026-12-09e28"   # e28: the hung robot's own front edge guard (MIRLT_SIM_HUNG_GUARD) and firmware 2026-12-09e28's tilt escape past it (tilt_escape_edge, tilt_escape_cm, tilt_escape_min_deg); stuck robots (Sim.stuck), a forward / backward asymmetry (rev_err) and a curve length error (arc_len_err); RAW speed from the wheels' count over each row (MIRLT_SIM_RAW_COUNTED). Before: "fastsim-2026-12-05e25b"   # e25b (the audit of e25; and the night run of 4 Dec: a carried robot's line sensors read no floor while it is lifted, MIRLT_SIM_LIFT_LINES): a hung robot's body moves on a drive TOWARD its low end too (it can fall: MIRLT_SIM_HANG_OUTWARD, F11), a robot hung at the start has sent half a second of hung RAW rows before the first tick (MIRLT_SIM_HANG_ROWS, F1). Before: "fastsim-2026-12-04e25"   # e25 (home 4 Dec): the hang model "e25" (Sim.hang_e25: which END is over the edge, from four support points; a set hang tilt, pitch and roll reported with the low end; freed only by a drive toward the board; firmware 2026-12-04e25 allows the straight drive away from its low end), hand moves (Sim.hand: a robot carried or slid), the identity light (idl, firmware e25) with Sim.light_probe, a slow planner pass (Sim.pass_s), per-robot firmware filter (fw >= 2026-11-12e21). Before: "fastsim-2026-11-13e22b"   # e22b: planning never deferred by this machine's clock unless MIRLT_PLAN_SLOWDOWN is set (the planning pace of e22 made a seed depend on how busy the machine was). Before: "fastsim-2026-11-12e21"   # e21 (Nick 12 Nov, decision 5: the simulator must show the ratchet): the simulated robot fuses a fix with the FIRMWARE's own filter (pose.h: its variance growing pose_q_cm 0.01 cm^2 per cm, the gate of 4 sds and at least 3 cm, fix_max_age_ms 1000, a 1.28 s history; refusal reasons counted), MIRLT_SIM_FW_FILTER: "firmware" (default, what the robots run now), "e21" (the e21 firmware: its variance from the record, the Pi's age limit, 3.84 s of history, the escape on the robot), "blend" (before e21: every fix under 1 s at 35 %). Before: "fastsim-2026-11-12e19"   # e19 (audit): a hung robot is freed by a drive either way that works its on-board wheel (HANG_FWD_FREES; MIRLT_SIM_HANG_MODEL=e08 the reverse-only model). Before: "fastsim-2026-11-10e13"   # e13: nopic (a whole-camera picture outage). No version string before
 import freeroam_core as FC   # noqa: E402
 
 DT = 0.05
@@ -502,6 +509,16 @@ class Sim:
             c.on_raw(name, self.t, args[0], args[1], args[2])
         elif kind == "rawfull" and hasattr(c, "on_raw_full"):
             c.on_raw_full(name, args[0], *args[1:])
+        elif kind == "wheels" and hasattr(c, "on_wheels"):
+            c.on_wheels(name, self.t, args[0], args[1], args[2])        # (e31b)
+        elif kind == "runend" and hasattr(c, "on_runend"):
+            c.on_runend(name)
+        elif kind == "msg":
+            low = str(args[0]).lower()
+            if "sleeping" in low and hasattr(c, "on_sleep_said"):
+                c.on_sleep_said(name)
+            elif "busy: send stop first" in low and hasattr(c, "on_busy"):
+                c.on_busy(name)
 
     def robot_cmd(self, name, text):
         b = self.bots[name]
@@ -512,6 +529,9 @@ class Sim:
         verb = parts[0]
         if getattr(b, "mute", False):
             return
+        if verb == "set" and len(parts) >= 3 and parts[1] == "follow_look_cm":
+            b.follow_look = float(parts[2])     # (e31) the firmware's follow front stop
+            return
         if verb == "set" and len(parts) >= 3 and parts[1] == "follow_wd_ms":
             if b.new_fw:
                 b.wd_ms = float(parts[2])       # (e25) the Pi stretches the watchdog while its pass is slow
@@ -521,6 +541,10 @@ class Sim:
                 b.coast_ms = float(parts[2])    # (e29) the Pi sets the coast from its measured pass (every firmware)
             except ValueError:
                 pass
+            return
+        if verb == "set" and len(parts) >= 3 and parts[1] == "stall_cut_ms":
+            if b.fw >= E32_FW:
+                b.stall_cut_ms = float(parts[2])     # (e32) the firmware's stall cut (0 = off)
             return
         if verb == "set" and len(parts) >= 3 and parts[1] == "tilt_stop_deg":
             self.tilt_lim[name] = float(parts[2])
@@ -609,8 +633,17 @@ class Sim:
                 b.steer = (float(parts[1]), float(parts[2]))
             self.up(b, "fspd")
         elif verb == "stop":
-            b.q, b.cur, b.v, b.state, b.following = [], None, 0.0, "idle", False
+            b.q, b.cur, b.v, b.state = [], None, 0.0, "idle"
+            if SLEEP_REAL:
+                # (e31b) the firmware ends its run a moment later (its runend line), and only then takes a sleep
+                b.stop_at = self.t + STOP_LAG_S
+            else:
+                b.following = False
         elif verb == "sleep":
+            if SLEEP_REAL and b.following:
+                self.up(b, "msg", "busy: send stop first")
+                return
+            self.up(b, "msg", "%s: sleeping until its reset button or power switch" % b.name)
             b.dead = True                      # asleep: deaf and still (it is parked: the run is over for it)
         elif verb == "fs":
             sid = int(parts[1])
@@ -643,6 +676,14 @@ class Sim:
         lat_max of the centre line (robots: their middles; walls: the real walls, not the believed board)."""
         c, sn = math.cos(math.radians(b.th)), math.sin(math.radians(b.th))
         best = 999.0
+        ff = getattr(self, "floor_fault", None)
+        if ff and b.v > 0.5:
+            # (e31) its tilted sensor reads its own floor at ff = (lo, hi) cm while it pitches nose-down (a seam, a
+            # bump): spells of 2 s, one in five (the 10 Dec evening run: 10.5-12 cm, all zones alike, on a clear board)
+            k_ = sum(ord(ch) for ch in b.name)
+            per_ = int(round(1.0 / ff[2])) if len(ff) > 2 and ff[2] > 0 else 5   # (e31b) the share of 2 s spells
+            if int((self.t + 0.37 * k_) / 2.0) % per_ == 0:
+                best = ff[0] + (ff[1] - ff[0]) * ((self.t * 3.7 + k_) % 1.0)
         for o in self.bots.values():
             if o is b:
                 continue
@@ -661,10 +702,17 @@ class Sim:
         return best
 
     def bot_step(self, b):
+        if getattr(b, "stop_at", None) is not None and self.t >= b.stop_at:
+            b.stop_at, b.following = None, False          # (e31b) its run ended: RUNEND
+            self.up(b, "runend", "stopped:stop command")
         if b.dead or not b.following:
             return
         moving = b.state in ("turn", "drive", "curve", "coast", "dodge")
-        b.battery -= (24.0 if moving else 6.0) * DT / 3600.0
+        if getattr(self, "drain", None) and int(b.battery) != getattr(b, "bat_said", None):
+            b.bat_said = int(b.battery)                            # (e31b) its battery said when it changes
+            self.up(b, "status", b.fw, int(b.battery))
+        dr_ = getattr(self, "drain", None) or (24.0, 6.0)          # (e31b) the bench may set the real run's rates
+        b.battery -= (dr_[0] if moving else dr_[1]) * DT / 3600.0 if not b.dead else 0.0
         if b.battery < 9.5:
             b.q, b.v = [], 0.0          # the motor board stops the motors under 10 %
             if b.cur:
@@ -801,9 +849,9 @@ class Sim:
         # front sensor: another body (or a real wall) in the path within follow_look_cm (8) of the front face
         if not s.get("rev"):
             fc = self.front_cm(b)
-            if fc < 8.0 and b.v > 0.5:
+            if fc < getattr(b, "follow_look", 8.0) and b.v > 0.5:
                 b.v = 0.0
-                b.report(self, s["id"], "failed", "obstacle %.1f cm ahead" % fc)
+                b.report(self, s["id"], "failed", "obstacle %.1f cm ahead; zones %.1f %.1f %.1f %.1f %.1f" % ((fc,) * 6))
                 for q in b.q:
                     b.report(self, q["id"], "dropped", "an earlier step failed")
                 b.q, b.cur, b.state = [], None, "idle"
@@ -1078,10 +1126,67 @@ class Sim:
                                                  self.t < getattr(b, "lift_until", -1.0)) else (50.0, 50.0, 50.0)
                 ax = (0.5 if getattr(b, "hung", False) and not still else b.rng.gauss(0, 0.02))
                 self.up(b, "rawfull", self.t, v, ww, gz, still, ax, self.front_cm(b), line)
+                if getattr(b, "dead_wheel", None) is not None or WHEELS_ALWAYS:
+                    vv_, ww_ = (0.0, 0.0) if still else (b.v, w_own)
+                    wl_, wr_ = self.wheel_rpm(b, vv_, ww_)
+                    # (e31b) each wheel, while a step runs: handed over directly (no network draw, so the run's random
+                    # packet losses are the same as before e31b); the bench puts them into its RAW rows instead
+                    b.wheels_now = (wl_, wr_, b.cur is not None)
+                    if not getattr(self, "wheels_in_raw", False) and hasattr(self.ctrl, "on_wheels") and not b.dead:
+                        self.ctrl.on_wheels(b.name, self.t, wl_, wr_, b.cur is not None)
 
     # -- (11-05d) firmware 2026-11-05c curves ---------------------------------------------------------------------------
+    def wheel_rpm(self, b, v, w):
+        """(e31b) The two wheels' rpm for a body speed v (cm/s) and turn rate w (deg/s), a dead wheel at 0 (the RAW rows'
+        wl_rpm / wr_rpm: 1 rpm is 2 pi x 1.7 cm / 60 s)."""
+        wr_ = math.radians(w) * FC.HALF_TRACK
+        vl, vr = v - wr_, v + wr_
+        dw = self.jam_now(b)
+        if dw is not None:
+            if dw == "R":
+                vr = 0.0
+            else:
+                vl = 0.0
+        if self.t - getattr(b, "blocked_t", -1e9) <= 2 * DT:
+            vl = vr = 0.0                       # (e32) pressed against another body: both wheels stalled
+        k = 60.0 / (2 * math.pi * 1.7)
+        return vl * k, vr * k
+
+    def jam_now(self, b):
+        """(e32) The side ("L" / "R") of a wheel that does not turn now: a dead wheel (e31b) from its time, or a wheel jam
+        (side, from t, on s, off s) in its spells (jammed for on s, free for off s, repeating). None: both turn."""
+        dw = getattr(b, "dead_wheel", None)
+        if dw is not None and self.t >= dw[1]:
+            return dw[0]
+        wj = getattr(b, "wheel_jam", None)
+        if wj is not None and self.t >= wj[1]:
+            ph = (self.t - wj[1]) % (wj[2] + wj[3])
+            if ph < wj[2]:
+                return wj[0]
+        return None
+
+    def dead_wheel_vw(self, b, v, w):
+        """(e31b) The body's real (v, w) when one wheel is dead: the other wheel's speed only (a pivot on the dead one)."""
+        dw = self.jam_now(b)
+        if dw is None or (v == 0 and w == 0):
+            return v, w
+        wr_ = math.radians(w) * FC.HALF_TRACK
+        vl, vr = v - wr_, v + wr_
+        if dw == "R":
+            vr = 0.0
+        else:
+            vl = 0.0
+        return 0.5 * (vl + vr), math.degrees((vr - vl) / (2.0 * FC.HALF_TRACK))
+
     def move_truth(self, b, v, w):
         """Own pose and truth moved by a forward speed v and turn rate w (deg/s) for DT (wheel and gyro errors)."""
+        v0, w0 = v, w
+        v, w = self.dead_wheel_vw(b, v, w)      # (e31b) a dead wheel: the encoder counts what the wheels did
+        if BODY_BLOCK and self.blocked(b, v, w):
+            b.blocked_t = self.t                # (e32) pressed against another body: the wheels stall, nothing moves
+            v, w = 0.0, 0.0
+        if self.stall_step(b, v0, w0, v, w):
+            return                              # (e32) the firmware's stall cut ended the step
         b.oth = wrap180(b.oth + w * DT)
         b.th = wrap180(b.th + w * DT * (1 + b.gyro_err))
         hf = getattr(b, "hdg_off", None)
@@ -1106,6 +1211,97 @@ class Sim:
             return                       # (e28) stuck: the wheels turn, the body stays
         b.x, b.y = nx, ny
         self.edge_check(b)
+
+    def blocked(self, b, v, w):
+        """(e32, MIRLT_SIM_BODY_BLOCK) This DT's move would push b's body further into another robot's (touching and
+        getting closer): it is held there. A hung robot's wheels spin instead (its own model)."""
+        if getattr(b, "hung", False) or (v == 0 and w == 0):
+            return False
+        th = b.th + w * DT
+        nx = b.x + v * DT * math.cos(math.radians(th))
+        ny = b.y + v * DT * math.sin(math.radians(th))
+        for o in self.bots.values():
+            if o is b or math.hypot(o.x - nx, o.y - ny) > 14.0:
+                continue
+            g1 = body_gap((nx, ny, th), (o.x, o.y, o.th))
+            if g1 <= 0.0 and g1 < body_gap((b.x, b.y, b.th), (o.x, o.y, o.th)) - 1e-6:
+                return True
+        return False
+
+    def tight_spell(self, b, s, k, w):
+        """(e33, --tight R; 11 Dec 19:05: the firmware's path follower tightened escape and loop pieces planned at an inner
+        wheel of 10-16 rpm to a near pivot: the inner wheel commanded under 5 rpm, reading 0, for up to 1.49 s) In a
+        tight piece (planned inner wheel 8-18 rpm) a spell starts at R per robot-minute; for 1.0-1.5 s the inner wheel is
+        commanded under 3 rpm (it reads 0: the motor's dead band) while the outer keeps its planned speed. The body
+        turns tighter, its own pose counts it (the encoders), the follower brings it back afterwards. Returns w."""
+        kr = 60.0 / (2 * math.pi * 1.7)
+        v = max(b.v, 0.0)
+        inner = v * (1.0 - abs(k) * FC.HALF_TRACK) * kr
+        sp = getattr(b, "tight_sp", None)
+        if sp is None or self.t >= sp[0]:
+            b.tight_sp = None
+            if 8.0 <= inner <= 18.0 and b.rng.random() < self.tight / 60.0 * DT:
+                b.tight_sp = (self.t + b.rng.uniform(1.0, 1.5), b.rng.uniform(0.0, 2.9))
+                self.stats["tight_spells"] = self.stats.get("tight_spells", 0) + 1
+            else:
+                return w
+        sp = b.tight_sp
+        sg = 1.0 if k > 0 else -1.0
+        outer = v * (1.0 + abs(k) * FC.HALF_TRACK)
+        wn = sg * math.degrees(outer / (2.0 * FC.HALF_TRACK))      # inner wheel still: a pivot about it
+        b.v = outer / 2.0
+        cin = sp[1] / kr                                           # commanded (logged), cm/s; the wheel reads 0
+        b.cmd_override = ((cin if sg > 0 else outer) * kr, (outer if sg > 0 else cin) * kr, self.t)
+        return wn
+
+    def stall_step(self, b, v0, w0, v, w):
+        """(e32) The stall truth and the firmware's stall cut, every DT a body is driven. Commanded wheels (v0, w0) of at
+        least 3 rpm against what they turned (v, w after a jam or a block): a wheel under 1 rpm is stalled. Truth: each
+        episode's length less STALL_TRUTH_GRACE_S into b.stall_truth_s. Firmware 2026-12-11e32 (stall_cut_ms > 0,
+        700 by default): a stall for that long, past the 0.4 s spin-up, ends the running step "stall ...". True: cut."""
+        k = 60.0 / (2 * math.pi * 1.7)
+        cl, cr = [(v0 - s_ * math.radians(w0) * FC.HALF_TRACK) * k for s_ in (1.0, -1.0)]
+        rev_ = b.cur is not None and b.cur.get("rev")
+        co_ = getattr(b, "cmd_override", None)
+        if co_ is not None and self.t - co_[2] < DT / 2:
+            b.cmd_now = (co_[0], co_[1], self.t)            # (e33) what the firmware commanded (logged in RAW)
+        else:
+            b.cmd_now = ((-cl, -cr, self.t) if rev_ else (cl, cr, self.t))
+        al, ar = [(v - s_ * math.radians(w) * FC.HALF_TRACK) * k for s_ in (1.0, -1.0)]
+        sl = abs(cl) >= 3.0 and abs(al) < 1.0
+        sr = abs(cr) >= 3.0 and abs(ar) < 1.0
+        ep = getattr(b, "stall_ep", None)
+        if sl or sr:
+            if ep is None:
+                ep = b.stall_ep = [self.t, self.t]
+            ep[1] = self.t + DT
+        elif ep is not None:
+            b.stall_truth_s = getattr(b, "stall_truth_s", 0.0) + max(0.0, ep[1] - ep[0] - STALL_TRUTH_GRACE_S)
+            b.stall_eps = getattr(b, "stall_eps", 0) + 1
+            b.stall_ep = None
+            ep = None
+        cut = getattr(b, "stall_cut_ms", 700.0 if (b.fw >= E32_FW and FC.FW_STALL_CUT) else 0.0) / 1000.0
+        cur = b.cur if b.cur is not None else b.coast       # (a coast is driven through setDrive too)
+        if cut <= 0 or cur is None or ep is None:
+            return False
+        if cur.get("stall_t0") is None:
+            cur["stall_t0"] = self.t
+        if self.t - cur["stall_t0"] < 0.4 or self.t - ep[0] < cut:
+            return False
+        side = "both wheels" if (sl and sr) else "left wheel" if sl else "right wheel"
+        words = "stall %s: commanded %.0f %.0f rpm, measured %.0f %.0f" % (side, cl, cr, al, ar)
+        if b.cur is not None:
+            b.report(self, b.cur["id"], "failed", words)
+            for q in b.q:
+                b.report(self, q["id"], "dropped", "an earlier step failed")
+        else:
+            self.up(b, "msg", "follow: coast ended (%s)" % words)
+        b.q, b.cur, b.v, b.state, b.coast = [], None, 0.0, "idle", None
+        self.stats["stall_cuts"] = self.stats.get("stall_cuts", 0) + 1
+        b.stall_truth_s = getattr(b, "stall_truth_s", 0.0) + max(0.0, ep[1] - ep[0] - STALL_TRUTH_GRACE_S)
+        b.stall_eps = getattr(b, "stall_eps", 0) + 1
+        b.stall_ep = None
+        return True
 
     def open_side(self, b):
         th0 = b.th
@@ -1193,15 +1389,15 @@ class Sim:
         if self.phantoms > 0 and b.v > 0.5 and b.rng.random() < self.phantoms * DT / 3600.0 / 0.9:
             fc = 5.0                               # (e08) a false front reading (nothing there): the dodge path
             self.stats["phantom_stops"] += 1
-        if fc < 8.0 and b.v > 0.5 and b.scale <= 0:
+        if fc < getattr(b, "follow_look", 8.0) and b.v > 0.5 and b.scale <= 0:
             b.v = 0.0
-            b.report(self, s["id"], "failed", "obstacle %.1f cm ahead" % fc)
+            b.report(self, s["id"], "failed", "obstacle %.1f cm ahead; zones %.1f %.1f %.1f %.1f %.1f" % ((fc,) * 6))
             for q in b.q:
                 b.report(self, q["id"], "dropped", "an earlier step failed")
             b.q, b.cur, b.state, b.coast = [], None, "idle", None
             self.stats["front_stops"] += 1
             return
-        if fc < 8.0 and b.v > 0.5:
+        if fc < getattr(b, "follow_look", 8.0) and b.v > 0.5:
             sd = self.open_side(b)
             b.coast = dict(t=self.t, k=sd * FC.DODGE_K, v=min(max(b.v, 2.0), 4.0), dodge=True)
             b.report(self, s["id"], "failed", "dodged obstacle %.1f cm ahead; curving %s at %.1f cm/s" % (
@@ -1216,6 +1412,8 @@ class Sim:
         b.v = min(vt, b.v + 20.0 * DT + 0.3) if b.v < vt else max(vt, b.v - 20.0 * DT - 0.3)
         herr = wrap180(href + lean - b.oth)
         w = ff + max(-60.0, min(60.0, 4.0 * herr))
+        if getattr(self, "tight", None) and k != 0.0:
+            w = self.tight_spell(b, s, k, w)    # (e33) the follower tightened to a near pivot
         self.move_truth(b, b.v, w)
 
     def coast_step(self, b):

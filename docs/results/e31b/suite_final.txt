@@ -1,0 +1,9 @@
+FAILED tools/fleet/tests/test_e10_incident.py::test_the_simulator_reproduces_run_2_and_the_fix_holds
+FAILED tools/fleet/tests/test_e19_audit_fixes.py::test_a_stuck_robot_never_reverses_toward_an_edge_on_its_unconfirmed_track
+FAILED tools/fleet/tests/test_e20_camera_trust.py::test_three_cameras_steep_and_strange_angles_dark_patch_one_bumped
+FAILED tools/fleet/tests/test_e25b_audit_fixes.py::test_the_carried_robot_put_down_facing_the_edge_is_not_left_hung
+FAILED tools/fleet/tests/test_e25b_audit_fixes.py::test_the_hand_move_case_with_turns_keeps_its_pose_sets_off_other_bodies[3]
+FAILED tools/fleet/tests/test_e25b_audit_fixes.py::test_the_hand_move_case_with_turns_keeps_its_pose_sets_off_other_bodies[8]
+FAILED tools/fleet/tests/test_e31.py::test_clear_board_floor_readings_make_no_kept_keepout_and_stop_stopping
+FAILED tools/fleet/tests/test_e31.py::test_the_overhead_cameras_offset_is_learned_and_applied
+8 failed, 1513 passed, 12 skipped, 2 xfailed, 2 xpassed in 2458.45s (0:40:58)

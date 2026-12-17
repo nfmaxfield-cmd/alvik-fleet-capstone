@@ -270,7 +270,10 @@ def test_heading_in_doubt_beside_a_neighbour_the_camera_has_waits_for_room():
 
 
 @pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
-def test_heading_in_doubt_with_room_creeps_straight_away_from_a_known_neighbour():
+def test_heading_in_doubt_with_room_creeps_straight_away_from_a_known_neighbour(monkeypatch):
+    # (e33) these creeps came after a reflex halt ended the check's crawl and left the check at "crawl" for good (the
+    # 19:05 deadlock); e33 starts the check again instead (test_e33), so e32's way is pinned here
+    monkeypatch.setattr(sys.modules["freeroam_core"], "HDC_UNSTICK", False)
     R, r = _doubt_rig(gap=24.0)
     R.run(10.0, hook=_hold_others)
     assert R.c.counts.get("doubt_away", 0) >= 1

@@ -19,7 +19,7 @@ import os
 import threading
 import time
 
-VERSION = "2026-11-24e24"   # e24 (the audit's B6): the no-pictures warning names a real command (rec), not `status`. Before: "2026-11-10e13"   # e13 (10 Nov, Nick: derived, risk-based thresholds): the camera's "no pictures" is now a
+VERSION = "2026-12-11e32"   # e32 (11 Dec 04:17: the cameras' USB devices vanished, error -71, only a reboot fixed it): when every camera has been silent RESTART_AFTER_S the USB devices are checked once per silence (usb_fn, usb_watch.Watch.silent_words, MIRLT_USB_WATCH): vanished devices are said, pushed and sent with the fix (replug or reboot). Before: "2026-12-11e31b"   # e31b (the 10-11 Dec battery-out run: the recorder process ended at 04:17 and nothing restarted it for 54 min): when every watched camera has had no picture for RESTART_AFTER_S the recorder is started again (restart_fn, MIRLT_REC_RESTART), at most once every RESTART_EVERY_S, said and pushed. Before: "2026-11-24e24"   # e24 (the audit's B6): the no-pictures warning names a real command (rec), not `status`. Before: "2026-11-10e13"   # e13 (10 Nov, Nick: derived, risk-based thresholds): the camera's "no pictures" is now a
 #                             gap longer than this stream's own normal gaps (derived from the pictures it sent), not a
 #                             fixed 3 s; what each ROBOT does is decided by the run from its own risk
 #                             (safety_rules.no_picture_limit). MIRLT_FRAME_WATCH_GAP=fixed: e12's 3 s. 2026-11-10a: e12
@@ -34,6 +34,10 @@ GAP_WINDOW = 300        # gaps kept per camera (10-20 s of pictures). Not a tuni
 GAP_MIN_N = 50          # gaps measured before the derived limit is used
 REPEAT_S = 10.0         # chosen: said again this often while it lasts. No DOE (a reminder)
 CHECK_S = 0.5           # how often the thread looks. No DOE
+RESTART_AFTER_S = 10.0  # (e31b) CHOSEN: every camera silent this long = the recorder is down (one REPEAT_S; a camera's
+                        # own gap limit is under 1 s, so 10 s is never a hiccup); DOE: no (a restart costs ~8 s of
+                        # pictures, a missed one the rest of the run)
+RESTART_EVERY_S = 60.0  # (e31b) CHOSEN: at most one restart a minute (the recorder needs ~8 s to start and check). No DOE
 
 
 def enabled():
@@ -46,8 +50,13 @@ def enabled():
 
 
 class FrameWatch:
-    def __init__(self, cams, send=None, event=None, say=print, gap_s=None, clock=time.time, thread=True):
+    def __init__(self, cams, send=None, event=None, say=print, gap_s=None, clock=time.time, thread=True,
+                 restart_fn=None, usb_fn=None):
         self.cams = list(cams)
+        self.usb_fn = usb_fn                        # (e32) every camera silent: what vanished on USB (words or None)
+        self.usb_said = False
+        self.restart_fn = restart_fn                # (e31b) starts the recorder again (None: only warned)
+        self.restarts = []                          # (e31b) times a restart was asked
         self.send, self.event, self.say_ = send, event, say
         self.fixed = gap_s is not None or os.environ.get("MIRLT_FRAME_WATCH_GAP", "derived") == "fixed"
         self.gap_s, self.clock = float(gap_s if gap_s is not None else NO_PICTURE_S), clock
@@ -104,6 +113,36 @@ class FrameWatch:
                 elif now - st[1] >= REPEAT_S:
                     self.out[c] = (st[0], now)
                     tell.append((c, age, False))
+        all_out = bool(self.out) and all(c in self.out for c in self.last)
+        if not all_out:
+            self.usb_said = False
+        elif self.usb_fn is not None and not self.usb_said and \
+                min(now - st[0] for st in self.out.values()) >= RESTART_AFTER_S:
+            self.usb_said = True                    # (e32) once per silence
+            try:
+                w_ = self.usb_fn()
+            except Exception:  # noqa: BLE001
+                w_ = None
+            if w_:
+                self._tell("all", "usb_gone", w_)
+                try:
+                    import notify as NT
+                    NT.push("Cameras: USB problem", w_, tag="camera")
+                except Exception:  # noqa: BLE001
+                    pass
+        if self.restart_fn is not None and self.out and all(c in self.out for c in self.last) and \
+                min(now - st[0] for st in self.out.values()) >= RESTART_AFTER_S and \
+                (not self.restarts or now - self.restarts[-1] >= RESTART_EVERY_S):
+            self.restarts.append(now)
+            words = ("RECORDER DOWN: no picture from any camera for %.0f s: starting the recorder again (restart %d)"
+                     % (min(now - st[0] for st in self.out.values()), len(self.restarts)))
+            self._tell("all", "restart", words, restart=len(self.restarts))
+            try:
+                import notify as NT
+                NT.push("Cameras: recorder restarted", words, tag="camera")
+            except Exception:  # noqa: BLE001
+                pass
+            threading.Thread(target=self._restart, daemon=True).start()
         for c, age, first in tell:
             lim = self.limit_s(c)
             self._tell(c, "no_pictures", "CAMERA %s: NO NEW PICTURE FOR %.1f S%s (its normal gaps call for one within "
@@ -132,6 +171,15 @@ class FrameWatch:
             try:
                 self.send(dict({"type": "camera", "state": state, "cam": cam, "t": round(self.clock(), 3),
                                 "words": words}, **kw))
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _restart(self):
+        try:
+            self.restart_fn()
+        except Exception as e:  # noqa: BLE001
+            try:
+                self.say_("(the recorder restart failed: %s)" % e)
             except Exception:  # noqa: BLE001
                 pass
 

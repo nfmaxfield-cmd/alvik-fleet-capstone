@@ -1,0 +1,97 @@
+DRY RUN: its own settings folder /tmp/e35/dryhome/.config/mirlt-dry/sites/table8 (the real robots' calibration and the site's workspace are never written by a simulator run)
+BATTERY FLOOR: 15 % (the default for freeroam)
+Free roam: /home/claude/work/e31repo/logs/20261215-061804-freeroam-dryrun (seed 33484, battery floor 15 %, lost: reckon)
+Camera trust (e20): a new site: every camera starts unproven and earns its trust from checks against the robots' own wheels and gyro
+Tag-free mode: no detector model (looked at MIRLT_DETECTOR_MODEL, MIRLT_ML_MODEL, ~/.config/mirlt/detector/detector-v1.onnx, ~/.config/mirlt/detector/best.onnx): the layer runs without it (motion, lights, elimination, wiggles as before).
+Waiting for the robots: Left, Center, Right, Four, Five, Six ...
+[    0.0] Four    filter settings: firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0: the Pi's escape only)
+[    0.0] Five    filter settings: firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0: the Pi's escape only)
+[    0.0] Left    filter settings: firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0: the Pi's escape only)
+[    0.0] Right   filter settings: firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0: the Pi's escape only)
+[    0.0] Six     filter settings: firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0: the Pi's escape only)
+[    0.0] Center  filter settings: firmware 2026-12-12e33: variance growth 0.095 cm sd per cm (its shape's record), fix age limit 1589 ms (measured delay: the 11 Nov p95 1.39 s until measured here), escape after 0 agreeing far fixes (0: the Pi's escape only)
+  Left: safety layers on and read back (tilt stop 4 deg, edge guard 3)
+[    0.0] Left    safety armed: safe_edge 3, edge_bot_cm 11, tilt_stop_deg 4, tilt_ms 300, safe_lift 1
+  Center: safety layers on and read back (tilt stop 4 deg, edge guard 3)
+[    0.0] Center  safety armed: safe_edge 3, edge_bot_cm 11, tilt_stop_deg 4, tilt_ms 300, safe_lift 1
+  Right: safety layers on and read back (tilt stop 4 deg, edge guard 3)
+[    0.0] Right   safety armed: safe_edge 3, edge_bot_cm 11, tilt_stop_deg 4, tilt_ms 300, safe_lift 1
+  Four: safety layers on and read back (tilt stop 4 deg, edge guard 3)
+[    0.0] Four    safety armed: safe_edge 3, edge_bot_cm 11, tilt_stop_deg 4, tilt_ms 300, safe_lift 1
+  Five: safety layers on and read back (tilt stop 4 deg, edge guard 3)
+[    0.0] Five    safety armed: safe_edge 3, edge_bot_cm 11, tilt_stop_deg 4, tilt_ms 300, safe_lift 1
+  Six: safety layers on and read back (tilt stop 4 deg, edge guard 3)
+[    0.0] Six     safety armed: safe_edge 3, edge_bot_cm 11, tilt_stop_deg 4, tilt_ms 300, safe_lift 1
+  Left: steady error learned and logged, not sent (MIRLT_STEADY_LEARN=log): nothing sure yet
+  Center: steady error learned and logged, not sent (MIRLT_STEADY_LEARN=log): nothing sure yet
+  Right: steady error learned and logged, not sent (MIRLT_STEADY_LEARN=log): nothing sure yet
+  Four: steady error learned and logged, not sent (MIRLT_STEADY_LEARN=log): nothing sure yet
+  Five: steady error learned and logged, not sent (MIRLT_STEADY_LEARN=log): nothing sure yet
+  Six: steady error learned and logged, not sent (MIRLT_STEADY_LEARN=log): nothing sure yet
+Safety group: every switch on its automatic default (251 switches; tools/fleet/safety_group.py show)
+[    0.0] Left    odometry trust: Left the fleet's record: 0.07 cm per cm, 0.040 deg per deg turned on the spot, 0.040 on curves, base 2.0 cm (0 samples, mostly the prior); model x1.00
+[    0.0] Center  odometry trust: Center the fleet's record: 0.07 cm per cm, 0.040 deg per deg turned on the spot, 0.040 on curves, base 2.0 cm (0 samples, mostly the prior); model x1.00
+[    0.0] Right   odometry trust: Right the fleet's record: 0.07 cm per cm, 0.040 deg per deg turned on the spot, 0.040 on curves, base 2.0 cm (0 samples, mostly the prior); model x1.00
+[    0.0] Four    odometry trust: Four the fleet's record: 0.07 cm per cm, 0.040 deg per deg turned on the spot, 0.040 on curves, base 2.0 cm (0 samples, mostly the prior); model x1.00
+[    0.0] Five    odometry trust: Five the fleet's record: 0.07 cm per cm, 0.040 deg per deg turned on the spot, 0.040 on curves, base 2.0 cm (0 samples, mostly the prior); model x1.00
+[    0.0] Six     odometry trust: Six the fleet's record: 0.07 cm per cm, 0.040 deg per deg turned on the spot, 0.040 on curves, base 2.0 cm (0 samples, mostly the prior); model x1.00
+  Left: firmware 2026-12-12e33, battery 99%: speed and steer changes while driving, watchdog on; motion: CURVES (never stops on purpose)
+[    0.0] Left    firmware: 2026-12-12e33 (fspd/fsteer/watchdog)
+  Center: firmware 2026-12-12e33, battery 99%: speed and steer changes while driving, watchdog on; motion: CURVES (never stops on purpose)
+[    0.0] Center  firmware: 2026-12-12e33 (fspd/fsteer/watchdog)
+  Right: firmware 2026-12-12e33, battery 99%: speed and steer changes while driving, watchdog on; motion: CURVES (never stops on purpose)
+[    0.0] Right   firmware: 2026-12-12e33 (fspd/fsteer/watchdog)
+  Four: firmware 2026-12-12e33, battery 99%: speed and steer changes while driving, watchdog on; motion: CURVES (never stops on purpose)
+[    0.0] Four    firmware: 2026-12-12e33 (fspd/fsteer/watchdog)
+  Five: firmware 2026-12-12e33, battery 99%: speed and steer changes while driving, watchdog on; motion: CURVES (never stops on purpose)
+[    0.0] Five    firmware: 2026-12-12e33 (fspd/fsteer/watchdog)
+  Six: firmware 2026-12-12e33, battery 99%: speed and steer changes while driving, watchdog on; motion: CURVES (never stops on purpose)
+[    0.0] Six     firmware: 2026-12-12e33 (fspd/fsteer/watchdog)
+Waiting for the camera and each robot's own pose ...
+Discovery: each robot makes a short proof drive on its spot (a turn, 12 cm, a quarter turn, 12 cm), slowly, its edge sensors on ...
+  Camera, board and clock check out against the robots' own movement.
+[    0.0] -       discovery: Camera, board and clock check out against the robots' own movement.
+[    0.0] Left    motion: curves (continuous: firmware 2026-12-12e33)
+  Left joins at 73.8, 166.9 (facing 157 deg)
+[    0.0] Center  motion: curves (continuous: firmware 2026-12-12e33)
+  Center joins at 107.2, 46.8 (facing -77 deg)
+[    0.0] Right   motion: curves (continuous: firmware 2026-12-12e33)
+  Right joins at 62.0, 77.6 (facing -22 deg)
+[    0.0] Four    motion: curves (continuous: firmware 2026-12-12e33)
+  Four joins at 26.8, 189.5 (facing -100 deg)
+[    0.0] Five    motion: curves (continuous: firmware 2026-12-12e33)
+  Five joins at 123.9, 173.5 (facing -101 deg)
+[    0.0] Six     motion: curves (continuous: firmware 2026-12-12e33)
+  Six joins at 173.7, 46.4 (facing -73 deg)
+Free roam: Center, Five, Four, Left, Right, Six, until each is at 15 % or 0.1 h. Ctrl+C (or ./run-fleet-pi.sh freeroam-stop) stops every robot.
+Board assumed: x 0 to 244 cm, y 0 to 244 cm (244 x 244 cm, from the simulator's board). Edge rule: derived (e08): a robot's middle stays half its diagonal (6.7 cm) + its position uncertainty now + the camera's edge error (5 cm) from every edge along the whole path, plus its stopping distance where it stops: about 12.7 cm along a path and 15.1 cm where a move ends when the camera and the robot agree, more when they do not. Walls or objects inside it are found during the run: a front stop felt twice, or an edge-guard or tilt stop, becomes a keep-out; one felt once fades after 15 s (events: keep-out; keepouts.csv).
+Heartbeats from the link process (every 0.5 s while the planner is alive, from its start and through the first pass (up to 8.7 s; the planner sent 6 while it started); link-process-2026-12-10e29).
+Slow passes (over 0.5 s) are profiled into pass_profile.txt (pass-profile-2026-12-09a).
+[    4.8] Six     dodge: its own front check: dodged obstacle 7.4 cm ahead; curving left at 4.0 cm/s (no stop)
+...
+[  179.6] Center  keep-out: front sensor felt something 6.4 cm ahead at 199.7, 138.9 (42.8 cm inside the board's edge): unconfirmed: fades in 15 s unless felt again
+[  179.8] Center  re-measure: 2 curve searches in a row found nothing (edge rule): the camera agrees with its pose (within its noise): nothing to set
+[  179.9] Center  re-measured: 2 curve searches in a row found nothing (edge rule): its pose set from the camera (190.6, 131.8, 771 deg)
+[  180.0] Center  re-measured: 2 curve searches in a row found nothing (edge rule): its pose set from the camera (191.6, 132.0, 770 deg)
+
+The run ends: the time cap (0.1 h).
+Every robot is sent stop (Left, Center, Right, Four, Five, Six), before anything is saved.
+[  180.0] -       end: the time cap (0.1 h)
+(1 speed-zero stretch still open at the end: written into zeros.csv)
+Error shape refitted from this run's record: Left back reach 1.9 cm (prior 18.9, record, 704 samples); Center back reach 1.9 cm (prior 18.9, record, 704 samples); Right back reach 2.8 cm (prior 18.9, record, 120 samples); Four back reach 1.2 cm (prior 18.9, record, 104 samples); Five back reach 1.9 cm (prior 18.9, record, 704 samples); Six back reach 1.9 cm (prior 18.9, record, 704 samples)
+[  180.0] Left    calibration: NOT saved: 101 of its 140 finished steps failed (over 30 %) (MIRLT_CAL_SAVE_GUARD)
+[  180.0] Center  calibration: NOT saved: 34 of its 98 finished steps failed (over 30 %) (MIRLT_CAL_SAVE_GUARD)
+[  180.0] Right   calibration: steady error, running estimate: wheel 0.9997 +- 0.0065 (backward 0.9938), gyro 1.0019 +- 0.0080, curves k 0.716 d 1.005: saved on the Pi, logged only (MIRLT_STEADY_LEARN=log: never sent to the robot)
+[  180.0] Four    calibration: NOT saved: 30 of its 84 finished steps failed (over 30 %) (MIRLT_CAL_SAVE_GUARD)
+[  180.0] Five    calibration: steady error, running estimate: wheel 1.0001 +- 0.0070 (backward 0.9999), gyro 1.0049 +- 0.0077, curves k 0.708 d 1.001: saved on the Pi, logged only (MIRLT_STEADY_LEARN=log: never sent to the robot)
+[  180.0] Six     calibration: NOT saved: 33 of its 96 finished steps failed (over 30 %) (MIRLT_CAL_SAVE_GUARD)
+[  180.1] Right   step failed: stop command
+[  180.1] Left    step failed: stop command
+[  180.1] Five    step failed: stop command
+[  180.1] Six     step failed: stop command
+[  180.1] Four    step failed: stop command
+Camera trust saved (/tmp/e35/dryhome/.config/mirlt-dry/sites/table8/camera_trust/table8.json): 
+Report: /home/claude/work/e31repo/logs/20261215-061804-freeroam-dryrun/report.md
+Free roam folder: /home/claude/work/e31repo/logs/20261215-061804-freeroam-dryrun
+/usr/local/lib/python3.13/multiprocessing/resource_tracker.py:479: UserWarning: resource_tracker: There appear to be 8 leaked semaphore objects to clean up at shutdown: {'/mp-m_pnig63', '/mp-avmk8ds5', '/mp-fr_u8yln', '/mp-zzfyt4ox', '/mp-pzzmbwaw', '/mp-yjik_ydk', '/mp-pi93w87q', '/mp-g0z5nmak'}
+  warnings.warn(

@@ -81,13 +81,50 @@ Changelog
                  (the loop's inner lanes, a way round, the slow crawl), MIRLT_TRAIN_PURSUIT (a train robot with no
                  piece pursues the loop instead of creeping; a paused search is planned first), MIRLT_SIDE_STALL (a
                  stall near a side tracks back at once; a failed tail-low recovery tries reverse and pivots next).
+  2026-12-10e31  e31 (the e30 home run of 10 Dec evening, docs/results/home-2026-12-10-e30): MIRLT_CAM_CLOCK (each
+                 camera's own time offset, learned against the robots' odometry), MIRLT_LATE_DRIFT (the late-fix rule on
+                 the measured 0.113 cm per cm), MIRLT_LOOP_INSET (the loop as far in as the edge rule needs at the
+                 robots' measured doubt), MIRLT_TRAIN_SLOTS (clock-hand slots on the loop; a stood robot is passed),
+                 MIRLT_NOISE_GATES (off plan and "unsure near an edge" above the measured own-vs-camera noise).
+  2026-12-11e31b e31 after the battery-out run of 10-11 Dec (docs/results/home-2026-12-10-e30-battery): health
+                 monitoring and parking. MIRLT_PARK_FIRST (the battery floor checked first for every robot each tick),
+                 MIRLT_SLEEP_CONFIRM (a parked robot is put to sleep only after its stop is confirmed, retried until it
+                 is silent), MIRLT_PARK_OFF_LOOP (park in a corner pocket outside the loop), MIRLT_WHEEL_FAIL (a wheel
+                 that stops turning while the other turns is a failed wheel: parked, pushed, no calibration saved),
+                 MIRLT_CAL_SAVE_GUARD (end-of-run calibration refused for a failed wheel or mostly failed drives),
+                 MIRLT_TRAIN_HOLD (a blocked train robot holds its place on the loop instead of circling or escaping
+                 into the middle; tried, worse in the gates: off by default), MIRLT_LOST_FRAMES (both cameras' frames kept at every lost / seen-again moment,
+                 labelled, for the detector), MIRLT_REC_RESTART (the recorder restarted when its pictures stop),
+                 MIRLT_L0_RETRY (a robot its lights do not find is looked for again, then the run starts with the
+                 robots found), MIRLT_HEALTH_CHECK (a pre-run check: each wheel both ways, battery, cameras live).
+  2026-12-11e32  e32 (11 Dec: two robots' wheels became intermittent after long stalls; the 08:31 run's analysis,
+                 docs/results/home-2026-12-11-e31b): MIRLT_STALL_GUARD (a wheel commanded but not turning: stop, back off,
+                 no same push again, a repeat is a failed wheel), MIRLT_FW_STALL_CUT (firmware 2026-12-11e32's own stall
+                 cut), MIRLT_ROBOT_CLEARANCE (parked robots kept a front stop's reach further), MIRLT_HEALTH_WHEELS (the
+                 health check by timed wheel moves the firmware runs before calibration), MIRLT_ODO_SAVE_GUARD (no
+                 odometry record saved for a robot whose wheel stalls or failed), MIRLT_CAM_CLOCK_SMOOTH (the camera clock
+                 smoothed, rate-limited, one reference, fitted off the pass), MIRLT_HEADING_GATE (the course check on 3 s
+                 with a noise-derived line; side-camera resets need forward motion and agreeing cameras), MIRLT_CAM_BIAS
+                 (the camera-to-camera position bias learned from standing robots), MIRLT_USB_WATCH (silent cameras: USB
+                 devices checked; the Pi's throttle flags read at start and end).
+  2026-12-14e34  e34 (the new 8 x 8 ft table with six robots on a laptop, 16 Dec; the 11 Dec off-plan halts; the 14 Dec
+                 runs): MIRLT_OFFPLAN_STEER, MIRLT_EDGE_POLICY, MIRLT_NAMED_ROBOTS, MIRLT_RAW_RATE, MIRLT_LIGHT_DEGRADE.
+  2026-12-12e33  e33 (the 4-hour run of 11 Dec 19:05, docs/results/home-2026-12-11-e32-right-4h): MIRLT_HDCHECK_UNSTICK
+                 (a heading check never stuck at its crawl), MIRLT_ROAM_ALARM (no roaming piece for N: said and pushed),
+                 MIRLT_STALL_CMD (the Pi judges a wheel only when commanded >= 5 rpm), MIRLT_OLD_CLOCK (the one camera
+                 clock held while the smoothing runs), MIRLT_HEADING_SOURCES (no heading from curved chords, reverse
+                 starts or right after a contact call), MIRLT_PARKED_REID (a hand-moved parked robot named again),
+                 MIRLT_SLIP_TILT (slip's tilt sign against its own driving noise), MIRLT_OFFPLAN_SCATTER (the off-plan
+                 distance from speed and scatter), MIRLT_CAM_BIAS_TRACK (camera bias along / across the track).
+  2026-12-15e35  e35 (the first day on the 8 x 8 ft table with six new robots; the 14 Dec home run): MIRLT_PARK_ON_BOARD
+                 and the other switches listed with "e35" in their row.
   2026-12-05e26a the e26 audit: MIRLT_OLD_FW (a robot on firmware older than 2026-12-04e25 is flagged, and the e26
                  planning parts go back to e25b's way for that run).
 """
 import os
 import sys
 
-VERSION = "safety-group-2026-12-10e30"   # e30: train / flow fixes / odo doubt by default at home; MIRLT_TRAIN_LANES, MIRLT_TRAIN_PURSUIT, MIRLT_SIDE_STALL. Before: "safety-group-2026-12-10coord"   # coord: MIRLT_COORD (how the robots are coordinated: menu / spread / train / lanes / pvd), MIRLT_STALE_DOUBT, MIRLT_FLOW_FIXES, MIRLT_PHANTOM_CHECK. Before: "safety-group-2026-12-10e29c"   # e29c: MIRLT_CAMERA_OBJECTS (camera new objects logged, not kept out). Before: "safety-group-2026-12-10e29"   # e29: the pass's speed and clock (MIRLT_PASS_FAST, MIRLT_RAW_BATCH, MIRLT_PASS_CLOCK), the horizon sized from the measured pass (MIRLT_HORIZON), heading near a side (MIRLT_SIDE_HEADING), creeps along the camera's track (MIRLT_CREEP_TRACK), curve-search reasons (MIRLT_CURVE_WHY). Before: "safety-group-2026-12-10e28c"   # e28c: MIRLT_STEADY_LEARN defaults to log (learn and log, never sent to a robot) after the 10 Dec run found the gyro learned in the wrong units. Before: "safety-group-2026-12-09e28b"   # e28b: MIRLT_TILT_HEADING (a hang's tilt checks its heading), MIRLT_STEADY_PIECE (a curve piece counted between the robot's own start and stop). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
+VERSION = "safety-group-2026-12-15e35"   # e35: the first day on the 8 x 8 ft table with six new robots (see the changelog). Before: "safety-group-2026-12-14e34"   # e34: MIRLT_OFFPLAN_STEER, MIRLT_EDGE_POLICY, MIRLT_NAMED_ROBOTS, MIRLT_RAW_RATE, MIRLT_LIGHT_DEGRADE (the new 8 x 8 ft table, six robots, a laptop; off-plan halts; named robots; light). Before: "safety-group-2026-12-12e33"   # e33: MIRLT_HDCHECK_UNSTICK, MIRLT_ROAM_ALARM, MIRLT_STALL_CMD, MIRLT_OLD_CLOCK, MIRLT_HEADING_SOURCES, MIRLT_PARKED_REID, MIRLT_SLIP_TILT, MIRLT_OFFPLAN_SCATTER, MIRLT_CAM_BIAS_TRACK (the 4-hour run of 11 Dec 19:05). Before: "safety-group-2026-12-11e32"   # e32: MIRLT_STALL_GUARD, MIRLT_FW_STALL_CUT, MIRLT_ROBOT_CLEARANCE, MIRLT_HEALTH_WHEELS, MIRLT_ODO_SAVE_GUARD, MIRLT_CAM_CLOCK_SMOOTH, MIRLT_HEADING_GATE, MIRLT_CAM_BIAS, MIRLT_USB_WATCH. Before: "safety-group-2026-12-11e31c"   # e31c: MIRLT_WHEEL_BLOCKED_SKIP. Before: "safety-group-2026-12-11e31b"   # e31b: health monitoring and parking after the 10-11 Dec battery-out run (MIRLT_PARK_FIRST, MIRLT_SLEEP_CONFIRM, MIRLT_PARK_OFF_LOOP, MIRLT_WHEEL_FAIL, MIRLT_CAL_SAVE_GUARD, MIRLT_TRAIN_HOLD, MIRLT_LOST_FRAMES, MIRLT_REC_RESTART, MIRLT_L0_RETRY, MIRLT_HEALTH_CHECK). Before: "safety-group-2026-12-10e31"   # e31: MIRLT_CAM_CLOCK, MIRLT_LATE_DRIFT, MIRLT_LOOP_INSET, MIRLT_TRAIN_SLOTS, MIRLT_NOISE_GATES (the e30 home run of 10 Dec evening). Before: "safety-group-2026-12-10e30"   # e30: train / flow fixes / odo doubt by default at home; MIRLT_TRAIN_LANES, MIRLT_TRAIN_PURSUIT, MIRLT_SIDE_STALL. Before: "safety-group-2026-12-10coord"   # coord: MIRLT_COORD (how the robots are coordinated: menu / spread / train / lanes / pvd), MIRLT_STALE_DOUBT, MIRLT_FLOW_FIXES, MIRLT_PHANTOM_CHECK. Before: "safety-group-2026-12-10e29c"   # e29c: MIRLT_CAMERA_OBJECTS (camera new objects logged, not kept out). Before: "safety-group-2026-12-10e29"   # e29: the pass's speed and clock (MIRLT_PASS_FAST, MIRLT_RAW_BATCH, MIRLT_PASS_CLOCK), the horizon sized from the measured pass (MIRLT_HORIZON), heading near a side (MIRLT_SIDE_HEADING), creeps along the camera's track (MIRLT_CREEP_TRACK), curve-search reasons (MIRLT_CURVE_WHY). Before: "safety-group-2026-12-10e28c"   # e28c: MIRLT_STEADY_LEARN defaults to log (learn and log, never sent to a robot) after the 10 Dec run found the gyro learned in the wrong units. Before: "safety-group-2026-12-09e28b"   # e28b: MIRLT_TILT_HEADING (a hang's tilt checks its heading), MIRLT_STEADY_PIECE (a curve piece counted between the robot's own start and stop). Before: "safety-group-2026-12-09e28"   # e28: the switches for the 5 Dec 4-hour run and the steady-error goal (see the changelog). Before: "safety-group-2026-12-05e26d"   # e26d: six switches for the 5 Dec home run (parked robot, obstacle points, zeros at the end, kept out said loudly, link from the start, bad level). Before: "safety-group-2026-12-05e26b"   # e26b: MIRLT_OLD_FW refuse by default (Nick 5 Dec). Before: "safety-group-2026-12-05e26a"   # e26a (the e26 audit): MIRLT_OLD_FW. Before: "safety-group-2026-12-05e26"   # e26: the tracking and planning switches (see the changelog). Before: "safety-group-2026-12-05e25b"   # e25b: fifteen switches from the audit of e25 (see the changelog). Before: "safety-group-2026-12-04e25"   # e25: the switches for the 4 Dec home free roam (see the changelog). Before: "safety-group-2026-12-04e24b"   # e24b: seven switches for the audit of e24 and the 30 Nov school runs (see the changelog). Before: "safety-group-2026-11-24e24"   # e24: fifteen switches for the 23 Nov school runs and the usability audit (see the changelog). Before: "safety-group-2026-11-19e23c"   # e23c: four switches from the audit of e23, two descriptions corrected. Before: "safety-group-2026-11-19e23b"   # e23b: MIRLT_VEER_AT_POINT. Before: "safety-group-2026-11-19e23"   # e23: eleven switches for the school fixes of 19 Nov (see the changelog). Before: "safety-group-2026-11-16ko"   # 2026-11-16ko: MIRLT_KEEPOUT_ROOM (the room the paths keep from a site's keep-outs). Before: "safety-group-2026-11-13e22c"   # e22c: MIRLT_BOX_ASK (off by default). Before: "safety-group-2026-11-13e22b"   # e22b: MIRLT_RESCUE_STILL. Before: "safety-group-2026-11-13e22"   # e22: MIRLT_SELF_RESCUE, MIRLT_ID_GUARD, MIRLT_FW_ESCAPE, MIRLT_PLAN_BUDGET (see the changelog). Before: "safety-group-2026-11-13e21b"   # e21b: the camera verdict whole by default (see the changelog). Before: "safety-group-2026-11-12e21"   # e21: one error shape and Nick's four stages (see the changelog). Before: "safety-group-2026-11-12e20"   # e20: MIRLT_CAMERA_TRUST, MIRLT_ODO_LEARN_TRUST, MIRLT_DETECTOR_ROUTE, MIRLT_MOTION_HEADING, MIRLT_PAIR_STAND_PART. Before: "safety-group-2026-11-12e19"   # e19: the Fable audit's switches (see the changelog). Before: "safety-group-2026-11-12e18b"   # e18b: five switches from the replay (ELIM_PAIR_GUARD, FAR_NAMED_CORRECT, RESEED_HEADING_KEEP, TRUST_FLEET, CURVE_SCALE_SAVE)
 
 # Each row: env name, default (automatic), the old way's value, the areas it touches, what it does (plain words),
 # the build that added it. "areas": F free roam, M missions (run_plan, School Visit tours), C calibration, T tracking
@@ -845,6 +882,11 @@ SWITCHES = [
      "(e29c, home 10 Dec: 46 camera 'new objects' in 5 min on the bare home board, wood grain, refused 83 % of the failed "
      "curve searches; Nick 10 Dec: nothing is on the home board, a fall is a failure not a danger) Something new the "
      "camera's brick watch sees is logged, not kept out. keep: a confirmed keep-out for every robot (e09)", "e29c"),
+    ("MIRLT_WHEEL_BLOCKED_SKIP", "1", "0", "F",
+     "(e31c, home 11 Dec 08:31: Left, pressed against the parked Center with its drives timing out, was called a failed "
+     "wheel and parked) A wheel-check window in which something held the robot from outside (a front stop, a contact, "
+     "a tilt) with BOTH wheels held is not judged; one wheel frozen while the other turns is judged (e31c-2: Left's real "
+     "stall of 11 Dec 08:31); stuck calls and failed steps never excuse a window. 0: every window judged (e31b)", "e31c"),
     ("MIRLT_STEADY_LEARN", "log", "off", "F M C",
      "(e28c, 10 Dec run: log by default = learn and log, never send to a robot, until the gyro units are fixed; learn = send and save) (Nick 9 Dec 14:18: steady error as close to 0 as possible) Each robot's systematic odometry (wheel scale forward "
      "and backward, gyro scale, gyro drift, curve curvature and length scales; wheel left / right and track width "
@@ -967,6 +1009,284 @@ SWITCHES = [
      "takes forward tries that end further in even before its body is wholly on the board, and has a longer escape "
      "past its edge guard (+4.75 cm a failed round, at most 16 cm, chosen; back to the derived 6.4 cm when level). "
      "0: e29 (the per-piece stuck check alone; the same recovery round again)", "e30"),
+    ("MIRLT_CAM_CLOCK", "percam", "one", "F",
+     "(e31; the e30 home run of 10 Dec evening: the overhead camera's pictures fitted the robots' own odometry 0.5-0.6 s "
+     "after their time stamps while the side camera's fitted at 0, so the two cameras disagreed by 2.5 cm and the robots "
+     "were held 'unsure near an edge', stopped 'off plan' and widened their doubt) Each camera's own time offset is "
+     "learned while the robots drive (its sightings against each robot's own pose at shifted times, every 5 s) and "
+     "applied to that camera's fixes once five estimates agree and it is 0.15 s or more (chosen). one: the single "
+     "camera clock for every camera (e30)", "e31"),
+    ("MIRLT_LATE_DRIFT", "record", "record", "F",
+     "(e31; the e30 home run: the late-fix rule slowed robots 284 times on a drift of 0.3-1.1 cm per cm from the "
+     "odometry-trust record, labelled 'prior', while the drift measured between fixes is 0.113) With MIRLT_STALE_DOUBT=odo, "
+     "the late-fix rule and its safe-distance-along-the-path check use the measured drift (1.66 cm + 0.113 cm per cm, "
+     "tools/analysis/drift_rate.py). record: the odometry-trust record as in e26-e30. (e31 gates: measured drove the "
+     "simulator's robots into each other more, 52 against 37 % of the time a pair under 40 cm, and less accurately, so "
+     "record stays the default until a real A/B run; measured is one setting away)", "e31"),
+    ("MIRLT_LOOP_INSET", "fixed", "fixed", "F",
+     "(e31; the e30 home run: the edge rule needed more than the loop's 20 cm in 16 % of its judgements, 60 % of the "
+     "failed searches' refusals were the edge rule, and robots circled in place or escaped for half their move time) "
+     "The train's loop sits as far in as the edge rule needs for a loop piece at the robots' measured doubt (the 90th "
+     "percentile of the last 2 minutes, chosen), never under 20 cm nor over 30 cm (chosen); the lanes move with it. "
+     "fixed: 20 cm (e30). (e31 gates: derived moved the loop to 22-30 cm, a shorter loop crowded the three robots and "
+     "drove less, so fixed stays the default; the doubt is cut at its source instead, MIRLT_CAM_CLOCK and "
+     "MIRLT_NOISE_GATES)", "e31"),
+    ("MIRLT_TRAIN_SLOTS", "1", "0", "F",
+     "(e31; Nick 10 Dec evening: 'sometimes they all drive toward a single point and end up bunched up'; the e30 run: "
+     "two robots under 40 cm apart 46 % of the time) Slots on the loop turning like clock hands, evenly spaced and "
+     "carried round by the robots that drive: a robot ahead of its slot slows (never under 40 %, chosen), one behind "
+     "it drives at full speed, a joining robot aims further along the loop toward its slot, and a robot that stands "
+     "does not hold the slots back or slow the one behind it (that one passes on a lane). 0: spacing by the gap to "
+     "the robot ahead alone (e30)", "e31"),
+    ("MIRLT_FRONT_FLOOR", "learned", "off", "F",
+     "(e31; the 10 Dec evening 8-hour run, nothing on the board: Center's front sensor stopped its steps at 10.5 and "
+     "11.2 cm, all five zones 11-16 cm, and two front-sensor keep-outs stayed for the run 24-31 cm inside the x=0 "
+     "edge) Each robot learns its own floor band (front readings under 25 cm while it drives with nothing ahead by "
+     "the camera, from 4 or more places) and its drive's front stop (follow_look_cm) is set under it, never under "
+     "safe_front_cm; a front stop the camera has nothing for, inside its band or with the zones reading alike (a "
+     "floor), makes no keep-out and no back-off; a keep-out from the front sensor alone (stalls included) is never "
+     "kept for the run: it fades (15 s) unless the camera sees the thing. off: e30 (felt twice = kept for the run)",
+     "e31"),
+    ("MIRLT_STALL_NET", "net", "path", "F",
+     "(e31; the 10 Dec evening run: Center's small creeps and pivots read as stalls, its wheels' 3.2 cm of PATH against "
+     "the camera's 0.9 cm of NET travel, trapping it at a side) The wheel-stall check compares like with like: its own "
+     "NET travel between the first and last picture times against the camera's (medians of 3 sightings at each end), "
+     "a stall only when its own is at least 3 cm and 4 camera noise sigmas and the camera's under a quarter of it; "
+     "never during a creep, reverse, back-off, rescue, inward step, circle or escape. path: e30's check", "e31"),
+    ("MIRLT_PARK_FIRST", "1", "0", "F",
+     "(e31b; the 10-11 Dec battery-out run: Center reached the 10 % floor and stood 'idle' for 36 min without ever "
+     "parking, because the park call was the last of about 20 branches in the idle loop and an earlier one held it) "
+     "Every tick, before anything else, a robot at or under the battery floor parks (where it stands when it cannot "
+     "drive to a spot). 0: e30's order (the floor checked last)", "e31b"),
+    ("MIRLT_SLEEP_CONFIRM", "1", "0", "F",
+     "(e31b; the battery-out run: 'stop' and 'sleep 0' were sent back to back, the firmware refuses sleep while its run "
+     "is still going, and both parked robots stayed awake, drained 13.5-14 % an hour and ran down to 1-2 %) A parked "
+     "robot is sent 'stop', and 'sleep 0' only once its run has ended (its RUNEND heard, or a 'busy' answer re-sends "
+     "the stop); retried until it says it is sleeping or goes silent. 0: stop and sleep sent together (e30)", "e31b"),
+    ("MIRLT_PARK_OFF_LOOP", "1", "0", "F",
+     "(e31b; the battery-out run: both robots parked 20-24 cm from a side, on the shared loop's line) A robot parks in "
+     "the free board corner pocket outside the loop's rounded corner nearest to it (body clear of the sides, away "
+     "from the loop by the train's spacing); none free or reachable: the old spot near an edge. 0: e30's spot", "e31b"),
+    ("MIRLT_WHEEL_FAIL", "1", "0", "F",
+     "(e31b; the battery-out run: Center's right wheel read 0 rpm from 22:27 to the end while its left wheel turned; "
+     "nothing flagged it and it pivoted 3 hours in one place, 750 'drive timed out') While its steps run, each wheel's "
+     "turning share is compared over 30 s of driving; the slower under 0.28 of the faster (derived from that run: "
+     "healthy windows never under 0.56, the dead wheel's never over 0.35) twice running is a FAILED WHEEL: said "
+     "loudly, a phone push, parked where it stands as an obstacle for the rest of the run, no calibration saved for "
+     "it. 0: not checked (e30)", "e31b"),
+    ("MIRLT_CAL_SAVE_GUARD", "1", "0", "F",
+     "(e31b; the battery-out run saved Center's calibration learned on a dead right wheel and loads it at the next "
+     "start) End-of-run calibration saves (steady error, curves, corrections, odometry trust) skip a robot with a "
+     "failed wheel or with more failed than finished drives. 0: saved for every robot (e30)", "e31b"),
+    ("MIRLT_TRAIN_HOLD", "0", "noescape", "F",
+     "(e31b; the e30 run and the battery-out run: bunching in the board's middle began after a blocked robot circled "
+     "or escaped inward; 2030 circles and 1186 escape curves overnight) A train robot near the loop or a lane whose "
+     "loop, lane and crawl pieces are all refused holds its place on the loop (it waits for the next pass, the never-"
+     "still rule still moves it after its pause) instead of circling in its disc or escaping inward. noescape: it may "
+     "circle in its own disc but never escapes inward; hold: it stands its place until a piece fits. 0 (the default): "
+     "e30's circle and escape. (e31b gates, 8 seeds with every fault: hold drove 52 % and bunched 50 %, noescape 52 % "
+     "and 47 %, against 0's 57 % and 43 %: both held robots back more than they spread them, so 0 stays the default)",
+     "e31b"),
+    ("MIRLT_LOST_FRAMES", "1", "0", "F",
+     "(e31b; Nick 10 Dec 21:53: save frames when the cameras cannot find a robot; the battery-out run kept none for its "
+     "64 lost episodes) At every 'lost' and 'seen again' moment both cameras' newest pictures are saved and a row "
+     "goes to lost_frames.csv: the robot's own position and the label's doubt (1.7 cm + 0.11 cm per cm driven since "
+     "its last fix), or the camera's position when seen again; at most one a robot every 5 s (chosen). 0: none", "e31b"),
+    ("MIRLT_REC_RESTART", "1", "0", "F",
+     "(e31b; the battery-out run: at 04:17 the recorder process ended, both cameras' pictures stopped for the last 54 "
+     "min and nothing restarted it) When the bridge hears no picture from any camera for longer than its own frame "
+     "watch allows and the picture server refuses the connection, the recorder is started again (run-fleet-pi.sh rec), "
+     "at most once a minute, said and pushed. 0: only warned (e30)", "e31b"),
+    ("MIRLT_L0_RETRY", "1", "0", "F",
+     "(e31b; brief item 6, the 10 Dec 21:35 start: Right not found by its lights near an edge stopped the start) A "
+     "robot its lights do not find is looked for again; after that the run starts with the robots found and the rest "
+     "join when the camera finds them. 0: the start stops (e30)", "e31b"),
+    ("MIRLT_HEALTH_CHECK", "1", "0", "F",
+     "(e31b; the battery-out run: Center's dead wheel was never flagged) Before the run: each wheel turns both ways (a "
+     "short turn on the spot each way, read from its own wheel speeds), the battery is over the floor, each camera "
+     "sends pictures; a problem is said, logged in health.csv and pushed, and that robot stays out. 0: no check", "e31b"),
+    ("MIRLT_NOISE_GATES", "derived", "fixed", "F",
+     "(e31; the e30 home run: 281 'off plan' events at 4-6 cm, 206 of them stops, and 36 'unsure near an edge' holds at "
+     "a 3.7-5.7 cm own-vs-camera gap, while that gap's own 99th percentile was 6 cm) The off-plan distance and the "
+     "'unsure near an edge' tolerance are never under the measured 99th percentile of the own-vs-camera gap of "
+     "driving robots (the last 600 fixes); fixed: 4 cm and 3 cm (e30)", "e31"),
+    # -- (e32) stalls, health, clocks, headings, camera bias, USB ------------------------------------------------------
+    ("MIRLT_STALL_GUARD", "1", "0", "F",
+     "(e32; 11 Dec: Center's right wheel and Left's left wheel became intermittent after long stalls; Left's 08:31 run "
+     "had 43 stall-seconds in 22 min, Center's dead wheel 5,500 overnight) From every RAW row while it drives: one wheel "
+     "not turning while the other turns, or both held, for 1.0 s (derived: healthy wheels' zero readings last at most "
+     "0.94 s) stops the drive at once and backs it off a little; with both wheels held, something within reach ahead or "
+     "another robot within contact range, the same push is not tried again (felt). Firmware 2026-12-11e32's own cut "
+     "('stall ...') is handled the same. The same wheel stalling 3 times (5 firmware cuts) in 2 minutes is a FAILED "
+     "WHEEL: said, pushed, parked. Stall-seconds counted (stalls.csv). 0: e31 (only the 30 s wheel windows)", "e32"),
+    ("MIRLT_FW_STALL_CUT", "1", "0", "F",
+     "(e32) Firmware 2026-12-11e32 ends a follow step itself when a wheel commanded at least 5 rpm turns under a "
+     "quarter of it for 0.7 s (stall_cut_ms 700): the fastest stop. 0: `set stall_cut_ms 0` at every start (the robot "
+     "drives as firmware e29 did)", "e32"),
+    ("MIRLT_ROBOT_CLEARANCE", "wide", "e31", "F",
+     "(e32; the 10-11 Dec battery run: 8 robot-against-robot tilts; 08:31: Left 19-25 cm from the parked Center with its "
+     "front stops on Center's face) A parked or out robot (battery, failed wheel) is kept clear by a roaming robot's "
+     "front-stop reach more (as a robot parked at the start already is), so no nose is planned close enough to press "
+     "on it. e31: the stand reservation alone", "e32"),
+    ("MIRLT_HEALTH_WHEELS", "dance", "turns", "F",
+     "(e32; 11 Dec 08:31: the e31b health check's 30 deg turns were all refused, 'no compass check since power-on') The "
+     "pre-run health check moves each robot by `run dance` (timed wheel moves the firmware runs before any compass "
+     "check: a spin each way and wiggles) for one dance, read from its RAW wheel speeds: each wheel must turn both ways "
+     "and neither may stall while the other turns. turns: e31b's `turn` legs", "e32"),
+    ("MIRLT_ODO_SAVE_GUARD", "1", "0", "F",
+     "(e32; 08:31: Left's odometry record was saved by the minute checkpoints while its wheel stalled, before the "
+     "failed-wheel call) A robot with a stall in the last 2 minutes is skipped by the checkpoints; a robot whose wheel "
+     "failed has its record put back to what it was at the run's start. 0: e31b (only the end save checks)", "e32"),
+    ("MIRLT_CAM_CLOCK_SMOOTH", "1", "0", "F",
+     "(e32; 08:31: the overhead camera's real offset was a steady 0.65 s while the live value wandered 0.30-0.95 s and "
+     "swapped its reference camera once; the fit was 72 % of the slow passes' time) Each camera's offset is the median "
+     "of its fits over the last 3 minutes (at least 10), moved at most 0.05 s per update, against ONE reference camera "
+     "kept for the run; the fit runs vectorised in its own thread on the Pi, outside the planner's pass. 0: e31", "e32"),
+    ("MIRLT_HEADING_GATE", "derived", "fixed", "F",
+     "(e32; 08:31: 20 heading re-sets of 15-33 deg, 19 while turning; noise alone crossed the 15 deg line in 5.4 % of "
+     "driving seconds on a 1.5 s track) The course check uses 3 s of camera track and its re-set line is never under "
+     "the measured 99th percentile of its own readings (the last 600; like the noise gates); a side-camera heading "
+     "reset needs a stretch of FORWARD motion with both wheels turning, as long as the camera's noise needs (at least "
+     "5 cm), and the other camera agreeing when it sees the robot too (08:31: a wrong 161 deg reset from 1.1 cm of a "
+     "one-wheel pivot). fixed: 1.5 s and 15 deg; any motion heading", "e32"),
+    ("MIRLT_CAM_BIAS", "learn", "0", "F",
+     "(e32; 08:31: the overhead and side cameras disagree by 2.2 cm even on standing robots, the 30 Oct floor "
+     "calibrations) Learned online from standing robots both cameras see at once: the median difference over the last "
+     "200 such pairs (at least 30) is taken off the camera that agrees less with the robots' own poses, and logged "
+     "(cam_bias.csv). 0: not learned", "e32"),
+    ("MIRLT_USB_WATCH", "1", "0", "F",
+     "(e32; 11 Dec 04:17: both cameras went silent, the kernel said 'usb 1-1.4 ... error -71 ... unable to enumerate', "
+     "only a reboot fixed it; 11 Dec the Pi read throttled 0x80000) When every camera is silent the USB devices are "
+     "checked (lsusb, /dev/video*) against the run's start: vanished devices are said and pushed with the fix ('replug "
+     "the camera or reboot the Pi'); `vcgencmd get_throttled` is read at the start and the end, logged and flagged. "
+     "0: not checked", "e32"),
+    # -- (e33) the 4-hour run of 11 Dec 19:05 (docs/results/home-2026-12-11-e32-right-4h) ---------------------------
+    ("MIRLT_HDCHECK_UNSTICK", "1", "0", "F",
+     "(e33; 19:05 at 67.6 min: a heading check's crawl was ended by a halt for a cross-timed dropped piece, the check "
+     "stayed at its 'crawl' stage for 2.9 h and blocked every roaming piece) Any end of a check crawl (its own report, "
+     "a halt, end_move) starts the check again; a check at 'crawl' with no crawl running starts again; a doubt gets at "
+     "most 3 crawls and may hold back roaming at most half the robot's no-roaming limit, then it plans as before with "
+     "the doubt in the edge rule. 0: e32", "e33"),
+    ("MIRLT_ROAM_ALARM", "1", "0", "F",
+     "(e33; 19:05: the never-still creeps kept Right moving for 2.9 h without a roaming piece, so no hang alarm fired) "
+     "No roaming piece for N (130 s, derived: twice the longest normal gap in the 11 Dec runs; or 3 x the robot's own "
+     "99.9th percentile gap once it has 200) is said, logged in roam.csv with what held it back, pushed to the phone, "
+     "and a pending heading check is dropped. 0: not watched", "e33"),
+    ("MIRLT_STALL_CMD", "1", "0", "F",
+     "(e33; 19:05: all 5 Pi stall calls were false: the left wheel was the commanded-still inner wheel of a tight turn, "
+     "the firmware's path follower having tightened a 10-16 rpm piece to a near pivot) Firmware 2026-12-12e33 logs the "
+     "rpm it commands each wheel in its RAW rows (cl_rpm, cr_rpm); the Pi judges a wheel only while it was commanded "
+     "at least 5 rpm, and until a robot's firmware sends those columns the Pi makes no single-wheel stall call (the "
+     "firmware's own cut and the both-wheels call stay). 0: e32 (judged from the planned piece)", "e33"),
+    ("MIRLT_OLD_CLOCK", "hold", "e32", "F",
+     "(e33; 19:05 at 215.7 min: the one camera clock locked onto a false -2.9 s fit at the edge of its +-3 s search "
+     "during repeated out-and-backs; fixes 'arrived before they were taken' and accuracy fell to ~45 %. In the four "
+     "11 Dec runs its live fit never made a needed change after the start's value.) hold: the start's camera clock is "
+     "kept while the per-camera smoothing (MIRLT_CAM_CLOCK_SMOOTH) runs, its live fit only logged; guard: live, but a "
+     "value that makes fix delays negative, a fit at the search's edge or one from out-and-back / creep motion is "
+     "refused and a jump over 0.5 s is said; e32: as before", "e33"),
+    ("MIRLT_HEADING_SOURCES", "1", "0", "F",
+     "(e33; 12:40 at 520 s: a heading set from the chord of a curved crawl sent Right on a 220 deg loop toward the "
+     "edge; a second wrong reset came right after a contact call) No heading is set from a curved piece's chord, from "
+     "the first 0.5 s of a reverse, or within 1.5 s after a contact call. 0: e32", "e33"),
+    ("MIRLT_PARKED_REID", "0", "0", "F",
+     "(e33; the e32 contacts gate: a parked robot slid by a hand is never seen again, a standing robot making no motion "
+     "in the picture, and the planner kept its old spot clear while the others drove into it) When a roaming robot's "
+     "front sensor or a stall feels something twice at one spot where no robot is known, a parked robot with no fresh "
+     "sighting is taken to stand there and its keep-clear moves there. TRIED, NOT KEPT ON: in the e33 gates (6 seeds) it made no difference to "
+     "contacts (7 on, 6 off): the simulated camera sees no standing robot and a misnamed sighting moves the keep-clear "
+     "back; touch: on. 0 (default): e32", "e33"),
+    ("MIRLT_SLIP_TILT", "own", "e32", "F",
+     "(e33; 19:05: 184 slip calls an hour while roaming, all false: at 9 cm/s the tilt reading crosses the fixed 2.5 deg "
+     "line) A slip's 'tilted' sign counts only while standing or slow, or past the robot's own driving tilt noise "
+     "(its 99.9th percentile while driving); the camera's 'stood' test uses the same window as the wheels' travel. "
+     "e32: the fixed 2.5 deg line", "e33"),
+    ("MIRLT_OFFPLAN_SCATTER", "1", "0", "F",
+     "(e33; 19:05: 220 off-plan halts an hour) The off-plan distance grows with the robot's speed x its fix delay and "
+     "with its own measured own-vs-camera scatter at that speed. 0: e32 (the noise gate only)", "e33"),
+    ("MIRLT_CAM_BIAS_TRACK", "1", "0", "F",
+     "(e33; 19:05: MIRLT_CAM_BIAS=learn learned nothing in 4 h; offline a bias per 30 cm square lifts the overhead "
+     "camera to 99 %) The bias is learned from both cameras' sightings while standing AND while driving, split along "
+     "and across the robot's track: across the track is position bias, along it partly leftover timing, so only the "
+     "across part is learned from driving. 0: e32 (standing pairs only)", "e33"),
+    # -- (e34) the new 8 x 8 ft table with six robots on a laptop (Wednesday 16 Dec), off-plan halts, named robots, light
+    ("MIRLT_OFFPLAN_STEER", "1", "0", "F",
+     "(e34; 11 Dec 19:05: 155 off-plan halts in 67.6 min, Right pausing 0.2-0.4 s about 40 times an hour; 14 Dec 'very "
+     "short stops occasionally') When the robot's own pose and the camera disagree past the off-plan line, it steers "
+     "on: it is re-aimed as before when it can be; when it cannot (too little of the piece left, or no re-aim found) "
+     "its queued pieces are dropped WITHOUT a stop (`hold`) and the next piece starts from where it really is. It "
+     "halts only when the rest of its piece, driven from where it really is (the fused spot and the camera's spot), "
+     "could break the edge rule: its doubt plus its stopping distance in the loop it coasts into. 'Unsure near an "
+     "edge' steers on by the same test. handover: also queue the next piece from where it really ends while off plan "
+     "(tried: more dropped-piece races and contacts in the gates). 0: e33 (re-aim, else halt)", "e34"),
+    ("MIRLT_EDGE_POLICY", "site", "home", "F M",
+     "(e34; Nick 14 Dec for the new table: 'in between': a larger fall, damage acceptable, but not hobbled by "
+     "over-caution) The edge rule's position-doubt term is taken at the site's accepted chance of being further out "
+     "than the 95 % doubt: home 5 % (factor 1.00, every run before e34), between 1 % (1.24), careful 0.1 % (1.52, the "
+     "school's 99.9 % bound). site: the site file's edge_policy (home: home; table8: between). The chances are chosen "
+     "from the fall's cost; never-still and no freezing holds stay as they are", "e34"),
+    ("MIRLT_NAMED_ROBOTS", "1", "0", "F",
+     "(e34; 14 Dec: a Right-alone run waited a whole 10-min sleep check-in for Left and Center, which were switched "
+     "off) A run told which robots to use (robots=Right on the command line, or the site's robot list) waits and wakes "
+     "only those; a robot heard that was not named is sent stop and left standing (the others keep clear of it), never driven. The wake wait for the "
+     "named robots stays. 0: e33 (every robot of the site is waited for)", "e34"),
+    ("MIRLT_RAW_RATE", "fleet", "fixed", "F",
+     "(e34; six robots: on the Pi the robots' RAW rows alone would take over half the planner's core, its pass 3-4 s) "
+     "Each robot's RAW rate (raw_hz) is set at the start so all the robots' rows together take at most the share of "
+     "the planner's time three robots took at home (30 %), from the measured cost of one row on this computer: on a "
+     "laptop the robots keep their 50 a second, on the Pi six robots get about 20. fixed: the firmware's own rate", "e34"),
+    ("MIRLT_LIGHT_DEGRADE", "1", "0", "F",
+     "(e34; 14 Dec: the overhead camera saw Right only 16 grey levels from the board (it needs ~30), L1 kept the only "
+     "robot out and the run ended 'No robot passed L1') A robot the camera finds by its lights but whose body is low "
+     "contrast is NOT kept out: it is calibrated and run on its lights (and the other camera), with a warning said "
+     "before anything moves; a robot is kept out only when neither its body nor its lights are seen. The L0 lighting "
+     "check says plainly, before anything moves, which robots are low contrast and what to change (lamp, blinds, a "
+     "darker or lighter mat). 0: e33 (low contrast keeps the robot out)", "e34"),
+    # -- e35: the first day on the 8 x 8 ft table with six new robots -----------------------------------------------
+    ("MIRLT_PARK_ON_BOARD", "1", "0", "F",
+     "(e35; 14 Dec home run: the battery park's corner pocket was cut from the workspace's outer search area, board + "
+     "20 cm, so it aimed 9.3 cm past the board and only the robot's line sensors stopped it) The corner pocket is cut "
+     "from the board itself, at least the edge rule's end room (doubt + stop) from both sides, and the drive there must "
+     "pass the edge rule like any other move; otherwise the robot parks by an edge the usual way. 0: e31b-e34 (the "
+     "outer limit's corners, the drive not checked against the edge)", "e35"),
+    ("MIRLT_SCALE_GUARD", "1", "0", "F",
+     "(e35; 14 Dec home run: Right's proof drive came back 18 % short, the start discovery shrank the board to 103 cm "
+     "and saved gyro_scale 1.1048, while its gyro read 72.7 deg against the camera's 89.9) The gyro referees the board's "
+     "scale (a turn's angle has no scale in it): a robot whose gyro disagrees with the camera's turn, or whose wheels "
+     "and gyro read short by a similar ratio (a cut-short report), neither votes on the board's size nor pools its fit; "
+     "a cut-short drive is redone once. On a site whose table was measured (table8) the board is never shrunk below it "
+     "without at least two agreeing robots. Said loudly. 0: e10-e34 (the median ratio of every robot rescales)", "e35"),
+    ("MIRLT_TAG_TRACKING", "auto", "lights", "F",
+     "(e35; the new school robots carry AprilTags, so their lights may be hidden) auto: a laptop free roam tracks the "
+     "robots by their AprilTags when `fleet.py tags` paired them (family, ids and which robot wears which found from "
+     "the cameras and a quarter turn per robot, nothing typed; the tag plane's height measured where both cameras see "
+     "a tag), the tag bridge's lock-on and motion detector covering a tag it misses; robots not paired are left out. "
+     "lights: the robots' lights and outlines as before (every robot). tags: tags or refuse", "e35"),
+    ("MIRLT_EDGE_LEARNED", "1", "0", "F",
+     "(e35; a new tabletop: the edge guard's line threshold 150 was set on plywood) Each robot's edge_thr and edge_dir "
+     "as the edge check (`fleet.py edgecheck`) learned them on this table (half-way between the table's swing and the "
+     "drop's change; refused, and the plywood value kept, when the two cannot be told apart) are sent at the start of "
+     "every free roam. 0: the plywood values (edge_thr 150, edge_dir 0) for every robot", "e35"),
+    ("MIRLT_EDGE_CHECK_BOARD", "1", "0", "F",
+     "(e35) A side the edge check felt more than 2 cm inside the camera's board line (AprilTag positions) is moved in "
+     "by the median of its feels, at most 10 cm (feel_table's limits), for every later run on this board size; a "
+     "larger difference is not applied (the camera setup is suspect: said). 0: the typed board", "e35"),
+    ("MIRLT_CAMERA_COVERAGE", "1", "0", "F",
+     "(e35; two webcams each over half of the new table: nobody had checked that together they see all of it) The "
+     "planner's ground is the part of the table some camera sees (a robot's middle inside a picture, from the floor "
+     "calibrations; said at the start with each camera's share); ground no camera sees is not planned into (felt "
+     "ground still counts). 0: the whole typed table, as before", "e35"),
+    ("MIRLT_STALL_SORTED", "1", "0", "F",
+     "(e35; 14 Dec home run: 36 stuck halts in 3.7 h, all false: both cameras saw Right move, e.g. 'wheels 12.9 cm, "
+     "camera 12.9 cm') The wheel-stall check takes the camera's sightings in the order they were TAKEN (they were in "
+     "arrival order: two cameras' different lags put old sightings among the newest), and a robot the camera saw "
+     "travel more than a quarter of its wheels' path is never called stuck. 0: e31-e34 (arrival order, medians only)",
+     "e35"),
+    ("MIRLT_SETTLE_AGREE", "1", "0", "F",
+     "(e35; 14 Dec: 7 identity out-and-backs near the x 23-31 side, each finding Right 0.0-0.2 cm off) A gap between a "
+     "robot's belief and the camera near an edge is settled by correcting to the camera, with no out-and-back, when "
+     "its last 3 fresh sightings agree within the camera's noise and no other robot is near that spot (the identity "
+     "guard still checks the correction); otherwise the test move as before. 0: e28-e34 (always the test move)", "e35"),
 ]
 
 DEFAULT = {s[0]: s[1] for s in SWITCHES}
@@ -976,8 +1296,8 @@ OLD = {s[0]: s[2] for s in SWITCHES}
 # else is refused: the default is used and the refusal said (refused())
 CHOICES = {s[0]: (s[1], s[2]) for s in SWITCHES}
 # (e28c) a switch with a third choice beside its default and its old behaviour
-MORE_CHOICES = {"MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
-                "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
+MORE_CHOICES = {"MIRLT_TAG_TRACKING": ("tags",), "MIRLT_OFFPLAN_STEER": ("handover",), "MIRLT_EDGE_POLICY": ("between", "careful"), "MIRLT_PARKED_REID": ("touch",), "MIRLT_OLD_CLOCK": ("guard",), "MIRLT_TRAIN_HOLD": ("hold",), "MIRLT_STEADY_LEARN": ("learn",), "MIRLT_COORD": ("spread", "train", "lanes", "pvd"),
+                "MIRLT_STALE_DOUBT": ("odo",), "MIRLT_LATE_DRIFT": ("measured",), "MIRLT_LOOP_INSET": ("derived",), "MIRLT_FLOW_FIXES": ("1",), "MIRLT_PHANTOM_CHECK": ("1",)}
 for _k, _v in MORE_CHOICES.items():
     CHOICES[_k] = CHOICES[_k] + _v
 _REFUSED = {}

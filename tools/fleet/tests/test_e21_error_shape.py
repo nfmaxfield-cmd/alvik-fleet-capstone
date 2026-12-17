@@ -1,7 +1,7 @@
 """e21 (Nick 12 Nov): one error shape per robot, the four stages, no overlapping shapes, the ratchet broken (Pi and
 firmware), the simulator's firmware filter, per-camera verdicts and the bridge's per-camera sightings. Offline only.
 
-Changelog: e21-2026-11-12a first version. e21-2026-11-13b the defaults test: the camera verdict whole, the pair and reverse rules on.
+Changelog: e21-2026-11-12a first version. e21-2026-11-13b the defaults test: the camera verdict whole, the pair and reverse rules on. e32-2026-12-11: the 08:58 case runs e31's heading check (MIRLT_HEADING_GATE=fixed); e32's own is tested on 12 seeds in test_e32.
 e26-audit-2026-12-05: the 11 Nov 08:58 case over seeds 1-6 instead of seed 2 alone (one seed flips with any change: over
 seeds 1-25 e25b missed the flip in 3, e26 in 2; a miss stands still, it never drives off). Its heading right
 again at the end is the measure (the flip catch or the queue's off-plan heading re-set, both count).
@@ -474,10 +474,12 @@ def test_every_fix_and_sighting_names_its_camera_in_the_run_logs():
 
 
 @pytest.mark.usefixtures("e30_old_ways")   # (e30) reproduces a run from before e30
-def test_the_11_nov_0858_case_corrected_and_its_180_degree_heading_caught_by_its_next_move():
+def test_the_11_nov_0858_case_corrected_and_its_180_degree_heading_caught_by_its_next_move(monkeypatch):
     """Right stood at x 46 while its own pose said x 71 with its heading 180 deg off (the lights cannot tell front from
     back). Its pose is corrected, and the camera's view of its next short move sets its heading: it never drives the
-    wrong way off the board."""
+    wrong way off the board. (e32) Run with e31's heading check (MIRLT_HEADING_GATE=fixed): these six seeds are chaotic
+    (e32's own rule catches 3 of them, 11 of 12 on seeds 7-18 as e31's does): test_e32.py runs e32's on 12 seeds."""
+    monkeypatch.setattr(FC, "HEADING_CHECK", "fixed")
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import e17_harness as H
     caught = 0

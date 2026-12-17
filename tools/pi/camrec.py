@@ -58,7 +58,7 @@ experiments measure that offset; nothing here assumes it.
 
 Needs OpenCV: sudo apt install -y python3-opencv
 """
-VERSION = "2026-11-11e16"   # e16 (Pi audit 11 Nov): the preview picture (port 8000's page, colour JPEG with the rate drawn on it) is made only while a browser watches it (MIRLT_REC_PREVIEW=always: every 2nd frame as before); /live's grey JPEG is encoded ONCE per frame and quality and shared by every client (the tag bridge, the frame saver, a facing check, Mission Control) (MIRLT_LIVE_SHARE=0: one encode per client as before); a write to a full drive stops the recording, never the live pictures (frames.csv flush guarded). Video recording itself is switched off by run-fleet-pi.sh by default (MIRLT_VIDEO=1 / full-video keeps it). Before: "2026-11-10e14"   # e14 (school 18:12: "Could not open camera 10" stopped the whole recorder): a camera that cannot be opened, or opens and sends nothing, is left out and said plainly; the others record on their own ports (MIRLT_REC_ALL_OR_NONE=1: the old stop for the no-picture case). 2026-11-10a (e12): orderly exit (no thread torn down inside OpenCV at exit). No version string before
+VERSION = "2026-12-14e34"   # e34: webcams opened with this computer's backend (V4L2 on Linux as before, DirectShow on Windows, AVFoundation on a Mac: portable.py); the exposure log in the system's temporary folder. Before: "2026-11-11e16"   # e16 (Pi audit 11 Nov): the preview picture (port 8000's page, colour JPEG with the rate drawn on it) is made only while a browser watches it (MIRLT_REC_PREVIEW=always: every 2nd frame as before); /live's grey JPEG is encoded ONCE per frame and quality and shared by every client (the tag bridge, the frame saver, a facing check, Mission Control) (MIRLT_LIVE_SHARE=0: one encode per client as before); a write to a full drive stops the recording, never the live pictures (frames.csv flush guarded). Video recording itself is switched off by run-fleet-pi.sh by default (MIRLT_VIDEO=1 / full-video keeps it). Before: "2026-11-10e14"   # e14 (school 18:12: "Could not open camera 10" stopped the whole recorder): a camera that cannot be opened, or opens and sends nothing, is left out and said plainly; the others record on their own ports (MIRLT_REC_ALL_OR_NONE=1: the old stop for the no-picture case). 2026-11-10a (e12): orderly exit (no thread torn down inside OpenCV at exit). No version string before
 
 import argparse
 import csv
@@ -290,9 +290,21 @@ def fourcc_str(v):
     return s if s.isprintable() and s.strip() else None
 
 
+def _backend():
+    """(e34) OpenCV's backend for a webcam by number on this computer (portable.camera_backend; V4L2 on Linux)."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fleet"))
+        import portable as PT
+        return PT.camera_backend(cv2)
+    except Exception:  # noqa: BLE001
+        return cv2.CAP_V4L2
+
+
 def open_camera(device, width, height, fps, buffers=4, pixfmt="MJPG", fail=sys.exit):
     src = int(device) if str(device).isdigit() else device
-    cap = cv2.VideoCapture(src, cv2.CAP_V4L2) if isinstance(src, int) else cv2.VideoCapture(src)
+    # (e34) the webcam backend for this computer: V4L2 on the Pi / Linux as before, DirectShow on Windows, AVFoundation
+    # on a Mac (tools/fleet/portable.py)
+    cap = cv2.VideoCapture(src, _backend()) if isinstance(src, int) else cv2.VideoCapture(src)
     if isinstance(src, int):
         # MJPG = the webcam's 30 fps mode, and ~10x less USB traffic than raw YUYV
         # (640x480 YUYV at 30 fps is ~18 MB/s: two of those don't fit on one USB 2 bus)
@@ -939,7 +951,8 @@ def washout_guard_for(rec, log=print):
                         name=rec.name or "overhead")
 
 
-EXPOSURE_LOG = os.path.join(os.environ.get("TMPDIR", "/tmp"), "mirlt_exposure_changes.csv")   # t_wall,text per change
+EXPOSURE_LOG = os.path.join(os.environ.get("TMPDIR") or __import__("tempfile").gettempdir(),   # (e34) Windows too
+                            "mirlt_exposure_changes.csv")   # t_wall,text per change
 
 
 # ------------------------------------------------------------------ one camera's recording

@@ -490,6 +490,8 @@ void run() {
   while (true) {
     if (shouldAbort()) {
       if (gAbortReason.length()) break;
+      // (2026-12-11e32) the stall cut while coasting (no step running): said, so the Pi knows why it stopped
+      if (curving && gStepStop.startsWith("stall ")) net::logf("M,%s follow: coast ended (%s)", net::name, gStepStop.c_str());
       gStepStop = "";          // a halt while nothing was running
       if (curving) { curving = dodging = false; gCurveV = 0; }   // (2026-11-05c) the edge guard (braked) ends a coast
     }

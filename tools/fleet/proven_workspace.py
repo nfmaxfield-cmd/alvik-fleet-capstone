@@ -206,6 +206,21 @@ class ProvenWorkspace(tuple):
             self._changed()
         return int(new.sum())
 
+    def unsee_where(self, fn):
+        """(e35, MIRLT_CAMERA_COVERAGE) SEEN cells whose centre no camera sees (fn(x, y) False) back to UNKNOWN (felt
+        cells stay: a robot proved them). Returns the cells taken out."""
+        k = 0
+        for i in range(self.nx):
+            for j in range(self.ny):
+                if self.g[i, j] == SEEN and not fn(*self.centre(i, j)):
+                    self.g[i, j] = UNKNOWN
+                    k += 1
+        if k:
+            self._changed()
+            self.events.append(("coverage", "%d cells (%.0f cm2) no camera sees taken out of the planner's ground" % (
+                k, k * self.cell * self.cell)))
+        return k
+
     def unsee(self, rects):
         """The camera can no longer vouch for these (a patch found dark during the run): SEEN back to UNKNOWN (felt
         cells stay)."""

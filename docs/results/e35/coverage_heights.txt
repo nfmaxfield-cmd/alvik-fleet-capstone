@@ -1,0 +1,9 @@
+split layout, both straight down over the middle of each half (y=61 and y=183), picture's long side along x
+1280x720 (16:9, 78 deg diagonal) at 183 cm (6.0 ft) above the table: cam1 53.3%, cam2 53.3%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 6.6 %.
+1280x720 (16:9, 78 deg diagonal) at 198 cm (6.5 ft) above the table: cam1 54.9%, cam2 54.9%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 9.8 %.
+1280x720 (16:9, 78 deg diagonal) at 213 cm (7.0 ft) above the table: cam1 57.4%, cam2 57.4%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 14.8 %.
+1280x720 (16:9, 78 deg diagonal) at 229 cm (7.5 ft) above the table: cam1 59.8%, cam2 59.8%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 19.7 %.
+640x480 (4:3, 78 deg diagonal) at 183 cm (6.0 ft) above the table: cam1 54.2%, cam2 54.2%, together 91.8%; Seen by both (the overlap, where the two cameras check each other): 16.6 %.
+640x480 (4:3, 78 deg diagonal) at 198 cm (6.5 ft) above the table: cam1 61.5%, cam2 61.5%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 23.0 %.
+640x480 (4:3, 78 deg diagonal) at 213 cm (7.0 ft) above the table: cam1 64.8%, cam2 64.8%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 29.5 %.
+640x480 (4:3, 78 deg diagonal) at 229 cm (7.5 ft) above the table: cam1 68.0%, cam2 67.2%, together 100.0%; Seen by both (the overlap, where the two cameras check each other): 35.2 %.

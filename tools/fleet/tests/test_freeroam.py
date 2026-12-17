@@ -217,7 +217,13 @@ def test_battery_floor_parks_and_sleeps():
     sid = r.move["drive_id"]
     c.on_step("Left", sid, "done")
     assert r.mode == "out"
-    assert ("Left", "stop") in sent and ("Left", "sleep 0") in sent
+    assert ("Left", "stop") in sent
+    if FC.SLEEP_CONFIRM:
+        # (e31b) the sleep only after its run has ended (the firmware refuses it while the run goes)
+        assert ("Left", "sleep 0") not in sent
+        c.on_runend("Left")
+        c.tick(0.3)
+    assert ("Left", "sleep 0") in sent
 
 
 # -------------------------------------------------------------------------------------------- stress simulator

@@ -19,7 +19,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "frames-proc-2026-12-05e26a"
+VERSION = "frames-proc-2026-12-14e34"   # e34: no os.nice on Windows is not an error. Before: "frames-proc-2026-12-05e26a"
 NICE = 10          # CHOSEN: below the planner and the bridge (both nice 0 / 5); DOE: no (frames may fall behind, the
                    # robots may not)
 
@@ -34,7 +34,7 @@ def _serve(outdir, streams, frames_dir, cores, q_in, q_out):
         pass
     try:
         os.nice(NICE)
-    except OSError:
+    except (OSError, AttributeError):       # (e34) no os.nice on Windows
         pass
     import diskguard as DG
     import doe_loop as DL

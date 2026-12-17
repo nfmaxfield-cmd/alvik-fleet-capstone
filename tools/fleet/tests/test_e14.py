@@ -262,7 +262,7 @@ def test_battery_floor_from_mission_control_or_the_site_file_and_said(tmp_path, 
     assert f == 15 and "Advanced" in w
     (tmp_path / "advanced.json").write_text(json.dumps({"battery_floor": ""}))      # blank: the default again
     assert EC.battery_floor_used(site={"mc_dir": str(tmp_path)}) == (25, "25 % (the default)")
-    assert EC.battery_floor_used("freeroam", site={"mc_dir": str(tmp_path)})[0] == 10
+    assert EC.battery_floor_used("freeroam", site={"mc_dir": str(tmp_path)})[0] == 15   # (e31b)
     monkeypatch.setenv("MIRLT_MIN_BATTERY", "8")                       # set by hand / tmux: still first
     assert EC.battery_floor_used(site=site)[0] == 8
     monkeypatch.setenv("MIRLT_MIN_BATTERY", "")

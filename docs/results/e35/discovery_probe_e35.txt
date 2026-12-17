@@ -1,0 +1,11 @@
+robots short_reports -> scale k_used board_found gyro_fits
+1 robots, 1 short: scale 1.000 used 1.000 board 244.0 x 244.0  gyro fits [1.18]
+2 robots, 1 short: scale 0.988 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 0.99]
+2 robots, 2 short: scale 1.000 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 1.17]
+3 robots, 1 short: scale 1.003 used 1.000 board 244.0 x 244.0  gyro fits [1.18, 0.99, 0.97]
+3 robots, 2 short: scale 0.985 used 1.000 board 244.0 x 244.0  gyro fits [1.18, 1.17, 0.97]
+6 robots, 1 short: scale 0.999 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 1.02, 0.98, 1.01, 1.01, 1.0]
+6 robots, 2 short: scale 1.005 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 1.17, 0.98, 0.99, 0.97, 1.0]
+6 robots, 3 short: scale 0.988 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 1.17, 1.16, 1.02, 1.0, 0.99]
+6 robots, 4 short: scale 1.017 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 1.17, 1.16, 1.17, 0.97, 1.02]
+6 robots, 6 short: scale 1.000 used 1.000 board 244.0 x 244.0  gyro fits [1.16, 1.17, 1.16, 1.17, 1.19, 1.19]

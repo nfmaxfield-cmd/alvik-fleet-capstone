@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/claude/work/e31repo/docs/results/e35/../e34/summ.py", line 13, in <module>
+    cfg, site, rob, seed = os.path.basename(f)[:-5].split("-")
+    ^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 4, got 1)
+
+Paired with e34 (same seeds, same gate.sh): table8 6 robots laptop speed (e34L vs e35L, seeds 1-6): driving 72.5 % vs 72.5 %,
+falls 1 vs 0, wheel-stall calls 426 vs 57, halts 1564 vs 1244, longest no-roaming gap 199 s vs 95 s.
+Home 1 robot (seeds 1-6): driving 76.7 % vs 74.2 %, falls 0 vs 0, wheel-stall calls 76 vs 13, halts 324 vs 262.
+Home 3 robots (seeds 1-3 only, for time): driving 42.6 % vs 47.2 %, falls 0 vs 0, wheel-stall calls 19 vs 2, halts 266 vs 229.

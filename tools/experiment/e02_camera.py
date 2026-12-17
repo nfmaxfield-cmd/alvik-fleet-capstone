@@ -40,6 +40,13 @@ import floorcal  # noqa: E402
 ROBOT_TOP_CM = 3.7          # the camera sees the robot's top (tools/fusion/runs.py ALVIK_TOP_CM)
 ROBOT_CM = 9.5
 BOARD_W_CM, BOARD_L_CM = 122.15, 121.9   # x edges, y edges (2026-10-21 real-footage calibration)
+if os.environ.get("MIRLT_BOARD_CM"):
+    # (e34) another table that is the whole board (the site's board_from_table, e.g. table8: "244,244"): set by the
+    # launchers from the site file; unset at home, so home's board stays exactly as above
+    try:
+        BOARD_W_CM, BOARD_L_CM = (float(v) for v in os.environ["MIRLT_BOARD_CM"].split(",")[:2])
+    except ValueError:
+        pass
 CAMERA_NAMES = ("overhead", "cam0", "default")
 
 

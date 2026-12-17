@@ -11,7 +11,8 @@ is tools/fleet/e29_pass_bench.py (its own short check at the end here).
      (MIRLT_SIDE_HEADING); creeps near a side go back along the camera's track (MIRLT_CREEP_TRACK)
   5  a curve search that finds nothing says why, and its pose is measured again after two (MIRLT_CURVE_WHY)
 
-Changelog: e29-2026-12-10a first version.
+Changelog: e29-2026-12-10a first version. e32-2026-12-11: the firmware check accepts newer firmware that keeps e29's
+changelog line; the side-camera reset test runs e29's rule (MIRLT_HEADING_GATE=fixed).
 """
 import math
 import os
@@ -294,7 +295,7 @@ def test_firmware_coast_slows_down_and_says_its_version():
     fw = open(os.path.join(REPO, "firmware", "home_lab", "home_lab.ino")).read()
     fo = open(os.path.join(REPO, "firmware", "home_lab", "follow.h")).read()
     pa = open(os.path.join(REPO, "firmware", "home_lab", "params.h")).read()
-    assert '#define FW_VERSION "2026-12-10e29"' in fw
+    assert '#define FW_VERSION "2026-12-10e29"' in fw or '// 2026-12-10e29 (the home run of 10 Dec' in fw   # (e32: newer firmware)
     assert '"arc_coast_slow"' in pa and 'P("arc_coast_slow")' in fo
 
 
@@ -320,6 +321,7 @@ def test_simulated_e29_coast_slows_and_follows_the_pis_coast():
 # -- 4: heading near a side ---------------------------------------------------------------------------------------
 def test_a_trusted_camera_heading_far_off_resets_the_heading(monkeypatch):
     monkeypatch.setattr(FC, "SIDE_HEADING", True)
+    monkeypatch.setattr(FC, "HEADING_CHECK", "fixed")   # (e32) e29's reset; e32's stricter one: test_e32.py
     c, out, _ = _ctrl(("Left",))
     r = c.R["Left"]
     _seen(c, "Left", 60.0, 10.0, 0.0)

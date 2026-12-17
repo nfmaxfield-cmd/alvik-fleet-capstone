@@ -36,7 +36,7 @@ import math
 import os
 import time
 
-VERSION = "start-discovery-2026-11-12e19"   # e19 (audit H2): each pooled row records its source (dry / real) and run. Before: "start-discovery-2026-11-09e11"   # e11: stands wait for the camera's sightings (STAND_MAX_S)
+VERSION = "start-discovery-2026-12-15e35"   # e35 (the 14 Dec home run: a robot's short report rescaled the board by 1.18 while its gyro disagreed): the scale guard (scale_guard, MIRLT_SCALE_GUARD): a robot whose gyro disagrees with the camera's turn, or whose wheels and gyro read short by a similar ratio (a cut-short report), neither votes on the board's scale nor pools its fit, and is asked to redo its drive once; on a site with a measured table no shrink below it without strong agreeing evidence. Before: "start-discovery-2026-11-12e19"   # e19 (audit H2): each pooled row records its source (dry / real) and run. Before: "start-discovery-2026-11-09e11"   # e11: stands wait for the camera's sightings (STAND_MAX_S)
 ENABLED = os.environ.get("MIRLT_DISCOVERY", "1") != "0"
 
 TURN1_DEG = 45.0          # CHOSEN: the first turn (on its spot): a small one first
@@ -58,6 +58,19 @@ SKEW_MIN_S = 0.15         # CHOSEN: a clock offset under this is left to align_c
 CAL_SURE = 0.01           # CHOSEN: a robot's pooled wheel / gyro scale is saved on the robot when its standard error is
                           # under this (1 %): one run's fit is +-1.5-3 %, so after a few runs
 CAL_MAX_DEV = 0.12        # as corr save's limits: a fit further than this from 1 is refused (a misread, not a robot)
+# (e35) the scale guard (the 14 Dec home run: own turn 72.7 deg against the camera's 89.9, legs 18 % short, the board
+# shrunk to 103 cm and gyro_scale 1.1048 saved). A turn's angle does not depend on the board's scale, so the gyro is the
+# referee: a camera-vs-wheels ratio is a board-scale vote only from a robot whose gyro agrees with the camera's turn.
+import safety_group as _SG       # noqa: E402  (the one place every safety switch is read)
+SCALE_GUARD = _SG.flag("MIRLT_SCALE_GUARD")
+GYRO_AGREE_TOL = 0.08     # CHOSEN: a robot's gyro "agrees" with the camera's turn when cam_turn / own_turn is within
+                          # 8 % of 1, or within 3 of its own standard errors if wider (healthy fits in the 14 Dec
+                          # wed-sim probe: 0.97-1.02; the cut-short one 1.16-1.24; saved gyro scales so far 0.98-1.10).
+                          # DOE: yes (proof drives with known short reports against healthy ones, the line between)
+CUT_SHORT_SIMILAR = 0.06  # CHOSEN: wheels and gyro "read short by a similar ratio" when their fits are within 6 % of each
+                          # other (both ~1.18 on 14 Dec). DOE: yes, the same drives
+STRONG_MIN_ROBOTS = 2     # CHOSEN: a shrink below a measured table needs at least this many robots with agreeing gyros
+                          # whose own ratios each say the same (each past SCALE_TOL, same side). DOE: no, a safety floor
 
 
 def _mean(v):
@@ -247,9 +260,37 @@ def mirror_x(board):
     return lambda x, y: (m - x, y)
 
 
-def analyse(data, board, candidates=None):
+def scale_guard(legs):
+    """(e35, MIRLT_SCALE_GUARD) Per robot from its proof drive's legs (verdict()'s legs): the wheels' ratio (camera /
+    own distance), the gyro's (camera turn / own turn: no board scale in it) and a verdict: "ok" (its gyro agrees with
+    the camera's turn), "cut short" (wheels and gyro both off by a similar ratio: its own report stopped early or was cut:
+    redo the drive), "gyro disagrees" (its gyro and the camera's turn differ: no vote, no pooled fit). Returns {name:
+    dict(wheel, gyro, verdict)}."""
+    out = {}
+    for n, (P, O, v1, v2, w1, w2) in legs.items():
+        Lc = math.hypot(*v1) + math.hypot(*v2)
+        Lo = math.hypot(*w1) + math.hypot(*w2)
+        own_turn = wrap180(math.degrees(math.atan2(w2[1], w2[0]) - math.atan2(w1[1], w1[0])))
+        cam_turn = wrap180(math.degrees(math.atan2(v2[1], v2[0]) - math.atan2(v1[1], v1[0])))
+        w = Lc / Lo if Lo > 0 else None
+        g = cam_turn / own_turn if abs(own_turn) > 30 else None
+        if g is None or w is None:
+            verdict = "no turn"
+        elif abs(g - 1.0) <= GYRO_AGREE_TOL:
+            verdict = "ok"
+        elif abs(g - w) <= CUT_SHORT_SIMILAR * max(g, w) and (g - 1.0) * (w - 1.0) > 0:
+            verdict = "cut short"
+        else:
+            verdict = "gyro disagrees"
+        out[n] = dict(wheel=None if w is None else round(w, 4), gyro=None if g is None else round(g, 4),
+                      cam_turn=round(cam_turn, 1), own_turn=round(own_turn, 1), verdict=verdict)
+    return out
+
+
+def analyse(data, board, candidates=None, measured=False):
     """data: ProofDriver.data(). board: the typed board (the camera's floor calibration's). candidates: {name: f(x, y) ->
     (x, y)} other calibrations to try when the configured one fails (default: the picture mirrored left to right).
+    measured: (e35) the site's table size was measured (table8): never shrunk without strong agreeing evidence.
     Returns a dict (plain words in "say")."""
     cands = {"as configured": (lambda x, y: (x, y))}
     cands.update(candidates if candidates is not None else {"mirrored": mirror_x(board)})
@@ -357,10 +398,50 @@ def analyse(data, board, candidates=None):
     k = v["scale"]
     out["scale"] = round(k, 4)
     rr = v["ratio"]
+    out["guard"] = {}
+    out["redo"] = []
+    out["no_pool"] = []
+    if SCALE_GUARD:
+        gd = scale_guard(v["legs"])
+        out["guard"] = gd
+        bad = {n: q for n, q in gd.items() if q["verdict"] in ("cut short", "gyro disagrees")}
+        out["redo"] = sorted(n for n, q in bad.items() if q["verdict"] == "cut short")
+        out["no_pool"] = sorted(bad)
+        for n, q in sorted(bad.items()):
+            out["say"].append("!! %s: its proof drive %s (wheels %.2f x, gyro %.2f x the camera's: own turn %.1f deg, "
+                              "camera %.1f deg). It does not vote on the board's size and its fit is not pooled%s." % (
+                                  n, "looks CUT SHORT: wheels and gyro both short by a similar ratio" if
+                                  q["verdict"] == "cut short" else "has a gyro that DISAGREES with the camera's turn",
+                                  q["wheel"], q["gyro"], q["own_turn"], q["cam_turn"],
+                                  "; it redoes its drive once" if q["verdict"] == "cut short" else ""))
+        good = [gd[n]["wheel"] for n in gd if gd[n]["verdict"] == "ok" and gd[n]["wheel"]]
+        if len(good) < len(rr):
+            if good:
+                k = sorted(good)[len(good) // 2]
+                rr = good
+            else:
+                k, rr = 1.0, [1.0]
+                out["say"].append("!! NO ROBOT'S GYRO AGREES WITH THE CAMERA'S TURN: the board's size is NOT changed "
+                                  "(the typed %.0f x %.0f cm is used)." % (board[2] - board[0], board[3] - board[1]))
+            out["scale"] = round(k, 4)
+            out["scale_votes"] = len(good)
     k_se = max(0.01, (math.sqrt(sum((x - _mean(rr)) ** 2 for x in rr) / (len(rr) - 1)) / math.sqrt(len(rr)))
                if len(rr) > 1 else 0.03)
     out["scale_se"] = round(k_se, 4)
-    if abs(k - 1.0) > max(SCALE_TOL, 3.0 * k_se):
+    rescale = abs(k - 1.0) > max(SCALE_TOL, 3.0 * k_se)
+    if rescale and SCALE_GUARD and measured and k > 1.0:
+        # (e35) the site's table was measured: shrinking the board below it needs STRONG agreeing evidence: at least
+        # STRONG_MIN_ROBOTS robots whose gyros agree, each of their own ratios past SCALE_TOL on the same side
+        each = [x for x in rr if x - 1.0 > SCALE_TOL]
+        if not (len(rr) >= STRONG_MIN_ROBOTS and len(each) == len(rr)):
+            rescale = False
+            out["refused_shrink"] = round(k, 4)
+            out["say"].append("!! THE CAMERA READS DISTANCES %.0f %% LONGER THAN THE WHEELS, but the table's size was "
+                              "measured (%.0f x %.0f cm) and the evidence is not strong (%d robot(s) with agreeing gyros, "
+                              "%d of them past %.0f %%): the board is NOT shrunk. Check the floor calibration's marks if "
+                              "this repeats." % ((k - 1) * 100, board[2] - board[0], board[3] - board[1], len(rr),
+                                                 len(each), SCALE_TOL * 100))
+    if rescale:
         bf = [board[0], board[1], board[0] + (board[2] - board[0]) / k, board[1] + (board[3] - board[1]) / k]
         out["board_found"] = [round(q, 1) for q in bf]
         out["say"].append("The camera measures distances %.0f %% %s than the wheels do: the board's size it was set up "
@@ -391,6 +472,8 @@ def analyse(data, board, candidates=None):
         out["fits"][n] = dict(wheel=round(wfit, 4) if wfit else None, wheel_se=round(sig * 2.0 / max(1e-6, Lo), 4),
                               gyro=round(gfit, 4) if gfit else None,
                               gyro_se=round(math.degrees(sig * 2.4 / LEG_CM) / max(1.0, abs(own_turn)), 4))
+        if n in out["no_pool"]:
+            out["fits"][n]["no_pool"] = out["guard"][n]["verdict"]     # (e35) logged, never pooled or saved
         rob = dict(x=round(Pc[2][0], 2), y=round(Pc[2][1], 2), heading=round(d2, 1), cam_turn=round(cam_turn, 1),
                    own_turn=round(own_turn, 1))
         # the roof tag's heading against its travel (leg 2: the stand after it)
@@ -454,6 +537,8 @@ def pool_fit(conf_dir, robot, fit, when=None, source=None, run=None, in_use=None
             d = json.load(fh)
     except (OSError, ValueError):
         d = dict(robot=robot, runs=[])
+    if fit and fit.get("no_pool"):
+        fit = None                       # (e35) a cut-short or gyro-disagreeing drive is logged, never pooled
     if fit:
         row = dict(fit, t=when or time.strftime("%Y-%m-%d %H:%M:%S"))
         for k_, p_ in (("wheel", "wheel_scale"), ("gyro", "gyro_scale")):
