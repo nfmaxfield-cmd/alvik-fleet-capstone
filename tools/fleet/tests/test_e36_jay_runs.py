@@ -223,7 +223,7 @@ def test_a_robot_let_to_start_under_the_floor_is_not_refused_for_it_at_a_recheck
 def test_every_e36_switch_is_in_the_safety_group_on_its_automatic_default():
     for env, d in (("MIRLT_CAM_GUARD_COMPARE", "picture"), ("MIRLT_CAM_GUARD_LIMIT", "measured"),
                    ("MIRLT_CAM_GUARD_RESET", "carried"), ("MIRLT_QUIET_NEVER_END", "1"),
-                   ("MIRLT_BATTERY_RECHECK", "start"), ("MIRLT_HAZARD_EVIDENCE", "place")):
+                   ("MIRLT_BATTERY_RECHECK", "start"), ("MIRLT_HAZARD_EVIDENCE", "place"), ("MIRLT_POINT_FIX_TIME", "stop")):
         assert SG.DEFAULT[env] == d and SG.value(env) == d
 
 
@@ -256,3 +256,27 @@ def test_three_refused_steps_do_not_put_a_hazard_on_the_visit_point(monkeypatch)
     assert not added and [k for e, k in c.logged if e == "refusal_not_a_hazard"][-1]["n"] == 3
     added, c = _refused_three_times(monkeypatch, False)                       # before e36, behind the switch
     assert len(added) == 1 and added[0]["id"].startswith("hazard-Alpha")
+
+
+# ------------------------------------------------------------------- item 8: a short stop is measured where it stood
+
+def test_a_short_stop_is_measured_from_pictures_carried_to_the_stop(monkeypatch):
+    """A 0.1 s stop at (200, 50) after rolling in along +x at 15 cm/s: the only picture that arrived during the stop
+    was taken 0.35 s earlier, 5.25 cm short."""
+    for at_stop, x_want in ((True, 200.0), (False, 194.75)):
+        monkeypatch.setattr(RP, "POINT_FIX_AT_STOP", at_stop)
+        c = new_coord()
+        b = one(c)
+        c.cam_unc = lambda f: 1.6
+        c.cam_info = lambda: {"moved": {}}
+        c.point_csv = lambda rec: None
+        t0 = RP.now() - 0.1
+        b.pose_hist = [(t0 - 3.0 + 0.1 * i, 200.0 - 15.0 * (3.0 - 0.1 * i), 50.0, 0.0, 0) for i in range(31)]
+        b.pose_hist.append((t0 + 0.1, 200.0, 50.0, 0.0, 0))
+        b.pose = (200.0, 50.0, 0.0)
+        b.fix_log = [dict(t=t0 + 0.02, tp=t0 - 0.35, x=194.75, y=50.0, sigma=0.5, cams=["overhead"], apart=0.0,
+                          ppc=None, tagged=True, unc=1.6)]
+        c.record_point(b, "point P13", t0, t0 + 0.1, target=[200.0, 50.0])
+        rec = c.points[-1]
+        assert abs(rec["x"] - x_want) < 0.3, (at_stop, rec["x"])
+        assert rec["reached"] is True if at_stop else rec["miss_cm"] > 5.0
