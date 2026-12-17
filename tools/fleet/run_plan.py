@@ -36,7 +36,7 @@ Position source (--fixes): where camera poses come from (data-formats.md,
 runs against it with --fixes udp; at the end it prints the simulator's ground
 truth: docking errors, closest robots, contact.
 """
-VERSION = "2026-12-04e24b"   # e24b (the audit of e24 and the 30 Nov school runs): a point is listed only while its steps are not done (listed_labels; MIRLT_POINT_LISTED); stuck-after-a-rejoin judged from the step in progress (rejoin_stall, step_allowed_s, stall_motion; MIRLT_REJOIN_STALL); a stop cut short by a hold is made again and never credited (stop_cut_check, dwell_cut; MIRLT_STOP_CUT); the Visit points time limit is the larger of the plan's and the one asked for and never ends a run that gets on (deadline; MIRLT_VISIT_LIMIT_FLOOR); the heading check's bound, tolerance, margin and picture timing measured on the real turns, old pictures told from a wrong heading, a bounded wait (turn_heading_judge, headings_stale; MIRLT_HEAD_BOUND); the camera guard does not judge heading while the robot turns (heading_moved; MIRLT_GUARD_IN_TURN); the blind rule counts keep-outs and plates, uses the speed it has now and sends the slow speed again at each step (keepout_room, fixed_room, blind_slow; MIRLT_BLIND_KEEPOUT); each robot's tilt recorded (tilt_note, tilt_record: a record only, the limit unchanged); [chosen] marks on DWELL_AT_X, YAW_WATCH_GAP_S, YAW_SENT_BACK_S, BLIND_SLOW_MIN_SCALE, BLIND_SLOW_SAME. Before: "2026-11-24e24"   # e24 (school 23 Nov, Nick's decisions of 24 Nov, the usability audit): the heading check after every turn (turn_heading_open / turn_heading_watch, a gyro yaw jump seen in the raw rows: yaw_jump_watch; MIRLT_TURN_HEADING); picture stalls: a driving robot is slowed and turns back only when its doubt could reach the edge (blind_slow; MIRLT_VEER_RULE), a standing robot stays put (standing_blind; MIRLT_BLIND_STANDING); the points ledger: no point leaves every list without a line, a missed point is tried once more at the end of the list, "Ended: N of M points reached" with each miss's reason and what to do next (ledger_*; MIRLT_POINT_RETRY), with a list per robot a held robot's points wait for it (MIRLT_HELD_POINTS), a robot under the battery floor finishes its point and goes home (battery_home; MIRLT_BATTERY_LOW), no cap on rejoins (MIRLT_REJOIN_CAP), a rejoined robot with no route waits (MIRLT_REJOIN_STRANDED), the time limit of a Visit points run follows its plan (visit_limit_s; MIRLT_VISIT_TIME_LIMIT); a heading disagreement is said in degrees; the wrap-up survives a second Ctrl+C (MIRLT_WRAPUP_GUARD); live.json carries the points reached and the alerts; the simulator lives as long as its run; a start crawl whose answer for a tag's turn is between two quarter turns is measured again and averaged (crawl_again_if_between; MIRLT_CRAWL_AGAIN). Before: "2026-11-19e23c"   # e23c (audit of e23): an old picture is carried forward by what the robot DROVE only, the corrections since removed (motion_since; MIRLT_OLD_FIX_JUMPS=count: as e23); the stop tolerance is learned from reached stops only, the stop's own +- counts against it, bounded (reach_tols; MIRLT_REACH_TOL=e23); [chosen] marks on LATE_MOVED_SHARE, LATE_CHECK_KEEP_S, POSE_HOLE_S, PLAN_COST_KEEP_N, PLAN_FIT_MIN_N, PLAN_FIT_MIN_SPREAD, REACH_TOL_CAP. Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, Jay-Sun's Visit points runs): (19 Nov, finishing) a re-plan's cost is FIXED + PER POINT fitted to the run's own re-plans (plan_cost; a machine whose fixed part is over the budget plans the whole list, as before e23), and the run is not "done" while points handed to a finished robot wait for a re-plan that is due (handed_points_waiting); a stop is judged against the point's own place (point_xy), not the pause step's. A robot standing in its dwell at a point is not sent on the veer stage's early turn-back when the camera loses it (MIRLT_VEER_AT_POINT; standing_at_point), and a point is not moved to the end of the list while the robot dwells at it (defer_current_point). finish_replan no longer crashes when a robot rejoined while a plan made without it was worked out (it plans again with it); any exception in the run is "crashed: <why>", never "done"; the move check (fast_done) judges a step from where it STARTED, takes a step whose own pose ended at its target as moved, and counts the camera only when its picture is newer than the step's end (late_move_check logs what the camera says afterwards); fixed-order lists are planned a few points ahead (MIRLT_PLAN_AHEAD) and the improvement try is skipped when the first plan was over budget; a point is credited only when the robot's best position is within its tolerance (else "not reached", MIRLT_POINT_CREDIT); a fix the robot would refuse as too old is carried forward by its own motion since the picture (MIRLT_OLD_FIX); the last part of a leg that ends inside the edge rule's room is driven slowly (MIRLT_EDGE_SLOW_END). Before: "2026-11-13e22"   # e22: a start wakes sleeping robots (find_robots: wake_robots.Waker through one check-in; MIRLT_WAKE_AT_START=0: e21's wait). (Nick 13 Nov: "missions' veer: yes, turn back early toward where the camera last saw it, and may leave the lane only if its shape stays clear of the edge and others' shapes"): the early turn-back's line is checked with the robot's error SHAPE grown along it (never worse toward an edge) and kept clear of every other robot's own shape (a blind one's grown shape; one the camera has: its 95 % noise), recover_shape_ok; the circle check stays for MIRLT_ERROR_SHAPE=circle. Before: "2026-11-12e21"   # e21 (Nick 12 Nov, decisions 1 and 2): a blind mission robot's possible error is the ONE error shape (error_shape.Shape: the cone along its own track, one-sided, plus the disc) instead of a circle, for its stop (MIRLT_ERROR_SHAPE); and missions get the VEER stage where the lane allows (MIRLT_STAGES): when its shape would reach an edge within its next moves, it does not wait for the limit but turns back early along the recovery line to where the camera last read it (more room, and ground the camera reads), the lane's own check of the others kept. Before: "2026-11-12e19"   # e19 (the Fable audit, 12 Nov): SIGTERM ends a mission the Ctrl+C way (stop to every robot first, then the saves; install_signals). Before: "2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 4, 5, 6): never still in missions too: a held robot that still hears creeps (2-8 cm, scaled by its doubt, at most every derived pause) toward being found (where the camera last read it) and safety (the board's middle), inside its own held outline grown by the creep's reach so the others' plans stay valid (held_creep_watch; MIRLT_NEVER_STILL=0 the e16 hold). A lost robot first: a robot standing in its recovery's straight path steps aside (MIRLT_LOST_PRIORITY). Each robot's odometry trust (odo_trust) gives its blind error instead of the fixed 2 + 0.07 cm per cm, is checked when it is seen again, and lets a point the camera does not read stay on the list when an out-and-back from readable ground is allowed (MIRLT_BLIND_ALLOW). The trust records saved at any end (MIRLT_SAVE_CAL_AT_END). Before: "2026-11-11e16"   # e16 (6a, Claude's suggestion, Nick not asked yet; school 18:26 ended "every robot is out (none heard again within 90 s)", 18:54 by the keep-going cap): 6b: every robot whose roof-tag turn is not verified is crawled at the start, even one that needs no straightening (MIRLT_CRAWL_UNKNOWN=need: e15's way). 6a: every robot held never ends the run by itself: it holds them safely, says so every minute (NEEDS A HAND) and goes on as soon as one rejoins; the cap (--all-held-max 3 / --all-held-max-s 180) and the 90 s wait are the switch MIRLT_HELD_NEVER_END=0. (item 7, home 11 Nov 08:45): a tilt or drop trip backs out along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target: clearance with its uncertainty and own-vs-camera doubt, the stop where it ends), checked against the other robots, instead of a fixed 10 cm; the fixed back-off where the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: always the fixed 10 cm). Before: "2026-11-11e15"   # e15 (school 10 Nov 18:54): every facing check and re-check reads the tag CORRECTED by the turn this run knows (facing.corrected_tags: the tags file plus yaw_fix); a robot whose tag turn is unverified (not measured this run, nothing remembered; or remembered and a big turn would follow) is measured by the start's watched crawl before any straightening, and the crawl's measurement sets its yaw_fix; what is re-learned or crawled is remembered (--tag-heading-store, tag_heading_store). Before: "2026-11-10e14c"   # e14c (school 17:46): how old a fix may be and still count as seen comes from each robot's measured fix interval (blind_after; a slow detector treated like a slow camera; MIRLT_FIX_GAP_RULE=fixed the 0.6 s). e14b: a dark picture pauses every robot until the camera has adjusted (dark_watch). e14: a visit point whose tag was lost on the way is moved to the end of the robot's list once, then skipped (defer_current_point; MIRLT_RETRY_LOST=again the old way); the spot where it was lost kept as evidence. 2026-11-10e13 (e13): never give up blind (no BLIND_MAX_CM cap: it stops only when blind error + body + stop could reach an edge; MIRLT_BLIND_RULE=cap the old caps); no pictures: each blind robot's risk-based limit (safety_rules.no_picture_limit; MIRLT_NOPIC_RULE=off: e12's rules alone).
+VERSION = "2026-12-17e36"   # e36 (Jay-Sun's school Visit points runs of 16 Dec; docs/build-reports/e36-jay-runs-fixes.md): the camera guard carries the newest picture forward by the drive since it was taken before comparing (MIRLT_CAM_GUARD_COMPARE), measures its limit from the run's own driving comparisons (guard_limit; MIRLT_CAM_GUARD_LIMIT), sets the carried picture at a reset and ignores pictures from before its last reset (MIRLT_CAM_GUARD_RESET); a run never ends because robots are quiet, held or out: the last robot out is checked again, no 90 s ends, who is quiet since when and the likely cause said every minute and in live.json's alerts, the run ends for every robot under the battery floor and says so (quiet_watch, quiet_cause; MIRLT_QUIET_NEVER_END); one battery rule for the start and the re-check (started_low, low_refused; MIRLT_BATTERY_RECHECK); a step answered done faster than it can be driven no longer counts toward a place hazard (MIRLT_HAZARD_EVIDENCE); a stop's pictures taken before it began are carried to its start (drove_between; MIRLT_POINT_FIX_TIME); a place hazard is lifted by a drive that starts inside it and moves, once (hazard_recheck; MIRLT_HAZARD_RECHECK); a stop where the robot already stands is not a new visit (MIRLT_SAME_POINT_VISIT); the result is said through result_words (not "done" with points missed); [chosen] marks on GUARD_FIT_MIN_N, GUARD_FIT_SDS, GUARD_FIT_MOVED_CM, QUIET_SAY_EVERY_S, QUIET_BATTERY_NEAR, QUIET_TOGETHER_S, WIFI_WEAK_DBM. Before: "2026-12-04e24b"   # e24b (the audit of e24 and the 30 Nov school runs): a point is listed only while its steps are not done (listed_labels; MIRLT_POINT_LISTED); stuck-after-a-rejoin judged from the step in progress (rejoin_stall, step_allowed_s, stall_motion; MIRLT_REJOIN_STALL); a stop cut short by a hold is made again and never credited (stop_cut_check, dwell_cut; MIRLT_STOP_CUT); the Visit points time limit is the larger of the plan's and the one asked for and never ends a run that gets on (deadline; MIRLT_VISIT_LIMIT_FLOOR); the heading check's bound, tolerance, margin and picture timing measured on the real turns, old pictures told from a wrong heading, a bounded wait (turn_heading_judge, headings_stale; MIRLT_HEAD_BOUND); the camera guard does not judge heading while the robot turns (heading_moved; MIRLT_GUARD_IN_TURN); the blind rule counts keep-outs and plates, uses the speed it has now and sends the slow speed again at each step (keepout_room, fixed_room, blind_slow; MIRLT_BLIND_KEEPOUT); each robot's tilt recorded (tilt_note, tilt_record: a record only, the limit unchanged); [chosen] marks on DWELL_AT_X, YAW_WATCH_GAP_S, YAW_SENT_BACK_S, BLIND_SLOW_MIN_SCALE, BLIND_SLOW_SAME. Before: "2026-11-24e24"   # e24 (school 23 Nov, Nick's decisions of 24 Nov, the usability audit): the heading check after every turn (turn_heading_open / turn_heading_watch, a gyro yaw jump seen in the raw rows: yaw_jump_watch; MIRLT_TURN_HEADING); picture stalls: a driving robot is slowed and turns back only when its doubt could reach the edge (blind_slow; MIRLT_VEER_RULE), a standing robot stays put (standing_blind; MIRLT_BLIND_STANDING); the points ledger: no point leaves every list without a line, a missed point is tried once more at the end of the list, "Ended: N of M points reached" with each miss's reason and what to do next (ledger_*; MIRLT_POINT_RETRY), with a list per robot a held robot's points wait for it (MIRLT_HELD_POINTS), a robot under the battery floor finishes its point and goes home (battery_home; MIRLT_BATTERY_LOW), no cap on rejoins (MIRLT_REJOIN_CAP), a rejoined robot with no route waits (MIRLT_REJOIN_STRANDED), the time limit of a Visit points run follows its plan (visit_limit_s; MIRLT_VISIT_TIME_LIMIT); a heading disagreement is said in degrees; the wrap-up survives a second Ctrl+C (MIRLT_WRAPUP_GUARD); live.json carries the points reached and the alerts; the simulator lives as long as its run; a start crawl whose answer for a tag's turn is between two quarter turns is measured again and averaged (crawl_again_if_between; MIRLT_CRAWL_AGAIN). Before: "2026-11-19e23c"   # e23c (audit of e23): an old picture is carried forward by what the robot DROVE only, the corrections since removed (motion_since; MIRLT_OLD_FIX_JUMPS=count: as e23); the stop tolerance is learned from reached stops only, the stop's own +- counts against it, bounded (reach_tols; MIRLT_REACH_TOL=e23); [chosen] marks on LATE_MOVED_SHARE, LATE_CHECK_KEEP_S, POSE_HOLE_S, PLAN_COST_KEEP_N, PLAN_FIT_MIN_N, PLAN_FIT_MIN_SPREAD, REACH_TOL_CAP. Before: "2026-11-19e23"   # e23 (school 16 / 18 Nov, Jay-Sun's Visit points runs): (19 Nov, finishing) a re-plan's cost is FIXED + PER POINT fitted to the run's own re-plans (plan_cost; a machine whose fixed part is over the budget plans the whole list, as before e23), and the run is not "done" while points handed to a finished robot wait for a re-plan that is due (handed_points_waiting); a stop is judged against the point's own place (point_xy), not the pause step's. A robot standing in its dwell at a point is not sent on the veer stage's early turn-back when the camera loses it (MIRLT_VEER_AT_POINT; standing_at_point), and a point is not moved to the end of the list while the robot dwells at it (defer_current_point). finish_replan no longer crashes when a robot rejoined while a plan made without it was worked out (it plans again with it); any exception in the run is "crashed: <why>", never "done"; the move check (fast_done) judges a step from where it STARTED, takes a step whose own pose ended at its target as moved, and counts the camera only when its picture is newer than the step's end (late_move_check logs what the camera says afterwards); fixed-order lists are planned a few points ahead (MIRLT_PLAN_AHEAD) and the improvement try is skipped when the first plan was over budget; a point is credited only when the robot's best position is within its tolerance (else "not reached", MIRLT_POINT_CREDIT); a fix the robot would refuse as too old is carried forward by its own motion since the picture (MIRLT_OLD_FIX); the last part of a leg that ends inside the edge rule's room is driven slowly (MIRLT_EDGE_SLOW_END). Before: "2026-11-13e22"   # e22: a start wakes sleeping robots (find_robots: wake_robots.Waker through one check-in; MIRLT_WAKE_AT_START=0: e21's wait). (Nick 13 Nov: "missions' veer: yes, turn back early toward where the camera last saw it, and may leave the lane only if its shape stays clear of the edge and others' shapes"): the early turn-back's line is checked with the robot's error SHAPE grown along it (never worse toward an edge) and kept clear of every other robot's own shape (a blind one's grown shape; one the camera has: its 95 % noise), recover_shape_ok; the circle check stays for MIRLT_ERROR_SHAPE=circle. Before: "2026-11-12e21"   # e21 (Nick 12 Nov, decisions 1 and 2): a blind mission robot's possible error is the ONE error shape (error_shape.Shape: the cone along its own track, one-sided, plus the disc) instead of a circle, for its stop (MIRLT_ERROR_SHAPE); and missions get the VEER stage where the lane allows (MIRLT_STAGES): when its shape would reach an edge within its next moves, it does not wait for the limit but turns back early along the recovery line to where the camera last read it (more room, and ground the camera reads), the lane's own check of the others kept. Before: "2026-11-12e19"   # e19 (the Fable audit, 12 Nov): SIGTERM ends a mission the Ctrl+C way (stop to every robot first, then the saves; install_signals). Before: "2026-11-12e18"   # e18 (Nick 12 Nov decisions 2, 4, 5, 6): never still in missions too: a held robot that still hears creeps (2-8 cm, scaled by its doubt, at most every derived pause) toward being found (where the camera last read it) and safety (the board's middle), inside its own held outline grown by the creep's reach so the others' plans stay valid (held_creep_watch; MIRLT_NEVER_STILL=0 the e16 hold). A lost robot first: a robot standing in its recovery's straight path steps aside (MIRLT_LOST_PRIORITY). Each robot's odometry trust (odo_trust) gives its blind error instead of the fixed 2 + 0.07 cm per cm, is checked when it is seen again, and lets a point the camera does not read stay on the list when an out-and-back from readable ground is allowed (MIRLT_BLIND_ALLOW). The trust records saved at any end (MIRLT_SAVE_CAL_AT_END). Before: "2026-11-11e16"   # e16 (6a, Claude's suggestion, Nick not asked yet; school 18:26 ended "every robot is out (none heard again within 90 s)", 18:54 by the keep-going cap): 6b: every robot whose roof-tag turn is not verified is crawled at the start, even one that needs no straightening (MIRLT_CRAWL_UNKNOWN=need: e15's way). 6a: every robot held never ends the run by itself: it holds them safely, says so every minute (NEEDS A HAND) and goes on as soon as one rejoins; the cap (--all-held-max 3 / --all-held-max-s 180) and the 90 s wait are the switch MIRLT_HELD_NEVER_END=0. (item 7, home 11 Nov 08:45): a tilt or drop trip backs out along the robot's own recorded track as far as the derived edge rule needs (observe.track_back_target: clearance with its uncertainty and own-vs-camera doubt, the stop where it ends), checked against the other robots, instead of a fixed 10 cm; the fixed back-off where the track is unknown or blocked (MIRLT_EDGE_BACKOUT=0: always the fixed 10 cm). Before: "2026-11-11e15"   # e15 (school 10 Nov 18:54): every facing check and re-check reads the tag CORRECTED by the turn this run knows (facing.corrected_tags: the tags file plus yaw_fix); a robot whose tag turn is unverified (not measured this run, nothing remembered; or remembered and a big turn would follow) is measured by the start's watched crawl before any straightening, and the crawl's measurement sets its yaw_fix; what is re-learned or crawled is remembered (--tag-heading-store, tag_heading_store). Before: "2026-11-10e14c"   # e14c (school 17:46): how old a fix may be and still count as seen comes from each robot's measured fix interval (blind_after; a slow detector treated like a slow camera; MIRLT_FIX_GAP_RULE=fixed the 0.6 s). e14b: a dark picture pauses every robot until the camera has adjusted (dark_watch). e14: a visit point whose tag was lost on the way is moved to the end of the robot's list once, then skipped (defer_current_point; MIRLT_RETRY_LOST=again the old way); the spot where it was lost kept as evidence. 2026-11-10e13 (e13): never give up blind (no BLIND_MAX_CM cap: it stops only when blind error + body + stop could reach an edge; MIRLT_BLIND_RULE=cap the old caps); no pictures: each blind robot's risk-based limit (safety_rules.no_picture_limit; MIRLT_NOPIC_RULE=off: e12's rules alone).
 VERSION_MONITOR = "2026-11-12mc"   # (Mission Control build, 12 Nov) write_live ticks the Pi efficiency monitor's feed (monitor_feed.json: the loop period; read-only)
 VERSION_B = "2026-11-10b"   # 2026-11-10b (e12 item 9): a lock-only fix never resets a pose (MIRLT_LOCK_GUARD=0: as before); a dwell broken by a halt where the robot did not move keeps its start (MIRLT_DWELL_KEEP=0). 2026-11-10a (e12): the bridge's "camera" messages (no pictures / pictures again) said and logged. No version before
 LOCK_GUARD = __import__("os").environ.get("MIRLT_LOCK_GUARD", "1") != "0"
@@ -76,6 +76,15 @@ REJOIN_STALL_STEP = SG.value("MIRLT_REJOIN_STALL") != "fixed"      # (e24b, N9) 
 POINT_LISTED_UNDONE = SG.value("MIRLT_POINT_LISTED") != "order"   # (e24b, audit 2) a point is "listed" only while its steps are not done
 POINT_RETRY = SG.value("MIRLT_POINT_RETRY") != "off"           # (e24, Nick D3) a missed point is tried once more at the end of the list
 HELD_POINTS_WAIT = SG.value("MIRLT_HELD_POINTS") != "reassign"  # (e24, Q-c) with a list per robot, a held robot's points wait for it
+GUARD_AT_PICTURE = SG.value("MIRLT_CAM_GUARD_COMPARE") != "now"   # (e36) the camera guard compares at the picture's own time
+GUARD_LIMIT_MEASURED = SG.value("MIRLT_CAM_GUARD_LIMIT") != "fixed"  # (e36) its limit from the run's own measured agreement
+GUARD_RESET_CARRIED = SG.value("MIRLT_CAM_GUARD_RESET") != "picture"  # (e36) a reset sets the picture carried forward by the drive since
+POINT_FIX_AT_STOP = SG.value("MIRLT_POINT_FIX_TIME") != "arrival"   # (e36) a stop's pictures carried to the stop's start
+HAZARD_RECHECK = SG.flag("MIRLT_HAZARD_RECHECK")   # (e36) a place hazard is lifted by a drive that starts inside it and moves
+SAME_POINT_NO_VISIT = SG.value("MIRLT_SAME_POINT_VISIT") != "count"   # (e36) a stop where it already stands is not a new visit
+HAZARD_PLACE_ONLY = SG.value("MIRLT_HAZARD_EVIDENCE") != "any"   # (e36) only moves that were tried and failed mark a place as a hazard
+QUIET_NEVER_END = SG.flag("MIRLT_QUIET_NEVER_END")     # (e36) a run never ends because robots are quiet or held
+BATTERY_ONE_RULE = SG.value("MIRLT_BATTERY_RECHECK") != "floor"   # (e36) a robot let to start under the floor is not refused for it at a re-check
 REJOIN_NO_CAP = SG.value("MIRLT_REJOIN_CAP") != "ten"          # (e24) never give up on a robot: no cap on its rejoins
 REJOIN_STRANDED_WAIT = SG.value("MIRLT_REJOIN_STRANDED") != "hold"   # (e24) a rejoined robot with no route yet waits for one
 BATTERY_LOW_HOME = SG.value("MIRLT_BATTERY_LOW") != "finish"   # (e24, Q-b) under the floor: this point, then home; the rest to the others
@@ -473,6 +482,10 @@ class Coordinator:
             if b is None:
                 continue
             b.last_heard = t
+            if kind == "M" and "dBm" in vals:
+                m_ = re.search(r"WiFi (-?\d+) dBm", vals)      # (e36) its WiFi strength, for the quiet-robot cause
+                if m_:
+                    b.wifi_dbm = int(m_.group(1))
             if b.out and getattr(b, "out_kind", None) == "recovering" and rtype == "STEP":
                 # (e07) a robot on its reserved recovery is out of the plan: its STEP reports go to the recovery alone
                 # (rehearsal: through out_heard it never rejoined; through on_step its old steps crashed the run)
@@ -844,25 +857,80 @@ class Coordinator:
                     words=out["words"]))
                 del b.late_checks[:-6]
         if out["verdict"] == "moved":
+            if HAZARD_RECHECK and p0 and L >= OB.MIN_JUDGE_CM:
+                self.hazard_recheck(b, p0, L, out)
             return False
         self.n_fast_done = getattr(self, "n_fast_done", 0) + 1
         fm = b.__dict__.setdefault("fmem", OB.FailMemory())
         pos = b.pose or stp["from"]
-        fm.add(t, "drive", -1 if stp.get("reverse") else 1, L, pos[0], pos[1])
+        if out.get("verdict") != "impossible" or not HAZARD_PLACE_ONLY:
+            fm.add(t, "drive", -1 if stp.get("reverse") else 1, L, pos[0], pos[1])
         self.log("did_not_move", robot=b.name, i=i, took_s=round(took, 3), length_cm=round(L, 1),
                  planned_cm=round(L_plan, 1), end_off_cm=None if end_cm is None else round(end_cm, 1), **{
                      k: v for k, v in out.items() if k != "blind_ok"})
         self.say("%s: step %d (%.0f cm) reported done in %.2f s: %s: counted as NOT done; re-planning from where it is "
                  "(never the same step unchanged)" % (b.name, i, L, took, out["words"]))
-        if fm.escalate(pos[0], pos[1]):
+        # (e36, item 6; school 16 Dec 20:45: three "done" reports in 6 s, two of them 0.03 s after the step was sent,
+        # put a 6 cm hazard on point P02 for the rest of the run; the robot then "visited" the other point 32 times)
+        # a step reported done faster than it can be driven is a robot-side refusal (a step answered out of order
+        # round a re-plan): it says nothing about the PLACE. A place is a hazard only when moves that were tried there
+        # did not move the robot (wheels, accelerometer, front range). MIRLT_HAZARD_EVIDENCE=any: every failure counts
+        place_ev = out.get("verdict") != "impossible" or not HAZARD_PLACE_ONLY
+        if not place_ev:
+            b.refusals_n = getattr(b, "refusals_n", 0) + 1
+            self.log("refusal_not_a_hazard", robot=b.name, n=b.refusals_n, at=[round(pos[0], 1), round(pos[1], 1)],
+                     took_s=round(took, 3))
+        if place_ev and fm.escalate(pos[0], pos[1]):
             ob = {"id": "hazard-%s-%d" % (b.name, len(fm.fails)), "shape": "circle", "center": [round(pos[0], 1),
                   round(pos[1], 1)], "radius": 6.0, "source": "user",
                   "why": "hazard: moves failed here (11-05h)"}
+            # (e36) a hazard set again where one was lifted before (hazard_recheck) is confirmed: it stays for the run
+            was = [h for h in self.__dict__.get("hazards_lifted", [])
+                   if math.hypot(h[0] - pos[0], h[1] - pos[1]) <= 2 * 6.0]
+            ob["id"] = "hazard-%s-%d-%d" % (b.name, len(fm.fails), len(self.__dict__.setdefault("hazards", [])))
+            self.hazards.append(dict(id=ob["id"], center=[pos[0], pos[1]], radius=6.0, robot=b.name, t=t,
+                                     confirmed=bool(was)))
             self.say("%s: %d moves failed at %.0f, %.0f: a hazard, kept out for everyone" % (
                 b.name, OB.FailMemory.ESCALATE_N, pos[0], pos[1]))
             self.add_obstacle(ob)
             b.fmem = OB.FailMemory()
         return True
+
+    HAZARD_POINT_REACH_CM = 16.0   # [chosen] a point this far outside a hazard's circle was still hidden by it: half
+    #                                the body's diagonal (6.7 cm) + the room a turn needs there (8.2 cm), rounded up.
+    #                                DOE: no (it only decides which missed points get their retry back)
+
+    def hazard_recheck(self, b, p0, L, out):
+        """(e36, item 6: a hazard never expired; 16 Dec 20:43 it cost every later visit of P02) A place hazard is
+        re-checked by the evidence that made it: a drive of a judged length that STARTED inside it and that the
+        wheels, accelerometer, front range and camera judge as moved (move_outcome) shows that moves work there. The
+        hazard is lifted, everyone re-plans, and the points it hid come back through the ledger's retry at the end
+        of the list. A hazard set again at a place lifted before is confirmed and stays for the run (no loop).
+        MIRLT_HAZARD_RECHECK=0: a hazard stays for the run, as before."""
+        hz = self.__dict__.get("hazards") or []
+        hit = [h for h in hz if not h.get("lifted") and not h.get("confirmed") and
+               math.hypot(p0[0] - h["center"][0], p0[1] - h["center"][1]) <= h["radius"]]
+        if not hit:
+            return
+        for h in hit:
+            h["lifted"] = True
+            self.__dict__.setdefault("hazards_lifted", []).append((h["center"][0], h["center"][1]))
+            self.log("hazard_lifted", id=h["id"], robot=b.name, set_by=h["robot"], center=[round(v, 1) for v in
+                     h["center"]], drive_cm=round(L, 1), evidence=out.get("words"), used=out.get("used"))
+            self.say("%s drove %.0f cm from inside the hazard at %.0f, %.0f (%s): moves work there again, the hazard is "
+                     "lifted and the points it hid are tried again" % (b.name, L, h["center"][0], h["center"][1],
+                                                                       out.get("words")))
+        ids = {h["id"] for h in hit}
+        self.m["obstacles"] = [o for o in self.m.get("obstacles", []) if o.get("id") not in ids]
+        self.m = FM.normalize(self.m)
+        L_ = self.__dict__.get("ledger") or {}
+        for ent in L_.values():
+            # a point given up while the hazard lay on it gets its one retry back
+            if ent.get("reached", 0) < ent.get("asked", 0) and ent.get("tries", 0) and ent.get("items"):
+                xy = ent["items"][0].get("goto") or [1e9, 1e9]
+                if any(math.hypot(xy[0] - h["center"][0], xy[1] - h["center"][1]) <= h["radius"] + self.HAZARD_POINT_REACH_CM for h in hit):
+                    ent["tries"] = 0
+        self.request_replan("a hazard was lifted")
 
     LATE_CHECK_KEEP_S = 5.0   # [chosen] a move check not answered by a newer picture within this is dropped (the robot
                               # is not seen: the blind rules have it). No DOE: bookkeeping (it only decides whether a
@@ -1053,11 +1121,12 @@ class Coordinator:
 
     def cam_guard(self):
         """Stop everyone when a robot's own pose and the camera disagree for long (its fixes are being refused)."""
-        lim = getattr(self.args, "cam_guard_cm", self.CAM_GUARD_CM)
+        lim = lim0 = getattr(self.args, "cam_guard_cm", self.CAM_GUARD_CM)
         if not lim or not self.source.live:
             return
         t = now()
         for b in self.bots.values():
+            lim = lim0
             cam, ct = getattr(b, "last_cam", None), getattr(b, "cam_t", None)
             if b.out or t < b.own_until or getattr(b, "backoff", None):
                 # out of the run; or its own pose stands after a barrier find (10 s); or (11-05h) backing off a trip /
@@ -1067,7 +1136,26 @@ class Coordinator:
             if cam is None or b.pose is None or ct is None or t - ct > 0.3 or t - b.pose_t > 0.3:
                 b.guard_since = None
                 continue
-            d = math.hypot(cam[0] - b.pose[0], cam[1] - b.pose[1])
+            # (e36, school 16 Dec, analysis item 4: pictures 0.25-0.33 s old, 0.5 s at the 95th percentile; at 15 cm/s the
+            # age alone is 4-8 cm, and 63 of 63 first resets had the robot's own pose AHEAD along its heading) the
+            # newest picture is carried forward by what the robot drove since it was taken (motion_since: corrections
+            # taken out), then compared with its pose now: the two are from the same moment. A picture taken before
+            # the last reset cannot judge the pose that reset made. MIRLT_CAM_GUARD_COMPARE=now: as before e36
+            cnow, doubt = None, 0.0
+            if GUARD_AT_PICTURE:
+                ch_ = getattr(b, "cam_hist", None) or []
+                tp = ch_[-1][0] if ch_ else None
+                if tp is not None and tp <= getattr(b, "guard_reset_t", 0.0):
+                    b.guard_since = None
+                    continue
+                mv = self.motion_since(b, tp) if tp is not None else None
+                if mv is not None:
+                    cnow, doubt = (cam[0] + mv[0], cam[1] + mv[1], t - tp, math.hypot(mv[0], mv[1])), mv[3]
+            cx, cy = (cnow[0], cnow[1]) if cnow else (cam[0], cam[1])
+            d = math.hypot(cx - b.pose[0], cy - b.pose[1])
+            # (only comparisons made while it drives are measured: standing, the two agree to a mm and say nothing
+            # about the scatter of a moving robot; first dry run: 50 standing samples set the limit to its 3 cm floor)
+            lim = self.guard_limit(b, lim0, d if (cnow and cnow[3] >= self.GUARD_FIT_MOVED_CM) else None, doubt)
             # (11-05h, rehearsal s2: after a restart a robot's own heading was 105 deg off the camera's while its
             # position still agreed; it refused every fix and drove to 9.5 cm of the x = 0 edge before its drop check
             # stopped it) the heading counts too: over HEAD_GUARD_DEG for the same time = the same reset, heading
@@ -1093,7 +1181,8 @@ class Coordinator:
             if getattr(b, "guard_since", None) is None:
                 b.guard_since = t
                 self.log("cam_guard_start", robot=b.name, d_cm=round(d, 2), dth_deg=round(dth, 1), cam=cam,
-                         own=list(b.pose))
+                         own=list(b.pose), limit_cm=round(lim, 2),
+                         carried=[round(v, 2) for v in cnow] if cnow else None)
             elif t - b.guard_since >= self.CAM_GUARD_S and LOCK_GUARD and not self.lock_trusted(b, cam, t):
                 # (e12 item 9, Jay-Sun's 9 Nov tour at P15: a lock fix 7 cm off moved the robot's pose and broke its
                 # dwell) a lock-only fix never resets a pose: declined and logged; the robot keeps its own pose
@@ -1112,7 +1201,9 @@ class Coordinator:
                 hist = [x for x in getattr(b, "guard_resets", []) if t - x < 60.0] + [t]
                 b.guard_resets = hist
                 self.log("cam_guard_reset", robot=b.name, d_cm=round(d, 2), dth_deg=round(dth, 1), cam=cam,
-                         own=list(b.pose), n=len(hist))
+                         own=list(b.pose), n=len(hist), limit_cm=round(lim, 2),
+                         carried=[round(v, 2) for v in cnow] if cnow else None)
+                b.guard_reset_t = t
                 b.guard_since = None
                 if len(hist) >= 3:
                     self.warnings = getattr(self, "warnings", []) + ["%s: camera and own pose disagreed 3 times in a "
@@ -1131,8 +1222,13 @@ class Coordinator:
                                   % (b.name, self.disagree_words(d, dth, lim), self.CAM_GUARD_S), d_cm=round(d, 2),
                                   dth_deg=round(dth, 1), cam=cam, own=list(b.pose))
                 self.control(b, "halt")
-                self.send(b.name, "fpose %.2f %.2f %.2f 1.0 3.0" % (cam[0], cam[1], th))
-                b.pose, b.pose_t = (cam[0], cam[1], th), t
+                # (e36, item 5: 19 of 24 follow-up resets on 16 Dec flipped sign, +7.7 cm then -8.8 cm 2 s later: the
+                # old picture's spot was written as the pose NOW; on 145714 that pushed a pose back 8.6 cm and the
+                # robot drove 10.6 cm past P33 toward the edge) the pose set is the picture carried forward by the
+                # drive since it was taken. MIRLT_CAM_GUARD_RESET=picture: the picture's own spot, as before
+                rx, ry = (cnow[0], cnow[1]) if (cnow and GUARD_RESET_CARRIED) else (cam[0], cam[1])
+                self.send(b.name, "fpose %.2f %.2f %.2f 1.0 3.0" % (rx, ry, th))
+                b.pose, b.pose_t = (rx, ry, th), t
                 b.acc_t, b.acc_odo = t, getattr(b, "odo", 0.0)     # its pose is the camera's again (confidence)
                 self.warnings = getattr(self, "warnings", []) + ["%s: camera and own pose disagreed %s: pose "
                                                                  "reset from the camera" % (
@@ -1149,6 +1245,42 @@ class Coordinator:
                 self.say(self.abort)
                 self.halt_all()
                 return
+
+    GUARD_FIT_MIN_N = 50      # [chosen] agreeing comparisons before the run's own scatter sets the limit (about 5 s of
+    #                           pictures). DOE: no (it only picks when the measurement replaces the prior)
+    GUARD_FIT_MOVED_CM = 0.5  # [chosen] a comparison is measured only when the robot drove at least this far since the
+    #                           picture (it is moving). DOE: no (it only separates standing from driving)
+    GUARD_FIT_SDS = 5.0       # [chosen] the limit is the usual offset + this many robust standard deviations of the
+    #                           run's own agreement. DOE: yes, with the old note: 4 / 5 / 6 sd x 0.5 / 1 / 2 s against
+    #                           false resets and the distance driven on a wrong pose (docs/doe-backlog.md)
+    GUARD_FIX_GATE_CM = 3.0   # the robot's own fix gate refuses a fix this far off a pose it is sure of (REACQUIRE_CM's
+    #                           note): a guard limit under it would reset poses the robot would have corrected itself
+
+    def guard_limit(self, b, prior, d, doubt=0.0):
+        """(e36, item 4) The camera guard's distance limit for this robot. Until the run has GUARD_FIT_MIN_N agreeing
+        comparisons of its own made while driving (picture carried to now against the pose now), the prior (--cam-guard-cm, 6 cm: [chosen]
+        on 27 Oct). After: the usual offset (median) + GUARD_FIT_SDS robust standard deviations of what this run has
+        measured, plus the carry's own doubt; never under the robot's fix gate, never over REACQUIRE_MAX_CM (past that
+        the camera may have another robot). School 16 Dec: at the picture's time the two agree to -0.8 cm median,
+        5th to 95th percentile -2.5 to +0.6 cm, which gives about 4-5 cm. A value typed with --cam-guard-cm that is
+        not the default is kept as typed. MIRLT_CAM_GUARD_LIMIT=fixed: the prior always."""
+        if not GUARD_LIMIT_MEASURED or abs(prior - self.CAM_GUARD_CM) > 1e-6:
+            return prior
+        q = b.__dict__.setdefault("guard_d", [])
+        lim = getattr(b, "guard_lim", None) or prior
+        if d is not None and d <= lim:
+            q.append(d)
+            del q[:-400]
+            if len(q) >= self.GUARD_FIT_MIN_N and len(q) % 10 == 0:
+                s_ = sorted(q)
+                med = s_[len(s_) // 2]
+                mad = sorted(abs(v - med) for v in s_)[len(s_) // 2]
+                new = min(self.REACQUIRE_MAX_CM, max(self.GUARD_FIX_GATE_CM, med + self.GUARD_FIT_SDS * 1.4826 * mad))
+                if getattr(b, "guard_lim", None) is None or abs(new - b.guard_lim) >= 0.5:
+                    self.log("cam_guard_limit", robot=b.name, limit_cm=round(new, 2), median_cm=round(med, 2),
+                             mad_cm=round(mad, 2), n=len(q), prior_cm=prior)
+                b.guard_lim = lim = new
+        return lim + (doubt or 0.0)
 
     def heading_moved(self, b, t):
         """(e24b) Has the robot's own heading changed by more than half the guard's limit within the time a picture
@@ -1464,6 +1596,20 @@ class Coordinator:
                 f = (t - a[0]) / (c[0] - a[0]) if c[0] > a[0] else 0.0
                 return (a[1] + f * (c[1] - a[1]), a[2] + f * (c[2] - a[2]),
                         a[3] + f * (((c[3] - a[3] + 180.0) % 360.0) - 180.0))
+        return None
+
+    def drove_between(self, b, ta, tb):
+        """(e36) (dx, dy) the robot drove between laptop times ta < tb, its pose corrections taken out (motion_since
+        at both ends); its plain pose history when that cannot tell; None when the history does not reach."""
+        m0, m1 = self.motion_since(b, ta), self.motion_since(b, tb)
+        if m0 is not None and m1 is not None:
+            return m0[0] - m1[0], m0[1] - m1[1]
+        p0, p1 = self.pose_interp(b, ta), self.pose_interp(b, tb)
+        if p0 is not None and p1 is not None:
+            return p1[0] - p0[0], p1[1] - p0[1]
+        ph = getattr(b, "pose_hist", None) or []
+        if m0 is not None and ph and tb >= ph[-1][0]:
+            return m0[0], m0[1]                 # the stop began after its newest pose row: all it drove since ta
         return None
 
     def motion_since(self, b, tp):
@@ -2320,6 +2466,13 @@ class Coordinator:
         self.names = [n for n in self.names if n != b.name]
         self.outs = getattr(self, "outs", []) + [dict(robot=b.name, why=why, t_run=round(now() - self.t_run, 2)
                                                       if self.t_run_started() else None)]
+        if not self.names and QUIET_NEVER_END and kind == "out" and self.rejoin_on() and b.out_entry is not None:
+            # (e36, never give up) the last robot left is not out for good: it is kept as a held robot that is
+            # checked again (growing waits, 60 s at most) and takes up its list when the check passes
+            b.out_kind = kind = "restarted"
+            b.retry_n = getattr(b, "retry_n", 0)
+            b.retry_at = now() + min(self.RETRY_MAX_S, self.RETRY_BASE_S * 2 ** b.retry_n)
+            b.retry_n += 1
         if not self.names:
             if self.rejoinable(b) and self.all_held_capped():
                 self.abort = ("every robot held %d times (first %.0f s ago): the run ends here, the points not done "
@@ -2330,8 +2483,12 @@ class Coordinator:
                 self.say(self.abort)
                 return
             if self.rejoinable(b):
-                self.say("every robot is held: waiting up to %.0f s for %s to be heard again" % (self.REJOIN_WAIT_S,
-                                                                                               b.name))
+                if QUIET_NEVER_END and HELD_NEVER_END:
+                    self.say("no robot is running: the run waits for %s (%s) and goes on when it is heard and checked "
+                             "again; it does not end by itself" % (b.name, str(why)[:80]))
+                else:
+                    self.say("every robot is held: waiting up to %.0f s for %s to be heard again" % (
+                        self.REJOIN_WAIT_S, b.name))
                 self.plan = self.without(self.plan, [b.name])
                 if self.gap_fix_on():
                     # robot gap (3 Nov): it is on the map while everyone is held, so the robot that rejoins first
@@ -2794,11 +2951,91 @@ class Coordinator:
         self.retire(b, "heard again, but %s" % why, kind="restarted")
         self.retry_later(b, why)
 
+    # -- (e36, Nick: "robots never give up", no fixed timeouts; the school runs of 16 Dec) quiet robots -----------------
+    # The four 16 Dec runs that printed "every robot is out (none heard again within 90 s)" were not ended by silence:
+    # the robot answered to the last second (longest gap 13 s, during its own re-checks), its battery was above or at the
+    # floor, it never restarted. The school Pi's build (19 Nov) ended them at its 10-rejoin cap and printed the wrong
+    # line. Since e24 the cap is off; what was left: the last robot going out for good (kind "out"), the 90 s wait when
+    # nobody could rejoin, and the 90 s wait after the others finished. Now a run waits, says who is quiet, since when
+    # and the likely cause, and ends only for a reason it states.
+    QUIET_SAY_EVERY_S = 60.0   # [chosen] how often the waiting line is said again (a display rate). DOE: no
+    QUIET_ANSWERS_S = 3.0      # a robot heard within this answers (the same 3 s the rejoin's "went quiet again" uses)
+    QUIET_BATTERY_NEAR = 5     # [chosen] a robot last heard within this many % of the battery floor and silent since is
+    #                            called "likely flat". DOE: no (it only words a likely cause; nothing acts on it. To be
+    #                            replaced by each robot's own measured %% at which it stops answering, once recorded)
+    QUIET_TOGETHER_S = 2.0     # [chosen] robots whose last records are this close went quiet together (WiFi or the Pi's
+    #                            network rather than each robot). DOE: no (a wording only)
+    WIFI_WEAK_DBM = -75        # [chosen] a last WiFi reading under this is called weak (16 Dec: -48 to -61 dBm all day,
+    #                            no drop-outs). DOE: no (a wording only)
+
+    def quiet_cause(self, b, t):
+        """(since_s, answers, words): how long this out robot has been quiet, whether it answers now, and the likely
+        cause read from its own last data (battery against the floor, WiFi strength, who else went quiet with it)."""
+        floor = getattr(self.args, "battery_floor", EC.BATTERY_FLOOR_PCT) or 0
+        lh = b.last_heard
+        if lh is not None and t - lh <= self.QUIET_ANSWERS_S:
+            if b.battery is not None and floor and b.battery < floor and getattr(b, "low_refused", False):
+                return 0.0, True, ("it answers, but its battery is at %d %%, under the %d %% floor: it cannot rejoin "
+                                   "until it is charged or swapped" % (b.battery, floor))
+            return 0.0, True, "it answers; held because: %s" % str(b.out)[:90]
+        since = t - (lh if lh is not None else getattr(b, "out_t", t))
+        others = [o for o in self.bots.values() if o is not b and o.out and o.last_heard is not None and lh is not None
+                  and abs(o.last_heard - lh) <= self.QUIET_TOGETHER_S and t - o.last_heard > self.QUIET_ANSWERS_S]
+        wifi = getattr(b, "wifi_dbm", None)
+        if b.battery is not None and floor and b.battery <= floor + self.QUIET_BATTERY_NEAR:
+            why = ("likely a flat battery (%d %% when last heard, floor %d %%): charge or swap it"
+                   % (b.battery, floor))
+        elif others:
+            why = ("went quiet together with %s: likely the WiFi or the Pi's network, not the robots"
+                   % ", ".join(o.name for o in others))
+        elif wifi is not None and wifi < self.WIFI_WEAK_DBM:
+            why = "likely weak WiFi (%d dBm when last heard)" % wifi
+        else:
+            why = "cause not shown by its data (battery %s %%, WiFi %s dBm when last heard): check its power switch" % (
+                "?" if b.battery is None else b.battery, "?" if wifi is None else wifi)
+        return since, False, "nothing heard from it for %.0f s (last heard %s); %s" % (
+            since, time.strftime("%H:%M:%S", time.localtime(lh)) if lh is not None else "never", why)
+
+    def quiet_list(self, t):
+        return [(b,) + self.quiet_cause(b, t) for b in self.bots.values()
+                if b.out and getattr(b, "out_kind", None) != "recovering"]
+
+    def quiet_watch(self, t):
+        """Said every QUIET_SAY_EVERY_S while a robot is out of the run: which robots, since when, the likely cause.
+        Returns True when the run must end: every robot left is under the battery floor and was refused for it."""
+        q = self.quiet_list(t)
+        if not q:
+            self._quiet_said = None
+            return False
+        floor = getattr(self.args, "battery_floor", EC.BATTERY_FLOOR_PCT) or 0
+        if not self.names and floor and all(b.battery is not None and b.battery < floor and
+                                            getattr(b, "low_refused", False) for b, _, _, _ in q) and \
+                len(q) == len(self.bots):
+            self.abort = ("every robot is under the battery floor (%s; floor %d %%): the run ends here because none "
+                          "can drive on. Charge or swap them, then Run again finishes the list" % (
+                              ", ".join("%s %d %%" % (b.name, b.battery) for b, _, _, _ in q), floor))
+            self.log("run_end_battery", robots={b.name: b.battery for b, _, _, _ in q}, floor=floor)
+            self.say(self.abort)
+            return True
+        if t - (getattr(self, "_quiet_said", None) or -1e9) >= self.QUIET_SAY_EVERY_S:
+            self._quiet_said = t
+            self.log("quiet_wait", robots=[dict(robot=b.name, since_s=round(sn, 1), answers=ans, words=w,
+                                                battery=b.battery, wifi_dbm=getattr(b, "wifi_dbm", None))
+                                           for b, sn, ans, w in q], running=list(self.names))
+            self.say("%s: %s. %s" % (
+                "NEEDS A HAND, NO ROBOT IS RUNNING" if not self.names else "QUIET ROBOTS",
+                "; ".join("%s: %s" % (b.name, w) for b, sn, ans, w in q),
+                "The run never ends by itself: each is checked again when it answers and takes up its list where "
+                "it left off (Stop or Ctrl+C ends the run)" if not self.names else "The others carry on"))
+        return False
+
     def rejoin_watch(self):
         if not self.rejoin_on() or not self.t_run_started() or self.planning is not None:
             return
         t = now()
         self.rejoin_stall(t)
+        if QUIET_NEVER_END and self.quiet_watch(t):
+            return
         if not self.names and HELD_NEVER_END and any(b.out and self.rejoinable(b) for b in self.bots.values()):
             # (e16, 6a; never give up) every robot held: the run holds them safely and waits for them, said every minute
             if t - getattr(self, "_all_held_said", -1e9) >= 60.0:
@@ -2806,11 +3043,23 @@ class Coordinator:
                 held = [b.name for b in self.bots.values() if b.out and self.rejoinable(b)]
                 self.log("all_held_wait", robots=held, since_s=round(t - min(getattr(b, "out_t", t) for b in
                                                                               self.bots.values() if b.out), 1))
-                self.say("NEEDS A HAND: every robot is held (%s), still and safe; the run waits for them and goes on as "
-                         "soon as one is heard and checked again (being held never ends by itself: Stop or Ctrl+C "
-                         "ends the run, or its time limit; MIRLT_HELD_NEVER_END=0 gives the old 90 s end)" % ", ".join(held))
-        elif not self.names and not any(b.out and self.rejoinable(b) and t - getattr(b, "out_t", 0.0) <
-                                         self.REJOIN_WAIT_S for b in self.bots.values()):
+                if not QUIET_NEVER_END:      # (e36: quiet_watch says it, with since when and the likely cause)
+                    self.say("NEEDS A HAND: every robot is held (%s), still and safe; the run waits for them and goes "
+                             "on as soon as one is heard and checked again (being held never ends by itself: Stop or "
+                             "Ctrl+C ends the run, or its time limit; MIRLT_HELD_NEVER_END=0 gives the old 90 s end)"
+                             % ", ".join(held))
+        elif not self.names and QUIET_NEVER_END and not any(b.out and self.rejoinable(b) for b in self.bots.values()):
+            # (e36) nobody is running and nobody can come back (rejoining is switched off, or no robot has a part of
+            # the plan to come back to): the one case left where the run ends here, with the real reason
+            self.abort = "no robot is running and none can rejoin (%s): the run ends here" % (
+                "rejoining is off: --no-rejoin" if not self.rejoin_on() else
+                "; ".join("%s: %s" % (b.name, str(b.out)[:60]) for b in self.bots.values() if b.out) or "no robots")
+            self.log("run_end_no_rejoin", why=self.abort)
+            self.say(self.abort)
+            return
+        elif not self.names and not QUIET_NEVER_END and not any(
+                b.out and self.rejoinable(b) and t - getattr(b, "out_t", 0.0) < self.REJOIN_WAIT_S
+                for b in self.bots.values()):
             self.abort = "every robot is out (none heard again within %.0f s)" % self.REJOIN_WAIT_S
             self.say(self.abort)
             return
@@ -2989,7 +3238,8 @@ class Coordinator:
 
     def note_fix(self, b, ev, src):
         cams = src.split("+") if "+" in src else (["overhead", "side"] if src == "both" else [src])
-        f = dict(t=now(), x=float(ev["x"]), y=float(ev["y"]), sigma=float(ev.get("sigma") or 0.5), cams=cams,
+        f = dict(t=now(), tp=float(ev.get("t", now())), x=float(ev["x"]), y=float(ev["y"]),
+                 sigma=float(ev.get("sigma") or 0.5), cams=cams,
                  apart=float(ev.get("apart") or 0.0), ppc=ev.get("ppc"), tagged=str(ev.get("src", "")).startswith(
                      "tag_bridge"))
         f["unc"] = self.cam_unc(f)
@@ -3347,6 +3597,25 @@ class Coordinator:
         if target is None:
             target, b.point_target = getattr(b, "point_target", None), None
         lg = [f for f in (getattr(b, "fix_log", None) or []) if t0 - 0.05 <= f["t"] <= t1 + 0.05]
+        if POINT_FIX_AT_STOP and lg:
+            # (e36, item 8; 16 Dec: with a 0.1 s stop every picture that ARRIVED during the stop was TAKEN 0.25-0.5 s
+            # before it, while the robot was still rolling in: stops read 5-6 cm short along the approach, 19 false
+            # "NOT REACHED" in one run) a picture taken before the stop began is carried forward by what the robot
+            # drove from the picture's time to the stop's start; one taken during the stop is used as it is.
+            # MIRLT_POINT_FIX_TIME=arrival: as before
+            lg2, carried = [], 0
+            for f in lg:
+                tp = f.get("tp", f["t"])
+                if tp < t0:
+                    mv = self.drove_between(b, tp, t0)
+                    if mv is not None and math.hypot(mv[0], mv[1]) > 0.0:
+                        f = dict(f, x=f["x"] + mv[0], y=f["y"] + mv[1])
+                        carried += 1
+                lg2.append(f)
+            if carried:
+                self.log("point_fixes_carried", robot=b.name, point=point, n=len(lg2), carried=carried,
+                         dwell_s=round(t1 - t0, 2))
+            lg = lg2
         own = list(b.pose) if b.pose else None
         rec = dict(robot=b.name, point=point, t_run=round(t1 - self.t_run, 2) if self.t_run else None,
                    dwell_s=round(t1 - t0, 2), n_fixes=len(lg), t_abs=round(t1, 3), interrupted=int(bool(interrupted)))
@@ -3432,6 +3701,24 @@ class Coordinator:
                 return False
         if self.stop_cut_check(b, point, t0, t1) is not None:
             return False                       # (e24b, N11) at the point, but the stop was cut short: not a visit
+        # (e36, item 6; school 16 Dec 20:43: with P02 dropped from P02 -> P31 -> P02 -> ..., the robot "visited" P31
+        # 32 times in a row without leaving it) a stop at the point of its last counted stop, with less driven in
+        # between than a stop may be off its point, is the same stop: said, kept apart, not a visit.
+        # MIRLT_SAME_POINT_VISIT=count: every stop counts, as before
+        ls = getattr(b, "last_stop", None)
+        odo = float(getattr(b, "odo", 0.0) or 0.0)
+        if SAME_POINT_NO_VISIT and ls and ls[0] == point and target is not None:
+            leave = self.reach_tol_cm(float(rec.get("plus_minus_cm") or 0.0))
+            if odo - ls[1] < leave:
+                rec.update(reached=False, same_stop=True, driven_since_cm=round(odo - ls[1], 1))
+                rec["words"] = ("%s (%s): NOT A NEW VISIT: it has stood here since its last stop at this point "
+                                "(%.1f cm driven in between; leaving the point takes %.1f cm): the point that lay "
+                                "between the two visits was not driven to" % (point, b.name, odo - ls[1], leave))
+                self.__dict__.setdefault("not_reached", []).append(rec)
+                self.log("point_same_stop", **rec)
+                self.say("POINT " + rec["words"] + ": not counted as a visit")
+                return False
+        b.last_stop = (point, odo)
         rec["words"] = words
         if self.asked_stop_s(point) is not None:
             rec["asked_s"] = self.asked_stop_s(point)
@@ -3555,6 +3842,13 @@ class Coordinator:
                 out.append({"kind": "dark", "cam": cam, "since_s": round(t - t0, 0), "title": "The picture went dark",
                             "words": "The %s camera's picture went dark %.0f s ago: every robot stands still until the "
                                      "camera has adjusted; the run carries on by itself." % (cam, t - t0)})
+        if QUIET_NEVER_END and self.t_run_started():
+            # (e36) every robot that is out of the run, since when it is quiet and the likely cause
+            for b, sn, ans, w in self.quiet_list(t):
+                out.append({"kind": "quiet", "cam": b.name, "robot": b.name, "since_s": round(sn, 0),
+                            "answers": ans, "title": ("%s is held" if ans else "%s is silent") % b.name,
+                            "words": "%s. %s" % (w[:1].upper() + w[1:], "The run waits for it and does not end by "
+                                                 "itself." if not self.names else "The others carry on.")})
         held = [b for b in self.bots.values() if b.out and self.rejoinable(b)]
         if held and not self.names and self.t_run_started():
             out.append({"kind": "all_held", "since_s": round(t - min(getattr(b, "out_t", t) for b in held), 0),
@@ -6102,6 +6396,14 @@ class Coordinator:
         v = float(stp.get("speed") or 0.0)
         import safety_rules as SR        # (e08) the interpolation shared with free roam (one copy)
         lead = SR.stop_lead_for(leads, v, L)
+        said = self.__dict__.setdefault("_lead_range_said", set())
+        if n not in said:
+            w = SR.lead_range_words(leads, v)      # (e36, item 11) said once per robot, at its first such drive
+            if w:
+                said.add(n)
+                self.log("stop_lead_above_range", robot=n, speed=v, lead_cm=round(lead, 2),
+                         calibrated=sorted(float(k) for k in leads))
+                self.say("%s: %s" % (n, w))
         if lead <= 0.0:
             return stp
         k = (L - lead) / L
@@ -6633,7 +6935,35 @@ class Coordinator:
                 self.say("%s still held: its points were handed over and are done, so the run ends without waiting "
                          "for it" % ", ".join(b.name for b in held))
             held = []
-        if held and now() - self.others_done_t < self.REJOIN_WAIT_S:
+        if held and QUIET_NEVER_END:
+            # (e36; before: the run ended REJOIN_WAIT_S = 90 s after the others finished, a fixed timer) it waits for a
+            # held robot for as long as that robot can still come back: it answers, or it is silent with a battery
+            # that was not under the floor. One refused for its battery cannot; the run ends and says so
+            floor = getattr(self.args, "battery_floor", EC.BATTERY_FLOOR_PCT) or 0
+            can = [b for b in held if not (floor and b.battery is not None and b.battery < floor and
+                                           getattr(b, "low_refused", False))]
+            # ... and only while there is work left that waits for it: a point not reached that is still in a held
+            # robot's list (dry run, a robot dead for good: the other robot did all 8 points and the run then waited
+            # for the dead one until its time limit). Every point reached, or its points done by the others: it ends
+            L_ = self.__dict__.get("ledger") or {}
+            if L_:
+                waits = any(w == "held" for w in self.ledger_open().values())
+            else:
+                waits = any(self.remaining_points(b.out_entry, b.out_stat) for b in can
+                            if getattr(b, "out_entry", None) is not None)
+            if can and waits:
+                return False
+            if can and not getattr(self, "_held_end_said", False):
+                self._held_end_said = True
+                self.say("%s still held, but no point is left waiting for it: the run ends without it" % ", ".join(
+                    b.name for b in can))
+            if can:
+                held = []
+            if held and not getattr(self, "_low_end_said", False):
+                self._low_end_said = True
+                self.say("%s cannot rejoin (battery under the %d %% floor): the others are done, so the run ends; its "
+                         "points are listed as not reached" % (", ".join(b.name for b in held), floor))
+        elif held and now() - self.others_done_t < self.REJOIN_WAIT_S:
             return False
         if held:
             self.warnings = getattr(self, "warnings", []) + ["%s never joined this run (still held: %s)" % (
@@ -7333,7 +7663,16 @@ def recheck_robot(coord, link, args, n, source):
     if not b.boot:
         wait_for(lambda: b.boot, 3.0, coord)
     if b.battery is not None and args.battery_floor and b.battery < args.battery_floor:
-        return False, "its battery is at %d %%, under the %s floor" % (b.battery, floor_words(args))
+        # (e36, item 7; 16 Dec 18:24: let to start at 21 %, refused here at 19 % and held for 12 min) one rule: a
+        # robot the start let run under the floor is not refused for the floor here (it finishes what the low-battery
+        # rule gives it: MIRLT_BATTERY_LOW). One that started above the floor and fell under it is refused, and the
+        # run says it cannot come back. MIRLT_BATTERY_RECHECK=floor: any re-check under the floor fails
+        started_low = n in (getattr(coord, "started_low", None) or ())
+        if not (BATTERY_ONE_RULE and started_low):
+            b.low_refused = True
+            return False, "its battery is at %d %%, under the %s floor" % (b.battery, floor_words(args))
+        coord.log("recheck_battery_allowed", robot=n, battery=b.battery, floor=args.battery_floor)
+    b.low_refused = False
     prev = dict(getattr(coord, "sent_settings", {}) or {})
     want = send_settings(coord, link, args, [n])
     coord.sent_settings = dict(prev, **want)
@@ -7555,6 +7894,7 @@ def _start_robots(coord, link, args, source, straight, auto):
            if coord.bots[n].battery is not None and args.battery_floor and coord.bots[n].battery < args.battery_floor]
     coord.start_checks = {n: {"firmware": coord.bots[n].firmware, "battery": coord.bots[n].battery,
                               "boot": coord.bots[n].boot} for n in coord.names}
+    coord.started_low = {n for n, _ in low}      # (e36, item 7) let to start under the floor: see recheck_robot
     if low:
         if not auto:
             raise SystemExit("Battery under the %d %% floor: %s. Charge %s first (nothing was moved). [floor: %s]"
@@ -8804,9 +9144,31 @@ def install_signals(coord):
         pass                                  # not the main thread (tests)
 
 
+def result_words(s):
+    """(e36, item 6; school 16 Dec 20:43: a run that had dropped every visit of P02 ended "result: done") The result
+    as it is SAID: a run that worked through its lists with points not reached is not called done; the count and the
+    missed points are named. The summary's own "result" stays "done" (the chains and Run again read it);
+    MIRLT_RESULT_WORDS=plain: said as stored, as before."""
+    res = s.get("result")
+    vr = s.get("visit_result") or {}
+    try:
+        asked, reached = int(vr.get("asked") or 0), int(vr.get("reached") or 0)
+    except (TypeError, ValueError):
+        return res
+    if res != "done" or asked <= 0 or reached >= asked or os.environ.get("MIRLT_RESULT_WORDS") == "plain":
+        return res
+    missed = []
+    for o in (vr.get("robots") or {}).values():
+        for q in o.get("missed") or []:
+            if q.get("point") and q["point"] not in missed:
+                missed.append(str(q["point"]))
+    return "ended with %d of %d points reached, NOT all done (missed: %s)" % (
+        reached, asked, ", ".join(missed[:12]) + (" ..." if len(missed) > 12 else "") if missed else "see the list")
+
+
 def print_summary(s):
     print("\nResult: %s after %.1f s (first plan said %.1f s), %d plan(s)"
-          % (s.get("result"), s.get("duration_s", 0.0), s.get("planned_makespan_s") or 0.0, s.get("plans", 0)))
+          % (result_words(s), s.get("duration_s", 0.0), s.get("planned_makespan_s") or 0.0, s.get("plans", 0)))
     if "resends" in s:
         print("Steps sent %s; resent %s" % (s["steps_sent"], s["resends"]))
         if s.get("boards_not_visited"):

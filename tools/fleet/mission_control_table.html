@@ -8,7 +8,10 @@
      option 1), laptop first. The live table is the page: plan on it before a run, watch it during, see where the robots
      went after. The old page stays at /classic (the engineer view: setup, Measure, every typed value), and opens at /
      again with Settings > "Open the old page by default" (keep features, switch them off).
-     Changelog: 2026-12-04e24b (the audit of e24): every request the page makes gives up after one poll period and
+     Changelog: 2026-12-17e36: a build line under the status line (the commit this computer runs, its date, red and
+     loud when it is behind GitHub's main; the school Pi ran a 19 Nov build on 16 Dec and nothing said so); a held or
+     silent robot's alert (since when, likely cause) comes with the run's live alerts; the start's warnings (frames not
+     saved, no GitHub token, the card nearly full) under the build line, and Start asks for one click on them. 2026-12-04e24b (the audit of e24): every request the page makes gives up after one poll period and
      counts as a miss, so a server that is frozen (requests hang instead of failing) shows the red "not answering" band;
      the bar says "STOP sent" only after Mission Control has answered, and until then, or when it does not answer, says
      that STOP may not have reached the robots and how to stop from the Pi (MIRLT_MC_FETCH_TIMEOUT=0: no timeouts, as
@@ -627,6 +630,10 @@ async function startRun(again) {
   if (clearPanel !== null) clear_space = clearPanel;
   else if (!pr && T.clear_space && T.clear_space.words) clear_space = confirm(T.clear_space.words);
   const body = {kind, attended, clear_space};
+  // (e36, item 12) what this start would do without (frames not saved, no upload, the card nearly full): one click
+  const sw = (!pr && T.start_warnings) || [];
+  if (sw.length && !confirm("Before this run starts:\n\n" + sw.map(w => "• " + w.title + "\n  " + w.words).join("\n\n") + "\n\nOK: start anyway. Cancel: do not start.")) { flash("Not started"); return; }
+  body.ack_warnings = sw.map(w => w.key);
   if (askedNow) body.asked = askedNow;
   if (again) body.again = true;        // the server runs its last order again (nothing from this page's memory needed)
   else if (kind === "visit" && vpEach && vpCount()) { body.order = vpSpec(); body.keep_unreadable = keepUnreadable; }   // (2026-11-16) a list per robot
@@ -719,6 +726,15 @@ function render() {
   const al = runAlerts();
   $("statusline").className = "statusline" + (al.length ? " alarm" : hl.running || hl.terminal ? " on" : "");
   if ($("statusline").querySelector(".slw")) $("statusline").querySelector(".slw").textContent = (al.length ? al.map(a => a.title).join(" · ") + ". " : "") + (hl.words || "Asking Mission Control what is going on...");
+  // (e36) the build this computer runs, and loudly when it is behind GitHub's main (school 16 Dec ran a 19 Nov build)
+  const bd = cd.build || {}; let bl = $("buildline");
+  if (!bl) { bl = document.createElement("div"); bl.id = "buildline"; bl.style.cssText = "font-size:12px;padding:2px 10px;opacity:.85"; $("statusline").after(bl); }
+  if (bl.textContent !== (bd.words || "")) { bl.textContent = bd.words || ""; bl.style.cssText = "font-size:12px;padding:2px 10px;" + (bd.behind ? "background:#B42318;color:#fff;font-weight:600" : "opacity:.85"); }
+  // (e36, item 12) the start's warnings, on the start screen before Start is pressed (Start asks for a click on them)
+  let swl = $("startwarn"); const swT = (!going() && !T.practice && T.start_warnings) || [];
+  if (!swl) { swl = document.createElement("div"); swl.id = "startwarn"; swl.style.cssText = "font-size:12px;padding:2px 10px;background:#B54708;color:#fff;font-weight:600;display:none"; bl.after(swl); }
+  const swW = swT.map(w => w.title).join(" · ");
+  if (swl.textContent !== swW) { swl.textContent = swW; swl.title = swT.map(w => w.words).join("\n"); swl.style.display = swW ? "block" : "none"; }
   document.documentElement.style.setProperty("--barh", ($("runbarbox").offsetHeight || 84) + "px");
   if ($("morebtn")) { $("morebtn").style.display = window.innerWidth <= 600 ? "block" : "none"; $("morebtn").textContent = document.body.classList.contains("more") ? "Hide Pi health and camera trust" : "Show Pi health and camera trust"; $("morebtn").onclick = () => { document.body.classList.toggle("more"); render(); }; }
   $("codebanner").innerHTML = cd.changed ? `<div class="alert" style="border-color:var(--amber);background:var(--amber-bg);margin-top:8px"><b>New code on the Pi.</b> <span class="small">${esc(cd.words || "")}</span> <button class="primary" id="restartmc" ${going() || cd.running ? "disabled" : ""}>Restart Mission Control</button></div>` : "";

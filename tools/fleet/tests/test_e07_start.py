@@ -189,7 +189,15 @@ def test_missions_send_forward_drives_their_stop_lead_short():
     assert c.with_stop_lead("Bravo", st) is st                                  # no calibration: as planned
     assert c.with_stop_lead("Alpha", dict(st, reverse=True)) == dict(st, reverse=True)
     assert c.with_stop_lead("Alpha", dict(st, to=[2.0, 0.0])) == dict(st, to=[2.0, 0.0])
-    assert c.with_stop_lead("Alpha", dict(st, speed=20.0))["stop_lead_cm"] == pytest.approx(0.5)
+    # (e36, item 11) above the calibrated speeds the lead goes on along the calibrated line (0.5 + 0.04 x 10)
+    assert c.with_stop_lead("Alpha", dict(st, speed=20.0))["stop_lead_cm"] == pytest.approx(0.9)
+    import safety_rules as SR_
+    old = SR_.LEAD_EXTRAPOLATE
+    SR_.LEAD_EXTRAPOLATE = False                   # MIRLT_STOP_LEAD_ABOVE=hold: held at the 10 cm/s value, as before
+    try:
+        assert c.with_stop_lead("Alpha", dict(st, speed=20.0))["stop_lead_cm"] == pytest.approx(0.5)
+    finally:
+        SR_.LEAD_EXTRAPOLATE = old
 
 
 def test_recovery_corridor_covers_the_way_back():
