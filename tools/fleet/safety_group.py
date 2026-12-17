@@ -1314,14 +1314,15 @@ SWITCHES = [
      "stop like a creep, its coast reserved with it), taken when it keeps the edge rule and the reflex gap to every "
      "reservation; of those that fit, the one that stays furthest from every other robot's reservation. It is a curve "
      "piece, so the next piece is searched from its end while it drives. TRIED, NOT KEPT (off by default): in the "
-     "gates it drove less and stopped more than the other three e37 switches without it (76.7 % against 83.3 % "
-     "driving, 235 against 189 stops a robot-hour, three robots, seeds 1-2): its arcs end with no disc to circle in. "
+     "gates it drove less and stopped more than the other three e37 switches without it (80.9 % against 84.2 % "
+     "driving, 215 against 173 stops a robot-hour, three robots, seeds 1-2): its arcs end with no disc to circle in. "
      "1: on. 0: e35 (stands, then creeps)", "e37"),
     ("MIRLT_LATE_CRAWL", "1", "0", "F",
      "(e37; simulator, three robots: 30 stops a robot-hour were 'late fixes: waits for the camera') A robot whose "
      "fixes arrive late slows as before, but where the rule would stop it (fspd 0) it goes on at the firmware's "
      "slowest (2 cm/s) while that crawl over one fix delay, with its base error, still fits the room to the nearest "
-     "edge and keeps the bodies of the nearest robot apart; it stops only when even that does not fit. 0: e17-e35 "
+     "edge and keeps the bodies of the nearest robot apart, no robot's identity is in doubt and its newest picture "
+     "is where its own pose says it was; otherwise it stops as before. 0: e17-e35 "
      "(stops, and crawls only after the never-still pause)", "e37"),
 ]
 
