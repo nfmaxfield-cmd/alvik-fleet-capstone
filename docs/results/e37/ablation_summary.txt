@@ -1,0 +1,6 @@
+before: driving 74.9 %, stops/robot-h 242.5, median drive 4.5 s, falls 0, contacts 0
+only-yield-now: driving 80.8 %, stops/robot-h 220.5, median drive 8.0 s, falls 0, contacts 0
+only-yield-loop: driving 79.0 %, stops/robot-h 223.0, median drive 5.5 s, falls 0, contacts 0
+only-late-crawl: driving 79.2 %, stops/robot-h 219.5, median drive 5.5 s, falls 0, contacts 0
+after: driving 84.2 %, stops/robot-h 173.0, median drive 10.1 s, falls 0, contacts 0
+with-give-way: driving 80.9 %, stops/robot-h 214.5, median drive 7.1 s, falls 0, contacts 0
