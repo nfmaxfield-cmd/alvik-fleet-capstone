@@ -223,5 +223,36 @@ def test_a_robot_let_to_start_under_the_floor_is_not_refused_for_it_at_a_recheck
 def test_every_e36_switch_is_in_the_safety_group_on_its_automatic_default():
     for env, d in (("MIRLT_CAM_GUARD_COMPARE", "picture"), ("MIRLT_CAM_GUARD_LIMIT", "measured"),
                    ("MIRLT_CAM_GUARD_RESET", "carried"), ("MIRLT_QUIET_NEVER_END", "1"),
-                   ("MIRLT_BATTERY_RECHECK", "start")):
+                   ("MIRLT_BATTERY_RECHECK", "start"), ("MIRLT_HAZARD_EVIDENCE", "place")):
         assert SG.DEFAULT[env] == d and SG.value(env) == d
+
+
+# ------------------------------------------------------------------------------ item 6: a refusal is not a place hazard
+
+def _refused_three_times(monkeypatch, place_only):
+    """16 Dec 20:45 (run 204345): a 7-8 cm step answered done 0.03 s after it was sent, three times at one spot."""
+    monkeypatch.setattr(RP, "HAZARD_PLACE_ONLY", place_only)
+    c = RP.Coordinator.__new__(RP.Coordinator)
+    stp = {"type": "drive", "from": [75.6, 51.4], "to": [82.0, 53.6]}
+    c.plan = {"robots": {"Alpha": {"steps": [stp]}}}
+    c.logged, c.said, added = [], [], []
+    c.log = lambda ev, **k: c.logged.append((ev, k))
+    c.say = c.said.append
+    c.add_obstacle = added.append
+    b = RP.Bot("Alpha")
+    b.follow, b.cam_hist, b.cam_t = {}, [], None
+    c.bots = {"Alpha": b}
+    for k in range(3):
+        t = 1000.0 + 3.0 * k
+        b.stat = [dict(status="started", t_started=t - 0.03, info="")]
+        b.step_pose0 = {0: (75.25, 51.39, 178.1)}
+        b.pose = (75.25, 51.39, 178.1)
+        assert RP.Coordinator.fast_done(c, b, 0, b.stat[0], t) is True        # still counted as NOT done, re-planned
+    return added, c
+
+
+def test_three_refused_steps_do_not_put_a_hazard_on_the_visit_point(monkeypatch):
+    added, c = _refused_three_times(monkeypatch, True)
+    assert not added and [k for e, k in c.logged if e == "refusal_not_a_hazard"][-1]["n"] == 3
+    added, c = _refused_three_times(monkeypatch, False)                       # before e36, behind the switch
+    assert len(added) == 1 and added[0]["id"].startswith("hazard-Alpha")
