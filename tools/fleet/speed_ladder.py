@@ -484,7 +484,7 @@ def chart(path, out_png, title="", source=""):
     import matplotlib.pyplot as plt
     d = load(path)
     robots = sorted(d["robots"])
-    fig, axes = plt.subplots(1, max(1, len(robots)), figsize=(max(7.2, 5.2 * len(robots)), 4.8), squeeze=False, sharey=True)
+    fig, axes = plt.subplots(1, max(1, len(robots)), figsize=(max(7.6, 5.2 * len(robots)), 5.4), squeeze=False, sharey=True)
     for ax, rn in zip(axes[0], robots):
         stops = d["robots"][rn]["stops"]
         stats = level_stats(stops)
@@ -502,22 +502,24 @@ def chart(path, out_png, title="", source=""):
                 "s-", color="#d9622b", label="95th percentile, upper bound")
         ax.axhline(R1["median_cm"], color="#2a78d6", ls=":", lw=1)
         ax.axhline(R1["p95_cm"], color="#d9622b", ls=":", lw=1)
-        ax.text(ks[0] if ks else 5, R1["p95_cm"] + 0.05, "R1: 95 % within 3 cm", color="#d9622b", fontsize=8)
-        ax.text(ks[0] if ks else 5, R1["median_cm"] + 0.05, "R1: median within 2 cm", color="#2a78d6", fontsize=8)
+        xm = (ks[0] + ks[-1]) / 2.0 if ks else 8.5
+        ax.text(xm, R1["p95_cm"] + 0.05, "R1: 95 % within 3 cm", color="#d9622b", fontsize=8, ha="center")
+        ax.text(xm, R1["median_cm"] + 0.05, "R1: median within 2 cm", color="#2a78d6", fontsize=8, ha="center")
+        ax.set_ylim(0.0, max(R1["p95_cm"] + 0.5, ax.get_ylim()[1]))
         dv = derive(stops, robot=rn)
         if dv.get("source") in ("derived", "slowest measured"):
             ax.axvline(dv["speed"], color="#3a9a5c", lw=1.5)
-            ax.text(dv["speed"] + 0.1, ax.get_ylim()[1] * 0.92, "derived speed\n%g cm/s" % dv["speed"],
-                    color="#3a9a5c", fontsize=8, va="top")
+            ax.text(dv["speed"] - 0.1, ax.get_ylim()[1] * 0.97, "derived speed\n%g cm/s" % dv["speed"],
+                    color="#3a9a5c", fontsize=8, va="top", ha="right")
         ax.set_title("%s (%d stops)" % (rn, sum(st["n"] for st in stats.values())), fontsize=10)
         ax.set_xlabel("speed the robot arrived at, cm/s")
         ax.grid(alpha=0.25)
     axes[0][0].set_ylabel("distance from the commanded point after the stop, cm")
-    axes[0][0].legend(fontsize=7, loc="upper left")
+    axes[0][0].legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, frameon=False)
     fig.suptitle(title or "Stop error against arrival speed", fontsize=11)
     fig.text(0.01, 0.01, "Measured: where the camera sees the robot standing after its wheels stopped, against the "
              "commanded point, lead taken off.\nData: %s" % (source or os.path.basename(path)), fontsize=7)
-    fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.07, 1, 0.95))
     fig.savefig(out_png, dpi=110)
     plt.close(fig)
     return out_png

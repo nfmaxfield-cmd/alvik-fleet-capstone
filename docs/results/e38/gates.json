@@ -1,0 +1,27 @@
+{
+ "before_typed15": {
+  "n": 20,
+  "median_cm": 2.8,
+  "p95_cm": 3.0,
+  "max_cm": 3.1,
+  "tour_s": 241.5,
+  "s_per_stop": 12.7,
+  "speeds": [
+   5.0,
+   15.0
+  ],
+  "r1_met": false
+ },
+ "after_derived": {
+  "n": 20,
+  "median_cm": 0.35,
+  "p95_cm": 0.82,
+  "max_cm": 1.2,
+  "tour_s": 245.9,
+  "s_per_stop": 12.9,
+  "speeds": [
+   12.0
+  ],
+  "r1_met": true
+ }
+}
