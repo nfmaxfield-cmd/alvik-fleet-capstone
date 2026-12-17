@@ -33,7 +33,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import safety_group as SG    # noqa: E402  (e18: every safety switch's automatic default lives in safety_group.py)
 
-VERSION = "2026-12-14e34"   # e34: the site's edge policy (edge_policy_factor, edge_policy_for: home / between / careful, MIRLT_EDGE_POLICY; table8 is between). Before: "2026-12-11e31b"   # e31b: free roam's battery floor 15 % (Nick 11 Dec 05:47). Before: "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
+VERSION = "2026-12-17e36"   # e36 (item 11): stop_lead_for goes on above the fastest calibrated speed along the calibrated line, its cap in proportion (MIRLT_STOP_LEAD_ABOVE=hold: held at the fastest calibrated value, as before); lead_range_words. Before: "2026-12-14e34"   # e34: the site's edge policy (edge_policy_factor, edge_policy_for: home / between / careful, MIRLT_EDGE_POLICY; table8 is between). Before: "2026-12-11e31b"   # e31b: free roam's battery floor 15 % (Nick 11 Dec 05:47). Before: "2026-12-10e31"   # e31: edge_judgement takes the caller's tolerance (tol: the measured own-vs-camera noise, MIRLT_NOISE_GATES; None: SURE_TOL_CM as before). Before: "2026-11-12e21"   # e21: inward_agreed takes the camera spot's own heading (heading_cam; the 12 Nov audit C1). Before: "2026-11-12e19"   # e19 (audit H6): tilt_recovery_tries_e19 (the opposite of what tilted it first; forward tries when the nose points inward; growing rounds, recover_scale). Before: "2026-11-12e18"   # e18: the switches read through safety_group (one place, the same defaults). Before: "2026-11-10e14"   # e14 (school 17:46, a slow tag detector in dim light): fresh_fix_s, how old a fix may be and still count as seen, from the robot's measured fix interval (MIRLT_FIX_GAP_RULE=fixed: 0.6 s as before); between_fixes_cm. e13 (10 Nov, Nick "derived, risk-based thresholds"): no_picture_limit, the time a robot may go
 #                              without camera pictures, from its speed, heading, uncertainty and the edge room. 2026-11-07a: e08
 VERSION_A = "2026-11-07a"
 
@@ -308,6 +308,7 @@ def path_allowed(points, rect, unc_cm, speed=None, tracking="lights", unc_per_cm
 LEAD_MIN_LEG_CM = 3.0    # (e07, run_plan) legs shorter than this are sent as planned (chosen: the lead is a few mm)
 LEAD_MAX_SHARE = 0.4     # ... a lead never takes more than this share of a leg (chosen; no DOE: a guard)
 LEAD_CAP_CM = 1.5        # ... nor more than this (calib_run LEAD_MAX_CM)
+LEAD_EXTRAPOLATE = SG.value("MIRLT_STOP_LEAD_ABOVE") != "hold"   # (e36) above the calibrated speeds the lead goes on
 
 
 def stop_lead_for(leads, speed, L):
@@ -322,15 +323,44 @@ def stop_lead_for(leads, speed, L):
         return 0.0
     v = float(speed or 0.0)
     ks = sorted(lv)
-    if len(ks) == 1 or v <= ks[0]:
+    cap = LEAD_CAP_CM
+    if len(ks) == 1 and v > ks[0] > 0 and LEAD_EXTRAPOLATE:
+        # (e36) one calibrated speed: the same stopping time at a higher speed (lead in proportion to the speed)
+        lead = lv[ks[0]] * v / ks[0]
+        cap = LEAD_CAP_CM * v / ks[0]
+    elif len(ks) == 1 or v <= ks[0]:
         lead = lv[ks[0]] * (v / ks[0] if len(ks) > 1 and v < ks[0] and ks[0] > 0 else 1.0)
+    elif v > ks[-1] and LEAD_EXTRAPOLATE and ks[-1] > 0:
+        # (e36, item 11; school 16 Dec: the tour drove at 15 cm/s on leads calibrated at 5 and 10 only, and the lead
+        # was held at the 10 cm/s value) above the fastest calibrated speed the lead goes on along the line through
+        # the two fastest calibrated speeds (never a falling line), and the "not believed" cap grows with the speed
+        # in the same proportion (a longer stop at a higher speed is expected, not a bad read)
+        slope = max(0.0, (lv[ks[-1]] - lv[ks[-2]]) / (ks[-1] - ks[-2]))
+        lead = lv[ks[-1]] + slope * (v - ks[-1])
+        cap = LEAD_CAP_CM * v / ks[-1]
     elif v >= ks[-1]:
         lead = lv[ks[-1]]
     else:
         j = max(k for k in range(len(ks)) if ks[k] <= v)
         a, c = ks[j], ks[j + 1]
         lead = lv[a] + (lv[c] - lv[a]) * (v - a) / (c - a)
-    return max(0.0, min(lead, LEAD_MAX_SHARE * L, LEAD_CAP_CM))
+    return max(0.0, min(lead, LEAD_MAX_SHARE * L, cap))
+
+
+def lead_range_words(leads, speed):
+    """(e36) None, or one line for the start when a run's drive speed is above every speed the stop lead was
+    calibrated at: what is used instead and what would be better (calibrate at that speed)."""
+    try:
+        ks = sorted(float(k) for k in (leads or {}))
+    except (TypeError, ValueError):
+        return None
+    v = float(speed or 0.0)
+    if not ks or v <= ks[-1] + 1e-6:
+        return None
+    return ("the stop lead is calibrated at %s cm/s and this run drives at %g cm/s: above %g it is %s (calibrate the "
+            "robot at %g cm/s to measure it)" % (" and ".join("%g" % k for k in ks), v, ks[-1],
+                                                "extended along the calibrated line" if LEAD_EXTRAPOLATE
+                                                else "held at the %g cm/s value" % ks[-1], v))
 
 
 # =============================================================================================== A1: fused position

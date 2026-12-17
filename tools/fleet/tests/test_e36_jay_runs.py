@@ -227,7 +227,8 @@ def test_every_e36_switch_is_in_the_safety_group_on_its_automatic_default():
     for env, d in (("MIRLT_CAM_GUARD_COMPARE", "picture"), ("MIRLT_CAM_GUARD_LIMIT", "measured"),
                    ("MIRLT_CAM_GUARD_RESET", "carried"), ("MIRLT_QUIET_NEVER_END", "1"),
                    ("MIRLT_BATTERY_RECHECK", "start"), ("MIRLT_HAZARD_EVIDENCE", "place"), ("MIRLT_POINT_FIX_TIME", "stop"),
-                   ("MIRLT_HAZARD_RECHECK", "1"), ("MIRLT_SAME_POINT_VISIT", "new")):
+                   ("MIRLT_HAZARD_RECHECK", "1"), ("MIRLT_SAME_POINT_VISIT", "new"),
+                   ("MIRLT_STOP_LEAD_ABOVE", "extend")):
         assert SG.DEFAULT[env] == d and SG.value(env) == d
 
 
@@ -454,3 +455,21 @@ def test_done_is_not_said_for_a_run_that_missed_points():
     assert s["result"] == "done"                                # the stored result is unchanged (chains read it)
     assert RP.result_words({"result": "done", "visit_result": {"asked": 8, "reached": 8}}) == "done"
     assert RP.result_words({"result": "timeout", "visit_result": {"asked": 8, "reached": 2}}) == "timeout"
+
+
+# ------------------------------------------------------------------ item 11: the stop lead above the calibrated speeds
+
+def test_the_stop_lead_goes_on_above_the_calibrated_speeds(monkeypatch):
+    import safety_rules as SR
+    leads = {"5.0": 0.4, "10.0": 0.9}                           # calibrated at 5 and 10 cm/s; the tour drives 15
+    assert abs(SR.stop_lead_for(leads, 10.0, 100.0) - 0.9) < 1e-9          # inside the range: unchanged
+    assert abs(SR.stop_lead_for(leads, 7.5, 100.0) - 0.65) < 1e-9
+    assert abs(SR.stop_lead_for(leads, 15.0, 100.0) - 1.4) < 1e-9          # along the calibrated line (was 0.9)
+    assert abs(SR.stop_lead_for({"10.0": 1.3}, 15.0, 100.0) - 1.95) < 1e-9  # one speed: in proportion, cap 2.25
+    assert abs(SR.stop_lead_for({"5.0": 0.4, "10.0": 1.4}, 15.0, 100.0) - 2.25) < 1e-9   # the cap, grown by 15 / 10
+    assert abs(SR.stop_lead_for({"5.0": 0.9, "10.0": 0.6}, 15.0, 100.0) - 0.6) < 1e-9    # never along a falling line
+    assert abs(SR.stop_lead_for(leads, 15.0, 2.0)) < 1e-9 and SR.stop_lead_for(leads, 15.0, 3.0) <= 0.4 * 3.0
+    w = SR.lead_range_words(leads, 15.0)
+    assert "calibrated at 5 and 10 cm/s" in w and "drives at 15 cm/s" in w and SR.lead_range_words(leads, 10.0) is None
+    monkeypatch.setattr(SR, "LEAD_EXTRAPOLATE", False)          # before e36, behind MIRLT_STOP_LEAD_ABOVE=hold
+    assert abs(SR.stop_lead_for(leads, 15.0, 100.0) - 0.9) < 1e-9

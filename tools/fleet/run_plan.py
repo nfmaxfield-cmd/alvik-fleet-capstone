@@ -6396,6 +6396,14 @@ class Coordinator:
         v = float(stp.get("speed") or 0.0)
         import safety_rules as SR        # (e08) the interpolation shared with free roam (one copy)
         lead = SR.stop_lead_for(leads, v, L)
+        said = self.__dict__.setdefault("_lead_range_said", set())
+        if n not in said:
+            w = SR.lead_range_words(leads, v)      # (e36, item 11) said once per robot, at its first such drive
+            if w:
+                said.add(n)
+                self.log("stop_lead_above_range", robot=n, speed=v, lead_cm=round(lead, 2),
+                         calibrated=sorted(float(k) for k in leads))
+                self.say("%s: %s" % (n, w))
         if lead <= 0.0:
             return stp
         k = (L - lead) / L
