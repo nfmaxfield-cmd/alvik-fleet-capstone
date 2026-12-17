@@ -247,7 +247,8 @@ def test_skip_policy_and_stop_policy_do_not_reassign():
     assert not getattr(c, "reassigned", []) and not any("KEEP GOING" in s for s in c.said)
 
 
-def test_every_robot_out_is_still_a_stop():
+def test_every_robot_out_is_still_a_stop(monkeypatch):
+    monkeypatch.setattr(RP, "QUIET_NEVER_END", False)    # (e36) the old way, behind MIRLT_QUIET_NEVER_END=0
     mm, plan = production_plan()
     c = coord(mm, plan)
     c.retire(c.bots["Bravo"], "nothing heard", kind="out")

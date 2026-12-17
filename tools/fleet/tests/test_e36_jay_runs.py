@@ -1,0 +1,227 @@
+"""e36: the fixes for Jay-Sun's school Visit points runs of 16 Dec (docs/build-reports/e36-jay-runs-fixes.md).
+
+Version 2026-12-17e36. Changelog: 2026-12-17e36 first version.
+
+Item 1: a run never ends because robots are quiet, held or out (MIRLT_QUIET_NEVER_END); who is quiet, since when and
+the likely cause; the runs' real ender (the 10-rejoin cap of the school Pi's build) reproduced behind its old switch.
+Items 4 and 5: the camera guard compares at the picture's own time, measures its limit, resets to the carried picture.
+Item 7: one battery rule for the start and the re-check.
+
+    python3 -m pytest tools/fleet/tests/test_e36_jay_runs.py -q
+"""
+import os
+import sys
+import types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import test_keep_going as KG      # noqa: E402  (its plan and coordinator helpers)
+import run_plan as RP             # noqa: E402
+import safety_group as SG         # noqa: E402
+
+
+def one(c, name="Alpha"):
+    """A coordinator with one robot running: the other was never in this run."""
+    other = [n for n in c.names if n != name][0]
+    c.names = [name]
+    del c.bots[other]
+    c.plan = c.without(c.plan, [other])
+    return c.bots[name]
+
+
+def new_coord(**k):
+    mm, plan = KG.production_plan()
+    c = KG.coord(mm, plan, **k)
+    c.args.battery_floor = 25
+    c.args.no_rejoin = False
+    return c
+
+
+# ------------------------------------------------------------------------------------------------ item 1: the run-ender
+
+def test_the_16_dec_ender_was_the_ten_rejoin_cap_and_it_is_off(monkeypatch):
+    """What ended 171214, 174942, 201216 and 205641: the robot's 11th hold after 10 rejoins, on a build with the cap."""
+    for cap, ends in ((False, True), (True, False)):
+        monkeypatch.setattr(RP, "REJOIN_NO_CAP", cap)
+        monkeypatch.setattr(RP, "QUIET_NEVER_END", cap)
+        c = new_coord()
+        b = one(c)
+        b.rejoins_n = 10
+        c.retire(b, "heard again, but nothing moved on for 20 s after it rejoined", kind="restarted")
+        c.rejoin_watch()
+        assert bool(c.abort) is ends, c.abort
+
+
+def test_the_last_robot_going_out_does_not_end_the_run(monkeypatch):
+    c = new_coord()
+    a, b = c.bots["Alpha"], c.bots["Bravo"]
+    c.retire(b, "nothing heard", kind="out")
+    c.retire(a, "no plan could be made for it (boxed in)", kind="out")
+    assert c.abort is None
+    assert c.rejoinable(a) and a.retry_at > RP.now()            # it is checked again, with a wait
+    c.rejoin_watch()
+    assert c.abort is None
+    assert any("NO ROBOT IS RUNNING" in s_ and "does not end by itself" in s_ for s_ in c.said)
+    # the old way stays behind the switch
+    monkeypatch.setattr(RP, "QUIET_NEVER_END", False)
+    c = new_coord()
+    c.retire(c.bots["Bravo"], "nothing heard", kind="out")
+    c.retire(c.bots["Alpha"], "nothing heard", kind="out")
+    assert c.abort and c.abort.startswith("every robot is out")
+
+
+def test_a_silent_robot_is_waited_for_past_90_s_and_named_with_since_when_and_cause():
+    c = new_coord()
+    b = one(c)
+    t = RP.now()
+    b.battery, b.wifi_dbm, b.last_heard = 27, -58, t - 400.0
+    c.retire(b, "nothing heard from it for 3.0 s (battery dead or WiFi gone)", kind="silent")
+    b.out_t = t - 400.0
+    c.rejoin_watch()
+    assert c.abort is None                                      # 400 s of silence: still waiting (before: 90 s)
+    line = [s_ for s_ in c.said if "NO ROBOT IS RUNNING" in s_][-1]
+    assert "Alpha" in line and "400 s" in line and "likely a flat battery (27 % when last heard, floor 25 %)" in line
+    ev = [k for e, k in c.logged if e == "quiet_wait"][-1]
+    assert ev["robots"][0]["robot"] == "Alpha" and ev["robots"][0]["answers"] is False
+    al = [x for x in c.live_alerts(t) if x["kind"] == "quiet"]
+    assert al and al[0]["title"] == "Alpha is silent" and "does not end by itself" in al[0]["words"]
+    # said again only after a minute
+    n = len(c.said)
+    c.rejoin_watch()
+    assert len(c.said) == n
+
+
+def test_the_cause_follows_the_data():
+    c = new_coord()
+    a, b = c.bots["Alpha"], c.bots["Bravo"]
+    t = RP.now()
+    for r in (a, b):
+        r.battery, r.wifi_dbm, r.last_heard, r.out, r.out_kind, r.out_t = 80, -55, t - 120.0, "nothing heard", "silent", t
+    assert "went quiet together with Bravo" in c.quiet_cause(a, t)[2]
+    b.last_heard = t - 0.5
+    assert c.quiet_cause(b, t)[1] is True and "it answers" in c.quiet_cause(b, t)[2]
+    a.wifi_dbm = -82
+    assert "weak WiFi (-82 dBm" in c.quiet_cause(a, t)[2]
+    a.wifi_dbm = -55
+    assert "cause not shown by its data" in c.quiet_cause(a, t)[2]
+
+
+def test_every_robot_under_the_battery_floor_ends_the_run_and_says_why():
+    c = new_coord()
+    b = one(c)
+    c.retire(b, "its re-check did not pass", kind="restarted")
+    b.battery, b.low_refused = 19, True
+    c.rejoin_watch()
+    assert c.abort and "every robot is under the battery floor (Alpha 19 %; floor 25 %)" in c.abort
+    assert "90 s" not in c.abort
+
+
+def test_the_others_being_done_does_not_end_the_run_while_a_held_robot_can_come_back(monkeypatch):
+    c = new_coord(lost="skip")
+    a, b = c.bots["Alpha"], c.bots["Bravo"]
+    c.retire(b, "nothing heard", kind="silent")
+    for st in a.stat:
+        st["status"] = "done"
+    c.others_done_t = RP.now() - 500.0
+    assert c.finished() is False                                # (before: True 90 s after the others finished)
+    b.battery, b.low_refused = 12, True
+    assert c.finished() is True                                 # it cannot come back: said, and the run ends
+    assert any("cannot rejoin (battery under the 25 % floor)" in s_ for s_ in c.said)
+    monkeypatch.setattr(RP, "QUIET_NEVER_END", False)
+    b.low_refused = False
+    assert c.finished() is True                                 # the old 90 s wait behind the switch
+
+
+# -------------------------------------------------------------------------------- items 4 and 5: the camera guard
+
+def guard_coord(speed=15.0, age=0.4, n=60, dt=0.1):
+    """One robot driving +x at `speed`, a pose row every dt, and a newest picture `age` s old that agrees with where
+    the robot was when it was taken."""
+    c = new_coord()
+    b = one(c)
+    c.args.cam_guard_cm = RP.Coordinator.CAM_GUARD_CM
+    c.holds_one = lambda: True
+    c.carry_on = lambda *a, **k: None
+    t = RP.now()
+    b.pose_hist = [(t - (n - i) * dt, 100.0 + speed * i * dt, 50.0, 0.0, 0) for i in range(n + 1)]
+    b.pose, b.pose_t = b.pose_hist[-1][1:4], t
+    xp = 100.0 + speed * (n * dt - age)
+    b.cam_hist = [(t - age, t, xp, 50.0, "overhead", 0.0)]
+    b.last_cam, b.cam_t, b.last_cam_src = [xp, 50.0, 0.0], t, "cam_bridge:overhead"
+    b.own_until = 0.0
+    return c, b
+
+
+def test_a_picture_0_4_s_old_at_15_cm_s_is_no_disagreement(monkeypatch):
+    c, b = guard_coord()
+    c.cam_guard()
+    assert b.guard_since is None and not [e for e, k in c.logged if e == "cam_guard_start"]
+    monkeypatch.setattr(RP, "GUARD_AT_PICTURE", False)          # before e36: 6 cm of age alone starts the guard's clock
+    c, b = guard_coord(age=0.45)
+    c.cam_guard()
+    assert b.guard_since is not None
+
+
+def test_a_real_disagreement_is_still_caught_and_the_reset_is_the_picture_carried_forward(monkeypatch):
+    c, b = guard_coord()
+    b.cam_hist[-1] = b.cam_hist[-1][:2] + (b.cam_hist[-1][2] - 9.0,) + b.cam_hist[-1][3:]    # camera 9 cm behind
+    b.last_cam[0] -= 9.0
+    c.cam_guard()
+    assert b.guard_since is not None
+    b.guard_since -= 1.1
+    x_now = b.pose[0]
+    c.cam_guard()
+    sent = [x for n_, x in c.sent if x.startswith("fpose")]
+    assert sent, c.sent
+    x_set = float(sent[-1].split()[1])
+    assert abs(x_set - (x_now - 9.0)) < 0.5                     # where the robot is NOW by the camera (carried 6 cm)
+    assert abs(x_set - b.last_cam[0]) > 5.0                     # not the old picture's own spot
+    # a picture taken before that reset says nothing about the pose the reset made
+    b.guard_since = None
+    c.cam_guard()
+    assert b.guard_since is None
+
+
+def test_the_guard_limit_is_measured_from_driving_comparisons_only():
+    c, b = guard_coord()
+    C = RP.Coordinator
+    for _ in range(80):
+        assert c.guard_limit(b, C.CAM_GUARD_CM, None) == C.CAM_GUARD_CM          # standing: nothing measured
+    import random
+    r = random.Random(1)
+    for _ in range(100):
+        lim = c.guard_limit(b, C.CAM_GUARD_CM, abs(r.gauss(0.8, 0.8)))           # the 16 Dec scatter at picture time
+    assert C.GUARD_FIX_GATE_CM <= lim <= C.CAM_GUARD_CM + 1.0, lim
+    assert [k for e, k in c.logged if e == "cam_guard_limit"]
+    assert c.guard_limit(b, 4.0, 0.5) == 4.0                                     # a typed limit is kept as typed
+
+
+# ----------------------------------------------------------------------------------------------- item 7: the battery
+
+def test_a_robot_let_to_start_under_the_floor_is_not_refused_for_it_at_a_recheck(monkeypatch):
+    c = new_coord()
+    b = one(c)
+    args = types.SimpleNamespace(battery_floor=25, facing_check=False)
+    monkeypatch.setattr(RP, "read_status", lambda *a, **k: setattr(b, "boot", "92FB") or setattr(b, "battery", 19))
+    monkeypatch.setattr(RP, "send_settings", lambda *a, **k: (_ for _ in ()).throw(SystemExit("past the battery rule")))
+    link = types.SimpleNamespace(send_name=lambda *a, **k: None)
+    monkeypatch.setattr(RP.time, "sleep", lambda s_: None)
+    c.started_low = {"Alpha"}
+    try:
+        RP.recheck_robot(c, link, args, "Alpha", c.source)
+        raise AssertionError("expected to get past the battery rule")
+    except SystemExit as e:
+        assert "past the battery rule" in str(e)
+    assert not b.low_refused
+    c.started_low = set()                                       # started above the floor, fell under it: refused
+    ok, words = RP.recheck_robot(c, link, args, "Alpha", c.source)
+    assert ok is False and "under the" in words and b.low_refused
+
+
+def test_every_e36_switch_is_in_the_safety_group_on_its_automatic_default():
+    for env, d in (("MIRLT_CAM_GUARD_COMPARE", "picture"), ("MIRLT_CAM_GUARD_LIMIT", "measured"),
+                   ("MIRLT_CAM_GUARD_RESET", "carried"), ("MIRLT_QUIET_NEVER_END", "1"),
+                   ("MIRLT_BATTERY_RECHECK", "start")):
+        assert SG.DEFAULT[env] == d and SG.value(env) == d
