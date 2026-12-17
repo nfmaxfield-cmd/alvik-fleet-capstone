@@ -168,7 +168,7 @@ The commands used most (type them after ./run-fleet-pi.sh ):
   help all        every command, with its history
 HELP_EOF
 }
-ALL_COMMANDS="ws-reset timing bench ladder turncheck doe doe-run doe-finish reupload-frames doe-status doe-stop freeroam freeroam-run freeroam-finish freeroam-upload freeroam-status freeroam-stop monday practice mc site jay-bundle camcheck visit mc-stop space clean-uploaded uploads ladder-status ladder-reset setup rec check stopall calib calib-upload selfcheck address settings dance turn calibrate one cross watch brick stop update local help school-setup tape100 umbmark gt-mark gt-upload"
+ALL_COMMANDS="speed-ladder ws-reset timing bench ladder turncheck doe doe-run doe-finish reupload-frames doe-status doe-stop freeroam freeroam-run freeroam-finish freeroam-upload freeroam-status freeroam-stop monday practice mc site jay-bundle camcheck visit mc-stop space clean-uploaded uploads ladder-status ladder-reset setup rec check stopall calib calib-upload selfcheck address settings dance turn calibrate one cross watch brick stop update local help school-setup tape100 umbmark gt-mark gt-upload"
 case "$WHAT0" in
   ""|help|-h|--help)
     if [ "${2:-}" = all ]; then sed -n '2,/^set -u$/p' "$0" | sed '$d'; else short_help; fi
@@ -688,6 +688,26 @@ case "$WHAT" in
       for s in calib freeroam doe; do close_if_ended $s; done    # (e13) an ended run's window, not a running run
       tmux kill-session -t visit 2>/dev/null || true
       tmux new-session -s visit "cd '$REPO' && $(python3 tools/fleet/safety_group.py exports 2>/dev/null) MIRLT_ATTENDED=1 python3 tools/fleet/mission_run.py --tracking tags --robots auto --split auto --motion stopturn --visit-order '$ORD' $VX --feel-table skip; read -r -p 'Visit ended. Press Enter.'"
+      echo "If the window closed: tmux attach -t visit   (Ctrl+C in it stops every robot)"
+    fi ;;
+  speed-ladder)    # (e38, Nick 17 Dec: "The speed should be a data decision") the speed-ladder calibration:
+    #                 ./run-fleet-pi.sh speed-ladder P02,P11,P13 [N] [dry]   one robot drives between those points, N stops
+    #                 at each ladder speed (5, 7.5, 10, 12 cm/s, random order; default 59: what a counted 95th-percentile
+    #                 bound needs); A:P02,P11;B:P13,P16 = a list per robot. The stops go into the site's speed_ladder.json;
+    #                 the next Visit points run derives each robot's speed from it. ./run-fleet-pi.sh speed-ladder show
+    ORD="${1:-}"; [ -n "$ORD" ] || { echo "Which points to drive between (two or more, away from the edges)? ./run-fleet-pi.sh speed-ladder P02,P11,P13   (add a number for the stops per speed, default 59; dry to practise; show = the record so far)"; exit 1; }
+    if [ "$ORD" = show ]; then python3 -c "import sys; sys.path.insert(0, 'tools/fleet'); import sites, speed_ladder as SL; s = sites.load(); sys.exit(SL.main(['show', '--file', s['conf_dir'] + '/speed_ladder.json', '--site', s['name']]))"; exit 0; fi
+    shift; LN=59; LDRY=0
+    for x in "$@"; do case "$x" in dry) LDRY=1 ;; [0-9]*) LN="$x" ;; esac; done
+    if [ "$LDRY" = 1 ]; then
+      VN="$(python3 -c "import sys; print(max(1, sys.argv[1].count(':')))" "$ORD")"
+      python3 tools/fleet/mission_run.py --tracking tags --robots auto --split auto --sim-robots "$VN" --motion stopturn --visit-order "$ORD" --speed-ladder "$LN" --visit-chunk-cm 0 --practice-real --feel-table skip "--sim-arg=--stop-coast=*=0.25,0.3"
+    else
+      python3 tools/fleet/diskguard.py preflight || exit 1
+      start_recorder
+      for s in calib freeroam doe; do close_if_ended $s; done
+      tmux kill-session -t visit 2>/dev/null || true
+      tmux new-session -s visit "cd '$REPO' && $(python3 tools/fleet/safety_group.py exports 2>/dev/null) MIRLT_ATTENDED=1 python3 tools/fleet/mission_run.py --tracking tags --robots auto --split auto --motion stopturn --visit-order '$ORD' --speed-ladder '$LN' --visit-chunk-cm 0 --feel-table skip; read -r -p 'Speed ladder ended. Press Enter.'"
       echo "If the window closed: tmux attach -t visit   (Ctrl+C in it stops every robot)"
     fi ;;
   mc-stop)

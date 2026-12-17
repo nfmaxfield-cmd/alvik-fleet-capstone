@@ -29,6 +29,8 @@ Writes to --out: truth.csv (true poses, 20 a second), sim_report.json (dockings
 measured on the true poses, closest two robots came, contact with boards or the
 brick, the events above) and sim_log.txt. Ends when every robot has run a follow
 run and stopped, or after --max-s.
+Changelog: 2026-12-17e38: --stop-coast NAME=TAU_S[,CV] (NAME may be *): each brake's own run-down time, so a stop's
+overrun has a scatter that grows with the speed (the speed ladder's simulator case).
 """
 import argparse
 import csv

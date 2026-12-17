@@ -484,7 +484,7 @@ def chart(path, out_png, title="", source=""):
     import matplotlib.pyplot as plt
     d = load(path)
     robots = sorted(d["robots"])
-    fig, axes = plt.subplots(1, max(1, len(robots)), figsize=(5.2 * max(1, len(robots)), 4.3), squeeze=False, sharey=True)
+    fig, axes = plt.subplots(1, max(1, len(robots)), figsize=(max(7.2, 5.2 * len(robots)), 4.8), squeeze=False, sharey=True)
     for ax, rn in zip(axes[0], robots):
         stops = d["robots"][rn]["stops"]
         stats = level_stats(stops)
@@ -516,8 +516,8 @@ def chart(path, out_png, title="", source=""):
     axes[0][0].legend(fontsize=7, loc="upper left")
     fig.suptitle(title or "Stop error against arrival speed", fontsize=11)
     fig.text(0.01, 0.01, "Measured: where the camera sees the robot standing after its wheels stopped, against the "
-             "commanded point, lead taken off. Data: %s" % (source or os.path.basename(path)), fontsize=7)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+             "commanded point, lead taken off.\nData: %s" % (source or os.path.basename(path)), fontsize=7)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     fig.savefig(out_png, dpi=110)
     plt.close(fig)
     return out_png
