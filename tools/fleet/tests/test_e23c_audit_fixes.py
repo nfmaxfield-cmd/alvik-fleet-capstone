@@ -285,7 +285,7 @@ def test_the_tolerance_does_not_climb_with_misses_real_16_11_run():
     assert RP.Coordinator.reach_tol_cm(c, 1.7) == 5.5
 
 
-def test_more_doubt_never_makes_a_stop_easier_to_credit_p01_and_p03():
+def test_more_doubt_never_makes_a_stop_easier_to_credit_p01_and_p03(monkeypatch):
     """18 Nov 15:03 P01: 5.6 cm off with +-10.9 cm; 17:32 P03: 7.0 cm off with +-9.9 cm. e23 added the +- to the
     tolerance (13.8 and 12.8 cm) and credited both."""
     got = _replay(_real_stops())
@@ -297,6 +297,9 @@ def test_more_doubt_never_makes_a_stop_easier_to_credit_p01_and_p03():
     c = _point_coord()
     tol, tol_far = RP.Coordinator.reach_tols(c)
     assert (tol, tol_far) == (5.5, 12.6)
+    # (merge of e36, 17 Dec) three separate judgements of one stop on the same robot: e36's same-point rule would
+    # read the 2nd and 3rd as repeat stops where it already stands, so it is set to count every stop here
+    monkeypatch.setattr(RP, "SAME_POINT_NO_VISIT", False)
     b = RP.Bot("Alpha")
     t1 = RP.now()
     b.pose = (5.0, 0.0, 0.0)
